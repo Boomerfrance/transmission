@@ -25,15 +25,22 @@ export default function ChatHistory() {
   const [message, setMessage] = useState('')
   const [sending, setSending] = useState(false)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
+  const [conversationLoading, setConversationLoading] = useState(false)
+  const [conversationError, setConversationError] = useState('')
+  const [actionError, setActionError] = useState('')
+  const [sendError, setSendError] = useState('')
   const [showSidebar, setShowSidebar] = useState(true)
   const messagesEnd = useRef<HTMLDivElement>(null)
 
   const loadConversations = useCallback(async () => {
+    setLoading(true)
+    setLoadError(false)
     try {
       const data = await chatApi.list()
       setConversations(data)
-    } catch (err) {
-      console.error(err)
+    } catch {
+      setLoadError(true)
     } finally {
       setLoading(false)
     }
@@ -48,11 +55,16 @@ export default function ChatHistory() {
   const openConversation = async (id: string) => {
     setActiveId(id)
     setShowSidebar(false)
+    setActiveConv(null)
+    setConversationError('')
+    setConversationLoading(true)
     try {
       const conv = await chatApi.get(id)
       setActiveConv(conv)
-    } catch (err) {
-      console.error(err)
+    } catch {
+      setConversationError('Cette conversation n’a pas pu être chargée.')
+    } finally {
+      setConversationLoading(false)
     }
   }
 
@@ -61,6 +73,8 @@ export default function ChatHistory() {
     setActiveConv(null)
     setShowSidebar(false)
     setMessage('')
+    setConversationError('')
+    setSendError('')
   }
 
   const handleSend = async (e: React.FormEvent) => {
@@ -69,7 +83,9 @@ export default function ChatHistory() {
 
     const userMsg = message.trim()
     setMessage('')
+    setSendError('')
     setSending(true)
+    const previousConv = activeConv
 
     // Optimistic update
     const now = new Date().toISOString()
@@ -95,10 +111,9 @@ export default function ChatHistory() {
       await loadConversations()
     } catch (err) {
       console.error(err)
-      setActiveConv(prev => prev ? {
-        ...prev,
-        messages: [...prev.messages, { role: 'assistant' as const, content: "Désolé, une erreur est survenue. Réessayez.", timestamp: new Date().toISOString() }],
-      } : null)
+      setActiveConv(previousConv)
+      setMessage(userMsg)
+      setSendError(err instanceof Error ? err.message : 'Le message n’a pas pu être envoyé. Réessayez.')
     } finally {
       setSending(false)
     }
@@ -107,6 +122,7 @@ export default function ChatHistory() {
   const deleteConversation = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation()
     if (!confirm('Supprimer cette conversation ?')) return
+    setActionError('')
     try {
       await chatApi.delete(id)
       if (activeId === id) {
@@ -114,8 +130,8 @@ export default function ChatHistory() {
         setActiveId(null)
       }
       await loadConversations()
-    } catch (err) {
-      console.error(err)
+    } catch {
+      setActionError('Impossible de supprimer cette conversation. Réessayez.')
     }
   }
 
@@ -140,9 +156,16 @@ export default function ChatHistory() {
           </button>
         </div>
 
+        {actionError && <p className="mx-3 mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700" role="alert">{actionError}</p>}
+
         <div className="flex-1 overflow-y-auto">
           {loading ? (
             <div className="text-center py-8 text-navy-400">Chargement...</div>
+          ) : loadError ? (
+            <div className="px-4 py-8 text-center" role="alert">
+              <p className="text-sm text-navy-600">L’historique n’a pas pu être chargé.</p>
+              <button type="button" onClick={() => void loadConversations()} className="mt-3 min-h-10 rounded-md px-3 text-sm font-medium text-navy-800 underline">Réessayer</button>
+            </div>
           ) : conversations.length === 0 ? (
             <div className="text-center py-8 px-4">
               <MessageSquare className="mx-auto text-navy-200 mb-3" size={32} />
@@ -151,27 +174,29 @@ export default function ChatHistory() {
             </div>
           ) : (
             conversations.map(conv => (
-              <button
+              <div
                 key={conv.id}
-                onClick={() => openConversation(conv.id)}
-                className={`
-                  w-full text-left p-4 border-b border-navy-50 hover:bg-navy-50/50 transition-colors group
-                  ${activeId === conv.id ? 'bg-navy-50 border-l-3 border-l-navy-800' : ''}
-                `}
+                className={`flex items-start border-b border-navy-50 hover:bg-navy-50/50 ${activeId === conv.id ? 'bg-navy-50 border-l-3 border-l-navy-800' : ''}`}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1">
+                <button
+                  type="button"
+                  onClick={() => void openConversation(conv.id)}
+                  className="min-w-0 flex-1 p-4 text-left"
+                >
+                  <div className="min-w-0">
                     <p className="text-sm font-medium text-navy-800 truncate">{conv.title}</p>
                     <p className="text-xs text-navy-400 mt-1">{formatDate(conv.updatedAt)}</p>
                   </div>
-                  <button
-                    onClick={(e) => deleteConversation(conv.id, e)}
-                    className="p-1 text-navy-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all"
-                  >
-                    <Trash2 size={14} />
-                  </button>
-                </div>
-              </button>
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => void deleteConversation(conv.id, e)}
+                  aria-label={`Supprimer la conversation ${conv.title}`}
+                  className="m-3 flex min-h-10 min-w-10 items-center justify-center rounded-lg text-navy-300 hover:bg-red-50 hover:text-red-500"
+                >
+                  <Trash2 size={14} />
+                </button>
+              </div>
             ))
           )}
         </div>
@@ -213,7 +238,14 @@ export default function ChatHistory() {
 
         {/* Messages */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
-          {(!activeConv || activeConv.messages.length === 0) && (
+          {conversationLoading ? (
+            <div className="flex items-center justify-center gap-2 py-12 text-sm text-navy-500" role="status"><Loader2 size={17} className="animate-spin" /> Chargement de la conversation…</div>
+          ) : conversationError ? (
+            <div className="mx-auto mt-8 max-w-md rounded-xl border border-amber-200 bg-white p-5 text-center" role="alert">
+              <p className="text-sm text-navy-700">{conversationError}</p>
+              <button type="button" onClick={() => activeId && void openConversation(activeId)} className="mt-3 min-h-10 rounded-md px-3 text-sm font-medium text-navy-800 underline">Réessayer</button>
+            </div>
+          ) : (!activeConv || activeConv.messages.length === 0) && (
             <div className="text-center py-12">
               <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center mx-auto mb-4 shadow-lg">
                 <Bot size={32} className="text-white" />
@@ -305,6 +337,7 @@ export default function ChatHistory() {
 
         {/* Input */}
         <div className="p-4 bg-white border-t border-navy-100">
+          {sendError && <p className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{sendError} Votre message reste dans le champ pour réessayer.</p>}
           <form onSubmit={handleSend} className="flex gap-2">
             <input
               type="text"
