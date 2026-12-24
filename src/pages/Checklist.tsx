@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   CheckSquare,
@@ -44,6 +44,7 @@ export default function Checklist() {
   const [error, setError] = useState('')
   const [documentError, setDocumentError] = useState('')
   const [formError, setFormError] = useState('')
+  const [addSuccess, setAddSuccess] = useState('')
   const [showAdd, setShowAdd] = useState(false)
   const [newTitle, setNewTitle] = useState('')
   const [newCategory, setNewCategory] = useState('documents')
@@ -51,8 +52,32 @@ export default function Checklist() {
   const [submitting, setSubmitting] = useState(false)
   const [collapsedCats, setCollapsedCats] = useState<Set<string>>(new Set())
   const [toggling, setToggling] = useState<string | null>(null)
+  const addButtonRef = useRef<HTMLButtonElement>(null)
+  const newTitleRef = useRef<HTMLInputElement>(null)
+  const addFormWasOpen = useRef(false)
+  const submittingRef = useRef(submitting)
+  submittingRef.current = submitting
 
   useEffect(() => { loadItems() }, [])
+  useEffect(() => {
+    if (!showAdd) {
+      if (addFormWasOpen.current) {
+        addFormWasOpen.current = false
+        addButtonRef.current?.focus()
+      }
+      return
+    }
+    addFormWasOpen.current = true
+    newTitleRef.current?.focus()
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !submittingRef.current) {
+        setShowAdd(false)
+        setFormError('')
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [showAdd])
 
   async function loadItems() {
     setLoading(true)
@@ -102,6 +127,7 @@ export default function Checklist() {
       setItems((prev) => [...prev, created])
       setNewTitle('')
       setNewDesc('')
+      setAddSuccess(`Étape ajoutée dans « ${CATEGORY_META[created.category]?.label || created.category} ».`)
       setShowAdd(false)
     } catch {
       setFormError('Impossible d’ajouter cette étape. Vérifiez votre connexion puis réessayez.')
@@ -177,9 +203,14 @@ export default function Checklist() {
           </p>
         </div>
         {canEditFamily && <button
-          onClick={() => setShowAdd(true)}
+          ref={addButtonRef}
+          onClick={() => {
+            setFormError('')
+            setAddSuccess('')
+            setShowAdd(true)
+          }}
           aria-label="Ajouter une étape"
-          className="flex min-h-11 flex-shrink-0 items-center justify-center gap-1.5 rounded-lg bg-navy-800 px-3 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-700 sm:px-4"
+          className="flex min-h-11 flex-shrink-0 items-center justify-center gap-1.5 rounded-lg bg-navy-800 px-3 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500 sm:px-4"
         >
           <Plus size={16} />
           <span className="hidden sm:inline">Ajouter</span>
@@ -193,6 +224,8 @@ export default function Checklist() {
           <button onClick={() => void loadItems()} className="ml-auto min-h-11 flex-shrink-0 rounded px-2 text-sm font-medium text-red-700 hover:bg-red-100">Recharger</button>
         </div>
       )}
+
+      {addSuccess && <p className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800" role="status">{addSuccess}</p>}
 
       {documentError && (
         <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800" role="status">
@@ -252,6 +285,7 @@ export default function Checklist() {
           <form onSubmit={handleAdd} className="space-y-3">
             <label htmlFor="checklist-new-title" className="block text-sm font-medium text-navy-700">Titre de l’étape</label>
             <input
+              ref={newTitleRef}
               id="checklist-new-title"
               type="text"
               value={newTitle}
@@ -365,10 +399,11 @@ export default function Checklist() {
                               {(() => {
                                 const linked = linkedDocuments(item)
                                 const obtained = linked.filter((doc) => doc.status === 'obtenu').length
+                                const notApplicable = linked.filter((doc) => doc.status === 'non_concerne').length
                                 return (
                                   <span className="text-xs text-navy-500">
                                     {linked.length > 0
-                                      ? `${obtained} pièce${obtained > 1 ? 's' : ''} obtenue${obtained > 1 ? 's' : ''} parmi ${linked.length} suivie${linked.length > 1 ? 's' : ''} dans la catégorie ${DOCUMENT_TASKS[item.sortOrder].categoryLabel}. Vérifiez les intitulés.`
+                                      ? `${obtained} pièce${obtained > 1 ? 's' : ''} obtenue${obtained > 1 ? 's' : ''} · ${notApplicable} déclarée${notApplicable > 1 ? 's' : ''} non concernée${notApplicable > 1 ? 's' : ''} parmi ${linked.length} suivie${linked.length > 1 ? 's' : ''} dans la catégorie ${DOCUMENT_TASKS[item.sortOrder].categoryLabel}. Vérifiez les intitulés.`
                                       : `Aucune pièce suivie dans la catégorie ${DOCUMENT_TASKS[item.sortOrder].categoryLabel}.`}
                                   </span>
                                 )

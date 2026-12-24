@@ -155,6 +155,55 @@ function TreeNodeCard({ node, members, onEdit, onDelete, onAddChild, canEdit, de
   )
 }
 
+function FamilyGraphBranch({ node, canEdit, onEdit, onDelete, onAddChild }: {
+  node: TreeNode
+  canEdit: boolean
+  onEdit: (member: FamilyMember) => void
+  onDelete: (id: string) => void
+  onAddChild: (parentId: string) => void
+}) {
+  const relLabel = RELATIONSHIPS.find(r => r.value === node.relationship)?.label || node.relationship
+  const colorClass = REL_COLORS[node.relationship] || 'bg-gray-100 text-gray-700 border-gray-200'
+  const card = (
+    <div className="w-44 rounded-xl border border-navy-100 bg-white p-3 text-center shadow-sm">
+      <div className={`mx-auto flex h-12 w-12 items-center justify-center rounded-full border-2 text-sm font-bold ${colorClass}`}>
+        {node.name.split(' ').map(word => word[0]).join('').slice(0, 2).toUpperCase()}
+      </div>
+      <p className="mt-2 break-words text-sm font-semibold text-navy-900">{node.name}</p>
+      <span className={`mt-1 inline-flex rounded-full border px-2 py-0.5 text-[11px] font-medium ${colorClass}`}>{relLabel}</span>
+      {node.birthYear && <p className="mt-1 text-[11px] text-navy-400">né(e) en {node.birthYear}</p>}
+    </div>
+  )
+
+  return (
+    <li className="flex min-w-0 flex-col items-center">
+      {canEdit ? (
+        <button type="button" onClick={() => onEdit(node)} aria-label={`Modifier ${node.name}, ${relLabel}`} className="rounded-xl text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-500">
+          {card}
+        </button>
+      ) : card}
+      {canEdit && (
+        <div className="mt-1 flex gap-1">
+          <button type="button" onClick={() => onAddChild(node.id)} aria-label={`Rattacher un membre à ${node.name}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-500 hover:bg-green-50 hover:text-green-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy-500">
+            <UserPlus size={16} />
+          </button>
+          <button type="button" onClick={() => onDelete(node.id)} aria-label={`Supprimer ${node.name}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-500 hover:bg-red-50 hover:text-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy-500">
+            <Trash2 size={16} />
+          </button>
+        </div>
+      )}
+      {node.children.length > 0 && (
+        <>
+          <div className="h-5 w-px bg-navy-300" aria-hidden="true" />
+          <ul aria-label={`Membres rattachés à ${node.name}`} className="flex items-start gap-5 border-t border-navy-300 px-3">
+            {node.children.map(child => <FamilyGraphBranch key={child.id} node={child} canEdit={canEdit} onEdit={onEdit} onDelete={onDelete} onAddChild={onAddChild} />)}
+          </ul>
+        </>
+      )}
+    </li>
+  )
+}
+
 export default function FamilyTree() {
   const { canEditFamily } = useAuth()
   const [members, setMembers] = useState<FamilyMember[]>([])
@@ -166,6 +215,7 @@ export default function FamilyTree() {
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const [actionError, setActionError] = useState('')
+  const [actionStatus, setActionStatus] = useState('')
   const [viewMode, setViewMode] = useState<'graph' | 'list'>(() => window.matchMedia('(max-width: 767px)').matches ? 'list' : 'graph')
   const formDialogRef = useRef<HTMLDivElement>(null)
   const formOpenerRef = useRef<HTMLElement | null>(null)
@@ -222,14 +272,18 @@ export default function FamilyTree() {
   const openAdd = (parentId?: string) => {
     formOpenerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
     setFormError(null)
+    setActionError('')
+    setActionStatus('')
     setEditing(null)
-    setForm({ name: '', relationship: 'fils', birthYear: '', notes: '', parentId: parentId || '' })
+    setForm({ name: '', relationship: parentId ? 'autre' : 'fils', birthYear: '', notes: '', parentId: parentId || '' })
     setShowForm(true)
   }
 
   const openEdit = (m: FamilyMember) => {
     formOpenerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
     setFormError(null)
+    setActionError('')
+    setActionStatus('')
     setEditing(m)
     setForm({
       name: m.name,
@@ -256,8 +310,10 @@ export default function FamilyTree() {
 
       if (editing) {
         await familyApi.updateMember({ id: editing.id, ...data })
+        setActionStatus('Modifications du membre enregistrées.')
       } else {
         await familyApi.addMember(data)
+        setActionStatus('Membre ajouté à l’arbre familial.')
       }
       setShowForm(false)
       await load()
@@ -272,9 +328,11 @@ export default function FamilyTree() {
   const handleDelete = async (id: string) => {
     if (!confirm('Supprimer ce membre ?')) return
     setActionError('')
+    setActionStatus('')
     try {
       await familyApi.deleteMember(id)
       await load()
+      setActionStatus('Membre supprimé de l’arbre familial.')
     } catch {
       setActionError('Impossible de supprimer ce membre. Réessayez.')
     }
@@ -327,18 +385,23 @@ export default function FamilyTree() {
       </div>
 
       {actionError && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{actionError}</p>}
+      {actionStatus && <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800" role="status">{actionStatus}</p>}
 
       {/* View toggle */}
       {members.length > 0 && (
         <div className="flex gap-1 bg-navy-100/60 p-1 rounded-xl w-fit">
           <button
+            type="button"
             onClick={() => setViewMode('graph')}
+            aria-pressed={viewMode === 'graph'}
             className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all ${viewMode === 'graph' ? 'bg-white text-navy-800 shadow-sm' : 'text-navy-500 hover:text-navy-700'}`}
           >
             <GitBranch size={14} /> Graphique
           </button>
           <button
+            type="button"
             onClick={() => setViewMode('list')}
+            aria-pressed={viewMode === 'list'}
             className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all ${viewMode === 'list' ? 'bg-white text-navy-800 shadow-sm' : 'text-navy-500 hover:text-navy-700'}`}
           >
             <List size={14} /> Liste
@@ -381,140 +444,18 @@ export default function FamilyTree() {
           </button>}
         </div>
       ) : viewMode === 'graph' ? (
-        /* Graphical tree view */
-        <div className="bg-white rounded-2xl border border-navy-100 p-6 overflow-x-auto">
-          <div className="flex flex-col items-center min-w-fit">
-            {(() => {
-              // Group by generation
-              const conjoint = members.find(m => m.relationship === 'conjoint')
-              const parents = members.filter(m => ['pere', 'mere'].includes(m.relationship))
-              const children = members.filter(m => ['fils', 'fille'].includes(m.relationship))
-              const grandchildren = members.filter(m => ['petit-fils', 'petite-fille'].includes(m.relationship))
-              const siblings = members.filter(m => ['frere', 'soeur'].includes(m.relationship))
-              const others = members.filter(m =>
-                !['conjoint', 'pere', 'mere', 'fils', 'fille', 'petit-fils', 'petite-fille', 'frere', 'soeur'].includes(m.relationship)
-              )
-
-              const NodeCard = ({ m, size = 'md' }: { m: FamilyMember; size?: 'sm' | 'md' }) => {
-                const rel = RELATIONSHIPS.find(r => r.value === m.relationship)
-                const colors = REL_COLORS[m.relationship] || 'bg-gray-100 text-gray-700 border-gray-200'
-                const initials = m.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase()
-                const cardContent = (
-                  <>
-                    <div className={`${size === 'sm' ? 'w-12 h-12 text-sm' : 'w-16 h-16 text-lg'} rounded-full ${colors} border-2 flex items-center justify-center font-bold`}>
-                      {initials}
-                    </div>
-                    <p className={`mt-1.5 font-medium text-navy-800 text-center leading-tight ${size === 'sm' ? 'text-[10px]' : 'text-xs'}`}>{m.name}</p>
-                    <span className={`${size === 'sm' ? 'text-[9px]' : 'text-[10px]'} text-navy-400`}>
-                      {rel?.label || m.relationship}{m.birthYear ? ` (${m.birthYear})` : ''}
-                    </span>
-                  </>
-                )
-                if (!canEditFamily) return <div className={`flex flex-col items-center rounded-lg ${size === 'sm' ? 'w-20' : 'w-28'}`}>{cardContent}</div>
-                return (
-                  <button
-                    type="button"
-                    aria-label={`Modifier ${m.name}, ${rel?.label || m.relationship}`}
-                    className={`group flex flex-col items-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-500 ${size === 'sm' ? 'w-20' : 'w-28'}`}
-                    onClick={() => openEdit(m)}
-                  >
-                    {cardContent}
-                  </button>
-                )
-              }
-
-              return (
-                <>
-                  {/* Parents generation */}
-                  {parents.length > 0 && (
-                    <>
-                      <div className="flex gap-6 justify-center mb-2">
-                        {parents.map(p => <NodeCard key={p.id} m={p} />)}
-                      </div>
-                      <div className="w-0.5 h-6 bg-navy-200" />
-                    </>
-                  )}
-
-                  {/* Self + Conjoint */}
-                  <div className="flex items-center gap-4 mb-2">
-                    <div className="flex flex-col items-center w-28">
-                      <div className="w-16 h-16 rounded-full bg-navy-800 text-white flex items-center justify-center text-lg font-bold">
-                        Moi
-                      </div>
-                      <p className="mt-1.5 font-medium text-navy-800 text-xs">Vous</p>
-                    </div>
-                    {conjoint && (
-                      <>
-                        <div className="flex items-center gap-1">
-                          <div className="w-8 h-0.5 bg-rose-300" />
-                          <span className="text-rose-400 text-xs">♥</span>
-                          <div className="w-8 h-0.5 bg-rose-300" />
-                        </div>
-                        <NodeCard m={conjoint} />
-                      </>
-                    )}
-                  </div>
-
-                  {/* Siblings */}
-                  {siblings.length > 0 && (
-                    <div className="flex items-start gap-4 mb-2">
-                      <div className="text-[10px] text-navy-400 font-medium uppercase tracking-wide mt-2">Fratrie</div>
-                      <div className="flex gap-4">
-                        {siblings.map(s => <NodeCard key={s.id} m={s} size="sm" />)}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Children */}
-                  {children.length > 0 && (
-                    <>
-                      <div className="w-0.5 h-6 bg-navy-200" />
-                      {children.length > 1 && (
-                        <div className="flex items-center">
-                          {children.map((_, i) => (
-                            <div key={i} className={`${i === 0 ? '' : 'border-t-2 border-navy-200'} ${i === 0 ? 'w-0' : 'flex-1'}`} style={{ minWidth: i > 0 ? '60px' : 0 }} />
-                          ))}
-                        </div>
-                      )}
-                      <div className="flex gap-6 justify-center mb-2">
-                        {children.map(c => (
-                          <div key={c.id} className="flex flex-col items-center">
-                            <div className="w-0.5 h-4 bg-navy-200" />
-                            <NodeCard m={c} />
-                          </div>
-                        ))}
-                      </div>
-                    </>
-                  )}
-
-                  {/* Grandchildren */}
-                  {grandchildren.length > 0 && (
-                    <>
-                      <div className="w-0.5 h-4 bg-navy-200" />
-                      <div className="flex gap-4 justify-center">
-                        {grandchildren.map(gc => (
-                          <div key={gc.id} className="flex flex-col items-center">
-                            <div className="w-0.5 h-4 bg-navy-200" />
-                            <NodeCard m={gc} size="sm" />
-                          </div>
-                        ))}
-                      </div>
-                    </>
-                  )}
-
-                  {/* Others */}
-                  {others.length > 0 && (
-                    <div className="mt-6 pt-4 border-t border-navy-100 w-full">
-                      <p className="text-xs text-navy-400 font-medium mb-3 text-center uppercase tracking-wide">Autres membres</p>
-                      <div className="flex gap-4 justify-center flex-wrap">
-                        {others.map(o => <NodeCard key={o.id} m={o} size="sm" />)}
-                      </div>
-                    </div>
-                  )}
-                </>
-              )
-            })()}
+        <div className="overflow-x-auto rounded-2xl border border-navy-100 bg-white p-5 sm:p-6">
+          <div className="mb-5 max-w-2xl">
+            <h2 className="font-semibold text-navy-900">Liens familiaux déclarés</h2>
+            <p className="mt-1 text-sm leading-relaxed text-navy-500">Les traits suivent le champ « Rattaché à ». Le badge indique le lien déclaré avec vous.</p>
           </div>
+          <div className="flex min-w-max flex-col items-center">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-navy-800 text-lg font-bold text-white">Vous</div>
+            {tree.length > 0 && <div className="h-5 w-px bg-navy-300" aria-hidden="true" />}
+          </div>
+          <ul aria-label="Arbre familial déclaré" className="flex min-w-max items-start justify-center gap-6">
+            {tree.map(node => <FamilyGraphBranch key={node.id} node={node} canEdit={canEditFamily} onEdit={openEdit} onDelete={handleDelete} onAddChild={openAdd} />)}
+          </ul>
         </div>
       ) : (
         <div className="bg-white rounded-2xl border border-navy-100 p-6">
@@ -568,7 +509,7 @@ export default function FamilyTree() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-navy-700 mb-1">Lien de parenté *</label>
+                <label className="block text-sm font-medium text-navy-700 mb-1">Lien de parenté avec vous *</label>
                 <select
                   value={form.relationship}
                   onChange={e => setForm({ ...form, relationship: e.target.value })}
@@ -578,6 +519,7 @@ export default function FamilyTree() {
                     <option key={r.value} value={r.value}>{r.label}</option>
                   ))}
                 </select>
+                <p className="mt-1 text-xs leading-relaxed text-navy-500">Ce lien décrit la personne par rapport au titulaire de l’espace. Le champ « Rattaché à » décrit son parent dans l’arbre.</p>
               </div>
               <div>
                 <label className="block text-sm font-medium text-navy-700 mb-1">Année de naissance</label>

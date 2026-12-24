@@ -99,13 +99,14 @@ interface DashboardActivityEntry extends FamilyActivityEvent {
 }
 
 export default function Dashboard() {
-  const { user } = useAuth()
+  const { user, canEditFamily } = useAuth()
   const [assetCount, setAssetCount] = useState(0)
   const [familyCount, setFamilyCount] = useState(0)
   const [canvasAnswered, setCanvasAnswered] = useState(0)
   const [canvasNeedsDiscussion, setCanvasNeedsDiscussion] = useState(0)
   const [canvasDiscussionLabels, setCanvasDiscussionLabels] = useState<string[]>([])
   const [docsObtained, setDocsObtained] = useState(0)
+  const [docsNotApplicable, setDocsNotApplicable] = useState(0)
   const [docsTotal, setDocsTotal] = useState(0)
   const [checkDone, setCheckDone] = useState(0)
   const [checkTotal, setCheckTotal] = useState(0)
@@ -220,6 +221,7 @@ export default function Dashboard() {
       }
       setSituationPrompts(prompts)
       setDocsObtained(docsList?.filter((document) => document.status === 'obtenu').length ?? 0)
+      setDocsNotApplicable(docsList?.filter((document) => document.status === 'non_concerne').length ?? 0)
       setDocsTotal(docsList?.length ?? 0)
       setCheckDone(checkList?.filter((item) => item.isCompleted).length ?? 0)
       setCheckTotal(checkList?.length ?? 0)
@@ -270,6 +272,7 @@ export default function Dashboard() {
     canvasNeedsDiscussion,
     canvasDiscussionLabels,
     docsObtained,
+    docsNotApplicable,
     docsTotal,
     checklistDone: checkDone,
     checklistTotal: checkTotal,
@@ -504,8 +507,15 @@ export default function Dashboard() {
                   ? `${pendingInvitations.length} invitation${pendingInvitations.length > 1 ? 's' : ''} en attente de réponse.`
                   : acceptedInvitationCount > 0
                     ? `${acceptedInvitationCount} proche${acceptedInvitationCount > 1 ? 's ont' : ' a'} rejoint cet espace.`
-                    : 'Invitez un proche pour préparer le dossier ensemble.'}
+                    : canEditFamily
+                      ? 'Invitez un proche pour préparer le dossier ensemble.'
+                      : 'Consultez les invitations reçues dans votre espace familial.'}
               </p>
+              {!canEditFamily && (
+                <p className="mt-2 text-xs leading-relaxed text-navy-500">
+                  Accès en lecture seule : seuls le propriétaire et les éditeurs peuvent inviter ou retirer des proches.
+                </p>
+              )}
               {pendingInvitations.length > 0 && (
                 <ul className="mt-3 space-y-1.5 text-xs text-navy-500" aria-label="Invitations en attente">
                   {pendingInvitations.slice(0, 3).map((invitation) => (
@@ -515,7 +525,7 @@ export default function Dashboard() {
                 </ul>
               )}
               <Link to="/invitations" className="mt-4 inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-navy-200 px-3 py-2 text-sm font-medium text-navy-700 hover:border-navy-300 hover:bg-navy-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-500">
-                {pendingInvitations.length > 0 ? 'Gérer les invitations' : 'Inviter un proche'}
+                {!canEditFamily ? 'Voir les invitations' : pendingInvitations.length > 0 ? 'Gérer les invitations' : 'Inviter un proche'}
                 <ArrowRight size={14} aria-hidden="true" />
               </Link>
             </>
@@ -526,25 +536,28 @@ export default function Dashboard() {
         </div>
       </section>
 
-      {/* AI Assistant hint */}
-      <div className="bg-gradient-to-r from-gold-50 to-amber-50/50 border border-gold-200/60 rounded-xl p-5">
+      {/* Assistant entry point and data use disclosure */}
+      <section aria-labelledby="assistant-prompt-title" className="rounded-xl border border-gold-200/60 bg-gradient-to-r from-gold-50 to-amber-50/50 p-5">
         <div className="flex items-start gap-3">
           <div className="w-9 h-9 rounded-lg bg-gold-100 text-gold-600 flex items-center justify-center flex-shrink-0">
             <Sparkles size={18} />
           </div>
           <div>
-            <h3 className="font-medium text-navy-800 mb-1">Assistant IA disponible</h3>
+            <h2 id="assistant-prompt-title" className="font-medium text-navy-800 mb-1">Assistant IA disponible</h2>
             <p className="text-sm text-navy-600">
-              Vous pouvez poser vos questions sur la transmission patrimoniale à notre assistant.
-              Il vous guidera avec des informations générales adaptées à votre situation.
+              Posez une question générale sur la transmission patrimoniale, la fiscalité successorale ou la préparation du dossier notaire.
             </p>
-            <Link to="/assistant" className="mt-3 text-sm font-medium text-gold-700 hover:text-gold-800 flex items-center gap-1">
-              Poser une question
+            <p className="mt-3 rounded-lg border border-gold-200/70 bg-white/70 px-3 py-2 text-xs leading-relaxed text-navy-600">
+              Votre message et l’historique sont transmis à OpenRouter et enregistrés dans votre compte. Le contexte familial reste désactivé jusqu’à ce que vous l’activiez dans l’assistant.{' '}
+              <Link to="/mentions-legales?tab=rgpd" className="font-semibold text-navy-800 underline underline-offset-2 hover:text-gold-800">Détails sur les données</Link>
+            </p>
+            <Link to="/assistant" className="mt-3 inline-flex min-h-11 items-center gap-1 rounded-lg px-1 text-sm font-semibold text-gold-800 hover:text-gold-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700">
+              Ouvrir l’assistant
               <ArrowRight size={14} />
             </Link>
           </div>
         </div>
-      </div>
+      </section>
     </div>
   )
 }

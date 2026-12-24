@@ -14,6 +14,7 @@ import {
   Download,
   File,
   ShieldAlert,
+  MinusCircle,
 } from 'lucide-react'
 import { documents as docsApi, type Document } from '../lib/api'
 import { useSearchParams } from 'react-router-dom'
@@ -31,6 +32,7 @@ const STATUS_OPTIONS = [
   { value: 'a_fournir', label: 'À fournir', icon: AlertCircle, color: 'text-amber-600', bg: 'bg-amber-50 border-amber-200' },
   { value: 'en_cours', label: 'En cours', icon: Clock, color: 'text-blue-600', bg: 'bg-blue-50 border-blue-200' },
   { value: 'obtenu', label: 'Obtenu', icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-50 border-green-200' },
+  { value: 'non_concerne', label: 'Non concerné', icon: MinusCircle, color: 'text-slate-600', bg: 'bg-slate-50 border-slate-200' },
 ]
 
 const SUGGESTED_DOCS = [
@@ -66,12 +68,19 @@ export default function Documents() {
   const [loading, setLoading] = useState(true)
   const [pageError, setPageError] = useState('')
   const [formError, setFormError] = useState('')
+  const [formSuccess, setFormSuccess] = useState('')
   const [showForm, setShowForm] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [form, setForm] = useState<FormData>(emptyForm)
   const [pendingFile, setPendingFile] = useState<{ name: string; type: string; size: number; data: string } | null>(null)
+  const [statusPrefilledByFile, setStatusPrefilledByFile] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const documentNameRef = useRef<HTMLInputElement>(null)
+  const formOpenerRef = useRef<HTMLButtonElement | null>(null)
+  const formWasOpen = useRef(false)
   const [submitting, setSubmitting] = useState(false)
+  const submittingRef = useRef(submitting)
+  submittingRef.current = submitting
   const [addingSuggestion, setAddingSuggestion] = useState<string | null>(null)
   const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
@@ -81,6 +90,22 @@ export default function Documents() {
   const [filterStatus, setFilterStatus] = useState<string>('all')
 
   useEffect(() => { loadDocs() }, [])
+  useEffect(() => {
+    if (!showForm) {
+      if (formWasOpen.current) {
+        formWasOpen.current = false
+        formOpenerRef.current?.focus()
+      }
+      return
+    }
+    formWasOpen.current = true
+    documentNameRef.current?.focus()
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !submittingRef.current) resetForm()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [showForm, editingId])
 
   async function loadDocs() {
     setLoading(true)
@@ -110,14 +135,15 @@ export default function Documents() {
         payload.fileType = pendingFile.type
         payload.fileSize = pendingFile.size
         payload.fileData = pendingFile.data
-        if (!payload.status || payload.status === 'a_fournir') payload.status = 'obtenu'
       }
       if (editingId) {
         const updated = await docsApi.update({ id: editingId, ...payload })
         setDocs((prev) => prev.map((d) => (d.id === editingId ? updated : d)))
+        setFormSuccess('Document mis à jour.')
       } else {
         const created = await docsApi.create(payload)
         setDocs((prev) => [...prev, created])
+        setFormSuccess('Document ajouté au suivi.')
       }
       resetForm()
     } catch {
@@ -149,6 +175,10 @@ export default function Documents() {
       const base64 = reader.result.split(',')[1]
       setPendingFile({ name: file.name, type: file.type, size: file.size, data: base64 })
       setFormError('')
+      if (form.status === 'a_fournir') {
+        setForm(current => ({ ...current, status: 'obtenu' }))
+        setStatusPrefilledByFile(true)
+      }
       if (!form.name.trim()) setForm(f => ({ ...f, name: file.name.replace(/\.[^.]+$/, '') }))
     }
     reader.onerror = () => setFormError('Lecture du fichier impossible. Essayez de le sélectionner à nouveau.')
@@ -195,10 +225,19 @@ export default function Documents() {
     }
   }
 
-  function startEdit(doc: Document) {
+  function startAdd(trigger: HTMLButtonElement, category = 'identite') {
+    formOpenerRef.current = trigger
+    setFormSuccess('')
+    resetForm(category)
+    setShowForm(true)
+  }
+  function startEdit(doc: Document, trigger: HTMLButtonElement) {
+    formOpenerRef.current = trigger
+    setFormSuccess('')
     setForm({ name: doc.name, category: doc.category, status: doc.status, notes: doc.notes || '' })
     setEditingId(doc.id)
     setShowForm(true)
+    setStatusPrefilledByFile(false)
   }
 
   function resetForm(category = 'identite') {
@@ -206,6 +245,7 @@ export default function Documents() {
     setEditingId(null)
     setShowForm(false)
     setPendingFile(null)
+    setStatusPrefilledByFile(false)
     setFormError('')
   }
 
@@ -235,9 +275,10 @@ export default function Documents() {
     obtenu: docs.filter((d) => d.status === 'obtenu').length,
     enCours: docs.filter((d) => d.status === 'en_cours').length,
     aFournir: docs.filter((d) => d.status === 'a_fournir').length,
+    nonConcerne: docs.filter((d) => d.status === 'non_concerne').length,
   }
 
-  const progress = stats.total > 0 ? Math.round((stats.obtenu / stats.total) * 100) : 0
+  const progress = stats.total > 0 ? Math.round(((stats.obtenu + stats.nonConcerne) / stats.total) * 100) : 0
 
   if (loading) {
     return (
@@ -261,7 +302,7 @@ export default function Documents() {
           </p>
         </div>
         {canEditFamily && <button
-          onClick={() => { resetForm(filterCat === 'all' ? 'identite' : filterCat); setShowForm(true) }}
+          onClick={(event) => startAdd(event.currentTarget, filterCat === 'all' ? 'identite' : filterCat)}
           aria-label="Ajouter un document"
           className="flex min-h-11 flex-shrink-0 items-center justify-center gap-1.5 rounded-lg bg-navy-800 px-3 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-700 sm:px-4"
         >
@@ -286,17 +327,18 @@ export default function Documents() {
           </button>
         </div>
       )}
+      {formSuccess && <p className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800" role="status">{formSuccess}</p>}
 
       {/* Progress bar */}
       <div className="bg-white rounded-2xl border border-navy-100/60 shadow-sm p-5 mb-6">
         <div className="flex items-center justify-between mb-3">
-          <span className="text-sm font-medium text-navy-700">Progression des documents</span>
+          <span className="text-sm font-medium text-navy-700">Pièces obtenues ou déclarées non concernées</span>
           <span className="text-lg font-bold text-navy-800">{progress}%</span>
         </div>
         <div
           className="mb-3 h-2.5 w-full rounded-full bg-navy-100"
           role="progressbar"
-          aria-label="Progression des documents obtenus"
+          aria-label="Progression des documents obtenus ou déclarés non concernés"
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={progress}
@@ -306,7 +348,7 @@ export default function Documents() {
             style={{ width: `${progress}%` }}
           />
         </div>
-        <div className="grid grid-cols-3 gap-3 text-center">
+        <div className="grid grid-cols-2 gap-3 text-center sm:grid-cols-4">
           <div className="bg-green-50 rounded-lg p-2">
             <div className="text-lg font-bold text-green-700">{stats.obtenu}</div>
             <div className="text-xs text-green-600">Obtenus</div>
@@ -319,7 +361,12 @@ export default function Documents() {
             <div className="text-lg font-bold text-amber-700">{stats.aFournir}</div>
             <div className="text-xs text-amber-600">À fournir</div>
           </div>
+          <div className="rounded-lg bg-slate-50 p-2">
+            <div className="text-lg font-bold text-slate-700">{stats.nonConcerne}</div>
+            <div className="text-xs text-slate-600">Non concernés</div>
+          </div>
         </div>
+        <p className="mt-3 text-xs leading-relaxed text-navy-500">Une pièce facultative ou sans lien avec votre situation peut être marquée « Non concerné ». Cela clôt son suivi sans indiquer qu’un fichier a été obtenu.</p>
       </div>
 
       {/* Suggestions (only if < 5 docs) */}
@@ -386,6 +433,7 @@ export default function Documents() {
             <div>
                 <label htmlFor="document-name" className="block text-sm font-medium text-navy-700 mb-1">Nom du document</label>
               <input
+                ref={documentNameRef}
                 id="document-name"
                 type="text"
                 value={form.name}
@@ -414,7 +462,10 @@ export default function Documents() {
                 <select
                   id="document-status"
                   value={form.status}
-                  onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
+                  onChange={(e) => {
+                    setForm((f) => ({ ...f, status: e.target.value }))
+                    setStatusPrefilledByFile(false)
+                  }}
                   className="min-h-11 w-full rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
                 >
                   {STATUS_OPTIONS.map((s) => (
@@ -451,7 +502,12 @@ export default function Documents() {
                   <File size={16} className="text-emerald-600 flex-shrink-0" />
                   <span className="text-sm text-emerald-700 flex-1 truncate">{pendingFile.name}</span>
                   <span className="text-xs text-emerald-500">{(pendingFile.size / 1024).toFixed(0)} Ko</span>
-                  <button type="button" onClick={() => { setPendingFile(null); if (fileInputRef.current) fileInputRef.current.value = '' }} aria-label="Retirer le fichier sélectionné" className="min-h-10 min-w-10 rounded text-emerald-400 hover:bg-emerald-100 hover:text-red-500">
+                  <button type="button" onClick={() => {
+                    setPendingFile(null)
+                    if (statusPrefilledByFile) setForm(current => ({ ...current, status: 'a_fournir' }))
+                    setStatusPrefilledByFile(false)
+                    if (fileInputRef.current) fileInputRef.current.value = ''
+                  }} aria-label="Retirer le fichier sélectionné" className="min-h-10 min-w-10 rounded text-emerald-400 hover:bg-emerald-100 hover:text-red-500">
                     <X size={14} />
                   </button>
                 </div>
@@ -464,6 +520,9 @@ export default function Documents() {
                   <Upload size={16} />
                   Choisir un fichier
                 </button>
+              )}
+              {pendingFile && statusPrefilledByFile && (
+                <p className="mt-2 text-xs text-navy-500" role="status">Le statut est passé à « Obtenu » avec la pièce jointe. Vous pouvez encore le modifier.</p>
               )}
             </div>
 
@@ -493,7 +552,7 @@ export default function Documents() {
             {canEditFamily ? 'Ajoutez les documents nécessaires à votre dossier.' : 'Aucun document partagé n’a encore été ajouté à cet espace familial.'}
           </p>
           {canEditFamily && <button
-            onClick={() => { resetForm(filterCat === 'all' ? 'identite' : filterCat); setShowForm(true) }}
+            onClick={(event) => startAdd(event.currentTarget, filterCat === 'all' ? 'identite' : filterCat)}
             className="text-sm font-medium text-navy-600 hover:text-navy-800"
           >
             + Ajouter un document
@@ -554,7 +613,7 @@ export default function Documents() {
                         <Download size={14} />
                       </button>
                     )}
-                    {canEditFamily && <button onClick={() => startEdit(doc)} disabled={deletingId === doc.id} aria-label={`Modifier ${doc.name}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 hover:bg-navy-50 hover:text-navy-600 disabled:opacity-50">
+                    {canEditFamily && <button onClick={(event) => startEdit(doc, event.currentTarget)} disabled={deletingId === doc.id} aria-label={`Modifier ${doc.name}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 hover:bg-navy-50 hover:text-navy-600 disabled:opacity-50">
                       <Pencil size={14} />
                     </button>}
                     {canEditFamily && <button onClick={() => handleDelete(doc.id)} disabled={deletingId === doc.id} aria-label={`Supprimer ${doc.name}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 hover:bg-red-50 hover:text-red-500 disabled:opacity-50">

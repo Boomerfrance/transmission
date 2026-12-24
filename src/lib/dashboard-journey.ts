@@ -8,6 +8,7 @@ export interface DashboardJourneyInput {
   canvasNeedsDiscussion?: number
   canvasDiscussionLabels?: string[]
   docsObtained: number
+  docsNotApplicable?: number
   docsTotal: number
   checklistDone: number
   checklistTotal: number
@@ -44,8 +45,9 @@ function getNextActionDetail(id: DashboardMilestoneId, input: DashboardJourneyIn
   }
 
   if (id === 'documents') {
+    const pending = Math.max(0, input.docsTotal - input.docsObtained - (input.docsNotApplicable ?? 0))
     return input.docsTotal > 0
-      ? `${input.docsObtained} sur ${input.docsTotal} documents rassemblés.`
+      ? `${input.docsObtained} obtenue${input.docsObtained === 1 ? '' : 's'} · ${input.docsNotApplicable ?? 0} déclarée${(input.docsNotApplicable ?? 0) === 1 ? '' : 's'} non concernée${(input.docsNotApplicable ?? 0) === 1 ? '' : 's'} · ${pending} à suivre.`
       : 'Ouvrez votre liste de documents et ajoutez les premières pièces utiles.'
   }
 
@@ -92,8 +94,10 @@ export function getDashboardJourney(input: DashboardJourneyInput) {
     },
     {
       id: 'documents', title: 'Rassembler les documents', route: '/documents',
-      complete: input.docsTotal > 0 && input.docsObtained >= input.docsTotal,
-      progressLabel: input.docsTotal > 0 ? `${input.docsObtained} / ${input.docsTotal} obtenus` : 'Aucune pièce suivie',
+      complete: input.docsTotal > 0 && input.docsObtained + (input.docsNotApplicable ?? 0) >= input.docsTotal,
+      progressLabel: input.docsTotal > 0
+        ? `${input.docsObtained} obtenue${input.docsObtained === 1 ? '' : 's'} · ${input.docsNotApplicable ?? 0} déclarée${(input.docsNotApplicable ?? 0) === 1 ? '' : 's'} non concernée${(input.docsNotApplicable ?? 0) === 1 ? '' : 's'} · ${Math.max(0, input.docsTotal - input.docsObtained - (input.docsNotApplicable ?? 0))} à suivre`
+        : 'Aucune pièce suivie',
     },
     {
       id: 'checklist', title: 'Terminer la checklist', route: '/checklist',

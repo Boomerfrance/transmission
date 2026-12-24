@@ -10,6 +10,7 @@ Ces sessions servent à repérer les frictions et les incompréhensions. Un peti
 
 - Prévoir 4 à 6 personnes : au moins 2 personnes qui découvrent le produit et 2 personnes invitées dans un espace familial.
 - Inclure au moins 2 personnes utilisant principalement un téléphone.
+- Si le recrutement le permet, inclure une personne utilisant principalement le clavier, un lecteur d’écran ou une autre technologie d’assistance. Ne pas demander de diagnostic; noter uniquement le mode d’accès utilisé.
 - Durée : 30 minutes par personne ou binôme.
 - Utiliser un environnement de démonstration et des noms, montants et documents fictifs. Ne pas demander de données patrimoniales réelles.
 - Ne pas enregistrer l’écran ou la voix sans accord explicite. Noter les actions et les mots utiles sans conserver de données personnelles.
@@ -30,19 +31,27 @@ Observer si la personne trouve le simulateur sans créer de compte et comprend q
 
 « Vous voulez organiser la préparation avec un proche. Créez ou ouvrez un espace, ajoutez des informations fictives sur la famille et le patrimoine, puis trouvez la prochaine étape proposée. »
 
-Observer si la personne comprend l’ordre des étapes, les liens familiaux déclarés et la différence entre préparer des informations et établir des droits légaux.
+Pour le scénario familial, faire ajouter un enfant, puis un petit-enfant rattaché à cet enfant. Observer si la personne comprend que le badge décrit le lien déclaré avec elle et que le trait montre le rattachement dans l’arbre. Lui faire passer de la vue graphique à la liste et vérifier qu’elle retrouve la même structure.
+
+Observer si la personne comprend l’ordre des étapes et la différence entre préparer des informations et établir des droits légaux.
 
 ### 3. Collaborer
 
-Avec un compte invité de démonstration : « Acceptez l’invitation, trouvez une question familiale et indiquez qu’elle reste à discuter. Dites-moi ce que les autres membres peuvent voir ou modifier. »
+Avec un compte invité éditeur de démonstration : « Acceptez l’invitation, trouvez une question familiale et indiquez qu’elle reste à discuter. Dites-moi ce que les autres membres peuvent voir ou modifier. »
 
-Observer si la personne trouve les contrôles, repère l’auteur de la réponse partagée et comprend que le statut ne recueille pas le vote de chaque proche.
+Observer si la personne trouve les contrôles, repère l’auteur de la réponse partagée et comprend que le statut ne recueille pas le vote de chaque proche. Si un second compte de démonstration est disponible, répéter l’observation avec un membre en lecture seule et noter la différence d’accès.
 
 ### 4. Préparer le rendez-vous
 
-« Le Canvas indique des donations antérieures et l’inventaire contient un bien immobilier. Préparez les questions ou les pièces à revoir avec un notaire. »
+« Le Canvas indique des donations antérieures et l’inventaire contient un bien immobilier. Préparez les questions ou les pièces à revoir avec un notaire. Une pièce proposée ne concerne pas votre scénario fictif : indiquez-le dans le suivi. »
 
-Observer si les raccourcis du tableau de bord conduisent à la bonne section, si les champs de donation sont compréhensibles et si les limites de l’estimation restent visibles.
+Observer si les raccourcis du tableau de bord conduisent à la bonne section, si les champs de donation sont compréhensibles, si la personne distingue « Non concerné » de « Obtenu » et si ce choix cesse d’apparaître comme une pièce manquante. Vérifier que les limites de l’estimation restent visibles.
+
+### Parcours clavier et annonces d’état
+
+Avec une personne qui utilise habituellement le clavier ou une technologie d’assistance : « Ouvrez le menu, trouvez les notifications, passez de la vue graphique à la liste familiale, puis ajoutez une étape à la checklist. » Laissez la personne utiliser ses réglages habituels.
+
+Observer si le focus reste visible et revient au bon endroit, si les contrôles annoncent leur état, et si la personne comprend les retours après une sauvegarde ou une action. Ne pas demander à la personne de modifier ses réglages ou d’expliquer un diagnostic.
 
 ## Notes à relever
 
@@ -52,7 +61,10 @@ Pour chaque tâche, noter :
 - temps approximatif jusqu’à la première action utile;
 - hésitations, retours en arrière, libellés mal compris et éléments ignorés;
 - toute confusion sur la confidentialité, l’accord familial ou la portée juridique de l’estimation;
+- toute différence perçue entre le graphique familial et la liste, et toute confusion entre lien de parenté et rattachement dans l’arbre;
+- toute confusion entre une pièce obtenue, en cours, à fournir ou non concernée;
 - appareil et taille d’écran utilisés.
+- mode de navigation utilisé (pointeur, clavier, lecteur d’écran ou combinaison), sans diagnostic ni détail médical.
 
 Ne pas corriger la personne pendant la tâche. Si elle reste bloquée, demander « Que vous attendiez-vous à trouver ici ? », puis noter la réponse avant d’aider.
 

@@ -1312,14 +1312,20 @@ export default function Simulator() {
           </section>
 
           {/* ── CTA ── */}
-          <button
-            type="submit"
-            disabled={montant <= 0 || !hasAnyHeirs}
-            className="w-full h-14 bg-navy-900 text-white rounded-2xl text-[14px] font-semibold tracking-[0.01em] flex items-center justify-center gap-2 hover:bg-navy-800 active:scale-[0.99] transition-all duration-200 disabled:opacity-20 disabled:pointer-events-none shadow-[0_1px_2px_rgba(0,0,0,0.08),0_4px_12px_rgba(24,27,37,0.12)]"
-          >
-            {mode === 'succession' ? 'Calculer les droits de succession' : 'Calculer les droits de donation'}
-            <ArrowRight size={15} />
-          </button>
+          <div className="sticky bottom-0 z-30 -mx-5 border-t border-navy-100/80 bg-white/95 px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(15,23,42,0.06)] backdrop-blur sm:-mx-8 sm:px-8 md:static md:mx-0 md:border-0 md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none">
+            <button
+              type="submit"
+              disabled={montant <= 0 || !hasAnyHeirs}
+              className="w-full h-14 bg-navy-900 text-white rounded-2xl text-[14px] font-semibold tracking-[0.01em] flex items-center justify-center gap-2 hover:bg-navy-800 active:scale-[0.99] transition-all duration-200 disabled:cursor-not-allowed disabled:bg-navy-400 disabled:opacity-70 shadow-[0_1px_2px_rgba(0,0,0,0.08),0_4px_12px_rgba(24,27,37,0.12)]"
+            >
+              {montant <= 0
+                ? 'Saisir un montant pour calculer'
+                : !hasAnyHeirs
+                  ? 'Ajouter un bénéficiaire pour calculer'
+                  : mode === 'succession' ? 'Calculer les droits de succession' : 'Calculer les droits de donation'}
+              <ArrowRight size={15} />
+            </button>
+          </div>
         </form>
 
         {computed && successionResult?.unsupportedReason && (

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import {
   FileDown,
   Loader2,
@@ -11,7 +11,6 @@ import {
   Trash2,
 } from 'lucide-react'
 import { exportApi, type DossierExport, type SavedDossierScenario, type SavedDossierScenarioSnapshot } from '../lib/api'
-import { jsPDF } from 'jspdf'
 import {
   computeSuccession,
   HEIR_LABELS,
@@ -84,7 +83,7 @@ function buildNotaryQuestions(preview: DossierExport): string[] {
   const hasRealEstate = preview.patrimoine.assets.some(asset => asset.category === 'immobilier')
   const hasBusinessAssets = preview.patrimoine.assets.some(asset => asset.category === 'professionnel')
   const hasUnclassifiedFamily = preview.familyMembers.some(member => dossierHeirType(member.relationship) === null)
-  const pendingDocuments = preview.documents.items.filter(document => document.status !== 'obtenu')
+  const pendingDocuments = preview.documents.items.filter(document => !['obtenu', 'non_concerne'].includes(document.status))
 
   if (canvasDiscussions.length > 0) {
     questions.push(`Quels choix examiner pour les ${canvasDiscussions.length} point${canvasDiscussions.length === 1 ? '' : 's'} Canvas marqué${canvasDiscussions.length === 1 ? '' : 's'} « à discuter » ?`)
@@ -118,6 +117,8 @@ export default function ExportDossier() {
   const location = useLocation()
   const autoLoadRequested = useRef(false)
   const [loading, setLoading] = useState(false)
+  const [generatingPdf, setGeneratingPdf] = useState(false)
+  const [pdfError, setPdfError] = useState('')
   const [preview, setPreview] = useState<DossierExport | null>(null)
   const [error, setError] = useState('')
   const [dateReference, setDateReference] = useState(() => localDateInputValue())
@@ -157,6 +158,7 @@ export default function ExportDossier() {
   const hasHistoryAfterReference = allIncludedHistories.some(history => history.some(gift => gift.date && gift.date >= dateReference))
   const canvasDiscussions = preview?.canvas.filter(answer => answer.agreementStatus === 'needs_discussion') ?? []
   const canvasAgreements = preview?.canvas.filter(answer => answer.agreementStatus === 'agreed').length ?? 0
+  const documentsNotApplicable = preview?.documents.items.filter(document => document.status === 'non_concerne').length ?? 0
   const notaryQuestions = preview ? buildNotaryQuestions(preview) : []
   const successionEstimate = preview
     ? computeSuccession(buildDossierSuccessionInput({
@@ -219,7 +221,8 @@ export default function ExportDossier() {
 
   useEffect(() => {
     const supportedDossierAnchors = ['#prior-donations', '#notary-questions-heading']
-    if (supportedDossierAnchors.includes(location.hash) && !preview && !loading && !error && !autoLoadRequested.current) {
+    const shouldLoadPreview = location.hash === '' || supportedDossierAnchors.includes(location.hash)
+    if (shouldLoadPreview && !preview && !loading && !error && !autoLoadRequested.current) {
       autoLoadRequested.current = true
       void loadPreview()
     }
@@ -314,10 +317,24 @@ export default function ExportDossier() {
     }
   }
 
-  function generatePDF() {
+  async function generatePDF() {
+    if (!preview || generatingPdf) return
+    setGeneratingPdf(true)
+    setPdfError('')
+    try {
+      const { jsPDF } = await import('jspdf')
+      buildPDF(jsPDF)
+    } catch {
+      setPdfError('Le PDF n’a pas pu être généré. Réessayez ou actualisez l’aperçu du dossier.')
+    } finally {
+      setGeneratingPdf(false)
+    }
+  }
+
+  function buildPDF(JsPDF: typeof import('jspdf').jsPDF) {
     if (!preview) return
 
-    const doc = new jsPDF('p', 'mm', 'a4')
+    const doc = new JsPDF('p', 'mm', 'a4')
     const pageWidth = 210
     const margin = 20
     const contentWidth = pageWidth - 2 * margin
@@ -373,7 +390,7 @@ export default function ExportDossier() {
       `Points Canvas à discuter : ${preview.canvas.filter(answer => answer.agreementStatus === 'needs_discussion').length}`,
       `Accords signalés : ${preview.canvas.filter(answer => answer.agreementStatus === 'agreed').length}`,
       `Checklist : ${preview.checklist.completed} / ${preview.checklist.total} (${preview.checklist.progress}%)`,
-      `Documents : ${preview.documents.obtained} / ${preview.documents.total} obtenus`,
+      `Documents : ${preview.documents.obtained} obtenus · ${documentsNotApplicable} non concernés / ${preview.documents.total} suivis`,
     ]
 
     summaryLines.forEach((line) => {
@@ -791,6 +808,7 @@ export default function ExportDossier() {
         obtenu: '✓ Obtenu',
         en_cours: '⟳ En cours',
         a_fournir: '✗ À fournir',
+        non_concerne: '— Non concerné',
       }
       preview.documents.items.forEach((docItem) => {
         checkSpace(7)
@@ -826,7 +844,7 @@ export default function ExportDossier() {
             Dossier Notaire 📋
           </h1>
           <p className="text-navy-500 text-sm">
-            Exportez une synthèse complète à présenter lors de votre rendez-vous notaire.
+            Préparez une synthèse à relire avec votre notaire, avec les informations disponibles et les points qui restent à vérifier.
           </p>
         </div>
       </div>
@@ -837,6 +855,40 @@ export default function ExportDossier() {
         <input id="dossier-date-reference" type="date" max={localDateInputValue()} value={dateReference} onChange={event => setDateReference(event.target.value)} className="mt-2 rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm" />
         <p className="mt-2 text-xs text-navy-500">Cette date détermine quelles donations sont dans la période de rappel fiscal de 15 ans.</p>
       </div>}
+      {preview && (
+        <section className="mb-6 rounded-2xl border border-navy-100 bg-white p-5 shadow-sm" aria-labelledby="dossier-readiness-heading">
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 id="dossier-readiness-heading" className="font-semibold text-navy-900">Avant de générer le dossier</h2>
+              <p className="mt-1 text-sm leading-relaxed text-navy-500">Vérifiez les informations suivies dans votre espace et complétez-les si besoin.</p>
+            </div>
+            <p className="text-xs text-navy-400">Ces repères ne valident pas la situation juridique.</p>
+          </div>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+            <li className="rounded-xl border border-navy-100 bg-navy-50/50 p-4">
+              <p className="text-xs font-medium uppercase tracking-wide text-navy-500">Famille</p>
+              <p className="mt-1 font-semibold text-navy-900">{preview.familyMembers.length} personne{preview.familyMembers.length === 1 ? '' : 's'} déclarée{preview.familyMembers.length === 1 ? '' : 's'}</p>
+              <Link to="/arbre-familial" className="mt-2 inline-flex min-h-10 items-center text-sm font-medium text-navy-700 underline underline-offset-2 hover:text-navy-950">Vérifier l’arbre familial</Link>
+            </li>
+            <li className="rounded-xl border border-navy-100 bg-navy-50/50 p-4">
+              <p className="text-xs font-medium uppercase tracking-wide text-navy-500">Patrimoine</p>
+              <p className="mt-1 font-semibold text-navy-900">{preview.patrimoine.assets.length} élément{preview.patrimoine.assets.length === 1 ? '' : 's'} · {fmtEUR(preview.patrimoine.total)} net déclaré</p>
+              <Link to="/patrimoine" className="mt-2 inline-flex min-h-10 items-center text-sm font-medium text-navy-700 underline underline-offset-2 hover:text-navy-950">Vérifier l’inventaire</Link>
+            </li>
+            <li className="rounded-xl border border-navy-100 bg-navy-50/50 p-4">
+              <p className="text-xs font-medium uppercase tracking-wide text-navy-500">Documents</p>
+              <p className="mt-1 font-semibold text-navy-900">{preview.documents.total > 0 ? `${preview.documents.obtained} obtenu${preview.documents.obtained === 1 ? '' : 's'} · ${documentsNotApplicable} non concerné${documentsNotApplicable === 1 ? '' : 's'} sur ${preview.documents.total}` : 'Aucune pièce suivie'}</p>
+              <Link to="/documents" className="mt-2 inline-flex min-h-10 items-center text-sm font-medium text-navy-700 underline underline-offset-2 hover:text-navy-950">Voir les pièces à rassembler</Link>
+            </li>
+            <li className="rounded-xl border border-navy-100 bg-navy-50/50 p-4">
+              <p className="text-xs font-medium uppercase tracking-wide text-navy-500">Checklist</p>
+              <p className="mt-1 font-semibold text-navy-900">{preview.checklist.total > 0 ? `${preview.checklist.completed} sur ${preview.checklist.total} étape${preview.checklist.total === 1 ? '' : 's'} cochée${preview.checklist.completed === 1 ? '' : 's'}` : 'Aucune étape suivie'}</p>
+              <Link to="/checklist" className="mt-2 inline-flex min-h-10 items-center text-sm font-medium text-navy-700 underline underline-offset-2 hover:text-navy-950">Revoir la checklist</Link>
+            </li>
+          </ul>
+          <p className="mt-3 text-xs leading-relaxed text-navy-500">Vous pouvez télécharger le dossier même si des éléments restent à réunir. Le PDF les signale comme points à vérifier avec votre notaire.</p>
+        </section>
+      )}
       {preview && (
         <section className="mb-6 rounded-2xl border border-navy-100 bg-white p-5 shadow-sm" aria-labelledby="canvas-review-heading">
           <h2 id="canvas-review-heading" className="font-semibold text-navy-800">État des discussions familiales</h2>
@@ -1173,12 +1225,12 @@ export default function ExportDossier() {
               ) : (
                 <>
                   <button
-                    onClick={generatePDF}
-                    disabled={hasIncompleteHistory || hasInvalidDateReference || hasHistoryAfterReference}
+                    onClick={() => void generatePDF()}
+                    disabled={generatingPdf || hasIncompleteHistory || hasInvalidDateReference || hasHistoryAfterReference}
                     className="flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-navy-800 text-white rounded-lg hover:bg-navy-700 transition-colors"
                   >
-                    <FileDown size={16} />
-                    Télécharger le PDF
+                    {generatingPdf ? <Loader2 size={16} className="animate-spin" /> : <FileDown size={16} />}
+                    {generatingPdf ? 'Préparation du PDF…' : 'Télécharger le PDF'}
                   </button>
                   <button
                     onClick={loadPreview}
@@ -1194,6 +1246,7 @@ export default function ExportDossier() {
             {hasInvalidDateReference && <p role="alert" className="mt-3 text-xs text-red-700">Choisissez une date de référence valide qui ne soit pas dans le futur.</p>}
             {hasHistoryAfterReference && <p role="alert" className="mt-3 text-xs text-red-700">Les dates de donation doivent précéder la date de référence du décès.</p>}
             {hasIncompleteHistory && <p role="alert" className="mt-3 text-xs text-red-700">Complétez les dates, montants, régime et droits payés des donations ordinaires, ou supprimez les lignes incomplètes. Le régime « inconnu » doit être clarifié avant le calcul.</p>}
+            {pdfError && <p role="alert" className="mt-3 text-xs text-red-700">{pdfError}</p>}
           </div>
         </div>
       </div>
@@ -1224,7 +1277,8 @@ export default function ExportDossier() {
             </div>
             <div className="bg-white rounded-xl border border-navy-100/60 p-4">
               <div className="text-xs text-navy-500 mb-1">Documents</div>
-              <div className="text-xl font-bold text-navy-800">{preview.documents.obtained} / {preview.documents.total}</div>
+              <div className="text-xl font-bold text-navy-800">{preview.documents.obtained + documentsNotApplicable} / {preview.documents.total}</div>
+              <div className="text-[11px] text-navy-500">obtenus ou non concernés</div>
             </div>
           </div>
 
@@ -1274,7 +1328,7 @@ export default function ExportDossier() {
           {/* Documents preview */}
           <div className="bg-white rounded-xl border border-navy-100/60 p-5">
             <h3 className="font-semibold text-navy-800 mb-3">
-              📄 Documents ({preview.documents.obtained}/{preview.documents.total} obtenus)
+              📄 Documents ({preview.documents.obtained} obtenus · {documentsNotApplicable} non concernés / {preview.documents.total})
             </h3>
             {preview.documents.items.length === 0 ? (
               <p className="text-sm text-navy-400 italic">Aucun document suivi.</p>
@@ -1284,14 +1338,15 @@ export default function ExportDossier() {
                   const statusStyle =
                     d.status === 'obtenu' ? 'text-green-600' :
                     d.status === 'en_cours' ? 'text-blue-600' :
-                    'text-amber-600'
+                    d.status === 'non_concerne' ? 'text-slate-500' : 'text-amber-600'
                   const statusLabel =
-                    d.status === 'obtenu' ? '✓' :
-                    d.status === 'en_cours' ? '⟳' : '✗'
+                    d.status === 'obtenu' ? 'Obtenu' :
+                    d.status === 'en_cours' ? 'En cours' :
+                    d.status === 'non_concerne' ? 'Non concerné' : 'À fournir'
                   return (
                     <div key={d.id} className="flex items-center gap-2 text-sm">
-                      <span className={statusStyle}>{statusLabel}</span>
                       <span className="text-navy-700">{d.name}</span>
+                      <span className={`ml-auto text-xs ${statusStyle}`}>{statusLabel}</span>
                     </div>
                   )
                 })}

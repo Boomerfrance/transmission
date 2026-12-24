@@ -79,6 +79,12 @@ export default function Landing() {
               <span className="inline-flex items-center gap-1.5"><CheckCircle2 size={15} className="text-emerald-700" aria-hidden="true" /> Sans compte pour commencer</span>
               <span className="inline-flex items-center gap-1.5"><CheckCircle2 size={15} className="text-emerald-700" aria-hidden="true" /> Montants indicatifs à vérifier</span>
             </div>
+            <Link
+              to="/mentions-legales?tab=rgpd"
+              className="mt-4 inline-flex min-h-10 items-center gap-1.5 rounded-md text-xs font-medium text-navy-600 underline decoration-navy-300 underline-offset-2 transition-colors hover:text-navy-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 sm:text-sm"
+            >
+              <Shield size={14} aria-hidden="true" /> Comprendre le partage et la confidentialité des données
+            </Link>
           </div>
 
           <div className="relative mx-auto w-full max-w-lg lg:ml-auto">
