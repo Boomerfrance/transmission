@@ -1,12 +1,12 @@
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Shield, FileText, Scale } from 'lucide-react'
 
 type Tab = 'mentions' | 'cgu' | 'rgpd'
 
-import { useState } from 'react'
-
 export default function Legal() {
-  const [tab, setTab] = useState<Tab>('mentions')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const requestedTab = searchParams.get('tab')
+  const tab: Tab = requestedTab === 'cgu' || requestedTab === 'rgpd' ? requestedTab : 'mentions'
 
   const tabs: { id: Tab; label: string; icon: React.ElementType }[] = [
     { id: 'mentions', label: 'Mentions légales', icon: FileText },
@@ -29,7 +29,7 @@ export default function Legal() {
             return (
               <button
                 key={t.id}
-                onClick={() => setTab(t.id)}
+                onClick={() => setSearchParams(t.id === 'mentions' ? {} : { tab: t.id })}
                 className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
                   tab === t.id
                     ? 'bg-white text-navy-800 shadow-sm'

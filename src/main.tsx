@@ -38,6 +38,9 @@ createRoot(document.getElementById('root')!).render(
         // Keep the path but drop the ?code=&state= query params so a page
         // refresh never re-attempts a stale (already-consumed) authorization code.
         window.history.replaceState({}, document.title, appState?.returnTo || window.location.pathname)
+        // BrowserRouter listens for popstate; replaceState alone does not tell it
+        // that Auth0 restored a different in-app route.
+        window.dispatchEvent(new PopStateEvent('popstate', { state: window.history.state }))
       }}
     >
       <BrowserRouter>

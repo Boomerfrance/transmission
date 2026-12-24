@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,6 +11,8 @@ import {
   Landmark,
 } from 'lucide-react'
 import { assets as assetsApi, type Asset } from '../lib/api'
+import { useAuth } from '../lib/AuthContext'
+import { parseSimulatorDraft, type ConjointOption, type OtherHeir, type SimulatorDraft, type SimulatorMode } from '../lib/simulator-draft'
 import {
   computeSuccession,
   computeDonation,
@@ -30,17 +32,7 @@ import {
 
 /* ───────────── TYPES ───────────── */
 
-type SimMode = 'succession' | 'donation'
-type ConjointOption = 'pleine_propriete' | 'usufruit'
-
-interface OtherHeir {
-  id: string
-  type: HeirType
-  count: number
-  nbHandicapes: number
-  frereSoeurExoneration: 'oui' | 'non' | 'incertain'
-  donationsAnterieuresParPersonne?: PriorDonation[][]
-}
+type SimMode = SimulatorMode
 
 interface HeirResult {
   label: string
@@ -159,6 +151,9 @@ const COLORS = [
 /* ───────────── COMPONENT ───────────── */
 
 export default function Simulator() {
+  const { user, signup } = useAuth()
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const [mode, setMode] = useState<SimMode>('succession')
   const [montantRaw, setMontantRaw] = useState('')
   const [hasConjoint, setHasConjoint] = useState(false)
@@ -189,12 +184,61 @@ export default function Simulator() {
   const [donA790BisMontantAffecte, setDonA790BisMontantAffecte] = useState(0)
   const [donA790BisDejaUtiliseAvecDonateur, setDonA790BisDejaUtiliseAvecDonateur] = useState(0)
   const [donA790BisDejaUtilisePourDonataire, setDonA790BisDejaUtilisePourDonataire] = useState(0)
+  const [resumedDraft, setResumedDraft] = useState(false)
+  const [draftSaveError, setDraftSaveError] = useState('')
   // Patrimoine link
   const [patrimoineTotal, setPatrimoineTotal] = useState<number | null>(null)
   const [loadingPatrimoine, setLoadingPatrimoine] = useState(false)
 
   const resultsRef = useRef<HTMLDivElement>(null)
   const montant = parseMontant(montantRaw)
+
+  useEffect(() => {
+    if (searchParams.get('reprendre') !== '1') return
+
+    try {
+      const rawDraft = sessionStorage.getItem('transmission_simulator_draft')
+      if (!rawDraft) throw new Error('Brouillon absent')
+      const draft = parseSimulatorDraft(rawDraft)
+      if (!draft) throw new Error('Brouillon invalide')
+
+      setMode(draft.mode)
+      setMontantRaw(draft.montantRaw)
+      setHasConjoint(draft.hasConjoint)
+      setNbEnfants(draft.nbEnfants)
+      setNbEnfantsHandicapes(draft.nbEnfantsHandicapes)
+      setDonationsAnterieuresEnfants(draft.donationsAnterieuresEnfants)
+      setAllChildrenCommon(draft.allChildrenCommon)
+      setConjointOption(draft.conjointOption)
+      setConjointAge(draft.conjointAge)
+      setOtherHeirs(draft.otherHeirs)
+      setDonationType(draft.donationType)
+      setDonationCount(draft.donationCount)
+      setDonationsAnterieuresParDonataire(draft.donationsAnterieuresParDonataire)
+      setDonataireHandicape(draft.donataireHandicape)
+      setDonataireAbattementHandicapDejaUtilise(draft.donataireAbattementHandicapDejaUtilise)
+      setDonFamilialEligible(draft.donFamilialEligible)
+      setDonFamilialDejaUtilise(draft.donFamilialDejaUtilise)
+      setDonFamilialDonateurAge(draft.donFamilialDonateurAge)
+      setDonFamilialAgePlusJeuneDonataire(draft.donFamilialAgePlusJeuneDonataire)
+      setDonFamilialMineursEmancipes(draft.donFamilialMineursEmancipes)
+      setDonFamilialDonateurSansDescendance(draft.donFamilialDonateurSansDescendance)
+      setDonA790BisEligible(draft.donA790BisEligible)
+      setDateDon(draft.dateDon)
+      setDateReferenceSuccession(draft.dateReferenceSuccession)
+      setDonA790BisMontantAffecte(draft.donA790BisMontantAffecte)
+      setDonA790BisDejaUtiliseAvecDonateur(draft.donA790BisDejaUtiliseAvecDonateur)
+      setDonA790BisDejaUtilisePourDonataire(draft.donA790BisDejaUtilisePourDonataire)
+      setComputed(true)
+      setResumedDraft(true)
+      try { sessionStorage.removeItem('transmission_simulator_draft') } catch { /* Storage may be disabled. */ }
+      setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150)
+    } catch {
+      try { sessionStorage.removeItem('transmission_simulator_draft') } catch { /* Storage may be disabled. */ }
+    } finally {
+      navigate('/simulateur', { replace: true })
+    }
+  }, [navigate, searchParams])
 
   // Load patrimoine total from user's assets
   const loadPatrimoine = async () => {
@@ -358,6 +402,53 @@ export default function Simulator() {
     setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100)
   }
 
+  async function continueWithAccount() {
+    const draft: SimulatorDraft = {
+      version: 1,
+      mode,
+      montantRaw,
+      hasConjoint,
+      nbEnfants,
+      nbEnfantsHandicapes,
+      donationsAnterieuresEnfants,
+      allChildrenCommon,
+      conjointOption,
+      conjointAge,
+      otherHeirs,
+      donationType,
+      donationCount,
+      donationsAnterieuresParDonataire,
+      donataireHandicape,
+      donataireAbattementHandicapDejaUtilise,
+      donFamilialEligible,
+      donFamilialDejaUtilise,
+      donFamilialDonateurAge,
+      donFamilialAgePlusJeuneDonataire,
+      donFamilialMineursEmancipes,
+      donFamilialDonateurSansDescendance,
+      donA790BisEligible,
+      dateDon,
+      dateReferenceSuccession,
+      donA790BisMontantAffecte,
+      donA790BisDejaUtiliseAvecDonateur,
+      donA790BisDejaUtilisePourDonataire,
+    }
+
+    try {
+      sessionStorage.setItem('transmission_simulator_draft', JSON.stringify(draft))
+      setDraftSaveError('')
+    } catch {
+      setDraftSaveError('Impossible de conserver cette simulation dans l’onglet. Vous pouvez continuer sans créer de compte.')
+      return
+    }
+
+    try {
+      await signup('/simulateur?reprendre=1')
+    } catch {
+      setDraftSaveError('L’inscription n’a pas pu démarrer. Votre simulation reste dans cet onglet; réessayez quand vous le souhaitez.')
+    }
+  }
+
   /* ────────────────────────────────────────────── */
 
   return (
@@ -397,6 +488,12 @@ export default function Simulator() {
               : 'Calculez les droits de donation pour anticiper votre transmission.'}
           </p>
         </div>
+
+        {resumedDraft && (
+          <div className="mb-8 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900" role="status">
+            Votre simulation et ses réglages ont été repris dans cet onglet.
+          </div>
+        )}
 
         {/* ── Mode toggle ── */}
         <div className="relative flex bg-navy-100/70 rounded-xl p-[3px] mb-12 max-w-md mx-auto">
@@ -1307,6 +1404,24 @@ export default function Simulator() {
               <a className="underline" href="https://www.impots.gouv.fr/particulier/questions/comment-dois-je-calculer-les-droits-de-succession" target="_blank" rel="noreferrer">impots.gouv.fr</a> et{' '}
               <a className="underline" href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006431087" target="_blank" rel="noreferrer">l’article 757 du Code civil</a> pour le conjoint avec enfants.
             </p>
+
+            {!user && !hasUnsupportedResult && activeResults.length > 0 && (
+              <section className="mt-8 rounded-2xl border border-navy-200 bg-navy-50/70 p-5 sm:p-6" aria-labelledby="resume-account-title">
+                <h2 id="resume-account-title" className="font-serif text-xl font-semibold text-navy-900">Gardez cette simulation en avançant</h2>
+                <p className="mt-2 max-w-xl text-sm leading-relaxed text-navy-600">
+                  Créez votre espace famille pour reprendre ces réglages après l’inscription. Ils restent temporairement dans cet onglet pendant la redirection.
+                </p>
+                <button
+                  type="button"
+                  onClick={continueWithAccount}
+                  className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-navy-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-800"
+                >
+                  Créer mon espace et reprendre
+                  <ArrowRight size={15} />
+                </button>
+                {draftSaveError && <p className="mt-3 text-sm text-red-700" role="alert">{draftSaveError}</p>}
+              </section>
+            )}
           </div>
         )}
       </div>

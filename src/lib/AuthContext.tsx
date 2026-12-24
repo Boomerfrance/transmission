@@ -16,7 +16,7 @@ interface AuthState {
   loading: boolean
   error: string | null
   login: () => void
-  signup: () => void
+  signup: (returnTo?: string) => Promise<void>
   logout: () => void
 }
 
@@ -110,8 +110,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loginWithRedirect()
   }, [loginWithRedirect])
 
-  const signup = useCallback(() => {
-    loginWithRedirect({ authorizationParams: { screen_hint: 'signup' } })
+  const signup = useCallback((returnTo = '/tableau-de-bord') => {
+    return loginWithRedirect({
+      authorizationParams: { screen_hint: 'signup' },
+      appState: { returnTo },
+    })
   }, [loginWithRedirect])
 
   const logout = useCallback(() => {
