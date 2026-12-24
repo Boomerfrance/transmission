@@ -116,6 +116,7 @@ function PriorDonationsEditor({ title, history, onChange, dateDon }: {
           </label>
           <label className="text-[11px] text-navy-500">Date
             <input type="date" max={dateDon} value={donation.date} onChange={event => onChange(history.map((item, i) => i === index ? { ...item, date: event.target.value } : item))} className="mt-1 w-full rounded-md border border-navy-200 px-2 py-1.5 text-xs" />
+            {donation.regime === '790Abis' && donation.date && (donation.date < '2025-02-15' || donation.date > '2026-12-31') && <span role="status" className="mt-1 block text-[11px] leading-relaxed text-amber-700">Cette date est hors de la période du 15 février 2025 au 31 décembre 2026 : cette ligne ne sera pas retenue comme exonération 790 A bis. Vérifiez le régime déclaré.</span>}
           </label>
           <label className="text-[11px] text-navy-500">Valeur de cette part (€)
             <input type="number" min="1" step="1" value={donation.montant || ''} onChange={event => onChange(history.map((item, i) => i === index ? { ...item, montant: Number(event.target.value) || 0 } : item))} className="mt-1 w-full rounded-md border border-navy-200 px-2 py-1.5 text-xs" />

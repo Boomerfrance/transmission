@@ -1435,6 +1435,7 @@ function PriorDonationHistoryEditor({
               </label>
               <label className="text-[11px] text-navy-500">Date
                 <input type="date" value={donation.date} max={localDateInputValue()} onChange={event => onChange(entries => entries.map((entry, index) => index === donationIndex ? { ...entry, date: event.target.value } : entry))} className="mt-1 w-full rounded-md border border-navy-200 bg-white px-2 py-1.5 text-xs" />
+                {donation.regime === '790Abis' && donation.date && (donation.date < '2025-02-15' || donation.date > '2026-12-31') && <span role="status" className="mt-1 block text-[11px] leading-relaxed text-amber-700">Cette date est hors de la période du 15 février 2025 au 31 décembre 2026 : vérifiez le régime déclaré.</span>}
               </label>
               <label className="text-[11px] text-navy-500">Montant (€)
                 <input type="number" min="1" step="1" value={donation.montant || ''} onChange={event => onChange(entries => entries.map((entry, index) => index === donationIndex ? { ...entry, montant: Number(event.target.value) || 0 } : entry))} className="mt-1 w-full rounded-md border border-navy-200 bg-white px-2 py-1.5 text-xs" />
