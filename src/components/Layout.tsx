@@ -16,7 +16,7 @@ import {
   Bell,
   TreePine,
 } from 'lucide-react'
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useAuth } from '../lib/AuthContext'
 import { notifications as notifApi, type Notification } from '../lib/api'
 
@@ -47,6 +47,10 @@ export default function Layout() {
   const { user, familyRole, logout } = useAuth()
   const navigate = useNavigate()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [desktopViewport, setDesktopViewport] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches)
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null)
+  const sidebarRef = useRef<HTMLElement>(null)
+  const mobileMenuWasOpen = useRef(false)
   const [unreadCount, setUnreadCount] = useState(0)
   const [showNotifs, setShowNotifs] = useState(false)
   const [notifs, setNotifs] = useState<Notification[]>([])
@@ -65,6 +69,26 @@ export default function Layout() {
     logout()
     navigate('/connexion')
   }
+
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 1024px)')
+    const updateViewport = () => setDesktopViewport(media.matches)
+    updateViewport()
+    media.addEventListener('change', updateViewport)
+    return () => media.removeEventListener('change', updateViewport)
+  }, [])
+
+  useEffect(() => {
+    if (desktopViewport) return
+
+    if (mobileOpen) {
+      mobileMenuWasOpen.current = true
+      sidebarRef.current?.querySelector<HTMLElement>('nav a')?.focus()
+    } else if (mobileMenuWasOpen.current) {
+      mobileMenuWasOpen.current = false
+      mobileMenuButtonRef.current?.focus()
+    }
+  }, [desktopViewport, mobileOpen])
 
   const loadUnread = useCallback(async () => {
     try {
@@ -179,6 +203,7 @@ export default function Layout() {
             )}
           </button>
           <button
+            ref={mobileMenuButtonRef}
             onClick={() => {
               setShowNotifs(false)
               setMobileOpen(!mobileOpen)
@@ -196,8 +221,11 @@ export default function Layout() {
       <div className="flex">
         {/* Sidebar */}
         <aside
+          ref={sidebarRef}
           id="primary-navigation"
           aria-label="Navigation principale"
+          aria-hidden={!desktopViewport && !mobileOpen}
+          inert={!desktopViewport && !mobileOpen}
           className={`
             fixed inset-y-0 left-0 z-30 w-64 bg-white border-r border-navy-100 transform transition-transform lg:translate-x-0 lg:static lg:z-auto
             ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}
