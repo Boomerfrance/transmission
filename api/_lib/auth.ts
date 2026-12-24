@@ -84,13 +84,14 @@ let cachedJwks: Auth0Jwks | null = null
 let jwksCachedAt = 0
 const JWKS_CACHE_MS = 60 * 60 * 1000 // 1 hour
 
-async function getJwks() {
+async function getJwks(): Promise<Auth0Jwks> {
   if (cachedJwks && Date.now() - jwksCachedAt < JWKS_CACHE_MS) return cachedJwks
   const res = await fetch(`https://${AUTH0_DOMAIN}/.well-known/jwks.json`)
   if (!res.ok) throw new Error(`Failed to fetch JWKS: ${res.status}`)
-  cachedJwks = await res.json()
+  const jwks = await res.json() as Auth0Jwks
+  cachedJwks = jwks
   jwksCachedAt = Date.now()
-  return cachedJwks
+  return jwks
 }
 
 /**

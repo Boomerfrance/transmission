@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { computeSuccession, type HeirType, type PriorDonation, type SuccessionInput } from '../../_lib/tax-engine.js'
+import { computeSuccession, type HeirType, type PriorDonation, type SuccessionInput } from '../_lib/tax-engine.js'
 
 const HEIR_TYPES: readonly HeirType[] = ['enfant', 'petit_enfant', 'arriere_petit_enfant', 'frere_soeur', 'neveu_niece', 'autre']
 const DONATION_REGIMES = ['ordinaire', '790G', '790Abis', 'inconnu'] as const
@@ -51,12 +51,12 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
     if (Number.isNaN(parsedDateReference.getTime()) || parsedDateReference.toISOString().slice(0, 10) !== dateReference || dateReference > new Date().toISOString().slice(0, 10)) return res.status(400).json({ error: 'La date de référence doit être valide et ne pas se situer dans le futur.' })
   }
   if (typeof hasConjoint !== 'boolean') return res.status(400).json({ error: 'Situation familiale invalide.' })
-  if (!Number.isInteger(nbEnfants) || nbEnfants < 0 || nbEnfants > 100) return res.status(400).json({ error: 'Nombre d’enfants invalide.' })
-  if (!Number.isInteger(nbEnfantsHandicapes) || (nbEnfantsHandicapes as number) < 0 || (nbEnfantsHandicapes as number) > (nbEnfants as number)) return res.status(400).json({ error: 'Nombre d’enfants bénéficiaires de l’abattement handicap invalide.' })
+  if (typeof nbEnfants !== 'number' || !Number.isInteger(nbEnfants) || nbEnfants < 0 || nbEnfants > 100) return res.status(400).json({ error: 'Nombre d’enfants invalide.' })
+  if (typeof nbEnfantsHandicapes !== 'number' || !Number.isInteger(nbEnfantsHandicapes) || nbEnfantsHandicapes < 0 || nbEnfantsHandicapes > nbEnfants) return res.status(400).json({ error: 'Nombre d’enfants bénéficiaires de l’abattement handicap invalide.' })
   if (enfantsHandicapes !== undefined && (!Array.isArray(enfantsHandicapes) || enfantsHandicapes.length !== nbEnfants || enfantsHandicapes.some(value => typeof value !== 'boolean'))) return res.status(400).json({ error: 'Statut handicap des enfants invalide.' })
   if (typeof allChildrenCommon !== 'boolean') return res.status(400).json({ error: 'Situation des enfants invalide.' })
   if (conjointOption !== 'pleine_propriete' && conjointOption !== 'usufruit') return res.status(400).json({ error: 'Option du conjoint invalide.' })
-  if (!Number.isInteger(conjointAge) || conjointAge < 18 || conjointAge > 120) return res.status(400).json({ error: 'Âge du conjoint invalide.' })
+  if (typeof conjointAge !== 'number' || !Number.isInteger(conjointAge) || conjointAge < 18 || conjointAge > 120) return res.status(400).json({ error: 'Âge du conjoint invalide.' })
   if (donationsAnterieuresEnfants !== undefined && (!isHistoryMatrix(donationsAnterieuresEnfants) || donationsAnterieuresEnfants.length !== nbEnfants)) return res.status(400).json({ error: 'Historique des donations des enfants invalide.' })
   if (!Array.isArray(otherHeirs) || otherHeirs.length > 10 || otherHeirs.some((heir) => {
     if (!heir || typeof heir !== 'object') return true
@@ -73,7 +73,7 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
     ...(dateReference !== undefined ? { dateReference: dateReference as string } : {}),
     hasConjoint,
     nbEnfants,
-    nbEnfantsHandicapes: nbEnfantsHandicapes as number,
+    nbEnfantsHandicapes,
     ...(enfantsHandicapes !== undefined ? { enfantsHandicapes: enfantsHandicapes as boolean[] } : {}),
     ...(donationsAnterieuresEnfants !== undefined ? { donationsAnterieuresEnfants } : {}),
     allChildrenCommon,

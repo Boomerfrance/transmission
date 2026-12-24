@@ -106,7 +106,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
       const allowedFields: Partial<typeof schema.blogArticles.$inferInsert> = {}
       for (const key of ['title', 'slug', 'summary', 'content', 'category', 'published', 'authorName'] as const) {
-        if (updates[key] !== undefined) allowedFields[key] = updates[key]
+        if (updates[key] !== undefined) Object.assign(allowedFields, { [key]: updates[key] })
       }
       allowedFields.updatedAt = new Date()
 
