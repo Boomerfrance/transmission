@@ -562,8 +562,18 @@ export default function Documents() {
           </button>}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="text-center py-8 text-navy-500 text-sm">
-          Aucun document ne correspond aux filtres.
+        <div className="flex flex-col items-center gap-3 rounded-xl border border-navy-100 bg-white px-4 py-8 text-center text-sm text-navy-500">
+          <p>Aucun document ne correspond aux filtres.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setFilterCat('all')
+              setFilterStatus('all')
+            }}
+            className="min-h-11 rounded-lg border border-navy-200 px-4 py-2 text-sm font-medium text-navy-700 transition-colors hover:bg-navy-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700"
+          >
+            Réinitialiser les filtres
+          </button>
         </div>
       ) : (
         <div className="space-y-3">
