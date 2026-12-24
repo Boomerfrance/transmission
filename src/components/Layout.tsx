@@ -105,6 +105,16 @@ export default function Layout() {
     }
   }, [mobileOpen])
 
+  useEffect(() => {
+    if (!showNotifs) return
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShowNotifs(false)
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [showNotifs])
+
   const openNotifs = async () => {
     const opening = !showNotifs
     setShowNotifs(opening)
@@ -160,7 +170,7 @@ export default function Layout() {
         </Link>
         <div className="flex items-center gap-2">
           {/* Mobile notification bell */}
-          <button onClick={openNotifs} aria-label={`Notifications${unreadCount ? `, ${unreadCount} non lue${unreadCount > 1 ? 's' : ''}` : ''}`} className="relative min-h-11 min-w-11 p-2 text-navy-600">
+          <button onClick={openNotifs} aria-label={`Notifications${unreadCount ? `, ${unreadCount} non lue${unreadCount > 1 ? 's' : ''}` : ''}`} aria-expanded={showNotifs} aria-controls="notifications-panel" className="relative min-h-11 min-w-11 p-2 text-navy-600">
             <Bell size={20} />
             {unreadCount > 0 && (
               <span aria-hidden="true" className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
@@ -206,7 +216,7 @@ export default function Layout() {
                 </div>
               </Link>
               {/* Desktop notification bell */}
-              <button onClick={openNotifs} className="relative p-1.5 text-navy-400 hover:text-navy-600 transition-colors">
+              <button onClick={openNotifs} aria-label={`Notifications${unreadCount ? `, ${unreadCount} non lue${unreadCount > 1 ? 's' : ''}` : ''}`} aria-expanded={showNotifs} aria-controls="notifications-panel" className="relative min-h-11 min-w-11 p-2 text-navy-400 hover:text-navy-600 transition-colors">
                 <Bell size={18} />
                 {unreadCount > 0 && (
                   <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
@@ -271,7 +281,7 @@ export default function Layout() {
         {showNotifs && (
           <>
             <div className="fixed inset-0 z-40" onClick={() => setShowNotifs(false)} />
-            <div className="fixed top-14 right-4 lg:left-52 lg:top-14 lg:right-auto z-50 w-80 max-h-96 bg-white rounded-2xl border border-navy-100 shadow-xl overflow-hidden">
+            <section id="notifications-panel" aria-label="Notifications" className="fixed top-14 right-4 lg:left-52 lg:top-14 lg:right-auto z-50 w-80 max-h-96 bg-white rounded-2xl border border-navy-100 shadow-xl overflow-hidden">
               <div className="flex items-center justify-between p-4 border-b border-navy-100">
                 <h3 className="font-semibold text-navy-800 text-sm flex items-center gap-2">
                   <Bell size={16} className="text-gold-500" />
@@ -327,7 +337,7 @@ export default function Layout() {
                   ))
                 )}
               </div>
-            </div>
+            </section>
           </>
         )}
 
