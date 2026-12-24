@@ -25,6 +25,8 @@ Help a French family turn a complex transmission question into a clear, shared p
 
 **Reliability refinement:** the recent-contributions panel now distinguishes an unavailable activity request from a genuinely empty history and offers a retry.
 
+Canvas now also blocks its editable blank state when saved answers cannot be loaded, preventing users from mistaking a load failure for an empty Canvas before making changes.
+
 **Landing page trust pass:** removed three unsourced inheritance statistics, including a broad tax-rate claim. Replaced them with concrete product outcomes and clarified that the simulator gives an indicative estimate for later review with a notary.
 
 **Assistant trust pass:** changed a suggested prompt that invited tax optimization advice into a question users can take to their notary, consistent with the assistant's existing external-data notice and advice boundary.

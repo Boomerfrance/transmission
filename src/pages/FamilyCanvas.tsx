@@ -171,6 +171,7 @@ export default function FamilyCanvas() {
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [answerRecords, setAnswerRecords] = useState<Record<string, CanvasAnswer>>({})
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [saving, setSaving] = useState(false)
   const [agreementSavingId, setAgreementSavingId] = useState<string | null>(null)
   const [canvasError, setCanvasError] = useState<string | null>(null)
@@ -179,24 +180,27 @@ export default function FamilyCanvas() {
 
   const section = sections[currentSection]
 
-  // Load saved answers on mount
-  useEffect(() => {
-    async function load() {
-      try {
-        const saved = await canvasApi.list()
-        const map: Record<string, string> = {}
-        saved.forEach((a: CanvasAnswer) => {
-          map[a.questionId] = a.answer
-        })
-        setAnswers(map)
-        setAnswerRecords(Object.fromEntries(saved.map((answer) => [answer.questionId, answer])))
-      } catch {
-        // Start fresh if API fails
-      }
+  const loadAnswers = useCallback(async () => {
+    setLoading(true)
+    setLoadError(false)
+    try {
+      const saved = await canvasApi.list()
+      const map: Record<string, string> = {}
+      saved.forEach((a: CanvasAnswer) => {
+        map[a.questionId] = a.answer
+      })
+      setAnswers(map)
+      setAnswerRecords(Object.fromEntries(saved.map((answer) => [answer.questionId, answer])))
+    } catch {
+      setLoadError(true)
+    } finally {
       setLoading(false)
     }
-    load()
   }, [])
+
+  useEffect(() => {
+    void loadAnswers()
+  }, [loadAnswers])
 
   // Flush save queue
   useEffect(() => {
@@ -329,6 +333,18 @@ export default function FamilyCanvas() {
         <Loader2 className="w-6 h-6 animate-spin text-navy-400" />
         <span className="ml-2 text-navy-500">Chargement du canvas...</span>
       </div>
+    )
+  }
+
+  if (loadError) {
+    return (
+      <section className="mx-auto mt-8 max-w-2xl rounded-2xl border border-amber-200 bg-white p-6 shadow-sm sm:p-8" role="alert">
+        <h1 className="mb-2 font-serif text-2xl font-bold text-navy-900">Canvas indisponible</h1>
+        <p className="mb-5 text-sm leading-relaxed text-navy-600">Les réponses enregistrées n’ont pas pu être chargées. Réessayez avant de modifier le Canvas; nous ne pouvons pas confirmer l’état de vos réponses pour le moment.</p>
+        <button type="button" onClick={() => void loadAnswers()} disabled={loading} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-navy-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-navy-700 disabled:opacity-50">
+          Réessayer
+        </button>
+      </section>
     )
   }
 
