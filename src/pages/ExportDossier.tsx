@@ -1322,7 +1322,7 @@ export default function ExportDossier() {
           <div className="flex-1">
             <h2 className="font-semibold text-navy-800 mb-1">Générer votre dossier PDF</h2>
             <p className="text-sm text-navy-500 mb-4">
-              Le dossier comprend : inventaire du patrimoine, synthèse familiale, questions à aborder, checklist de préparation et état des documents.
+              Le dossier comprend l’inventaire du patrimoine, la synthèse familiale, les questions à aborder, la checklist et l’état des documents. Il ajoute jusqu’à cinq scénarios de succession enregistrés, conservés tels qu’ils ont été calculés et non recalculés.
             </p>
             {preview && <p className="mb-3 text-xs text-navy-400">Aperçu chargé le {new Date(preview.generatedAt).toLocaleString('fr-FR')}. Actualisez-le après toute modification du patrimoine, de la famille, du Canvas, de la checklist ou des documents.</p>}
             <div className="flex flex-wrap gap-3">
