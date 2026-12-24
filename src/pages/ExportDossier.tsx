@@ -81,6 +81,7 @@ function buildNotaryQuestions(preview: DossierExport): string[] {
   const hasPriorGifts = preview.canvas.some(answer => answer.questionId === 'existing_donations'
     && answer.answer.trim().length > 0 && answer.answer !== 'Non, aucune')
   const hasSpecialSituation = preview.canvas.some(answer => answer.questionId === 'special_situations' && answer.answer.trim().length > 0)
+  const prioritizesMainResidence = preview.canvas.some(answer => answer.questionId === 'main_residence' && answer.answer.startsWith('Oui'))
   const hasRealEstate = preview.patrimoine.assets.some(asset => asset.category === 'immobilier')
   const hasLifeInsurance = preview.patrimoine.assets.some(asset => asset.category === 'financier' && /assurance[\s-]?vie/i.test(asset.label))
   const hasBusinessAssets = preview.patrimoine.assets.some(asset => asset.category === 'professionnel')
@@ -95,6 +96,9 @@ function buildNotaryQuestions(preview: DossierExport): string[] {
   }
   if (hasSpecialSituation) {
     questions.push('Quelles conséquences et quelles pièces faut-il examiner pour la situation particulière décrite dans le Canvas ?')
+  }
+  if (prioritizesMainResidence) {
+    questions.push('Quelles options permettent de préparer le maintien du conjoint dans la résidence principale, compte tenu des titres de propriété et du régime matrimonial ?')
   }
   if (hasRealEstate) {
     questions.push('Les titres de propriété, quotes-parts, dettes et valeurs des biens immobiliers sont-ils à jour ?')

@@ -200,6 +200,15 @@ export default function Dashboard() {
           cta: 'Préparer les questions',
         })
       }
+      if (canvasList?.some((answer) => answer.questionId === 'main_residence' && answer.answer.startsWith('Oui'))) {
+        prompts.push({
+          id: 'main-residence-priority',
+          title: 'Maintien dans la résidence à préparer',
+          detail: 'Vous avez indiqué que le maintien du conjoint dans la résidence principale est important. Faites vérifier les titres de propriété, les quotes-parts et les options possibles avec le notaire.',
+          route: '/dossier#notary-questions-heading',
+          cta: 'Préparer les questions',
+        })
+      }
       if (canvasList?.some((answer) => answer.questionId === 'existing_donations'
         && answer.answer !== 'Non, aucune' && answer.answer.trim().length > 0)) {
         prompts.push({
