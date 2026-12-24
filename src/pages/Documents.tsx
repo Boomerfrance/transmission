@@ -488,13 +488,15 @@ export default function Documents() {
 
             {/* File upload */}
             <div>
-              <label htmlFor="document-file" className="block text-sm font-medium text-navy-700 mb-1">Fichier (optionnel, max 2 Mo)</label>
+              <label htmlFor="document-file" className="block text-sm font-medium text-navy-700 mb-1">Fichier (optionnel)</label>
+              <p id="document-file-help" className="mb-2 text-xs leading-relaxed text-navy-500">Formats acceptés : PDF, JPG/PNG ou Word. Taille maximale : 2 Mo.</p>
               <input
                 id="document-file"
                 ref={fileInputRef}
                 type="file"
                 onChange={handleFileSelect}
                 accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                aria-describedby="document-file-help"
                 className="hidden"
               />
               {pendingFile ? (
@@ -515,6 +517,7 @@ export default function Documents() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
+                  aria-describedby="document-file-help"
                   className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-navy-200 px-3 py-3 text-sm text-navy-500 transition-colors hover:border-navy-400 hover:text-navy-700"
                 >
                   <Upload size={16} />
