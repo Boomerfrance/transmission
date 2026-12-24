@@ -204,6 +204,7 @@ export default function Simulator() {
   // Patrimoine link
   const [patrimoineTotal, setPatrimoineTotal] = useState<number | null>(null)
   const [loadingPatrimoine, setLoadingPatrimoine] = useState(false)
+  const [patrimoineMessage, setPatrimoineMessage] = useState('')
 
   const resultsRef = useRef<HTMLDivElement>(null)
   const montant = parseMontant(montantRaw)
@@ -257,9 +258,15 @@ export default function Simulator() {
 
   // Load patrimoine total from user's assets
   const loadPatrimoine = async () => {
+    setPatrimoineMessage('')
     setLoadingPatrimoine(true)
     try {
       const data = await assetsApi.list()
+      if (data.length === 0) {
+        setPatrimoineTotal(null)
+        setPatrimoineMessage('Aucun bien ou dette n’est enregistré dans cet espace. Vous pouvez saisir un montant manuellement.')
+        return
+      }
       const actif = data.filter((a: Asset) => a.category !== 'dette')
       const passif = data.filter((a: Asset) => a.category === 'dette')
       const totalActif = actif.reduce((s: number, a: Asset) => s + Number(a.value), 0)
@@ -269,10 +276,12 @@ export default function Simulator() {
       if (total > 0) {
         setMontantRaw(fmtNum(total))
         setComputed(false)
+      } else {
+        setPatrimoineMessage('Le patrimoine net enregistré est nul ou négatif. Vérifiez les biens et dettes, ou saisissez un autre montant.')
       }
     } catch {
-      // Not logged in or no assets — silently ignore
       setPatrimoineTotal(null)
+      setPatrimoineMessage('Impossible de charger le patrimoine enregistré. Votre saisie manuelle reste disponible; réessayez plus tard.')
     } finally {
       setLoadingPatrimoine(false)
     }
@@ -566,16 +575,20 @@ export default function Simulator() {
                   ? 'Valeur nette de l\'ensemble du patrimoine après déduction des dettes'
                   : 'Montant total que vous souhaitez donner'}
               </p>
-              <button
-                type="button"
-                onClick={loadPatrimoine}
-                disabled={loadingPatrimoine}
-                className="flex items-center gap-1.5 text-[12px] text-navy-500 hover:text-navy-700 bg-navy-50 hover:bg-navy-100 px-3 py-1.5 rounded-lg transition-all duration-200 flex-shrink-0 disabled:opacity-50"
-              >
-                <Landmark size={12} />
-                {loadingPatrimoine ? 'Chargement…' : patrimoineTotal !== null ? 'Actualiser' : 'Utiliser mon patrimoine'}
-              </button>
+              {user && (
+                <button
+                  type="button"
+                  onClick={() => void loadPatrimoine()}
+                  disabled={loadingPatrimoine}
+                  className="flex min-h-10 flex-shrink-0 items-center gap-1.5 rounded-lg bg-navy-50 px-3 py-1.5 text-[12px] text-navy-600 transition-all duration-200 hover:bg-navy-100 hover:text-navy-800 disabled:opacity-50"
+                >
+                  <Landmark size={12} />
+                  {loadingPatrimoine ? 'Chargement…' : patrimoineTotal !== null ? 'Actualiser' : 'Utiliser mon patrimoine'}
+                </button>
+              )}
             </div>
+            {!user && <p className="mt-2 text-[11px] leading-relaxed text-navy-400">Le chargement des biens de l’espace est disponible après connexion. Vous pouvez saisir le montant manuellement.</p>}
+            {patrimoineMessage && <p className="mt-2 text-[11px] leading-relaxed text-amber-800" role="status">{patrimoineMessage}</p>}
           </section>
 
           {/* ── Héritiers / Donataires ── */}

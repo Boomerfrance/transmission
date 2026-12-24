@@ -50,6 +50,8 @@ Chat History now distinguishes unavailable history and conversations from empty 
 
 **Implemented slice:** an unauthenticated user can keep the full succession or donation form in the current browser tab, complete Auth0 signup, and return to the simulator with the inputs restored. Scenario details are not placed in the URL or sent with the signup request. Optional prior-gift histories now stay collapsed until requested, and open automatically when a resumed scenario already contains history.
 
+Guests are told that loading assets requires login and can still enter an amount manually. Signed-in users get a clear empty, nonpositive, or failed-load message when they try to reuse their saved assets.
+
 **Exit checks:** a new visitor can reach a first estimate without creating an account; after signup, the estimate can be resumed or saved without re-entry; unsupported scenarios explain what information is missing.
 
 ### Phase 3 — Turn the workspace into a guided family workbench (in progress)
