@@ -926,6 +926,12 @@ export default function Simulator() {
                         </span>
                       </span>
                     </label>
+                    <p className="mt-2 text-[11px] leading-relaxed text-amber-900">
+                      Sources officielles :{' '}
+                      <a className="font-medium underline underline-offset-2" href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000051203670" target="_blank" rel="noreferrer">article 790 A bis du CGI</a>
+                      {' · '}
+                      <a className="font-medium underline underline-offset-2" href="https://bofip.impots.gouv.fr/bofip/3362-PGP.html/identifiant%3DBOI-ENR-DMTG-20-20-20-20250904" target="_blank" rel="noreferrer">BOFiP — conditions d’application</a>.
+                    </p>
                     {donA790BisEligible && (
                       <div className="mt-3 space-y-3">
                         <p className="text-[11px] leading-relaxed text-amber-900">Les champs de plafonds supposent le même historique pour tous les donataires. Si les historiques diffèrent, simulez chaque donataire séparément.</p>
