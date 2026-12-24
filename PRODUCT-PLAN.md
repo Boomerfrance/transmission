@@ -1,0 +1,78 @@
+# Transmission product and reliability plan
+
+## Goal
+Make Transmission a trustworthy, guided preparation workspace for French families planning a patrimonial transmission. Keep legal and tax outputs clearly qualified as estimates and make source dates and assumptions visible.
+
+## Work order
+
+### 1. Close trust and access gaps
+- Scope every API read and mutation to a family the authenticated user can access.
+- Apply role checks to family edits, invitations, documents, and assets.
+- Replace unsafe blog HTML rendering with safe Markdown rendering.
+- Confirm family-scoped endpoints behave consistently for owners and invited members.
+
+**Done when:** a user cannot read or alter another family’s records by changing an object ID; article content cannot inject executable markup.
+
+### 2. Make tax calculations defensible
+- Reconcile the browser and server tax engines so there is one source of truth.
+- Verify inheritance and gift allowances, rates, family-share assumptions, and usufruct valuation against current official French sources.
+- Model only cases the tool can calculate reliably; ask for missing details or clearly mark simplified assumptions.
+- Show a dated source note and explain that results are estimates, not personalized advice.
+
+**Done when:** representative cases match official rules and unsupported scenarios are surfaced rather than silently miscalculated.
+
+### 3. Guide families through a useful journey
+- Shape the existing dashboard into a clear sequence: family structure, assets, documents, estimate, dossier.
+- Add situation-aware prompts for blended families, prior gifts, property, and business assets where current data supports them.
+- Show progress, missing information, and what to prepare next.
+
+**Done when:** a new user can tell where to start, what is incomplete, and what the next action is.
+
+### 4. Improve the notary preparation pack
+- Make the export summarize family structure, assets, document checklist, open questions, and the simulator assumptions.
+- Keep provenance and user-entered values clear; avoid presenting estimates as legal conclusions.
+
+**Done when:** the exported dossier is coherent, readable, and useful as preparation for a professional appointment.
+
+### 5. Productize trust and collaboration
+- Clarify family roles and access, record meaningful changes, and provide export/deletion controls.
+- Explain document storage and privacy in plain French.
+- Refresh product documentation so it describes actual routes and behavior.
+
+**Done when:** users can understand who sees their information, collaborate safely, and manage their data.
+
+## Execution notes
+- Complete items 1 and 2 before expanding tax or collaboration features.
+- Review existing uncommitted changes before touching overlapping files.
+- Verify each implementation slice with typecheck/build and focused checks where available.
+
+## Execution status
+
+- **Access and rendering:** implemented family-scoped access for shared APIs, owner/editor mutation checks, invitation action scoping, and safe Markdown rendering. Build verified.
+- **Tax estimates:** the expert's review and case-by-case answers are recorded in `docs/REPONSES-REVUE-FISCALE-FR.md`. The simulator distinguishes succession allowances from donation allowances for grandchildren and great-grandchildren. It clarifies civil usufruct vs. tax valuation, gathers ages for CGI 790 G, and supports 790 G for a niece/nephew only when the donor has no descendants. After checking the official 2026 tax FAQ, it also calculates the temporary CGI 790 A bis exemption separately, including the qualifying gift date, eligible-use amount, both caps, and prior-use inputs. 790 A bis is treated as cumulative with ordinary allowances and 790 G. The simulator applies the additional €159,325 disability allowance to explicitly identified beneficiaries; the PDF now asks for qualifying children and includes their allowance in its estimate. Full gift-history recalculation, testamentary shares, matrimonial-property liquidation, and complete legal allocation remain outside the calculator and are disclosed. Sibling exemption now requires all three conditions to be confirmed; the result is withheld while eligibility is unknown. The expert response's temporary-relief timing was corrected from three to six months based on the official source.
+- **Guided journey:** dashboard now leads through family structure, assets, documents, estimate, and dossier using existing routes.
+- **Notary dossier:** added declared family structure and explicit simulation limitations to the PDF preparation pack.
+- **Product trust:** refreshed README and added a code-backed privacy note. Existing pages now load by route, keeping the initial JavaScript entry below the Vite 500 kB warning threshold. Added `/compte` with a JSON export, exact-email confirmation, password/Auth0 reauthentication, and deletion safeguards. Collaborators can leave while shared information is retained; owners can transfer an active family space to an existing collaborator and retain editor access. JSON export includes metadata but excludes document attachments, which users download separately. The dossier remains a preparation summary rather than a complete data export. Added a generic family activity timeline for core family, asset, document, checklist, questionnaire, and invitation changes. Account deletion anonymizes attribution; family deletion removes events.
+
+## Remaining release work
+
+- Provider retention pages were reviewed and summarized in `docs/PRIVACY.md`; account-specific settings, agreements, and provider regions still need verification because credentials/configuration are absent here.
+- Professional review responses and implementation notes are in `docs/REPONSES-REVUE-FISCALE-FR.md`. Keep complex and unsupported cases clearly qualified. CGI 790 A bis only applies to gifts in its statutory 15 February 2025–31 December 2026 period; its calculator inputs and results must remain date-gated.
+- Database schema update for `family_activity` was applied by the user with `npm run db:push` before this continuation. No additional database connection was made from this workspace.
+- Approve product retention windows and deletion procedures after reviewing actual provider backup controls; the in-app account deletion operation does not control provider backup retention.
+
+## Completed phase — disability allowance
+
+- Apply the additional €159,325 allowance for qualifying disabled heirs and donees; it is cumulative with the relationship-based allowance.
+- Collect the number of qualifying beneficiaries in succession groups and confirm whether all donees in a donation scenario qualify.
+- Keep eligibility explicit: the legal test concerns inability to work under normal conditions due to a qualifying physical or mental impairment; a disability label alone is insufficient.
+- Extend the notary PDF intake to record the qualifying status and assumptions.
+
+**Done when:** eligible and non-eligible members in one family group receive separate correct bases and totals, donation and succession both apply the extra allowance, and the PDF carries the user’s declaration and limitation.
+
+## Completed phase — prior-gift history
+
+- **Completed for supported calculator scenarios:** captures dated, regime-tagged gifts and rights paid separately for each donation beneficiary and succession heir. Ordinary same-pair gifts from within 15 years affect the allowance and cumulative tax; rights paid are deducted. The succession UI/PDF use a selectable reference date. 790 G and 790 A bis use their separate caps and remain outside ordinary recall. Incomplete/unknown entries block the estimate/export. Matched the official 150,000 € then 100,000 € direct-line example (20,000 € due on the later gift).
+- **Scope note:** the notary PDF’s numeric succession scenario currently covers the family members it can classify as children; it collects per-child history. It discloses that other-heir history and unsupported legal allocation are not included in that PDF estimate. The simulator accepts per-person history for its supported other-heir scenarios.
+
+**Done when:** users can enter a clear, dated history per beneficiary; donation and succession estimates use legally relevant same-pair records; the PDF presents the history it uses; unsupported or incomplete records are explicitly flagged rather than silently treated as complete.

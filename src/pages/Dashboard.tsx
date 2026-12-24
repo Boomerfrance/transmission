@@ -10,27 +10,26 @@ import {
   Clock,
   AlertCircle,
   Sparkles,
-  CheckSquare,
   FileDown,
 } from 'lucide-react'
 import { useAuth } from '../lib/AuthContext'
-import { assets as assetsApi, canvas as canvasApi, documents as docsApi, checklist as checklistApi } from '../lib/api'
+import { assets as assetsApi, canvas as canvasApi, documents as docsApi, checklist as checklistApi, family as familyApi, activity as activityApi, type FamilyActivityEvent } from '../lib/api'
 import OnboardingWizard from '../components/OnboardingWizard'
 
 const steps = [
+  {
+    icon: Users,
+    title: 'Structure familiale',
+    desc: 'Ajoutez les personnes concernées par votre transmission',
+    to: '/arbre-familial',
+    key: 'family',
+  },
   {
     icon: Landmark,
     title: 'Cartographie patrimoine',
     desc: 'Inventoriez vos biens et avoirs',
     to: '/patrimoine',
     key: 'patrimony',
-  },
-  {
-    icon: Users,
-    title: 'Canvas familial',
-    desc: 'Alignez les souhaits de la famille',
-    to: '/canvas-familial',
-    key: 'canvas',
   },
   {
     icon: FileText,
@@ -40,11 +39,11 @@ const steps = [
     key: 'documents',
   },
   {
-    icon: CheckSquare,
-    title: 'Checklist',
-    desc: 'Validez chaque étape de préparation',
-    to: '/checklist',
-    key: 'checklist',
+    icon: Calculator,
+    title: 'Estimation indicative',
+    desc: 'Explorez un scénario de succession ou de donation',
+    to: '/simulateur',
+    key: 'estimate',
   },
   {
     icon: FileDown,
@@ -67,6 +66,7 @@ const TOTAL_CANVAS_QUESTIONS = 15
 export default function Dashboard() {
   const { user } = useAuth()
   const [assetCount, setAssetCount] = useState(0)
+  const [familyCount, setFamilyCount] = useState(0)
   const [canvasAnswered, setCanvasAnswered] = useState(0)
   const [docsObtained, setDocsObtained] = useState(0)
   const [docsTotal, setDocsTotal] = useState(0)
@@ -74,24 +74,29 @@ export default function Dashboard() {
   const [checkTotal, setCheckTotal] = useState(0)
   const [loading, setLoading] = useState(true)
   const [showOnboarding, setShowOnboarding] = useState(false)
+  const [activity, setActivity] = useState<FamilyActivityEvent[]>([])
 
   useEffect(() => {
     async function load() {
       let hasData = false
       try {
-        const [assetList, canvasList, docsList, checkList] = await Promise.all([
+        const [assetList, canvasList, docsList, checkList, familyList, activityList] = await Promise.all([
           assetsApi.list().catch(() => []),
           canvasApi.list().catch(() => []),
           docsApi.list().catch(() => []),
           checklistApi.list().catch(() => []),
+          familyApi.listMembers().catch(() => []),
+          activityApi.list().catch(() => []),
         ])
         setAssetCount(assetList.length)
+        setFamilyCount(familyList.length)
         setCanvasAnswered(canvasList.filter((a) => a.answer.trim().length > 0).length)
         setDocsObtained(docsList.filter((d) => d.status === 'obtenu').length)
         setDocsTotal(docsList.length)
         setCheckDone(checkList.filter((c) => c.isCompleted).length)
         setCheckTotal(checkList.length)
-        hasData = assetList.length > 0 || canvasList.filter((a) => a.answer.trim().length > 0).length > 0
+        setActivity(activityList)
+        hasData = assetList.length > 0 || familyList.length > 0 || canvasList.filter((a) => a.answer.trim().length > 0).length > 0
       } catch { /* ignore */ }
       setLoading(false)
       // Show onboarding for new users who haven't dismissed it
@@ -104,6 +109,7 @@ export default function Dashboard() {
 
   // Compute step status dynamically
   const hasAssets = assetCount > 0
+  const hasFamily = familyCount > 0
   const canvasDone = canvasAnswered >= TOTAL_CANVAS_QUESTIONS
   const canvasStarted = canvasAnswered > 0
   const allDocsObtained = docsTotal > 0 && docsObtained === docsTotal
@@ -113,8 +119,11 @@ export default function Dashboard() {
 
   function getStatus(key: string): 'done' | 'current' | 'todo' {
     switch (key) {
+      case 'family':
+        return hasFamily ? 'done' : 'current'
       case 'patrimony':
-        return hasAssets ? 'done' : 'current'
+        if (hasAssets) return 'done'
+        return hasFamily ? 'current' : 'todo'
       case 'canvas':
         if (canvasDone) return 'done'
         if (canvasStarted || hasAssets) return 'current'
@@ -123,20 +132,23 @@ export default function Dashboard() {
         if (allDocsObtained) return 'done'
         if (someDocsStarted || canvasStarted) return 'current'
         return 'todo'
+      case 'estimate':
+        return hasAssets || canvasStarted || someDocsStarted ? 'current' : 'todo'
       case 'checklist':
         if (allCheckDone) return 'done'
         if (someCheckStarted || hasAssets) return 'current'
         return 'todo'
       case 'dossier':
         if (allCheckDone && allDocsObtained && canvasDone && hasAssets) return 'done'
-        if (hasAssets || canvasStarted) return 'current'
+        if (allDocsObtained && hasAssets) return 'current'
         return 'todo'
       default: return 'todo'
     }
   }
 
   const doneCount = steps.filter((s) => getStatus(s.key) === 'done').length
-  const progress = Math.round((doneCount / steps.length) * 100)
+  // The estimate is an exploration step, so it is not counted as a persisted milestone.
+  const progress = Math.round((doneCount / Math.max(steps.length - 1, 1)) * 100)
 
   const firstName = user?.name?.split(' ')[0] || 'Bonjour'
 
@@ -181,9 +193,10 @@ export default function Dashboard() {
           />
         </div>
         <div className="flex justify-between text-xs text-navy-300 mt-2">
-          <span>Simulation</span>
+          <span>Famille</span>
           <span>Patrimoine</span>
-          <span>Canvas</span>
+          <span>Documents</span>
+          <span>Estimation</span>
           <span>Dossier</span>
         </div>
       </div>
@@ -249,6 +262,27 @@ export default function Dashboard() {
       )}
 
       {/* AI Assistant hint */}
+      {activity.length > 0 && (
+        <section className="bg-white rounded-xl border border-navy-100 p-5 mb-8" aria-labelledby="activity-heading">
+          <h2 id="activity-heading" className="font-semibold text-navy-800 mb-4">Activité récente</h2>
+          <ul className="space-y-3">
+            {activity.slice(0, 8).map((event) => (
+              <li key={event.id} className="flex items-start gap-3 text-sm">
+                <span className="mt-1.5 h-2 w-2 rounded-full bg-gold-500 flex-shrink-0" aria-hidden="true" />
+                <span className="text-navy-700">
+                  <strong className="font-medium">{event.actorName}</strong>{' '}
+                  {activityLabel(event)}
+                  <span className="block text-xs text-navy-400 mt-0.5">
+                    {new Date(event.createdAt).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* AI Assistant hint */}
       <div className="bg-gradient-to-r from-gold-50 to-amber-50/50 border border-gold-200/60 rounded-xl p-5">
         <div className="flex items-start gap-3">
           <div className="w-9 h-9 rounded-lg bg-gold-100 text-gold-600 flex items-center justify-center flex-shrink-0">
@@ -269,4 +303,10 @@ export default function Dashboard() {
       </div>
     </div>
   )
+}
+
+function activityLabel(event: FamilyActivityEvent): string {
+  const action = ({ created: 'a ajouté', updated: 'a modifié', deleted: 'a supprimé', accepted: 'a accepté', declined: 'a décliné', cancelled: 'a annulé' } as Record<string, string>)[event.action] || 'a effectué une action sur'
+  const entity = ({ asset: 'un bien', canvas_answer: 'une réponse du questionnaire', checklist_item: 'une tâche', document: 'un document', family_member: 'un membre familial', invitation: 'une invitation' } as Record<string, string>)[event.entityType] || 'un élément'
+  return `${action} ${entity}.`
 }

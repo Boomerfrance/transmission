@@ -163,13 +163,13 @@ export default function Landing() {
               {
                 icon: FileText,
                 title: 'Dossier Notaire',
-                desc: 'Générez un dossier structuré et complet pour arriver préparé chez votre notaire.',
+                desc: 'Préparez un dossier de synthèse pour organiser votre rendez-vous chez le notaire.',
                 color: 'bg-amber-50 text-amber-600',
               },
               {
                 icon: Shield,
                 title: 'Confidentialité',
-                desc: 'Vos données patrimoniales restent privées. Hébergement sécurisé, chiffrement de bout en bout.',
+                desc: 'Les accès sont réservés aux membres autorisés de votre espace familial. Consultez les données traitées et les limites de confidentialité.',
                 color: 'bg-purple-50 text-purple-600',
               },
             ].map(({ icon: Icon, title, desc, color }) => (

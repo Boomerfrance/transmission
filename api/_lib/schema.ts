@@ -197,6 +197,20 @@ export const familyAccess = pgTable('family_access', {
   createdAt: timestamp('created_at').defaultNow().notNull(),
 })
 
+// ── Family Activity ────────────────────────────────────
+
+export const familyActivity = pgTable('family_activity', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  familyId: uuid('family_id')
+    .references(() => families.id, { onDelete: 'cascade' })
+    .notNull(),
+  actorId: uuid('actor_id').references(() => users.id, { onDelete: 'set null' }),
+  action: varchar('action', { length: 100 }).notNull(),
+  entityType: varchar('entity_type', { length: 100 }).notNull(),
+  entityId: uuid('entity_id'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+})
+
 // ── Notifications ─────────────────────────────────────
 
 export const notifications = pgTable('notifications', {

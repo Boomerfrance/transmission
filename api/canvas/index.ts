@@ -3,6 +3,8 @@ import { eq, and } from 'drizzle-orm'
 import { db, schema } from '../_lib/db.js'
 import { getAuthUser } from '../_lib/auth.js'
 import { handleCors } from '../_lib/cors.js'
+import { canEditFamily, getUserFamilyId } from '../_lib/family.js'
+import { recordFamilyActivity } from '../_lib/activity.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (handleCors(req, res)) return
@@ -10,13 +12,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const auth = getAuthUser(req)
   if (!auth) return res.status(401).json({ error: 'Non authentifié.' })
 
-  const [family] = await db.select({ id: schema.families.id }).from(schema.families).where(eq(schema.families.ownerId, auth.userId)).limit(1)
-  if (!family) return res.status(404).json({ error: 'Famille introuvable.' })
+  const familyId = await getUserFamilyId(auth.userId)
+  if (!familyId) return res.status(404).json({ error: 'Famille introuvable.' })
+  if (req.method !== 'GET' && !(await canEditFamily(auth.userId, familyId))) return res.status(403).json({ error: 'Accès en lecture seule.' })
 
   try {
     // GET — list all answers for this family
     if (req.method === 'GET') {
-      const answers = await db.select().from(schema.canvasAnswers).where(eq(schema.canvasAnswers.familyId, family.id))
+      const answers = await db.select().from(schema.canvasAnswers).where(eq(schema.canvasAnswers.familyId, familyId))
       return res.status(200).json(answers)
     }
 
@@ -30,24 +33,26 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       // Upsert: check if answer exists
       const [existing] = await db.select().from(schema.canvasAnswers).where(
         and(
-          eq(schema.canvasAnswers.familyId, family.id),
+          eq(schema.canvasAnswers.familyId, familyId),
           eq(schema.canvasAnswers.sectionId, sectionId),
           eq(schema.canvasAnswers.questionId, questionId)
         )
       ).limit(1)
 
       if (existing) {
-        const [updated] = await db.update(schema.canvasAnswers).set({ answer, updatedAt: new Date() }).where(eq(schema.canvasAnswers.id, existing.id)).returning()
+        const [updated] = await db.update(schema.canvasAnswers).set({ answer, updatedAt: new Date() }).where(and(eq(schema.canvasAnswers.id, existing.id), eq(schema.canvasAnswers.familyId, familyId))).returning()
+        await recordFamilyActivity(familyId, auth.userId, 'updated', 'canvas_answer', updated.id)
         return res.status(200).json(updated)
       }
 
       const [created] = await db.insert(schema.canvasAnswers).values({
-        familyId: family.id,
+        familyId,
         sectionId,
         questionId,
         answer,
         answeredBy: auth.userId,
       }).returning()
+      await recordFamilyActivity(familyId, auth.userId, 'created', 'canvas_answer', created.id)
       return res.status(201).json(created)
     }
 

@@ -468,8 +468,6 @@ function UsersTab() {
   }
 
   const admins = users.filter((u) => u.role === 'admin')
-  const regularUsers = users.filter((u) => u.role !== 'admin')
-
   return (
     <div className="space-y-6">
       {/* Stats */}

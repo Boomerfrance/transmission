@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
 import {
-  FileText,
   Plus,
   Pencil,
   Trash2,
@@ -83,7 +82,7 @@ export default function Documents() {
     if (!form.name.trim()) return
     setSubmitting(true)
     try {
-      const payload: any = { ...form }
+      const payload: Parameters<typeof docsApi.create>[0] = { ...form }
       if (pendingFile) {
         payload.fileName = pendingFile.name
         payload.fileType = pendingFile.type
@@ -418,7 +417,6 @@ export default function Documents() {
           {filtered.map((doc) => {
             const cat = CATEGORIES.find((c) => c.value === doc.category)
             const statusCfg = STATUS_OPTIONS.find((s) => s.value === doc.status) || STATUS_OPTIONS[0]
-            const StatusIcon = statusCfg.icon
             return (
               <div
                 key={doc.id}

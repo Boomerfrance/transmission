@@ -17,8 +17,7 @@ interface EmailParams {
 
 export async function sendEmail(params: EmailParams): Promise<boolean> {
   if (!RESEND_API_KEY) {
-    console.log(`[EMAIL MOCK] To: ${params.to} | Subject: ${params.subject}`)
-    console.log(`[EMAIL MOCK] Body: ${params.html.replace(/<[^>]+>/g, '').substring(0, 200)}...`)
+    console.log('[EMAIL MOCK] RESEND_API_KEY absent; message not sent.')
     return false
   }
 
@@ -38,12 +37,11 @@ export async function sendEmail(params: EmailParams): Promise<boolean> {
     })
 
     if (!res.ok) {
-      const err = await res.text()
-      console.error(`[EMAIL ERROR] ${res.status}: ${err}`)
+      console.error(`[EMAIL ERROR] Resend returned HTTP ${res.status}.`)
       return false
     }
 
-    console.log(`[EMAIL SENT] To: ${params.to} | Subject: ${params.subject}`)
+    console.log('[EMAIL SENT] Resend accepted the message.')
     return true
   } catch (err) {
     console.error('[EMAIL ERROR]', err)
@@ -86,29 +84,42 @@ function wrap(content: string): string {
 </html>`
 }
 
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  })[character]!)
+}
+
 export async function sendInvitationEmail(params: {
   to: string
   inviterName: string
   familyName: string
   acceptUrl: string
 }): Promise<boolean> {
+  const inviterName = escapeHtml(params.inviterName)
+  const familyName = escapeHtml(params.familyName)
+  const acceptUrl = escapeHtml(params.acceptUrl)
   return sendEmail({
     to: params.to,
     subject: `${params.inviterName} vous invite sur ${APP_NAME}`,
     html: wrap(`
       <h2 style="font-size:22px;font-weight:700;margin:0 0 12px;">Vous êtes invité(e) !</h2>
       <p style="font-size:15px;line-height:1.6;color:#4b5563;">
-        <strong>${params.inviterName}</strong> vous invite à rejoindre l'espace familial
-        « <strong>${params.familyName}</strong> » sur ${APP_NAME} pour préparer ensemble la transmission patrimoniale.
+        <strong>${inviterName}</strong> vous invite à rejoindre l'espace familial
+        « <strong>${familyName}</strong> » sur ${APP_NAME} pour préparer ensemble la transmission patrimoniale.
       </p>
       <div style="text-align:center;margin:32px 0;">
-        <a href="${params.acceptUrl}" style="${buttonStyle}">Accepter l'invitation</a>
+        <a href="${acceptUrl}" style="${buttonStyle}">Accepter l'invitation</a>
       </div>
       <p style="font-size:13px;color:#6b7280;">
         Si vous n'avez pas encore de compte, vous pourrez en créer un en cliquant sur le lien ci-dessus.
       </p>
       <p style="font-size:12px;color:#9ca3af;margin-top:24px;">
-        Si vous ne connaissez pas ${params.inviterName}, vous pouvez ignorer cet email.
+        Si vous ne connaissez pas ${inviterName}, vous pouvez ignorer cet email.
       </p>
     `),
   })
@@ -119,17 +130,19 @@ export async function sendPasswordResetEmail(params: {
   resetUrl: string
   userName: string
 }): Promise<boolean> {
+  const userName = escapeHtml(params.userName)
+  const resetUrl = escapeHtml(params.resetUrl)
   return sendEmail({
     to: params.to,
     subject: `Réinitialisation de votre mot de passe — ${APP_NAME}`,
     html: wrap(`
       <h2 style="font-size:22px;font-weight:700;margin:0 0 12px;">Réinitialiser votre mot de passe</h2>
       <p style="font-size:15px;line-height:1.6;color:#4b5563;">
-        Bonjour ${params.userName},<br><br>
+        Bonjour ${userName},<br><br>
         Vous avez demandé à réinitialiser votre mot de passe. Cliquez sur le bouton ci-dessous pour en choisir un nouveau :
       </p>
       <div style="text-align:center;margin:32px 0;">
-        <a href="${params.resetUrl}" style="${buttonStyle}">Réinitialiser mon mot de passe</a>
+        <a href="${resetUrl}" style="${buttonStyle}">Réinitialiser mon mot de passe</a>
       </div>
       <p style="font-size:13px;color:#6b7280;">
         Ce lien expire dans 1 heure. Si vous n'avez pas fait cette demande, ignorez cet email.

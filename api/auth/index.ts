@@ -10,11 +10,12 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
-import { eq } from 'drizzle-orm'
+import { and, eq, ne, sql } from 'drizzle-orm'
 import { db, schema } from '../_lib/db.js'
 import { signToken, getAuthUser, verifyAuth0Token } from '../_lib/auth.js'
 import { handleCors } from '../_lib/cors.js'
 import { sendPasswordResetEmail } from '../_lib/email.js'
+import { getUserFamilyId } from '../_lib/family.js'
 
 const JWT_SECRET = process.env.JWT_SECRET || 'transmission-dev-secret'
 const APP_URL = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:5173'
@@ -28,8 +29,50 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!auth) return res.status(401).json({ error: 'Non authentifié.' })
 
     try {
+      if (req.query.action === 'export') {
+        res.setHeader('Cache-Control', 'private, no-store, max-age=0')
+        const [user] = await db.select({ id: schema.users.id, name: schema.users.name, email: schema.users.email, role: schema.users.role })
+          .from(schema.users).where(eq(schema.users.id, auth.userId)).limit(1)
+        if (!user) return res.status(404).json({ error: 'Utilisateur introuvable.' })
+
+        const familyId = await getUserFamilyId(auth.userId)
+        const [family] = familyId
+          ? await db.select().from(schema.families).where(eq(schema.families.id, familyId)).limit(1)
+          : []
+        const [familyMembers, assets, canvasAnswers, documents, checklist, conversations, sentInvitations, receivedInvitations, notifications, activity] = familyId
+          ? await Promise.all([
+              db.select().from(schema.familyMembers).where(eq(schema.familyMembers.familyId, familyId)),
+              db.select().from(schema.assets).where(eq(schema.assets.familyId, familyId)),
+              db.select().from(schema.canvasAnswers).where(eq(schema.canvasAnswers.familyId, familyId)),
+              db.select({ id: schema.documents.id, familyId: schema.documents.familyId, name: schema.documents.name, category: schema.documents.category, status: schema.documents.status, notes: schema.documents.notes, fileName: schema.documents.fileName, fileType: schema.documents.fileType, fileSize: schema.documents.fileSize, uploadedBy: schema.documents.uploadedBy, createdAt: schema.documents.createdAt, updatedAt: schema.documents.updatedAt }).from(schema.documents).where(eq(schema.documents.familyId, familyId)),
+              db.select().from(schema.checklistItems).where(eq(schema.checklistItems.familyId, familyId)),
+              db.select().from(schema.conversations).where(eq(schema.conversations.userId, auth.userId)),
+              db.select({ id: schema.invitations.id, familyId: schema.invitations.familyId, invitedBy: schema.invitations.invitedBy, inviteeEmail: schema.invitations.inviteeEmail, role: schema.invitations.role, status: schema.invitations.status, acceptedBy: schema.invitations.acceptedBy, createdAt: schema.invitations.createdAt, updatedAt: schema.invitations.updatedAt }).from(schema.invitations).where(eq(schema.invitations.familyId, familyId)),
+              db.select({ id: schema.invitations.id, familyId: schema.invitations.familyId, invitedBy: schema.invitations.invitedBy, inviteeEmail: schema.invitations.inviteeEmail, role: schema.invitations.role, status: schema.invitations.status, acceptedBy: schema.invitations.acceptedBy, createdAt: schema.invitations.createdAt, updatedAt: schema.invitations.updatedAt }).from(schema.invitations).where(eq(schema.invitations.inviteeEmail, user.email)),
+              db.select().from(schema.notifications).where(eq(schema.notifications.userId, auth.userId)),
+              db.select().from(schema.familyActivity).where(eq(schema.familyActivity.familyId, familyId)),
+            ])
+          : [[], [], [], [], [], [], [], [], [], []]
+
+        return res.status(200).json({
+          exportedAt: new Date().toISOString(),
+          user,
+          family: family || null,
+          familyMembers,
+          assets,
+          canvasAnswers,
+          documents,
+          checklist,
+          conversations,
+          invitations: { sent: sentInvitations, received: receivedInvitations },
+          notifications,
+          activity,
+          note: 'Les métadonnées des documents sont exportées ici. Téléchargez les pièces jointes séparément depuis la page Documents.',
+        })
+      }
+
       const [user] = await db
-        .select({ id: schema.users.id, name: schema.users.name, email: schema.users.email, role: schema.users.role })
+        .select({ id: schema.users.id, name: schema.users.name, email: schema.users.email, role: schema.users.role, passwordHash: schema.users.passwordHash })
         .from(schema.users)
         .where(eq(schema.users.id, auth.userId))
         .limit(1)
@@ -42,10 +85,103 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         .where(eq(schema.families.ownerId, user.id))
         .limit(1)
 
-      return res.status(200).json({ user, family: family || null })
+      const { passwordHash, ...publicUser } = user
+      return res.status(200).json({ user: { ...publicUser, authProvider: passwordHash.startsWith('AUTH0:') ? 'auth0' : 'password' }, family: family || null })
     } catch (err) {
       console.error('Me error:', err)
       return res.status(500).json({ error: 'Erreur serveur.' })
+    }
+  }
+
+  if (req.method === 'DELETE') {
+    const auth = getAuthUser(req)
+    if (!auth) return res.status(401).json({ error: 'Non authentifié.' })
+
+    const { confirmationEmail, password, idToken } = req.body || {}
+    try {
+      const [user] = await db.select().from(schema.users).where(eq(schema.users.id, auth.userId)).limit(1)
+      if (!user || confirmationEmail !== user.email) {
+        return res.status(400).json({ error: 'Saisissez exactement l’adresse email de votre compte.' })
+      }
+
+      if (user.passwordHash.startsWith('AUTH0:')) {
+        if (typeof idToken !== 'string') return res.status(401).json({ error: 'Reconnectez-vous avec Auth0 avant de supprimer votre compte.' })
+        try {
+          const verified = await verifyAuth0Token(idToken)
+          const payload = jwt.decode(idToken) as { auth_time?: number } | null
+          const authenticationAgeSeconds = typeof payload?.auth_time === 'number' ? Date.now() / 1000 - payload.auth_time : Infinity
+          const isFreshAuthentication = authenticationAgeSeconds >= 0 && authenticationAgeSeconds <= 300
+          if (verified.email !== user.email || `AUTH0:${verified.sub}` !== user.passwordHash || !verified.emailVerified || !isFreshAuthentication) {
+            return res.status(401).json({ error: 'Reconnectez-vous avec Auth0, puis réessayez dans les cinq minutes.' })
+          }
+        } catch {
+          return res.status(401).json({ error: 'Reconnectez-vous avec Auth0 avant de supprimer votre compte.' })
+        }
+      } else if (typeof password !== 'string' || !(await bcrypt.compare(password, user.passwordHash))) {
+        return res.status(401).json({ error: 'Mot de passe incorrect.' })
+      }
+
+      const [ownedFamily] = await db.select({ id: schema.families.id }).from(schema.families)
+        .where(eq(schema.families.ownerId, user.id)).limit(1)
+      if (ownedFamily) {
+        const [otherMember] = await db.select({ id: schema.familyAccess.id }).from(schema.familyAccess)
+          .where(and(eq(schema.familyAccess.familyId, ownedFamily.id), ne(schema.familyAccess.userId, user.id))).limit(1)
+        if (otherMember) {
+          return res.status(409).json({
+            error: 'Vous êtes propriétaire d’un espace partagé. Transférez sa propriété ou retirez ses autres membres avant de supprimer ce compte.',
+          })
+        }
+      }
+
+      // This one PostgreSQL statement is atomic. UUIDs come from the database,
+      // and the strict format check keeps raw SQL interpolation constrained.
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(user.id)) {
+        throw new Error('Invalid database user id')
+      }
+      const ownerFamilyId = ownedFamily?.id
+      if (ownerFamilyId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(ownerFamilyId)) {
+        throw new Error('Invalid database family id')
+      }
+      const deletionSql = `DO $delete_account$
+      BEGIN
+        IF EXISTS (
+          SELECT 1 FROM family_access
+          WHERE family_id = '${ownerFamilyId || '00000000-0000-4000-8000-000000000000'}'::uuid
+            AND user_id <> '${user.id}'::uuid
+        ) THEN
+          RAISE EXCEPTION 'shared_family_has_members' USING ERRCODE = 'P0001';
+        END IF;
+        UPDATE canvas_answers SET answered_by = NULL WHERE answered_by = '${user.id}'::uuid;
+        UPDATE documents SET uploaded_by = NULL WHERE uploaded_by = '${user.id}'::uuid;
+        UPDATE checklist_items SET completed_by = NULL WHERE completed_by = '${user.id}'::uuid;
+        UPDATE llm_config SET updated_by = NULL WHERE updated_by = '${user.id}'::uuid;
+        UPDATE invitations SET accepted_by = NULL WHERE accepted_by = '${user.id}'::uuid;
+        UPDATE family_activity SET actor_id = NULL WHERE actor_id = '${user.id}'::uuid;
+        DELETE FROM invitations WHERE invited_by = '${user.id}'::uuid;
+        DELETE FROM conversations WHERE user_id = '${user.id}'::uuid;
+        DELETE FROM notifications WHERE user_id = '${user.id}'::uuid;
+        DELETE FROM family_access WHERE user_id = '${user.id}'::uuid;
+        DELETE FROM assets WHERE family_id = '${ownerFamilyId || '00000000-0000-4000-8000-000000000000'}'::uuid;
+        DELETE FROM canvas_answers WHERE family_id = '${ownerFamilyId || '00000000-0000-4000-8000-000000000000'}'::uuid;
+        DELETE FROM documents WHERE family_id = '${ownerFamilyId || '00000000-0000-4000-8000-000000000000'}'::uuid;
+        DELETE FROM checklist_items WHERE family_id = '${ownerFamilyId || '00000000-0000-4000-8000-000000000000'}'::uuid;
+        DELETE FROM conversations WHERE family_id = '${ownerFamilyId || '00000000-0000-4000-8000-000000000000'}'::uuid;
+        DELETE FROM invitations WHERE family_id = '${ownerFamilyId || '00000000-0000-4000-8000-000000000000'}'::uuid;
+        DELETE FROM family_activity WHERE family_id = '${ownerFamilyId || '00000000-0000-4000-8000-000000000000'}'::uuid;
+        DELETE FROM family_members WHERE family_id = '${ownerFamilyId || '00000000-0000-4000-8000-000000000000'}'::uuid;
+        DELETE FROM families WHERE id = '${ownerFamilyId || '00000000-0000-4000-8000-000000000000'}'::uuid;
+        DELETE FROM users WHERE id = '${user.id}'::uuid;
+      END $delete_account$;`
+      await db.execute(sql.raw(deletionSql))
+      return res.status(200).json({ success: true })
+    } catch (err) {
+      console.error('Account deletion error:', err)
+      if (typeof err === 'object' && err !== null && 'code' in err && err.code === 'P0001') {
+        return res.status(409).json({
+          error: 'Vous êtes propriétaire d’un espace partagé. Transférez sa propriété ou retirez ses autres membres avant de supprimer ce compte.',
+        })
+      }
+      return res.status(500).json({ error: 'La demande de suppression a échoué. Vérifiez si vous pouvez encore vous connecter avant de réessayer.' })
     }
   }
 
@@ -54,6 +190,65 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   const action = req.query.action as string
+
+  if (action === 'transfer-ownership') {
+    const auth = getAuthUser(req)
+    if (!auth) return res.status(401).json({ error: 'Non authentifié.' })
+    const { targetUserId, password, idToken } = req.body || {}
+    if (typeof targetUserId !== 'string') return res.status(400).json({ error: 'Choisissez un membre de l’espace.' })
+    try {
+      const [user] = await db.select().from(schema.users).where(eq(schema.users.id, auth.userId)).limit(1)
+      const [family] = await db.select({ id: schema.families.id }).from(schema.families)
+        .where(eq(schema.families.ownerId, auth.userId)).limit(1)
+      if (!user || !family) return res.status(403).json({ error: 'Seul le propriétaire peut transférer cet espace.' })
+
+      if (user.passwordHash.startsWith('AUTH0:')) {
+        if (typeof idToken !== 'string') return res.status(401).json({ error: 'Reconnectez-vous avec Auth0 avant de transférer la propriété.' })
+        try {
+          const verified = await verifyAuth0Token(idToken)
+          const payload = jwt.decode(idToken) as { auth_time?: number } | null
+          const age = typeof payload?.auth_time === 'number' ? Date.now() / 1000 - payload.auth_time : Infinity
+          if (verified.email !== user.email || `AUTH0:${verified.sub}` !== user.passwordHash || !verified.emailVerified || age < 0 || age > 300) {
+            return res.status(401).json({ error: 'Reconnectez-vous avec Auth0, puis réessayez dans les cinq minutes.' })
+          }
+        } catch {
+          return res.status(401).json({ error: 'Reconnectez-vous avec Auth0 avant de transférer la propriété.' })
+        }
+      } else if (typeof password !== 'string' || !(await bcrypt.compare(password, user.passwordHash))) {
+        return res.status(401).json({ error: 'Mot de passe incorrect.' })
+      }
+
+      const isUuid = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)
+      if (!isUuid(auth.userId) || !isUuid(targetUserId) || !isUuid(family.id) || targetUserId === auth.userId) {
+        return res.status(400).json({ error: 'Membre destinataire invalide.' })
+      }
+
+      const transferSql = `DO $transfer_owner$
+      BEGIN
+        IF NOT EXISTS (SELECT 1 FROM family_access WHERE family_id = '${family.id}'::uuid AND user_id = '${targetUserId}'::uuid) THEN
+          RAISE EXCEPTION 'target_not_family_member' USING ERRCODE = 'P0001';
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM families WHERE id = '${family.id}'::uuid AND owner_id = '${auth.userId}'::uuid) THEN
+          RAISE EXCEPTION 'owner_changed' USING ERRCODE = 'P0001';
+        END IF;
+        INSERT INTO family_activity (family_id, actor_id, action, entity_type)
+        VALUES ('${family.id}'::uuid, '${auth.userId}'::uuid, 'transferred', 'ownership');
+        INSERT INTO family_access (family_id, user_id, role)
+        SELECT '${family.id}'::uuid, '${auth.userId}'::uuid, 'editor'
+        WHERE NOT EXISTS (SELECT 1 FROM family_access WHERE family_id = '${family.id}'::uuid AND user_id = '${auth.userId}'::uuid);
+        UPDATE family_access SET role = 'owner' WHERE family_id = '${family.id}'::uuid AND user_id = '${targetUserId}'::uuid;
+        UPDATE families SET owner_id = '${targetUserId}'::uuid WHERE id = '${family.id}'::uuid AND owner_id = '${auth.userId}'::uuid;
+      END $transfer_owner$;`
+      await db.execute(sql.raw(transferSql))
+      return res.status(200).json({ success: true })
+    } catch (err) {
+      console.error('Ownership transfer error:', err)
+      if (typeof err === 'object' && err !== null && 'code' in err && err.code === 'P0001') {
+        return res.status(409).json({ error: 'La famille ou le membre destinataire a changé. Actualisez la page et réessayez.' })
+      }
+      return res.status(500).json({ error: 'Le transfert a échoué. Réessayez.' })
+    }
+  }
 
   // POST action=signup
   if (action === 'signup') {
@@ -217,11 +412,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         .where(eq(schema.users.id, payload.userId))
 
       return res.status(200).json({ success: true, message: 'Mot de passe mis à jour avec succès.' })
-    } catch (err: any) {
-      if (err?.name === 'TokenExpiredError') {
+    } catch (err: unknown) {
+      const errorName = err instanceof Error ? err.name : ''
+      if (errorName === 'TokenExpiredError') {
         return res.status(400).json({ error: 'Le lien a expiré. Demandez un nouveau lien de réinitialisation.' })
       }
-      if (err?.name === 'JsonWebTokenError') {
+      if (errorName === 'JsonWebTokenError') {
         return res.status(400).json({ error: 'Lien invalide.' })
       }
       console.error('Reset password error:', err)

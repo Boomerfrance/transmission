@@ -9,8 +9,12 @@ import {
 } from 'lucide-react'
 import { exportApi, type DossierExport } from '../lib/api'
 import { jsPDF } from 'jspdf'
-
-// ── Canvas question labels for the PDF ──
+import {
+  computeSuccession,
+  type PriorDonation,
+  type SuccessionInput,
+  fmtEUR,
+} from '../lib/tax-engine'
 
 const CANVAS_QUESTIONS: Record<string, string> = {
   'patrimoine-q1': 'Quels sont vos biens les plus importants ?',
@@ -38,15 +42,62 @@ const ASSET_CATEGORIES: Record<string, string> = {
   dette: 'Dettes & Passif',
 }
 
-function formatEuro(value: number | string): string {
-  const n = typeof value === 'string' ? parseFloat(value) : value
-  return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n)
+const PRIOR_DONATION_REGIMES = ['ordinaire', '790G', '790Abis', 'inconnu'] as const
+
+function emptyPriorDonation(): PriorDonation {
+  return { regime: 'ordinaire', date: '', montant: 0, droitsPayes: null }
+}
+
+function priorDonationIsIncomplete(donation: PriorDonation): boolean {
+  const parsedDate = /^\d{4}-\d{2}-\d{2}$/.test(donation.date)
+    ? new Date(`${donation.date}T00:00:00.000Z`)
+    : null
+  return donation.regime === 'inconnu'
+    || !parsedDate
+    || Number.isNaN(parsedDate.getTime())
+    || parsedDate.toISOString().slice(0, 10) !== donation.date
+    || donation.date > new Date().toISOString().slice(0, 10)
+    || !Number.isFinite(donation.montant)
+    || donation.montant <= 0
+    || (donation.regime === 'ordinaire' && (!Number.isFinite(donation.droitsPayes) || (donation.droitsPayes ?? -1) < 0))
+}
+
+function localDateInputValue(date = new Date()): string {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
 }
 
 export default function ExportDossier() {
   const [loading, setLoading] = useState(false)
   const [preview, setPreview] = useState<DossierExport | null>(null)
   const [error, setError] = useState('')
+  const [dateReference, setDateReference] = useState(() => localDateInputValue())
+  const [enfantsHandicapes, setEnfantsHandicapes] = useState<boolean[]>([])
+  const [donationsAnterieuresEnfants, setDonationsAnterieuresEnfants] = useState<PriorDonation[][]>([])
+
+  const dossierChildren = preview?.familyMembers.filter(m => {
+    const relationship = m.relationship.toLowerCase()
+    return relationship.includes('enfant') && !relationship.includes('petit')
+  }) ?? []
+  const childHistories = dossierChildren.map((_, index) => donationsAnterieuresEnfants[index] ?? [])
+  const childDisability = dossierChildren.map((_, index) => enfantsHandicapes[index] ?? false)
+  const nbEnfantsHandicapes = childDisability.filter(Boolean).length
+  const hasIncompleteHistory = childHistories.some(history => history.some(priorDonationIsIncomplete))
+  const parsedDateReference = /^\d{4}-\d{2}-\d{2}$/.test(dateReference) ? new Date(`${dateReference}T00:00:00.000Z`) : null
+  const hasInvalidDateReference = !parsedDateReference || Number.isNaN(parsedDateReference.getTime())
+    || parsedDateReference.toISOString().slice(0, 10) !== dateReference
+    || dateReference > localDateInputValue()
+  const hasHistoryAfterReference = childHistories.some(history => history.some(gift => gift.date && gift.date >= dateReference))
+
+  function updateChildHistory(childIndex: number, update: (history: PriorDonation[]) => PriorDonation[]) {
+    setDonationsAnterieuresEnfants(current => {
+      const next = dossierChildren.map((_, index) => current[index] ?? [])
+      next[childIndex] = update(next[childIndex] ?? [])
+      return next
+    })
+  }
 
   async function loadPreview() {
     setLoading(true)
@@ -113,7 +164,7 @@ export default function ExportDossier() {
     doc.setFontSize(11)
     doc.setFont('helvetica', 'normal')
     const summaryLines = [
-      `Patrimoine net : ${formatEuro(preview.patrimoine.total)}${preview.patrimoine.totalPassif > 0 ? ` (actif ${formatEuro(preview.patrimoine.totalActif)} − passif ${formatEuro(preview.patrimoine.totalPassif)})` : ''}`,
+      `Patrimoine net : ${fmtEUR(preview.patrimoine.total)}${preview.patrimoine.totalPassif > 0 ? ` (actif ${fmtEUR(preview.patrimoine.totalActif)} − passif ${fmtEUR(preview.patrimoine.totalPassif)})` : ''}`,
       `Biens inventoriés : ${preview.patrimoine.assets.filter(a => a.category !== 'dette').length}${preview.patrimoine.assets.filter(a => a.category === 'dette').length > 0 ? ` + ${preview.patrimoine.assets.filter(a => a.category === 'dette').length} dette(s)` : ''}`,
       `Questions canvas complétées : ${preview.canvas.length}`,
       `Checklist : ${preview.checklist.completed} / ${preview.checklist.total} (${preview.checklist.progress}%)`,
@@ -160,7 +211,7 @@ export default function ExportDossier() {
           checkSpace(8)
           const label = asset.label.length > 60 ? asset.label.substring(0, 57) + '...' : asset.label
           doc.text(`• ${label}`, margin + 4, y)
-          doc.text(formatEuro(asset.value), pageWidth - margin, y, { align: 'right' })
+          doc.text(fmtEUR(Number(asset.value)), pageWidth - margin, y, { align: 'right' })
           y += 6
           if (asset.notes) {
             doc.setFontSize(9)
@@ -179,7 +230,7 @@ export default function ExportDossier() {
         const catTotal = items.reduce((s, a) => s + parseFloat(a.value as string), 0)
         checkSpace(8)
         doc.setFont('helvetica', 'bold')
-        doc.text(`Sous-total : ${formatEuro(catTotal)}`, pageWidth - margin, y, { align: 'right' })
+        doc.text(`Sous-total : ${fmtEUR(catTotal)}`, pageWidth - margin, y, { align: 'right' })
         y += 10
         doc.setFont('helvetica', 'normal')
       })
@@ -187,8 +238,31 @@ export default function ExportDossier() {
       checkSpace(10)
       doc.setFontSize(12)
       doc.setFont('helvetica', 'bold')
-      doc.text(`TOTAL PATRIMOINE : ${formatEuro(preview.patrimoine.total)}`, pageWidth - margin, y, { align: 'right' })
+      doc.text(`TOTAL PATRIMOINE : ${fmtEUR(preview.patrimoine.total)}`, pageWidth - margin, y, { align: 'right' })
       y += 12
+    }
+
+    // ── Situation familiale ──
+    if (preview.familyMembers?.length) {
+      addPage()
+      doc.setTextColor(15, 23, 42)
+      doc.setFontSize(18)
+      doc.setFont('helvetica', 'bold')
+      doc.text('Situation familiale déclarée', margin, y)
+      y += 10
+      doc.setFontSize(10)
+      doc.setFont('helvetica', 'italic')
+      doc.setTextColor(110, 110, 110)
+      doc.text('Informations saisies dans l’espace familial; à vérifier avec les actes d’état civil.', margin, y)
+      y += 9
+      doc.setTextColor(15, 23, 42)
+      for (const member of preview.familyMembers) {
+        checkSpace(8)
+        const birthYear = member.birthYear ? ` — né(e) en ${member.birthYear}` : ''
+        doc.setFont('helvetica', 'normal')
+        doc.text(`• ${member.name} — ${member.relationship}${birthYear}`, margin + 2, y)
+        y += 7
+      }
     }
 
     // ── Simulation fiscale ──
@@ -202,126 +276,190 @@ export default function ExportDossier() {
       doc.setFontSize(9)
       doc.setFont('helvetica', 'italic')
       doc.setTextColor(120, 120, 120)
-      doc.text('Estimation basée sur les barèmes fiscaux 2024. Ne constitue pas un conseil fiscal.', margin, y)
-      y += 8
+      const taxDisclaimers = [
+        'Estimation brute simplifiée; barème vérifié le 24 décembre 2026. Ne constitue pas un conseil fiscal.',
+        `Date de référence du décès : ${parsedDateReference?.toLocaleDateString('fr-FR') ?? 'invalide'}. Rappel fiscal sur les 15 ans précédant cette date.`,
+        'Rappel des donations ordinaires saisies pour chaque enfant, entre les mêmes donateurs et bénéficiaires. Les valeurs sont déclaratives.',
+        'Les exonérations 790 G et 790 A bis restent séparées du rappel ordinaire. Le PDF ne recueille pas encore l’historique des autres catégories d’héritiers.',
+        'Hors représentation, testament, liquidation du régime matrimonial et exonération éventuelle d’un frère ou d’une sœur.',
+        'L’éligibilité à l’abattement handicap repose sur votre déclaration; aucun justificatif n’est vérifié.',
+        'Les parts reposent sur une masse saisie et un scénario simplifié; elles ne fixent pas la dévolution civile.',
+      ]
+      for (const disclaimer of taxDisclaimers) {
+        const lines = doc.splitTextToSize(disclaimer, contentWidth)
+        lines.forEach((line: string) => {
+          doc.text(line, margin, y)
+          y += 5
+        })
+        y += 3
+      }
       doc.setTextColor(15, 23, 42)
+
+      // Use shared tax engine
+      const members = preview.familyMembers
+      const hasConjoint = members.some(m => m.relationship.toLowerCase().includes('conjoint'))
+      const enfants = members.filter(m => m.relationship.toLowerCase().includes('enfant') && !m.relationship.toLowerCase().includes('petit'))
+      const nbEnfants = enfants.length
+      const conjointBirthYear = members.find(m => m.relationship.toLowerCase().includes('conjoint'))?.birthYear
+      const conjointAge = conjointBirthYear ? new Date().getFullYear() - conjointBirthYear : 65
+
+      const input: SuccessionInput = {
+        montant: preview.patrimoine.total,
+        dateReference,
+        hasConjoint,
+        nbEnfants,
+        nbEnfantsHandicapes,
+        enfantsHandicapes: childDisability,
+        donationsAnterieuresEnfants: enfants.map((_, index) => childHistories[index] ?? []),
+        // The member list does not record parentage for each child; use the
+        // conservative statutory scenario instead of assuming all are common.
+        allChildrenCommon: false,
+        conjointOption: 'pleine_propriete',
+        conjointAge,
+        otherHeirs: [],
+      }
+
+      const result = computeSuccession(input)
 
       // Patrimoine summary
       doc.setFontSize(11)
       doc.setFont('helvetica', 'normal')
-      doc.text(`Patrimoine net taxable : ${formatEuro(preview.patrimoine.total)}`, margin, y)
+      doc.text(`Patrimoine net taxable : ${fmtEUR(preview.patrimoine.total)}`, margin, y)
       y += 6
       if (preview.patrimoine.totalPassif > 0) {
-        doc.text(`  Actif brut : ${formatEuro(preview.patrimoine.totalActif)}  |  Passif : −${formatEuro(preview.patrimoine.totalPassif)}`, margin, y)
+        doc.text(`  Actif brut : ${fmtEUR(preview.patrimoine.totalActif)}  |  Passif : −${fmtEUR(preview.patrimoine.totalPassif)}`, margin, y)
         y += 6
       }
       y += 4
-
-      // Compute succession simulation
-      const BAREME = [
-        { max: 8072, rate: 0.05 },
-        { max: 12109, rate: 0.10 },
-        { max: 15932, rate: 0.15 },
-        { max: 552324, rate: 0.20 },
-        { max: 902838, rate: 0.30 },
-        { max: 1805677, rate: 0.40 },
-        { max: Infinity, rate: 0.45 },
-      ]
-      const ABATTEMENTS: Record<string, number> = {
-        conjoint: 0, // exonéré
-        enfant: 100000,
-        'petit-enfant': 31865,
-        'frère': 15932,
-        'sœur': 15932,
-        'neveu': 7967,
-        'nièce': 7967,
-        'autre': 1594,
-      }
-
-      function computeTax(taxable: number): number {
-        let remaining = taxable
-        let tax = 0
-        let prev = 0
-        for (const b of BAREME) {
-          const slice = Math.min(remaining, b.max - prev)
-          if (slice <= 0) break
-          tax += slice * b.rate
-          remaining -= slice
-          prev = b.max
-        }
-        return Math.round(tax)
-      }
-
-      const members = preview.familyMembers
-      const hasConjoint = members.some(m => m.relationship.toLowerCase().includes('conjoint'))
-      const enfants = members.filter(m => m.relationship.toLowerCase().includes('enfant') && !m.relationship.toLowerCase().includes('petit'))
-      const nbEnfants = enfants.length || 1
-      const montant = preview.patrimoine.total
 
       doc.setFontSize(13)
       doc.setFont('helvetica', 'bold')
       doc.text('Scénario succession', margin, y)
       y += 8
 
-      if (hasConjoint) {
-        doc.setFontSize(10)
-        doc.setFont('helvetica', 'normal')
-        doc.text('• Conjoint survivant : exonéré de droits de succession (art. 796-0 bis CGI)', margin + 4, y)
-        y += 7
-      }
-
-      if (nbEnfants > 0) {
-        const partParEnfant = Math.floor(montant / nbEnfants)
-        const abattement = ABATTEMENTS['enfant']
-        const taxableParEnfant = Math.max(0, partParEnfant - abattement)
-        const droitParEnfant = computeTax(taxableParEnfant)
-        const totalDroits = droitParEnfant * nbEnfants
-
-        doc.setFontSize(10)
-        doc.setFont('helvetica', 'normal')
-        doc.text(`• ${nbEnfants} enfant${nbEnfants > 1 ? 's' : ''} — Part par enfant : ${formatEuro(partParEnfant)}`, margin + 4, y)
-        y += 6
-        doc.text(`  Abattement : ${formatEuro(abattement)} → Taxable : ${formatEuro(taxableParEnfant)}`, margin + 4, y)
-        y += 6
-        doc.text(`  Droits par enfant : ${formatEuro(droitParEnfant)}`, margin + 4, y)
-        y += 8
+      if (enfants.length > 0) {
+        checkSpace(15)
+        doc.setFontSize(11)
         doc.setFont('helvetica', 'bold')
-        doc.text(`  Total droits de succession estimés : ${formatEuro(totalDroits)}`, margin + 4, y)
-        y += 6
-        const tauxEffectif = montant > 0 ? ((totalDroits / montant) * 100).toFixed(1) : '0'
+        doc.text('Donations antérieures déclarées par enfant', margin + 4, y)
+        y += 7
+        doc.setFontSize(9)
         doc.setFont('helvetica', 'normal')
-        doc.text(`  Taux effectif : ${tauxEffectif}%`, margin + 4, y)
-        y += 10
-      }
-
-      // Pistes d'optimisation
-      checkSpace(30)
-      doc.setFontSize(13)
-      doc.setFont('helvetica', 'bold')
-      doc.text("Pistes d'optimisation", margin, y)
-      y += 8
-
-      doc.setFontSize(10)
-      doc.setFont('helvetica', 'normal')
-      const tips = [
-        `Donation anticipée : l'abattement de ${formatEuro(100000)} par enfant se renouvelle tous les 15 ans.`,
-        `Assurance-vie : abattement supplémentaire de ${formatEuro(152500)} par bénéficiaire (primes avant 70 ans).`,
-        'Démembrement : donner la nue-propriété réduit la base taxable selon l\'âge du donateur.',
-      ]
-      if (montant > 500000) {
-        tips.push('Pacte Dutreil : exonération jusqu\'à 75% de la valeur des titres d\'entreprise.')
-      }
-      tips.forEach(tip => {
-        checkSpace(12)
-        const lines = doc.splitTextToSize(`• ${tip}`, contentWidth - 8)
-        lines.forEach((line: string) => {
-          doc.text(line, margin + 4, y)
+        enfants.forEach((child, childIndex) => {
+          const history = childHistories[childIndex] ?? []
+          checkSpace(9 + history.length * 5)
+          doc.setFont('helvetica', 'bold')
+          doc.text(`${child.name} :`, margin + 4, y)
           y += 5
+          doc.setFont('helvetica', 'normal')
+          if (history.length === 0) {
+            doc.text('Aucun don antérieur saisi.', margin + 8, y)
+            y += 5
+          } else {
+            history.forEach(donation => {
+              const regimeLabel = donation.regime === 'ordinaire'
+                ? 'ordinaire'
+                : donation.regime === '790G'
+                  ? '790 G (séparé)'
+                  : donation.regime === '790Abis'
+                    ? '790 A bis (séparé)'
+                    : 'inconnu'
+              const rightsLabel = donation.droitsPayes === null ? 'non renseignés' : fmtEUR(donation.droitsPayes)
+              const line = `${donation.date || 'date manquante'} — ${regimeLabel} — ${fmtEUR(donation.montant)} — droits payés saisis : ${rightsLabel}`
+              const lines = doc.splitTextToSize(line, contentWidth - 12)
+              lines.forEach((textLine: string) => {
+                checkSpace(5)
+                doc.text(textLine, margin + 8, y)
+                y += 5
+              })
+            })
+          }
         })
         y += 2
-      })
+      }
 
-      y += 5
+      if (result.unsupportedReason) {
+        doc.setFontSize(10)
+        doc.setFont('helvetica', 'normal')
+        const warning = doc.splitTextToSize(
+          `Aucune estimation chiffrée : ${result.unsupportedReason} Une vérification notariale est nécessaire pour établir la part de chaque héritier.`,
+          contentWidth - 8,
+        )
+        warning.forEach((line: string) => {
+          checkSpace(6)
+          doc.text(line, margin + 4, y)
+          y += 5.5
+        })
+        y += 4
+      }
+
+      for (const heir of result.heirs) {
+        if (heir.type === 'conjoint') {
+          doc.setFontSize(10)
+          doc.setFont('helvetica', 'normal')
+          doc.text('• Conjoint survivant : exonéré de droits de succession (art. 796-0 bis CGI)', margin + 4, y)
+          y += 7
+        } else if (heir.type === 'enfant') {
+          doc.setFontSize(10)
+          doc.setFont('helvetica', 'normal')
+          doc.text(`• ${heir.count} enfant${heir.count > 1 ? 's' : ''} — Part par enfant : ${fmtEUR(heir.partBrute / heir.count)}`, margin + 4, y)
+          y += 6
+          doc.text(`  Abattement personnel : ${fmtEUR(heir.abattement)}`, margin + 4, y)
+          y += 6
+          if ((heir.abattementHandicap ?? 0) > 0) {
+            doc.text(`  Abattement handicap (art. 779 II CGI) : ${fmtEUR(heir.abattementHandicap ?? 0)}`, margin + 4, y)
+            y += 6
+          }
+          doc.text(`  Assiette taxable : ${fmtEUR(heir.assietteTaxable)}`, margin + 4, y)
+          y += 6
+          doc.text(`  Droits par enfant : ${fmtEUR(heir.droits)}`, margin + 4, y)
+          y += 8
+          doc.setFont('helvetica', 'bold')
+          doc.text(`  Total droits de succession estimés : ${fmtEUR(heir.droitsTotal)}`, margin + 4, y)
+          y += 6
+          doc.setFont('helvetica', 'normal')
+          doc.text(`  Taux effectif : ${heir.tauxEffectif.toFixed(1).replace('.', ',')}%`, margin + 4, y)
+          y += 10
+        }
+      }
+
+      // Pacte Dutreil check
+      if (preview.patrimoine.total > 500000) {
+        y += 5
+        doc.setFontSize(13)
+        doc.setFont('helvetica', 'bold')
+        doc.text("Pistes d'optimisation", margin, y)
+        y += 8
+
+        doc.setFontSize(10)
+        doc.setFont('helvetica', 'normal')
+        const tips = [
+          `Donation anticipée : l'abattement de ${fmtEUR(100000)} par enfant se renouvelle tous les 15 ans.`,
+          `Assurance-vie : abattement supplémentaire de ${fmtEUR(152500)} par bénéficiaire (primes avant 70 ans).`,
+          'Démembrement : donner la nue-propriété réduit la base taxable selon l\'âge du donateur.',
+        ]
+        tips.forEach(tip => {
+          checkSpace(12)
+          const lines = doc.splitTextToSize(`• ${tip}`, contentWidth - 8)
+          lines.forEach((line: string) => {
+            doc.text(line, margin + 4, y)
+            y += 5
+          })
+          y += 2
+        })
+
+        // Pacte Dutreil - simplified check
+        checkSpace(15)
+        doc.setFontSize(10)
+        doc.setFont('helvetica', 'bold')
+        doc.text('Pacte Dutreil (transmission d\'entreprise) :', margin + 4, y)
+        y += 6
+        doc.setFont('helvetica', 'normal')
+        doc.text('Exonération jusqu\'à 75% de la valeur des titres (art. 787 B CGI).', margin + 4, y)
+        y += 5
+        doc.text('Conditions : société opérationnelle, quota ≥ 20%, engagements de conservation 6 ans.', margin + 4, y)
+        y += 10
+      }
     }
 
     // ── Canvas answers ──
@@ -433,6 +571,85 @@ export default function ExportDossier() {
       </div>
 
       {/* Action card */}
+      {preview && <div className="mb-6 rounded-2xl border border-blue-100 bg-blue-50/60 p-5">
+        <label htmlFor="dossier-date-reference" className="block text-sm font-medium text-navy-800">Date de référence du décès</label>
+        <input id="dossier-date-reference" type="date" max={localDateInputValue()} value={dateReference} onChange={event => setDateReference(event.target.value)} className="mt-2 rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm" />
+        <p className="mt-2 text-xs text-navy-500">Cette date détermine quelles donations sont dans la période de rappel fiscal de 15 ans.</p>
+      </div>}
+      {preview && dossierChildren.length > 0 && (
+          <div className="bg-white rounded-2xl border border-navy-100/60 shadow-sm p-5 mb-6">
+            <div className="block text-sm font-medium text-navy-800 mb-2">Enfants remplissant les conditions de l’abattement handicap</div>
+            <div className="space-y-2">
+              {dossierChildren.map((child, childIndex) => (
+                <label key={`${child.name}-${childIndex}`} className="flex items-center gap-2 text-sm text-navy-700">
+                  <input
+                    type="checkbox"
+                    checked={childDisability[childIndex] ?? false}
+                    onChange={event => setEnfantsHandicapes(current => {
+                      const next = dossierChildren.map((_, index) => current[index] ?? false)
+                      next[childIndex] = event.target.checked
+                      return next
+                    })}
+                    className="h-4 w-4 accent-navy-700"
+                  />
+                  {child.name}
+                </label>
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-navy-500">
+              Déclarez le nombre d’enfants concernés. L’abattement de l’article 779 II CGI suppose une incapacité à travailler dans des conditions normales; les justificatifs ne sont pas vérifiés.
+            </p>
+            <div className="mt-5 border-t border-navy-100 pt-4">
+              <h2 className="text-sm font-semibold text-navy-800">Donations antérieures de chaque enfant</h2>
+              <p className="mt-1 text-xs leading-relaxed text-navy-500">Saisissez les donations faites par le défunt à chaque enfant. Les historiques peuvent différer d’un enfant à l’autre. Pour un même enfant, regroupez ici les dons du même donateur; dates, valeurs et droits payés sont déclaratifs. Si un don comportait une part 790 G ou 790 A bis et un reliquat ordinaire, créez une ligne distincte pour chaque part.</p>
+              <div className="mt-3 space-y-4">
+                {dossierChildren.map((child, childIndex) => {
+                  const history = childHistories[childIndex] ?? []
+                  return (
+                    <section key={`${child.name}-${childIndex}`} className="rounded-xl border border-navy-100 p-3">
+                      <div className="mb-3 flex items-center justify-between gap-3">
+                        <h3 className="text-xs font-semibold text-navy-700">{child.name}{childDisability[childIndex] ? ' — abattement handicap déclaré' : ''}</h3>
+                        <button
+                          type="button"
+                          onClick={() => updateChildHistory(childIndex, entries => [...entries, emptyPriorDonation()])}
+                          className="rounded-lg border border-navy-200 px-2.5 py-1.5 text-xs font-medium text-navy-700 hover:bg-navy-50"
+                        >Ajouter un don</button>
+                      </div>
+                      {history.length === 0 ? <p className="text-xs text-navy-400">Aucun don antérieur saisi.</p> : (
+                        <div className="space-y-3">
+                          {history.map((donation, donationIndex) => (
+                            <div key={donationIndex} className="grid grid-cols-1 gap-2 rounded-lg bg-navy-50/60 p-3 sm:grid-cols-2 lg:grid-cols-4">
+                              <label className="text-[11px] text-navy-500">Régime
+                                <select
+                                  value={donation.regime}
+                                  onChange={event => updateChildHistory(childIndex, entries => entries.map((entry, index) => index === donationIndex ? { ...entry, regime: event.target.value as PriorDonation['regime'] } : entry))}
+                                  className="mt-1 w-full rounded-md border border-navy-200 bg-white px-2 py-1.5 text-xs"
+                                >
+                                  {PRIOR_DONATION_REGIMES.map(regime => <option key={regime} value={regime}>{regime === 'ordinaire' ? 'Ordinaire' : regime === '790G' ? '790 G' : regime === '790Abis' ? '790 A bis' : 'Inconnu'}</option>)}
+                                </select>
+                              </label>
+                              <label className="text-[11px] text-navy-500">Date
+                                <input type="date" value={donation.date} max={new Date().toISOString().slice(0, 10)} onChange={event => updateChildHistory(childIndex, entries => entries.map((entry, index) => index === donationIndex ? { ...entry, date: event.target.value } : entry))} className="mt-1 w-full rounded-md border border-navy-200 bg-white px-2 py-1.5 text-xs" />
+                              </label>
+                              <label className="text-[11px] text-navy-500">Montant (€)
+                                <input type="number" min="1" step="1" value={donation.montant || ''} onChange={event => updateChildHistory(childIndex, entries => entries.map((entry, index) => index === donationIndex ? { ...entry, montant: Number(event.target.value) || 0 } : entry))} className="mt-1 w-full rounded-md border border-navy-200 bg-white px-2 py-1.5 text-xs" />
+                              </label>
+                              <label className="text-[11px] text-navy-500">Droits déjà payés (€)
+                                <input type="number" min="0" step="1" value={donation.droitsPayes ?? ''} onChange={event => updateChildHistory(childIndex, entries => entries.map((entry, index) => index === donationIndex ? { ...entry, droitsPayes: event.target.value === '' ? null : Number(event.target.value) } : entry))} className="mt-1 w-full rounded-md border border-navy-200 bg-white px-2 py-1.5 text-xs" />
+                              </label>
+                              <button type="button" onClick={() => updateChildHistory(childIndex, entries => entries.filter((_, index) => index !== donationIndex))} className="justify-self-start text-xs text-red-600 hover:text-red-800">Supprimer ce don</button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </section>
+                  )
+                })}
+              </div>
+              <p className="mt-3 text-[11px] leading-relaxed text-navy-400">Les dons ordinaires de plus de 15 ans ne sont pas rappelés. Les lignes 790 G et 790 A bis sont conservées dans le dossier, mais exclues du rappel ordinaire. Les lignes incomplètes ou de régime inconnu bloquent le téléchargement afin d’éviter un montant trompeur.</p>
+            </div>
+          </div>
+      )}
       <div className="bg-white rounded-2xl border border-navy-100/60 shadow-sm p-6 mb-6">
         <div className="flex items-start gap-4">
           <div className="w-12 h-12 rounded-xl bg-navy-100 flex items-center justify-center flex-shrink-0">
@@ -457,6 +674,7 @@ export default function ExportDossier() {
                 <>
                   <button
                     onClick={generatePDF}
+                    disabled={hasIncompleteHistory || hasInvalidDateReference || hasHistoryAfterReference}
                     className="flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-navy-800 text-white rounded-lg hover:bg-navy-700 transition-colors"
                   >
                     <FileDown size={16} />
@@ -473,6 +691,9 @@ export default function ExportDossier() {
                 </>
               )}
             </div>
+            {hasInvalidDateReference && <p role="alert" className="mt-3 text-xs text-red-700">Choisissez une date de référence valide qui ne soit pas dans le futur.</p>}
+            {hasHistoryAfterReference && <p role="alert" className="mt-3 text-xs text-red-700">Les dates de donation doivent précéder la date de référence du décès.</p>}
+            {hasIncompleteHistory && <p role="alert" className="mt-3 text-xs text-red-700">Complétez les dates, montants, régime et droits payés des donations ordinaires, ou supprimez les lignes incomplètes. Le régime « inconnu » doit être clarifié avant le calcul.</p>}
           </div>
         </div>
       </div>
@@ -491,7 +712,7 @@ export default function ExportDossier() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div className="bg-white rounded-xl border border-navy-100/60 p-4">
               <div className="text-xs text-navy-500 mb-1">Patrimoine total</div>
-              <div className="text-xl font-bold text-navy-800">{formatEuro(preview.patrimoine.total)}</div>
+              <div className="text-xl font-bold text-navy-800">{fmtEUR(preview.patrimoine.total)}</div>
             </div>
             <div className="bg-white rounded-xl border border-navy-100/60 p-4">
               <div className="text-xs text-navy-500 mb-1">Biens</div>
@@ -517,12 +738,12 @@ export default function ExportDossier() {
                 {preview.patrimoine.assets.map((a) => (
                   <div key={a.id} className="flex justify-between text-sm">
                     <span className="text-navy-600">{a.label}</span>
-                    <span className="font-medium text-navy-800">{formatEuro(a.value)}</span>
+                    <span className="font-medium text-navy-800">{fmtEUR(Number(a.value))}</span>
                   </div>
                 ))}
                 <div className="pt-2 border-t border-navy-100 flex justify-between text-sm font-bold">
                   <span className="text-navy-800">Total</span>
-                  <span className="text-navy-800">{formatEuro(preview.patrimoine.total)}</span>
+                   <span className="text-navy-800">{fmtEUR(preview.patrimoine.total)}</span>
                 </div>
               </div>
             )}

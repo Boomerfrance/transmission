@@ -1,96 +1,21 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
+import { computeSuccession, type HeirType, type PriorDonation, type SuccessionInput } from '../../_lib/tax-engine.js'
 
-/**
- * POST /api/simulator/compute
- * Compute inheritance tax (droits de succession) based on French tax code.
- *
- * Body: {
- *   montant: number,
- *   hasConjoint: boolean,
- *   nbEnfants: number,
- *   conjointOption: 'pleine_propriete' | 'usufruit',
- *   conjointAge?: number,
- *   otherHeirs: { type: string, count: number }[]
- * }
- */
+const HEIR_TYPES: readonly HeirType[] = ['enfant', 'petit_enfant', 'arriere_petit_enfant', 'frere_soeur', 'neveu_niece', 'autre']
+const DONATION_REGIMES = ['ordinaire', '790G', '790Abis', 'inconnu'] as const
 
-type HeirType = 'conjoint' | 'enfant' | 'frere_soeur' | 'neveu_niece' | 'autre'
-
-const ABATTEMENTS: Record<HeirType, number> = {
-  conjoint: 0,
-  enfant: 100_000,
-  frere_soeur: 15_932,
-  neveu_niece: 7_967,
-  autre: 1_594,
+function isPriorDonation(value: unknown): value is PriorDonation {
+  if (!value || typeof value !== 'object') return false
+  const donation = value as Record<string, unknown>
+  return typeof donation.regime === 'string' && DONATION_REGIMES.includes(donation.regime as typeof DONATION_REGIMES[number])
+    && typeof donation.date === 'string'
+    && typeof donation.montant === 'number' && Number.isFinite(donation.montant) && donation.montant > 0
+    && (donation.droitsPayes === null || (typeof donation.droitsPayes === 'number' && Number.isFinite(donation.droitsPayes) && donation.droitsPayes >= 0))
 }
 
-const BAREME_LIGNE_DIRECTE = [
-  { seuil: 8_072, taux: 0.05 },
-  { seuil: 12_109, taux: 0.10 },
-  { seuil: 15_932, taux: 0.15 },
-  { seuil: 552_324, taux: 0.20 },
-  { seuil: 902_838, taux: 0.30 },
-  { seuil: 1_805_677, taux: 0.40 },
-  { seuil: Infinity, taux: 0.45 },
-]
-
-const BAREME_FRERE_SOEUR = [
-  { seuil: 24_430, taux: 0.35 },
-  { seuil: Infinity, taux: 0.45 },
-]
-
-const USUFRUIT_BY_AGE: [number, number][] = [
-  [20, 0.90], [30, 0.80], [40, 0.70], [50, 0.60],
-  [60, 0.50], [70, 0.40], [80, 0.30], [90, 0.20],
-  [Infinity, 0.10],
-]
-
-function getUsufruitRate(age: number): number {
-  for (const [maxAge, rate] of USUFRUIT_BY_AGE) {
-    if (age <= maxAge) return rate
-  }
-  return 0.10
-}
-
-function applyBareme(assiette: number, bareme: { seuil: number; taux: number }[]): number {
-  let restant = assiette
-  let droits = 0
-  let prevSeuil = 0
-  for (const { seuil, taux } of bareme) {
-    const tranche = Math.min(restant, seuil - prevSeuil)
-    if (tranche <= 0) break
-    droits += tranche * taux
-    restant -= tranche
-    prevSeuil = seuil
-  }
-  return Math.round(droits)
-}
-
-function computeHeirTax(partBrute: number, type: HeirType) {
-  if (type === 'conjoint') {
-    return { abattement: partBrute, assietteTaxable: 0, droits: 0, tauxEffectif: 0 }
-  }
-
-  const abattement = ABATTEMENTS[type] || 1_594
-  const assietteTaxable = Math.max(0, partBrute - abattement)
-
-  let droits: number
-  if (type === 'enfant') {
-    droits = applyBareme(assietteTaxable, BAREME_LIGNE_DIRECTE)
-  } else if (type === 'frere_soeur') {
-    droits = applyBareme(assietteTaxable, BAREME_FRERE_SOEUR)
-  } else if (type === 'neveu_niece') {
-    droits = Math.round(assietteTaxable * 0.55)
-  } else {
-    droits = Math.round(assietteTaxable * 0.60)
-  }
-
-  return {
-    abattement,
-    assietteTaxable,
-    droits,
-    tauxEffectif: partBrute > 0 ? (droits / partBrute) * 100 : 0,
-  }
+function isHistoryMatrix(value: unknown): value is PriorDonation[][] {
+  return Array.isArray(value) && value.length <= 100
+    && value.every(history => Array.isArray(history) && history.length <= 100 && history.every(isPriorDonation))
 }
 
 export default function handler(req: VercelRequest, res: VercelResponse) {
@@ -98,74 +23,84 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(405).json({ error: 'Method not allowed' })
   }
 
+  const body = req.body as Record<string, unknown> | null
+  if (!body || typeof body !== 'object') {
+    return res.status(400).json({ error: 'Données de simulation invalides.' })
+  }
+
   const {
     montant,
+    dateReference,
     hasConjoint = false,
     nbEnfants = 0,
+    nbEnfantsHandicapes = 0,
+    enfantsHandicapes,
+    donationsAnterieuresEnfants,
+    allChildrenCommon = false,
     conjointOption = 'pleine_propriete',
     conjointAge = 65,
     otherHeirs = [],
-  } = req.body
+  } = body
 
-  if (!montant || montant <= 0) {
-    return res.status(400).json({ error: 'montant is required and must be positive' })
+  if (typeof montant !== 'number' || !Number.isFinite(montant) || montant <= 0 || montant > 1_000_000_000_000) {
+    return res.status(400).json({ error: 'Le montant doit être un nombre positif valide.' })
+  }
+  if (dateReference !== undefined) {
+    if (typeof dateReference !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateReference)) return res.status(400).json({ error: 'Date de référence invalide.' })
+    const parsedDateReference = new Date(`${dateReference}T00:00:00.000Z`)
+    if (Number.isNaN(parsedDateReference.getTime()) || parsedDateReference.toISOString().slice(0, 10) !== dateReference || dateReference > new Date().toISOString().slice(0, 10)) return res.status(400).json({ error: 'La date de référence doit être valide et ne pas se situer dans le futur.' })
+  }
+  if (typeof hasConjoint !== 'boolean') return res.status(400).json({ error: 'Situation familiale invalide.' })
+  if (!Number.isInteger(nbEnfants) || nbEnfants < 0 || nbEnfants > 100) return res.status(400).json({ error: 'Nombre d’enfants invalide.' })
+  if (!Number.isInteger(nbEnfantsHandicapes) || (nbEnfantsHandicapes as number) < 0 || (nbEnfantsHandicapes as number) > (nbEnfants as number)) return res.status(400).json({ error: 'Nombre d’enfants bénéficiaires de l’abattement handicap invalide.' })
+  if (enfantsHandicapes !== undefined && (!Array.isArray(enfantsHandicapes) || enfantsHandicapes.length !== nbEnfants || enfantsHandicapes.some(value => typeof value !== 'boolean'))) return res.status(400).json({ error: 'Statut handicap des enfants invalide.' })
+  if (typeof allChildrenCommon !== 'boolean') return res.status(400).json({ error: 'Situation des enfants invalide.' })
+  if (conjointOption !== 'pleine_propriete' && conjointOption !== 'usufruit') return res.status(400).json({ error: 'Option du conjoint invalide.' })
+  if (!Number.isInteger(conjointAge) || conjointAge < 18 || conjointAge > 120) return res.status(400).json({ error: 'Âge du conjoint invalide.' })
+  if (donationsAnterieuresEnfants !== undefined && (!isHistoryMatrix(donationsAnterieuresEnfants) || donationsAnterieuresEnfants.length !== nbEnfants)) return res.status(400).json({ error: 'Historique des donations des enfants invalide.' })
+  if (!Array.isArray(otherHeirs) || otherHeirs.length > 10 || otherHeirs.some((heir) => {
+    if (!heir || typeof heir !== 'object') return true
+    const candidate = heir as Record<string, unknown>
+    return typeof candidate.type !== 'string' || !HEIR_TYPES.includes(candidate.type as HeirType) ||
+      !Number.isInteger(candidate.count) || (candidate.count as number) < 0 || (candidate.count as number) > 100 ||
+      (candidate.nbHandicapes !== undefined && (!Number.isInteger(candidate.nbHandicapes) || (candidate.nbHandicapes as number) < 0 || (candidate.nbHandicapes as number) > (candidate.count as number))) ||
+      (candidate.donationsAnterieuresParPersonne !== undefined && (!isHistoryMatrix(candidate.donationsAnterieuresParPersonne) || candidate.donationsAnterieuresParPersonne.length !== candidate.count)) ||
+      (candidate.frereSoeurExoneration !== undefined && !['oui', 'non', 'incertain'].includes(candidate.frereSoeurExoneration as string))
+  })) return res.status(400).json({ error: 'Liste des héritiers invalide.' })
+
+  const input: SuccessionInput = {
+    montant,
+    ...(dateReference !== undefined ? { dateReference: dateReference as string } : {}),
+    hasConjoint,
+    nbEnfants,
+    nbEnfantsHandicapes: nbEnfantsHandicapes as number,
+    ...(enfantsHandicapes !== undefined ? { enfantsHandicapes: enfantsHandicapes as boolean[] } : {}),
+    ...(donationsAnterieuresEnfants !== undefined ? { donationsAnterieuresEnfants } : {}),
+    allChildrenCommon,
+    conjointOption,
+    conjointAge,
+    otherHeirs: otherHeirs.map((h) => {
+      const heir = h as { type: HeirType; count: number }
+      const source = h as { nbHandicapes?: number; frereSoeurExoneration?: 'oui' | 'non' | 'incertain'; donationsAnterieuresParPersonne?: PriorDonation[][] }
+      return { type: heir.type, count: heir.count, nbHandicapes: source.nbHandicapes ?? 0, frereSoeurExoneration: source.frereSoeurExoneration, donationsAnterieuresParPersonne: source.donationsAnterieuresParPersonne }
+    }),
   }
 
-  const results: any[] = []
-  const totalOthers = otherHeirs.reduce((s: number, h: any) => s + (h.count || 0), 0)
+  const result = computeSuccession(input)
 
-  // Determine shares
-  let conjointShare = 0
-  let childrenTotalShare = 0
-  let othersPool = 0
-
-  if (hasConjoint && nbEnfants > 0) {
-    if (conjointOption === 'pleine_propriete') {
-      conjointShare = montant * 0.25
-      childrenTotalShare = montant * 0.75
-    } else {
-      const usufruitRate = getUsufruitRate(conjointAge)
-      conjointShare = montant * usufruitRate
-      childrenTotalShare = montant * (1 - usufruitRate)
-    }
-  } else if (hasConjoint && nbEnfants === 0 && totalOthers > 0) {
-    conjointShare = montant * 0.50
-    othersPool = montant * 0.50
-  } else if (hasConjoint) {
-    conjointShare = montant
-  } else if (nbEnfants > 0) {
-    childrenTotalShare = montant
-  } else {
-    othersPool = montant
+  if (result.unsupportedReason) {
+    return res.status(200).json({
+      montant: result.montant,
+      results: [],
+      unsupportedReason: result.unsupportedReason,
+    })
   }
-
-  if (hasConjoint) {
-    const tax = computeHeirTax(conjointShare, 'conjoint')
-    results.push({ label: 'Conjoint / PACS', type: 'conjoint', part: conjointShare, count: 1, ...tax, droitsTotal: 0 })
-  }
-
-  if (nbEnfants > 0 && childrenTotalShare > 0) {
-    const partParEnfant = childrenTotalShare / nbEnfants
-    const tax = computeHeirTax(partParEnfant, 'enfant')
-    results.push({ label: `Enfants (×${nbEnfants})`, type: 'enfant', part: partParEnfant, count: nbEnfants, ...tax, droitsTotal: tax.droits * nbEnfants })
-  }
-
-  if (totalOthers > 0 && othersPool > 0) {
-    const partParAutre = othersPool / totalOthers
-    for (const heir of otherHeirs) {
-      if (!heir.count || heir.count <= 0) continue
-      const tax = computeHeirTax(partParAutre, heir.type as HeirType)
-      results.push({ label: `${heir.type} (×${heir.count})`, type: heir.type, part: partParAutre, count: heir.count, ...tax, droitsTotal: tax.droits * heir.count })
-    }
-  }
-
-  const totalDroits = results.reduce((s: number, r: any) => s + r.droitsTotal, 0)
 
   return res.status(200).json({
-    montant,
-    results,
-    totalDroits,
-    netTransmis: montant - totalDroits,
-    tauxEffectifGlobal: montant > 0 ? (totalDroits / montant) * 100 : 0,
+    montant: result.montant,
+    results: result.heirs,
+    totalDroits: result.totalDroits,
+    netTransmis: result.netTransmis,
+    tauxEffectifGlobal: result.tauxEffectifGlobal,
   })
 }

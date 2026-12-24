@@ -1,8 +1,10 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { eq } from 'drizzle-orm'
+import { eq, and } from 'drizzle-orm'
 import { db, schema } from '../_lib/db.js'
 import { getAuthUser } from '../_lib/auth.js'
 import { handleCors } from '../_lib/cors.js'
+import { canEditFamily, getUserFamilyId } from '../_lib/family.js'
+import { recordFamilyActivity } from '../_lib/activity.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (handleCors(req, res)) return
@@ -11,13 +13,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!auth) return res.status(401).json({ error: 'Non authentifié.' })
 
   // Get user's family
-  const [family] = await db.select({ id: schema.families.id }).from(schema.families).where(eq(schema.families.ownerId, auth.userId)).limit(1)
-  if (!family) return res.status(404).json({ error: 'Famille introuvable.' })
+  const familyId = await getUserFamilyId(auth.userId)
+  if (!familyId) return res.status(404).json({ error: 'Famille introuvable.' })
+  if (req.method !== 'GET' && !(await canEditFamily(auth.userId, familyId))) return res.status(403).json({ error: 'Accès en lecture seule.' })
 
   try {
     // GET — list assets
     if (req.method === 'GET') {
-      const items = await db.select().from(schema.assets).where(eq(schema.assets.familyId, family.id))
+      const items = await db.select().from(schema.assets).where(eq(schema.assets.familyId, familyId))
       return res.status(200).json(items)
     }
 
@@ -27,7 +30,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (!category || !label || value === undefined) {
         return res.status(400).json({ error: 'category, label et value sont requis.' })
       }
-      const [asset] = await db.insert(schema.assets).values({ familyId: family.id, category, label, value: String(value), notes: notes || null }).returning()
+      const [asset] = await db.insert(schema.assets).values({ familyId, category, label, value: String(value), notes: notes || null }).returning()
+      await recordFamilyActivity(familyId, auth.userId, 'created', 'asset', asset.id)
       return res.status(201).json(asset)
     }
 
@@ -41,7 +45,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         ...(value !== undefined && { value: String(value) }),
         ...(notes !== undefined && { notes }),
         updatedAt: new Date(),
-      }).where(eq(schema.assets.id, id)).returning()
+      }).where(and(eq(schema.assets.id, id), eq(schema.assets.familyId, familyId))).returning()
+      if (!updated) return res.status(404).json({ error: 'Bien non trouvé.' })
+      await recordFamilyActivity(familyId, auth.userId, 'updated', 'asset', updated.id)
       return res.status(200).json(updated)
     }
 
@@ -49,7 +55,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (req.method === 'DELETE') {
       const { id } = req.body || req.query
       if (!id) return res.status(400).json({ error: 'id est requis.' })
-      await db.delete(schema.assets).where(eq(schema.assets.id, id as string))
+      const [deleted] = await db.delete(schema.assets).where(and(eq(schema.assets.id, id as string), eq(schema.assets.familyId, familyId))).returning({ id: schema.assets.id })
+      if (deleted) await recordFamilyActivity(familyId, auth.userId, 'deleted', 'asset', deleted.id)
       return res.status(200).json({ success: true })
     }
 

@@ -19,6 +19,8 @@ import { eq, and } from 'drizzle-orm'
 import { db, schema } from '../_lib/db.js'
 import { getAuthUser } from '../_lib/auth.js'
 import { handleCors } from '../_lib/cors.js'
+import { canEditFamily } from '../_lib/family.js'
+import { recordFamilyActivity } from '../_lib/activity.js'
 import { sendInvitationEmail, APP_URL } from '../_lib/email.js'
 import crypto from 'crypto'
 
@@ -29,6 +31,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!auth) return res.status(401).json({ error: 'Non authentifié.' })
 
   const section = req.query.section as string
+
+  if (section === 'access') {
+    if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' })
+    const [ownedFamily] = await db.select({ id: schema.families.id }).from(schema.families)
+      .where(eq(schema.families.ownerId, auth.userId)).limit(1)
+    if (!ownedFamily) return res.status(403).json({ error: 'Réservé au propriétaire de l’espace.' })
+    const members = await db.select({ userId: schema.familyAccess.userId, name: schema.users.name, email: schema.users.email, role: schema.familyAccess.role })
+      .from(schema.familyAccess).innerJoin(schema.users, eq(schema.familyAccess.userId, schema.users.id))
+      .where(eq(schema.familyAccess.familyId, ownedFamily.id))
+    return res.status(200).json(members)
+  }
 
   if (section === 'invitations') {
     return handleInvitations(req, res, auth)
@@ -59,6 +72,7 @@ async function getFamilyId(userId: string): Promise<string | null> {
 async function handleMembers(req: VercelRequest, res: VercelResponse, auth: { userId: string; email: string; role: string }) {
   const familyId = await getFamilyId(auth.userId)
   if (!familyId) return res.status(404).json({ error: 'Aucune famille trouvée.' })
+  if (req.method !== 'GET' && !(await canEditFamily(auth.userId, familyId))) return res.status(403).json({ error: 'Accès en lecture seule.' })
 
   if (req.method === 'GET') {
     try {
@@ -89,6 +103,7 @@ async function handleMembers(req: VercelRequest, res: VercelResponse, auth: { us
 
       // Create notification for family members
       await createNotification(auth.userId, 'system', 'Membre ajouté', `${name} a été ajouté à l'arbre familial.`, '/arbre-familial')
+      await recordFamilyActivity(familyId, auth.userId, 'created', 'family_member', member.id)
 
       return res.status(201).json(member)
     } catch (err) {
@@ -116,6 +131,7 @@ async function handleMembers(req: VercelRequest, res: VercelResponse, auth: { us
         .returning()
 
       if (!updated) return res.status(404).json({ error: 'Membre non trouvé.' })
+      await recordFamilyActivity(familyId, auth.userId, 'updated', 'family_member', updated.id)
       return res.status(200).json(updated)
     } catch (err) {
       console.error('Family member PUT error:', err)
@@ -140,6 +156,7 @@ async function handleMembers(req: VercelRequest, res: VercelResponse, auth: { us
         .returning()
 
       if (!deleted) return res.status(404).json({ error: 'Membre non trouvé.' })
+      await recordFamilyActivity(familyId, auth.userId, 'deleted', 'family_member', deleted.id)
       return res.status(200).json({ success: true })
     } catch (err) {
       console.error('Family member DELETE error:', err)
@@ -183,29 +200,24 @@ async function handleInvitations(req: VercelRequest, res: VercelResponse, auth: 
 
       try {
         const [invitation] = await db
-          .select()
-          .from(schema.invitations)
+          .update(schema.invitations)
+          .set({ status: 'accepted', acceptedBy: auth.userId, updatedAt: new Date() })
           .where(and(
             eq(schema.invitations.id, invitationId),
             eq(schema.invitations.inviteeEmail, auth.email),
             eq(schema.invitations.status, 'pending')
           ))
-          .limit(1)
+          .returning()
 
         if (!invitation) return res.status(404).json({ error: 'Invitation non trouvée ou déjà traitée.' })
 
-        // Update invitation
-        await db
-          .update(schema.invitations)
-          .set({ status: 'accepted', acceptedBy: auth.userId, updatedAt: new Date() })
-          .where(eq(schema.invitations.id, invitationId))
-
         // Grant family access
-        await db.insert(schema.familyAccess).values({
-          familyId: invitation.familyId,
-          userId: auth.userId,
-          role: invitation.role,
+        const [existingAccess] = await db.select({ id: schema.familyAccess.id }).from(schema.familyAccess)
+          .where(and(eq(schema.familyAccess.familyId, invitation.familyId), eq(schema.familyAccess.userId, auth.userId))).limit(1)
+        if (!existingAccess) await db.insert(schema.familyAccess).values({
+          familyId: invitation.familyId, userId: auth.userId, role: invitation.role,
         })
+        await recordFamilyActivity(invitation.familyId, auth.userId, 'accepted', 'invitation', invitation.id)
 
         // Notify the inviter
         await createNotification(
@@ -226,9 +238,11 @@ async function handleInvitations(req: VercelRequest, res: VercelResponse, auth: 
     // Create invitation
     const { email, role } = req.body
     if (!email) return res.status(400).json({ error: 'Email est requis.' })
+    if (role !== undefined && role !== 'member' && role !== 'editor') return res.status(400).json({ error: 'Rôle invalide.' })
 
     const familyId = await getFamilyId(auth.userId)
     if (!familyId) return res.status(404).json({ error: 'Aucune famille trouvée.' })
+    if (!(await canEditFamily(auth.userId, familyId))) return res.status(403).json({ error: 'Seuls le propriétaire et les éditeurs peuvent inviter.' })
 
     // Check if already invited
     const [existing] = await db
@@ -258,6 +272,7 @@ async function handleInvitations(req: VercelRequest, res: VercelResponse, auth: 
           token,
         })
         .returning()
+      await recordFamilyActivity(familyId, auth.userId, 'created', 'invitation', invitation.id)
 
       // Create notification for the invitee if they have an account
       const [inviteeUser] = await db
@@ -300,15 +315,21 @@ async function handleInvitations(req: VercelRequest, res: VercelResponse, auth: 
     if (!invitationId) return res.status(400).json({ error: 'invitationId requis.' })
 
     try {
-      const newStatus = action === 'decline' ? 'declined' : 'cancelled'
+      let scope
+      if (action === 'decline') {
+        scope = and(eq(schema.invitations.id, invitationId), eq(schema.invitations.inviteeEmail, auth.email), eq(schema.invitations.status, 'pending'))
+      } else if (action === 'cancel') {
+        const familyId = await getFamilyId(auth.userId)
+        if (!familyId || !(await canEditFamily(auth.userId, familyId))) return res.status(403).json({ error: 'Seuls le propriétaire et les éditeurs peuvent annuler.' })
+        scope = and(eq(schema.invitations.id, invitationId), eq(schema.invitations.familyId, familyId), eq(schema.invitations.status, 'pending'))
+      } else return res.status(400).json({ error: 'Action invalide.' })
 
-      const [updated] = await db
-        .update(schema.invitations)
-        .set({ status: newStatus, updatedAt: new Date() })
-        .where(eq(schema.invitations.id, invitationId))
-        .returning()
+      const [updated] = await db.update(schema.invitations)
+        .set({ status: action === 'decline' ? 'declined' : 'cancelled', updatedAt: new Date() })
+        .where(scope).returning()
 
       if (!updated) return res.status(404).json({ error: 'Invitation non trouvée.' })
+      await recordFamilyActivity(updated.familyId, auth.userId, action === 'decline' ? 'declined' : 'cancelled', 'invitation', updated.id)
       return res.status(200).json(updated)
     } catch (err) {
       console.error('Update invitation error:', err)

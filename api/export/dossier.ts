@@ -8,6 +8,7 @@ import { eq } from 'drizzle-orm'
 import { db, schema } from '../_lib/db.js'
 import { getAuthUser } from '../_lib/auth.js'
 import { handleCors } from '../_lib/cors.js'
+import { getUserFamilyId } from '../_lib/family.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (handleCors(req, res)) return
@@ -28,11 +29,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       .limit(1)
 
     // Get family
-    const [family] = await db
+    const familyId = await getUserFamilyId(auth.userId)
+    const [family] = familyId ? await db
       .select()
       .from(schema.families)
-      .where(eq(schema.families.ownerId, auth.userId))
+      .where(eq(schema.families.id, familyId))
       .limit(1)
+      : []
 
     if (!family) {
       return res.status(400).json({ error: 'Aucune famille trouvée.' })

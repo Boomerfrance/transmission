@@ -7,10 +7,11 @@
  */
 
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { eq, and, desc, sum } from 'drizzle-orm'
+import { eq, and, desc } from 'drizzle-orm'
 import { db, schema } from '../_lib/db.js'
 import { getAuthUser } from '../_lib/auth.js'
 import { handleCors } from '../_lib/cors.js'
+import { getUserFamilyId } from '../_lib/family.js'
 
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY
 
@@ -39,11 +40,13 @@ async function buildUserContext(userId: string): Promise<string> {
       .limit(1)
 
     // Get user's family
-    const [family] = await db
+    const familyId = await getUserFamilyId(userId)
+    const [family] = familyId ? await db
       .select({ id: schema.families.id, name: schema.families.name })
       .from(schema.families)
-      .where(eq(schema.families.ownerId, userId))
+      .where(eq(schema.families.id, familyId))
       .limit(1)
+      : []
 
     if (!family) return user ? `\n\nUtilisateur actuel : ${user.name}.` : ''
 
@@ -263,8 +266,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     })
 
     if (!response.ok) {
-      const errBody = await response.text()
-      console.error('OpenRouter error:', errBody)
+      console.error(`OpenRouter returned HTTP ${response.status}.`)
       return res.status(502).json({ error: "Erreur de l'assistant IA. Réessayez." })
     }
 
@@ -285,11 +287,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       : message.slice(0, 60) + (message.length > 60 ? '…' : '')
 
     // Get user's family
-    const [family] = await db
+      const familyId = await getUserFamilyId(auth.userId)
+      const [family] = familyId ? await db
       .select({ id: schema.families.id })
       .from(schema.families)
-      .where(eq(schema.families.ownerId, auth.userId))
+        .where(eq(schema.families.id, familyId))
       .limit(1)
+        : []
 
     // Save or update conversation
     if (convId) {

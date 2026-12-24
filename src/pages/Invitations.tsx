@@ -50,8 +50,8 @@ export default function Invitations() {
       setSuccess('Invitation envoyée avec succès !')
       await load()
       setTimeout(() => setSuccess(''), 3000)
-    } catch (err: any) {
-      setError(err.message || 'Erreur lors de l\'envoi')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Erreur lors de l\'envoi')
     } finally {
       setSending(false)
     }
@@ -63,8 +63,8 @@ export default function Invitations() {
       setSuccess('Invitation acceptée ! Vous avez maintenant accès à l\'espace familial.')
       await load()
       setTimeout(() => setSuccess(''), 3000)
-    } catch (err: any) {
-      setError(err.message || 'Erreur')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Erreur')
     }
   }
 
@@ -72,8 +72,8 @@ export default function Invitations() {
     try {
       await invApi.decline(id)
       await load()
-    } catch (err: any) {
-      setError(err.message || 'Erreur')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Erreur')
     }
   }
 
@@ -81,8 +81,8 @@ export default function Invitations() {
     try {
       await invApi.cancel(id)
       await load()
-    } catch (err: any) {
-      setError(err.message || 'Erreur')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Erreur')
     }
   }
 

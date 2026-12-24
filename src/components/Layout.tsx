@@ -29,6 +29,7 @@ const nav = [
   { to: '/checklist', label: 'Checklist', icon: CheckSquare },
   { to: '/assistant', label: 'Assistant IA', icon: MessageSquare },
   { to: '/invitations', label: 'Invitations', icon: UserPlus },
+  { to: '/compte', label: 'Compte et données', icon: Settings },
   { to: '/dossier', label: 'Dossier Notaire', icon: FileDown },
   { to: '/blog', label: 'Blog & FAQ', icon: BookOpen },
   { to: '/admin', label: 'Administration', icon: Settings, adminOnly: true },

@@ -38,15 +38,36 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
 export interface AuthResponse {
   token: string
-  user: { id: string; name: string; email: string; role: string }
+  user: { id: string; name: string; email: string; role: string; authProvider?: 'auth0' | 'password' }
   familyId: string | null
 }
 
 export const auth = {
   me: () => request<{ user: AuthResponse['user']; family: { id: string; name: string } | null }>('/auth'),
 
+  deleteAccount: (data: { confirmationEmail: string; password?: string; idToken?: string }) =>
+    request<{ success: boolean }>('/auth', { method: 'DELETE', body: JSON.stringify(data) }),
+
+  transferOwnership: (data: { targetUserId: string; password?: string; idToken?: string }) =>
+    request<{ success: boolean }>('/auth?action=transfer-ownership', { method: 'POST', body: JSON.stringify(data) }),
+
+  exportData: () => request<Record<string, unknown>>('/auth?action=export'),
+
   auth0Login: (idToken: string) =>
     request<AuthResponse>('/auth?action=auth0-login', { method: 'POST', body: JSON.stringify({ idToken }) }),
+}
+
+export interface FamilyActivityEvent {
+  id: string
+  action: 'created' | 'updated' | 'deleted' | 'accepted' | 'declined' | 'cancelled' | string
+  entityType: 'asset' | 'canvas_answer' | 'checklist_item' | 'document' | 'family_member' | 'invitation' | string
+  entityId: string | null
+  createdAt: string
+  actorName: string
+}
+
+export const activity = {
+  list: () => request<FamilyActivityEvent[]>('/activity'),
 }
 
 // ── Assets ────────────────────────────────────────────
@@ -159,6 +180,7 @@ export interface FamilyMember {
 
 export const family = {
   listMembers: () => request<FamilyMember[]>('/family'),
+  listAccessMembers: () => request<{ userId: string; name: string; email: string; role: string }[]>('/family?section=access'),
   addMember: (data: { name: string; relationship: string; birthYear?: number; notes?: string; parentId?: string }) =>
     request<FamilyMember>('/family', { method: 'POST', body: JSON.stringify(data) }),
   updateMember: (data: { id: string; name?: string; relationship?: string; birthYear?: number; notes?: string; parentId?: string }) =>

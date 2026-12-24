@@ -8,6 +8,8 @@ import { eq, and } from 'drizzle-orm'
 import { db, schema } from '../_lib/db.js'
 import { getAuthUser } from '../_lib/auth.js'
 import { handleCors } from '../_lib/cors.js'
+import { canEditFamily, getUserFamilyId } from '../_lib/family.js'
+import { recordFamilyActivity } from '../_lib/activity.js'
 
 /** Default checklist items for French patrimony transmission. */
 const DEFAULT_ITEMS = [
@@ -35,15 +37,6 @@ const DEFAULT_ITEMS = [
   { title: 'Simuler les droits de succession', category: 'fiscal', sortOrder: 40, description: 'Utiliser le simulateur fiscal de Transmission.' },
   { title: 'Prendre rendez-vous avec un notaire', category: 'juridique', sortOrder: 50, description: 'Pour valider le dossier et officialiser les choix.' },
 ]
-
-async function getFamilyId(userId: string): Promise<string | null> {
-  const [family] = await db
-    .select({ id: schema.families.id })
-    .from(schema.families)
-    .where(eq(schema.families.ownerId, userId))
-    .limit(1)
-  return family?.id || null
-}
 
 /** Seed default checklist items if none exist for this family. */
 async function seedDefaults(familyId: string) {
@@ -74,8 +67,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const auth = getAuthUser(req)
   if (!auth) return res.status(401).json({ error: 'Non authentifié.' })
 
-  const familyId = await getFamilyId(auth.userId)
+  const familyId = await getUserFamilyId(auth.userId)
   if (!familyId) return res.status(400).json({ error: 'Aucune famille trouvée.' })
+  if (req.method !== 'GET' && !(await canEditFamily(auth.userId, familyId))) return res.status(403).json({ error: 'Accès en lecture seule.' })
 
   // GET — list all checklist items (seeds defaults on first visit)
   if (req.method === 'GET') {
@@ -114,6 +108,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           sortOrder: 99,
         })
         .returning()
+      await recordFamilyActivity(familyId, auth.userId, 'created', 'checklist_item', item.id)
       return res.status(201).json(item)
     } catch (err) {
       console.error('Checklist POST error:', err)
@@ -143,6 +138,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         .returning()
 
       if (!updated) return res.status(404).json({ error: 'Élément non trouvé.' })
+      await recordFamilyActivity(familyId, auth.userId, 'updated', 'checklist_item', updated.id)
       return res.status(200).json(updated)
     } catch (err) {
       console.error('Checklist PATCH error:', err)
@@ -155,9 +151,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const { id } = req.body
     if (!id) return res.status(400).json({ error: 'ID requis.' })
     try {
-      await db
+      const deleted = await db
         .delete(schema.checklistItems)
         .where(and(eq(schema.checklistItems.id, id), eq(schema.checklistItems.familyId, familyId)))
+        .returning({ id: schema.checklistItems.id })
+      if (deleted[0]) await recordFamilyActivity(familyId, auth.userId, 'deleted', 'checklist_item', deleted[0].id)
       return res.status(200).json({ success: true })
     } catch (err) {
       console.error('Checklist DELETE error:', err)

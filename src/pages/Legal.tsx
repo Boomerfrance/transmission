@@ -241,8 +241,11 @@ function RGPD() {
 
       <Heading>8. Sécurité</Heading>
       <P>
-        Nous mettons en œuvre des mesures de sécurité appropriées : chiffrement des données au repos et en transit
-        (TLS), hachage des mots de passe (bcrypt), tokens JWT à durée limitée, et accès restreint aux bases de données.
+        L’application utilise le hachage bcrypt pour les mots de passe, des jetons JWT à durée limitée et des contrôles
+        d’accès aux espaces familiaux. Le chiffrement des données au repos et les paramètres de transport dépendent des
+        services et de la configuration de l’environnement de déploiement; ils doivent être vérifiés pour l’instance
+        utilisée. Les documents téléversés sont stockés dans la base de données et ne sont pas chiffrés de bout en bout
+        par l’application.
       </P>
 
       <Heading>9. Contact</Heading>

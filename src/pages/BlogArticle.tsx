@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import ReactMarkdown from 'react-markdown'
 import {
   ArrowLeft,
   Calculator,
@@ -18,39 +19,6 @@ const categoryConfig: Record<string, { label: string; icon: typeof BookOpen; col
   patrimoine: { label: 'Patrimoine', icon: Landmark, color: 'bg-emerald-50 text-emerald-600 border-emerald-100' },
   pratique: { label: 'Pratique', icon: Lightbulb, color: 'bg-amber-50 text-amber-600 border-amber-100' },
   faq: { label: 'FAQ', icon: HelpCircle, color: 'bg-purple-50 text-purple-600 border-purple-100' },
-}
-
-/** Simple Markdown-to-HTML renderer for article content */
-function renderMarkdown(md: string): string {
-  return md
-    // Headers
-    .replace(/^### (.+)$/gm, '<h3 class="font-serif text-xl font-semibold text-navy-800 mt-8 mb-3">$1</h3>')
-    .replace(/^## (.+)$/gm, '<h2 class="font-serif text-2xl font-bold text-navy-800 mt-10 mb-4">$1</h2>')
-    .replace(/^# (.+)$/gm, '<h1 class="font-serif text-3xl font-bold text-navy-900 mt-10 mb-4">$1</h1>')
-    // Bold and italic
-    .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-navy-800">$1</strong>')
-    .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    // Bullet lists
-    .replace(/^[•·] (.+)$/gm, '<li class="ml-4 pl-2 text-navy-600 leading-relaxed">$1</li>')
-    .replace(/^- (.+)$/gm, '<li class="ml-4 pl-2 text-navy-600 leading-relaxed">$1</li>')
-    // Wrap consecutive <li> in <ul>
-    .replace(/((?:<li[^>]*>.*?<\/li>\n?)+)/g, '<ul class="list-disc space-y-1.5 my-4">$1</ul>')
-    // Blockquotes
-    .replace(/^> (.+)$/gm, '<blockquote class="border-l-4 border-navy-200 pl-4 py-2 my-4 text-navy-600 italic bg-navy-50/50 rounded-r-lg">$1</blockquote>')
-    // Horizontal rules
-    .replace(/^---$/gm, '<hr class="my-8 border-navy-100" />')
-    // Tables (basic support)
-    .replace(/\|(.+)\|/g, (match) => {
-      const cells = match.split('|').filter(c => c.trim())
-      if (cells.every(c => /^[\s-:]+$/.test(c))) return '' // separator row
-      const isHeader = false
-      const tag = isHeader ? 'th' : 'td'
-      return `<tr>${cells.map(c => `<${tag} class="px-4 py-2 border border-navy-100 text-sm">${c.trim()}</${tag}>`).join('')}</tr>`
-    })
-    // Paragraphs
-    .replace(/^(?!<[a-z])((?!^\s*$).+)$/gm, '<p class="text-navy-600 leading-relaxed my-3">$1</p>')
-    // Clean up empty lines
-    .replace(/\n{3,}/g, '\n\n')
 }
 
 export default function BlogArticle() {
@@ -159,10 +127,28 @@ export default function BlogArticle() {
             </div>
 
             {/* Content */}
-            <article
-              className="prose-transmission"
-              dangerouslySetInnerHTML={{ __html: renderMarkdown(article.content) }}
-            />
+            <article className="prose-transmission">
+              <ReactMarkdown
+                components={{
+                  h1: ({ children }) => <h2 className="font-serif text-3xl font-bold text-navy-900 mt-10 mb-4">{children}</h2>,
+                  h2: ({ children }) => <h2 className="font-serif text-2xl font-bold text-navy-800 mt-10 mb-4">{children}</h2>,
+                  h3: ({ children }) => <h3 className="font-serif text-xl font-semibold text-navy-800 mt-8 mb-3">{children}</h3>,
+                  p: ({ children }) => <p className="text-navy-600 leading-relaxed my-3">{children}</p>,
+                  strong: ({ children }) => <strong className="font-semibold text-navy-800">{children}</strong>,
+                  ul: ({ children }) => <ul className="list-disc space-y-1.5 my-4">{children}</ul>,
+                  ol: ({ children }) => <ol className="list-decimal space-y-1.5 my-4">{children}</ol>,
+                  li: ({ children }) => <li className="ml-4 pl-2 text-navy-600 leading-relaxed">{children}</li>,
+                  blockquote: ({ children }) => <blockquote className="border-l-4 border-navy-200 pl-4 py-2 my-4 text-navy-600 italic bg-navy-50/50 rounded-r-lg">{children}</blockquote>,
+                  hr: () => <hr className="my-8 border-navy-100" />,
+                  table: ({ children }) => <div className="my-4 overflow-x-auto"><table className="border-collapse">{children}</table></div>,
+                  th: ({ children }) => <th className="px-4 py-2 border border-navy-100 text-sm text-left font-semibold">{children}</th>,
+                  td: ({ children }) => <td className="px-4 py-2 border border-navy-100 text-sm">{children}</td>,
+                  a: ({ children, href }) => <a href={href} className="text-navy-700 underline" rel="nofollow noreferrer">{children}</a>,
+                }}
+              >
+                {article.content}
+              </ReactMarkdown>
+            </article>
 
             {/* CTA */}
             <div className="mt-12 p-8 rounded-2xl bg-navy-50/60 border border-navy-100 text-center">

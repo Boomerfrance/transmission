@@ -149,7 +149,6 @@ export default function FamilyTree() {
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
   const [editing, setEditing] = useState<FamilyMember | null>(null)
-  const [formParentId, setFormParentId] = useState<string | undefined>()
   const [form, setForm] = useState({ name: '', relationship: 'fils', birthYear: '', notes: '', parentId: '' })
   const [saving, setSaving] = useState(false)
   const [viewMode, setViewMode] = useState<'graph' | 'list'>('graph')
@@ -170,7 +169,6 @@ export default function FamilyTree() {
   const openAdd = (parentId?: string) => {
     setEditing(null)
     setForm({ name: '', relationship: 'fils', birthYear: '', notes: '', parentId: parentId || '' })
-    setFormParentId(parentId)
     setShowForm(true)
   }
 

@@ -8,21 +8,38 @@ import {
   ChevronDown,
   ChevronUp,
   Lightbulb,
-  Download,
   Landmark,
 } from 'lucide-react'
 import { assets as assetsApi, type Asset } from '../lib/api'
+import {
+  computeSuccession,
+  computeDonation,
+  ABATTEMENTS_DONATION,
+  getUsufruitRate,
+  type SuccessionInput,
+  type SuccessionResult,
+  type DonationInput,
+  type PriorDonation,
+  type HeirType,
+  fmtEUR,
+  fmtPct,
+  fmtNum,
+  parseMontant,
+  HEIR_LABELS,
+} from '../lib/tax-engine'
 
 /* ───────────── TYPES ───────────── */
 
 type SimMode = 'succession' | 'donation'
-type HeirType = 'conjoint' | 'enfant' | 'frere_soeur' | 'neveu_niece' | 'autre'
 type ConjointOption = 'pleine_propriete' | 'usufruit'
 
 interface OtherHeir {
   id: string
   type: HeirType
   count: number
+  nbHandicapes: number
+  frereSoeurExoneration: 'oui' | 'non' | 'incertain'
+  donationsAnterieuresParPersonne?: PriorDonation[][]
 }
 
 interface HeirResult {
@@ -30,133 +47,74 @@ interface HeirResult {
   type: HeirType
   part: number
   abattement: number
+  abattementHandicap?: number
+  donFamilial?: number
+  donFamilialA790Bis?: number
+  exonereFrereSoeur?: boolean
   assietteTaxable: number
   droits: number
   tauxEffectif: number
   count: number
   droitsTotal: number
-}
-
-/* ───────────── TAX CONSTANTS (2026) ───────────── */
-
-const ABATTEMENTS: Record<HeirType, number> = {
-  conjoint: 0,
-  enfant: 100_000,
-  frere_soeur: 15_932,
-  neveu_niece: 7_967,
-  autre: 1_594,
-}
-
-const BAREME_LIGNE_DIRECTE = [
-  { seuil: 8_072, taux: 0.05 },
-  { seuil: 12_109, taux: 0.10 },
-  { seuil: 15_932, taux: 0.15 },
-  { seuil: 552_324, taux: 0.20 },
-  { seuil: 902_838, taux: 0.30 },
-  { seuil: 1_805_677, taux: 0.40 },
-  { seuil: Infinity, taux: 0.45 },
-]
-
-const BAREME_FRERE_SOEUR = [
-  { seuil: 24_430, taux: 0.35 },
-  { seuil: Infinity, taux: 0.45 },
-]
-
-const USUFRUIT_BY_AGE: [number, number][] = [
-  [20, 0.90], [30, 0.80], [40, 0.70], [50, 0.60],
-  [60, 0.50], [70, 0.40], [80, 0.30], [90, 0.20],
-  [Infinity, 0.10],
-]
-
-const HEIR_LABELS: Record<HeirType, string> = {
-  conjoint: 'Conjoint / Partenaire PACS',
-  enfant: 'Enfant',
-  frere_soeur: 'Frère / Sœur',
-  neveu_niece: 'Neveu / Nièce',
-  autre: 'Autre personne',
+  unsupportedReason?: string
 }
 
 const OTHER_HEIR_OPTIONS: { value: HeirType; label: string }[] = [
+  { value: 'arriere_petit_enfant', label: 'Arrière-petit-enfant' },
   { value: 'frere_soeur', label: 'Frère / Sœur' },
   { value: 'neveu_niece', label: 'Neveu / Nièce' },
   { value: 'autre', label: 'Autre personne' },
 ]
 
-/* ───────────── COMPUTE HELPERS ───────────── */
-
-function applyBareme(assiette: number, bareme: { seuil: number; taux: number }[]): number {
-  let restant = assiette
-  let droits = 0
-  let prevSeuil = 0
-  for (const { seuil, taux } of bareme) {
-    const tranche = Math.min(restant, seuil - prevSeuil)
-    if (tranche <= 0) break
-    droits += tranche * taux
-    restant -= tranche
-    prevSeuil = seuil
-  }
-  return Math.round(droits)
+function localDateInputValue(date = new Date()): string {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
 }
 
-function computeHeirTax(partBrute: number, type: HeirType) {
-  if (type === 'conjoint') {
-    return { abattement: partBrute, assietteTaxable: 0, droits: 0, tauxEffectif: 0 }
-  }
-  const abattement = ABATTEMENTS[type]
-  const assietteTaxable = Math.max(0, partBrute - abattement)
-  let droits: number
-  if (type === 'enfant') droits = applyBareme(assietteTaxable, BAREME_LIGNE_DIRECTE)
-  else if (type === 'frere_soeur') droits = applyBareme(assietteTaxable, BAREME_FRERE_SOEUR)
-  else if (type === 'neveu_niece') droits = Math.round(assietteTaxable * 0.55)
-  else droits = Math.round(assietteTaxable * 0.60)
-  return { abattement, assietteTaxable, droits, tauxEffectif: partBrute > 0 ? (droits / partBrute) * 100 : 0 }
-}
-
-function getUsufruitRate(age: number): number {
-  for (const [maxAge, rate] of USUFRUIT_BY_AGE) {
-    if (age <= maxAge) return rate
-  }
-  return 0.10
-}
-
-/* ───────────── DONATION TAX ───────────── */
-
-const DONATION_ABATTEMENTS: Record<HeirType, number> = {
-  conjoint: 80_724,
-  enfant: 100_000,
-  frere_soeur: 15_932,
-  neveu_niece: 7_967,
-  autre: 1_594,
-}
-
-function computeDonationTax(montant: number, type: HeirType) {
-  const abattement = DONATION_ABATTEMENTS[type]
-  const assietteTaxable = Math.max(0, montant - abattement)
-  let droits: number
-  if (type === 'conjoint') droits = applyBareme(assietteTaxable, BAREME_LIGNE_DIRECTE)
-  else if (type === 'enfant') droits = applyBareme(assietteTaxable, BAREME_LIGNE_DIRECTE)
-  else if (type === 'frere_soeur') droits = applyBareme(assietteTaxable, BAREME_FRERE_SOEUR)
-  else if (type === 'neveu_niece') droits = Math.round(assietteTaxable * 0.55)
-  else droits = Math.round(assietteTaxable * 0.60)
-  return { abattement, assietteTaxable, droits, tauxEffectif: montant > 0 ? (droits / montant) * 100 : 0 }
-}
-
-/* ───────────── FORMAT HELPERS ───────────── */
-
-function fmt(n: number): string {
-  return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n)
-}
-
-function fmtPct(n: number): string {
-  return n.toFixed(1).replace('.', ',') + '\u202F%'
-}
-
-function fmtNum(n: number): string {
-  return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(n)
-}
-
-function parseMontant(raw: string): number {
-  return parseFloat(raw.replace(/[\s€,.\u00a0\u202f]/g, '')) || 0
+function PriorDonationsEditor({ title, history, onChange, dateDon }: {
+  title: string
+  history: PriorDonation[]
+  onChange: (history: PriorDonation[]) => void
+  dateDon: string
+}) {
+  return (
+    <div className="rounded-xl border border-navy-200/70 bg-navy-50/50 p-4">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h3 className="text-[12px] font-semibold text-navy-700">{title}</h3>
+          <p className="mt-1 text-[11px] leading-relaxed text-navy-500">Dons faits par le même donateur à ce bénéficiaire. Pour un don mixte, séparez la part exonérée (790 G / 790 A bis) et le reliquat ordinaire.</p>
+        </div>
+        <button type="button" onClick={() => onChange([...history, { regime: 'ordinaire', date: '', montant: 0, droitsPayes: null }])} className="flex shrink-0 items-center gap-1 rounded-lg border border-navy-200 bg-white px-2.5 py-2 text-[11px] font-medium text-navy-700 hover:bg-navy-100">
+          <Plus size={13} /> Ajouter
+        </button>
+      </div>
+      {history.length > 0 && <div className="mt-3 space-y-3">
+        {history.map((donation, index) => <div key={index} className="grid grid-cols-1 gap-2 rounded-lg border border-navy-100 bg-white p-3 sm:grid-cols-[1.2fr_1fr_1fr_1fr_auto]">
+          <label className="text-[11px] text-navy-500">Régime
+            <select value={donation.regime} onChange={event => onChange(history.map((item, i) => i === index ? { ...item, regime: event.target.value as PriorDonation['regime'] } : item))} className="mt-1 w-full rounded-md border border-navy-200 px-2 py-1.5 text-xs">
+              <option value="ordinaire">Ordinaire</option>
+              <option value="790G">Exonération 790 G</option>
+              <option value="790Abis">Exonération 790 A bis</option>
+              <option value="inconnu">Inconnu</option>
+            </select>
+          </label>
+          <label className="text-[11px] text-navy-500">Date
+            <input type="date" max={dateDon} value={donation.date} onChange={event => onChange(history.map((item, i) => i === index ? { ...item, date: event.target.value } : item))} className="mt-1 w-full rounded-md border border-navy-200 px-2 py-1.5 text-xs" />
+          </label>
+          <label className="text-[11px] text-navy-500">Valeur de cette part (€)
+            <input type="number" min="1" step="1" value={donation.montant || ''} onChange={event => onChange(history.map((item, i) => i === index ? { ...item, montant: Number(event.target.value) || 0 } : item))} className="mt-1 w-full rounded-md border border-navy-200 px-2 py-1.5 text-xs" />
+          </label>
+          <label className="text-[11px] text-navy-500">Droits déjà payés (€)
+            <input type="number" min="0" step="1" value={donation.droitsPayes ?? ''} onChange={event => onChange(history.map((item, i) => i === index ? { ...item, droitsPayes: event.target.value === '' ? null : Number(event.target.value) } : item))} className="mt-1 w-full rounded-md border border-navy-200 px-2 py-1.5 text-xs" />
+          </label>
+          <button type="button" aria-label={`Supprimer le don antérieur ${index + 1}`} onClick={() => onChange(history.filter((_, i) => i !== index))} className="self-end rounded-md p-2 text-navy-400 hover:bg-red-50 hover:text-red-600"><Trash2 size={15} /></button>
+        </div>)}
+      </div>}
+      <p className="mt-3 text-[11px] leading-relaxed text-navy-400">Les dons ordinaires de plus de 15 ans sont ignorés; les lignes 790 G et 790 A bis restent hors rappel ordinaire. Les droits payés sont requis pour chaque don ordinaire saisi.</p>
+    </div>
+  )
 }
 
 /* ───────────── ANIMATION HOOK ───────────── */
@@ -205,6 +163,9 @@ export default function Simulator() {
   const [montantRaw, setMontantRaw] = useState('')
   const [hasConjoint, setHasConjoint] = useState(false)
   const [nbEnfants, setNbEnfants] = useState(0)
+  const [nbEnfantsHandicapes, setNbEnfantsHandicapes] = useState(0)
+  const [donationsAnterieuresEnfants, setDonationsAnterieuresEnfants] = useState<PriorDonation[][]>([])
+  const [allChildrenCommon, setAllChildrenCommon] = useState(false)
   const [conjointOption, setConjointOption] = useState<ConjointOption>('pleine_propriete')
   const [conjointAge, setConjointAge] = useState(65)
   const [otherHeirs, setOtherHeirs] = useState<OtherHeir[]>([])
@@ -213,6 +174,21 @@ export default function Simulator() {
   // Donation-specific
   const [donationType, setDonationType] = useState<HeirType>('enfant')
   const [donationCount, setDonationCount] = useState(1)
+  const [donationsAnterieuresParDonataire, setDonationsAnterieuresParDonataire] = useState<PriorDonation[][]>([[]])
+  const [donataireHandicape, setDonataireHandicape] = useState(false)
+  const [donataireAbattementHandicapDejaUtilise, setDonataireAbattementHandicapDejaUtilise] = useState(0)
+  const [donFamilialEligible, setDonFamilialEligible] = useState(false)
+  const [donFamilialDejaUtilise, setDonFamilialDejaUtilise] = useState(0)
+  const [donFamilialDonateurAge, setDonFamilialDonateurAge] = useState(65)
+  const [donFamilialAgePlusJeuneDonataire, setDonFamilialAgePlusJeuneDonataire] = useState(0)
+  const [donFamilialMineursEmancipes, setDonFamilialMineursEmancipes] = useState(false)
+  const [donFamilialDonateurSansDescendance, setDonFamilialDonateurSansDescendance] = useState(false)
+  const [donA790BisEligible, setDonA790BisEligible] = useState(false)
+  const [dateDon, setDateDon] = useState(() => localDateInputValue())
+  const [dateReferenceSuccession, setDateReferenceSuccession] = useState(() => localDateInputValue())
+  const [donA790BisMontantAffecte, setDonA790BisMontantAffecte] = useState(0)
+  const [donA790BisDejaUtiliseAvecDonateur, setDonA790BisDejaUtiliseAvecDonateur] = useState(0)
+  const [donA790BisDejaUtilisePourDonataire, setDonA790BisDejaUtilisePourDonataire] = useState(0)
   // Patrimoine link
   const [patrimoineTotal, setPatrimoineTotal] = useState<number | null>(null)
   const [loadingPatrimoine, setLoadingPatrimoine] = useState(false)
@@ -244,13 +220,29 @@ export default function Simulator() {
   }
 
   function addOtherHeir() {
-    setOtherHeirs(prev => [...prev, { id: crypto.randomUUID(), type: 'frere_soeur', count: 1 }])
+    setOtherHeirs(prev => [...prev, { id: crypto.randomUUID(), type: 'frere_soeur', count: 1, nbHandicapes: 0, frereSoeurExoneration: 'incertain', donationsAnterieuresParPersonne: [[]] }])
   }
   function removeOtherHeir(id: string) {
     setOtherHeirs(prev => prev.filter(h => h.id !== id))
   }
-  function updateOtherHeir(id: string, field: 'type' | 'count', value: string | number) {
+  function updateOtherHeir(id: string, field: 'type' | 'count' | 'nbHandicapes' | 'frereSoeurExoneration', value: string | number) {
     setOtherHeirs(prev => prev.map(h => h.id === id ? { ...h, [field]: value } : h))
+  }
+  function resizeOtherHeirGroup(id: string, count: number) {
+    setOtherHeirs(prev => prev.map(h => h.id === id ? {
+      ...h,
+      count,
+      nbHandicapes: Math.min(h.nbHandicapes, count),
+      donationsAnterieuresParPersonne: Array.from({ length: count }, (_, index) => h.donationsAnterieuresParPersonne?.[index] ?? []),
+    } : h))
+  }
+  function setOtherHeirHistory(id: string, index: number, history: PriorDonation[]) {
+    setOtherHeirs(prev => prev.map(h => h.id === id ? {
+      ...h,
+      donationsAnterieuresParPersonne: Array.from({ length: h.count }, (_, personIndex) => personIndex === index
+        ? history
+        : h.donationsAnterieuresParPersonne?.[personIndex] ?? []),
+    } : h))
   }
   function handlePatrimoineBlur() {
     const val = parseMontant(montantRaw)
@@ -258,79 +250,100 @@ export default function Simulator() {
   }
 
   /* ── compute results ── */
+  const successionResult = useMemo<SuccessionResult | null>(() => {
+    if (!computed || montant <= 0 || mode !== 'succession') return null
+
+    const input: SuccessionInput = {
+      montant,
+      hasConjoint,
+      nbEnfants,
+      allChildrenCommon,
+      conjointOption,
+      conjointAge,
+      nbEnfantsHandicapes,
+      dateReference: dateReferenceSuccession,
+      donationsAnterieuresEnfants: donationsAnterieuresEnfants.slice(0, nbEnfants),
+      enfantsHandicapes: Array.from({ length: nbEnfants }, (_, index) => index < nbEnfantsHandicapes),
+      otherHeirs: otherHeirs.map(h => ({ type: h.type, count: h.count, nbHandicapes: h.nbHandicapes, frereSoeurExoneration: h.frereSoeurExoneration, donationsAnterieuresParPersonne: h.donationsAnterieuresParPersonne?.slice(0, h.count) })),
+    }
+
+    return computeSuccession(input)
+  }, [computed, montant, mode, hasConjoint, nbEnfants, nbEnfantsHandicapes, donationsAnterieuresEnfants, dateReferenceSuccession, allChildrenCommon, conjointOption, conjointAge, otherHeirs])
+
   const results = useMemo<HeirResult[]>(() => {
-    if (!computed || montant <= 0) return []
-    const totalOthers = otherHeirs.reduce((s, h) => s + h.count, 0)
-    const totalHeirs = (hasConjoint ? 1 : 0) + nbEnfants + totalOthers
-    if (totalHeirs === 0) return []
-
-    const out: HeirResult[] = []
-    let conjointShare = 0, childrenTotal = 0, othersPool = 0
-
-    if (hasConjoint && nbEnfants > 0) {
-      if (conjointOption === 'pleine_propriete') {
-        conjointShare = montant * 0.25; childrenTotal = montant * 0.75
-      } else {
-        const r = getUsufruitRate(conjointAge)
-        conjointShare = montant * r; childrenTotal = montant * (1 - r)
-      }
-    } else if (hasConjoint && nbEnfants === 0 && totalOthers > 0) {
-      conjointShare = montant * 0.5; othersPool = montant * 0.5
-    } else if (hasConjoint) {
-      conjointShare = montant
-    } else if (nbEnfants > 0) {
-      childrenTotal = montant
-    } else {
-      othersPool = montant
-    }
-
-    if (hasConjoint) {
-      const t = computeHeirTax(conjointShare, 'conjoint')
-      out.push({ label: 'Conjoint', type: 'conjoint', part: conjointShare, count: 1, ...t, droitsTotal: 0 })
-    }
-    if (nbEnfants > 0 && childrenTotal > 0) {
-      const partPer = childrenTotal / nbEnfants
-      const t = computeHeirTax(partPer, 'enfant')
-      out.push({
-        label: nbEnfants === 1 ? 'Enfant' : `Enfants ×${nbEnfants}`,
-        type: 'enfant', part: partPer, count: nbEnfants, ...t, droitsTotal: t.droits * nbEnfants,
-      })
-    }
-    if (totalOthers > 0 && othersPool > 0) {
-      const partPer = othersPool / totalOthers
-      for (const h of otherHeirs) {
-        if (h.count <= 0) continue
-        const t = computeHeirTax(partPer, h.type)
-        out.push({
-          label: h.count === 1 ? HEIR_LABELS[h.type] : `${HEIR_LABELS[h.type]} ×${h.count}`,
-          type: h.type, part: partPer, count: h.count, ...t, droitsTotal: t.droits * h.count,
-        })
-      }
-    } else if (totalOthers > 0 && nbEnfants > 0) {
-      for (const h of otherHeirs) {
-        if (h.count <= 0) continue
-        out.push({
-          label: h.count === 1 ? HEIR_LABELS[h.type] : `${HEIR_LABELS[h.type]} ×${h.count}`,
-          type: h.type, part: 0, count: h.count,
-          abattement: 0, assietteTaxable: 0, droits: 0, tauxEffectif: 0, droitsTotal: 0,
-        })
-      }
-    }
-    return out
-  }, [computed, montant, hasConjoint, nbEnfants, conjointOption, conjointAge, otherHeirs])
+    return (successionResult?.heirs || []).map(h => ({
+      label: h.label,
+      type: h.type,
+      part: h.partBrute,
+      abattement: h.abattement,
+      abattementHandicap: h.abattementHandicap,
+      assietteTaxable: h.assietteTaxable,
+      droits: h.droits,
+      tauxEffectif: h.tauxEffectif,
+      count: h.count,
+      droitsTotal: h.droitsTotal,
+      exonereFrereSoeur: h.exonereFrereSoeur,
+    }))
+  }, [successionResult])
 
   /* ── donation results ── */
   const donationResults = useMemo<HeirResult[]>(() => {
     if (!computed || montant <= 0 || mode !== 'donation' || donationCount <= 0) return []
-    const partPer = montant / donationCount
-    const t = computeDonationTax(partPer, donationType)
-    return [{
-      label: donationCount === 1 ? HEIR_LABELS[donationType] : `${HEIR_LABELS[donationType]} ×${donationCount}`,
-      type: donationType, part: partPer, count: donationCount, ...t, droitsTotal: t.droits * donationCount,
-    }]
-  }, [computed, montant, mode, donationType, donationCount])
+    return Array.from({ length: donationCount }, (_, index) => {
+      const history = donationsAnterieuresParDonataire[index] ?? []
+      const ordinaryUsed = history.reduce((total, donation) => {
+        if (donation.regime !== 'ordinaire') return total
+        const cutoff = new Date(`${dateDon}T00:00:00.000Z`)
+        cutoff.setUTCFullYear(cutoff.getUTCFullYear() - 15)
+        return donation.date > cutoff.toISOString().slice(0, 10) && donation.date < dateDon
+          ? total + Math.min(donation.montant, ABATTEMENTS_DONATION[donationType])
+          : total
+      }, 0)
+      const recallCutoff = new Date(`${dateDon}T00:00:00.000Z`)
+      recallCutoff.setUTCFullYear(recallCutoff.getUTCFullYear() - 15)
+      const cutoffDate = recallCutoff.toISOString().slice(0, 10)
+      const prior790G = history.filter(gift => gift.regime === '790G' && gift.date > cutoffDate && gift.date < dateDon).reduce((total, gift) => total + gift.montant, 0)
+      const prior790ABis = history.filter(gift => gift.regime === '790Abis' && gift.date >= '2025-02-15' && gift.date <= '2026-12-31').reduce((total, gift) => total + gift.montant, 0)
+      const input: DonationInput = {
+        montant: montant / donationCount,
+        type: donationType,
+        count: 1,
+        donataireHandicape,
+        abattementHandicapDejaUtilise: donataireAbattementHandicapDejaUtilise,
+        abattementOrdinaireDejaUtilise: ordinaryUsed,
+        donFamilialEligible: donFamilialEligible
+          && donFamilialDonateurAge < 80
+          && (donFamilialAgePlusJeuneDonataire >= 18 || donFamilialMineursEmancipes),
+        donFamilialDejaUtilise: donFamilialDejaUtilise + prior790G,
+        donFamilialSansDescendance: donFamilialDonateurSansDescendance,
+        donFamilialA790BisEligible: donA790BisEligible,
+        donFamilialA790BisMontantAffecte: donA790BisMontantAffecte,
+        donFamilialA790BisDejaUtiliseAvecDonateur: donA790BisDejaUtiliseAvecDonateur + prior790ABis,
+        donFamilialA790BisDejaUtilisePourDonataire: donA790BisDejaUtilisePourDonataire + prior790ABis,
+        dateDon,
+        donationsAnterieures: history,
+      }
+      const result = computeDonation(input)
+      return {
+        label: donationCount === 1 ? HEIR_LABELS[donationType] : `${HEIR_LABELS[donationType]} ${index + 1}`,
+        type: donationType,
+        part: montant / donationCount,
+        abattement: result.abattement,
+        abattementHandicap: result.abattementHandicap,
+        donFamilial: result.donFamilialExonere,
+        donFamilialA790Bis: result.donFamilialA790BisExonere,
+        assietteTaxable: result.assietteTaxable,
+        droits: result.droits,
+        tauxEffectif: result.tauxEffectif,
+        count: 1,
+        droitsTotal: result.droitsTotal,
+        unsupportedReason: result.unsupportedReason,
+      }
+    })
+  }, [computed, montant, mode, donationType, donationCount, donationsAnterieuresParDonataire, donataireHandicape, donataireAbattementHandicapDejaUtilise, donFamilialEligible, donFamilialDejaUtilise, donFamilialDonateurAge, donFamilialAgePlusJeuneDonataire, donFamilialMineursEmancipes, donFamilialDonateurSansDescendance, donA790BisEligible, dateDon, donA790BisMontantAffecte, donA790BisDejaUtiliseAvecDonateur, donA790BisDejaUtilisePourDonataire])
 
   const activeResults = mode === 'succession' ? results : donationResults
+  const hasUnsupportedResult = activeResults.some(result => result.unsupportedReason)
   const totalDroits = activeResults.reduce((s, r) => s + r.droitsTotal, 0)
   const netTransmis = montant - totalDroits
   const tauxEffectifGlobal = montant > 0 ? (totalDroits / montant) * 100 : 0
@@ -467,6 +480,8 @@ export default function Simulator() {
                     className="w-full h-12 px-4 bg-navy-50/60 rounded-xl text-[14px] text-navy-700 border border-navy-200/60 focus:border-navy-400/80 focus:bg-white outline-none transition-all duration-200 appearance-none cursor-pointer"
                   >
                     <option value="enfant">Enfant(s)</option>
+                    <option value="petit_enfant">Petit-enfant(s)</option>
+                    <option value="arriere_petit_enfant">Arrière-petit-enfant(s)</option>
                     <option value="conjoint">Conjoint / Partenaire PACS</option>
                     <option value="frere_soeur">Frère / Sœur</option>
                     <option value="neveu_niece">Neveu / Nièce</option>
@@ -477,26 +492,233 @@ export default function Simulator() {
                   <div>
                     <div className="text-[15px] font-medium text-navy-900">Nombre de donataires</div>
                     <div className="text-[12px] text-navy-300 mt-1">
-                      Abattement : {donationType === 'conjoint' ? fmtNum(80_724) : fmtNum(DONATION_ABATTEMENTS[donationType])} € par personne
-                      {donationType === 'enfant' && ' (renouvelable tous les 15 ans)'}
+                      Abattement : {fmtNum(ABATTEMENTS_DONATION[donationType])} € par personne
+                      {(donationType === 'enfant' || donationType === 'petit_enfant' || donationType === 'arriere_petit_enfant') && ' (par donateur et donataire, rappel fiscal de 15 ans)'}
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <button type="button" onClick={() => { setDonationCount(Math.max(1, donationCount - 1)); setComputed(false) }} disabled={donationCount <= 1}
+                    <button type="button" onClick={() => { const next = Math.max(1, donationCount - 1); setDonationCount(next); setDonationsAnterieuresParDonataire(items => items.slice(0, next)); setComputed(false) }} disabled={donationCount <= 1}
                       className="w-9 h-9 rounded-full flex items-center justify-center text-navy-400 border border-navy-200/80 hover:border-navy-300 active:scale-[0.92] transition-all duration-150 disabled:opacity-25 disabled:pointer-events-none">
                       <span className="text-lg leading-none">−</span>
                     </button>
                     <span className="w-6 text-center text-[17px] font-semibold text-navy-900 tabular-nums select-none">{donationCount}</span>
-                    <button type="button" onClick={() => { setDonationCount(donationCount + 1); setComputed(false) }}
+                    <button type="button" onClick={() => { setDonationCount(donationCount + 1); setDonationsAnterieuresParDonataire(items => [...items, []]); setComputed(false) }}
                       className="w-9 h-9 rounded-full flex items-center justify-center text-navy-400 border border-navy-200/80 hover:border-navy-300 active:scale-[0.92] transition-all duration-150">
                       <span className="text-lg leading-none">+</span>
                     </button>
                   </div>
                 </div>
+                {Array.from({ length: donationCount }, (_, index) => <PriorDonationsEditor
+                  key={index}
+                  title={`Historique du donataire ${index + 1}`}
+                  history={donationsAnterieuresParDonataire[index] ?? []}
+                  dateDon={dateDon}
+                  onChange={history => {
+                    setDonationsAnterieuresParDonataire(items => items.map((item, i) => i === index ? history : item))
+                    setComputed(false)
+                  }}
+                />)}
+                <label className="flex items-start gap-3 rounded-xl border border-amber-200/70 bg-amber-50/60 p-4 text-[12px] text-amber-950">
+                  <input
+                    type="checkbox"
+                    checked={donataireHandicape}
+                    onChange={(event) => { setDonataireHandicape(event.target.checked); setComputed(false) }}
+                    className="mt-0.5 h-4 w-4 accent-navy-700"
+                  />
+                  <span>
+                    Chaque donataire remplit les conditions de l’abattement handicap (CGI, art. 779 II)
+                    <span className="block mt-1 text-[11px] leading-relaxed text-amber-900">Abattement supplémentaire jusqu’à 159 325 €, cumulable avec l’abattement personnel. Il concerne une personne incapable de travailler dans des conditions normales de rentabilité en raison d’une infirmité physique ou mentale, congénitale ou acquise. Si seuls certains donataires remplissent ces conditions, simulez-les séparément; les justificatifs ne sont pas vérifiés ici.</span>
+                  </span>
+                </label>
+                {donataireHandicape && (
+                  <label className="block text-[12px] text-navy-600">
+                    Abattement handicap déjà utilisé auprès de ce donataire par ce donateur hors historique ci-dessus (€)
+                    <input
+                      type="number"
+                      min="0"
+                      max="159325"
+                      step="1"
+                      value={donataireAbattementHandicapDejaUtilise}
+                      onChange={(event) => { setDonataireAbattementHandicapDejaUtilise(Math.max(0, Math.min(159_325, Number(event.target.value) || 0))); setComputed(false) }}
+                      className="mt-1.5 w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm tabular-nums"
+                    />
+                    <span className="block mt-1 text-[11px] text-navy-400">Même montant supposé pour chaque donataire; simulez-les séparément si leur historique diffère.</span>
+                  </label>
+                )}
+                {(donationType === 'enfant' || donationType === 'petit_enfant' || donationType === 'arriere_petit_enfant' || donationType === 'neveu_niece') && (
+                  <div className="rounded-xl border border-blue-200/70 bg-blue-50/60 p-4">
+                    <label className="flex items-start gap-3 text-[13px] text-navy-700">
+                      <input
+                        type="checkbox"
+                        checked={donFamilialEligible}
+                        onChange={(event) => { setDonFamilialEligible(event.target.checked); setComputed(false) }}
+                        className="mt-0.5 h-4 w-4 accent-navy-700"
+                      />
+                      <span>
+                        Inclure l’exonération du don familial de somme d’argent (article 790 G)
+                        <span className="block mt-1 text-[12px] leading-relaxed text-navy-500">
+                          Cochez pour déclarer que le don est une somme d’argent en pleine propriété. Le donateur doit avoir moins de 80 ans et chaque donataire doit être majeur ou émancipé. Pour un neveu ou une nièce, le donateur doit ne pas avoir de descendant. Ce scénario suppose un seul donateur et la même utilisation antérieure pour chaque donataire; sinon, simulez chacun séparément.
+                        </span>
+                      </span>
+                    </label>
+                    {donFamilialEligible && (
+                      <div className="mt-3 space-y-3">
+                        <label className="block text-[12px] text-navy-600">
+                          Âge du donateur au jour du don
+                          <input
+                            type="number"
+                            min="0"
+                            max="120"
+                            step="1"
+                            value={donFamilialDonateurAge}
+                            onChange={(event) => { setDonFamilialDonateurAge(event.target.value === '' ? 120 : Math.max(0, Math.min(120, Number(event.target.value)))); setComputed(false) }}
+                            className="mt-1.5 w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm tabular-nums"
+                          />
+                        </label>
+                        <label className="block text-[12px] text-navy-600">
+                          Âge du plus jeune donataire au jour du don
+                          <input
+                            type="number"
+                            min="0"
+                            max="120"
+                            step="1"
+                            value={donFamilialAgePlusJeuneDonataire}
+                            onChange={(event) => { setDonFamilialAgePlusJeuneDonataire(event.target.value === '' ? 0 : Math.max(0, Math.min(120, Number(event.target.value)))); setComputed(false) }}
+                            className="mt-1.5 w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm tabular-nums"
+                          />
+                        </label>
+                        {donFamilialAgePlusJeuneDonataire < 18 && (
+                          <label className="flex items-start gap-2 text-[12px] text-navy-600">
+                            <input
+                              type="checkbox"
+                              checked={donFamilialMineursEmancipes}
+                              onChange={(event) => { setDonFamilialMineursEmancipes(event.target.checked); setComputed(false) }}
+                              className="mt-0.5 h-4 w-4 accent-navy-700"
+                            />
+                            Tout donataire de moins de 18 ans est juridiquement émancipé
+                          </label>
+                        )}
+                        {donationType === 'neveu_niece' && (
+                          <label className="flex items-start gap-2 text-[12px] text-navy-600">
+                            <input
+                              type="checkbox"
+                              checked={donFamilialDonateurSansDescendance}
+                              onChange={(event) => { setDonFamilialDonateurSansDescendance(event.target.checked); setComputed(false) }}
+                              className="mt-0.5 h-4 w-4 accent-navy-700"
+                            />
+                            Le donateur n’a pas de descendant
+                          </label>
+                        )}
+                        <label className="block text-[12px] text-navy-600">
+                          Exonération 790 G déjà utilisée avec ce donataire (hors lignes de l’historique ci-dessus, €)
+                          <input
+                            type="number"
+                            min="0"
+                            max="31865"
+                            step="1"
+                            value={donFamilialDejaUtilise}
+                            onChange={(event) => { setDonFamilialDejaUtilise(Math.max(0, Math.min(31_865, Number(event.target.value) || 0))); setComputed(false) }}
+                            className="mt-1.5 w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm tabular-nums"
+                          />
+                          <span className="block mt-1 text-[11px] text-navy-400">Plafond légal : 31 865 € par couple donateur-donataire sur 15 ans.</span>
+                        </label>
+                        {donFamilialDonateurAge >= 80 && <p className="text-[12px] text-red-700">Le donateur doit avoir moins de 80 ans : l’exonération 790 G n’est pas appliquée.</p>}
+                        {donFamilialAgePlusJeuneDonataire < 18 && !donFamilialMineursEmancipes && <p className="text-[12px] text-red-700">Chaque donataire doit être majeur ou émancipé pour appliquer l’exonération 790 G.</p>}
+                        {donationType === 'neveu_niece' && !donFamilialDonateurSansDescendance && <p className="text-[12px] text-red-700">Pour un neveu ou une nièce, le donateur doit ne pas avoir de descendant.</p>}
+                      </div>
+                    )}
+                    {donFamilialEligible && <p className="mt-2 text-[11px] leading-relaxed text-navy-500">Le donataire doit déclarer le don dans le mois, en ligne sauf exceptions. Le montant ordinaire déjà consommé doit être saisi ci-dessus. L’historique complet des dons et leur effet sur les tranches du barème ne sont pas recalculés.</p>}
+                  </div>
+                )}
+                {(donationType === 'enfant' || donationType === 'petit_enfant' || donationType === 'arriere_petit_enfant' || donationType === 'neveu_niece') && (
+                  <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4">
+                    <label className="flex items-start gap-3 text-[13px] text-amber-950">
+                      <input
+                        type="checkbox"
+                        checked={donA790BisEligible}
+                        onChange={(event) => { setDonA790BisEligible(event.target.checked); setComputed(false) }}
+                        className="mt-0.5 h-4 w-4 accent-navy-700"
+                      />
+                      <span>
+                        Inclure l’exonération temporaire de l’article 790 A bis
+                        <span className="block mt-1 text-[12px] leading-relaxed text-amber-900">
+                          Elle concerne certains dons d’argent en pleine propriété effectués du 15 février 2025 au 31 décembre 2026. Cochez uniquement si les fonds sont affectés dans les six mois à un logement neuf/VEFA (résidence principale du donataire ou d’un locataire) ou à des travaux de rénovation énergétique éligibles dans la résidence principale du donataire, sans avantage fiscal incompatible, et si l’engagement de conservation/occupation pendant cinq ans sera respecté. Cette exonération se cumule avec les abattements ordinaires et le 790 G. La déclaration se fait sur formulaire 2735, pas dans le service en ligne.
+                        </span>
+                      </span>
+                    </label>
+                    {donA790BisEligible && (
+                      <div className="mt-3 space-y-3">
+                        <p className="text-[11px] leading-relaxed text-amber-900">Les champs de plafonds supposent le même historique pour tous les donataires. Si les historiques diffèrent, simulez chaque donataire séparément.</p>
+                        <label className="block text-[12px] text-amber-950">
+                          Date du don
+                          <input
+                            type="date"
+                            min="2025-02-15"
+                            max="2026-12-31"
+                            value={dateDon}
+                            onChange={(event) => { setDateDon(event.target.value); setComputed(false) }}
+                            className="mt-1.5 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm"
+                          />
+                        </label>
+                        <label className="block text-[12px] text-amber-950">
+                          Montant de ce don affecté à l’opération éligible, par donataire (€)
+                          <input
+                            type="number"
+                            min="0"
+                            max={Math.floor(montant / Math.max(1, donationCount))}
+                            step="1"
+                            value={donA790BisMontantAffecte}
+                            onChange={(event) => { setDonA790BisMontantAffecte(Math.max(0, Number(event.target.value) || 0)); setComputed(false) }}
+                            className="mt-1.5 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm tabular-nums"
+                          />
+                        </label>
+                        <label className="block text-[12px] text-amber-950">
+                          790 A bis déjà utilisé avec ce donateur (hors lignes de l’historique ci-dessus, €)
+                          <input
+                            type="number"
+                            min="0"
+                            max="100000"
+                            step="1"
+                            value={donA790BisDejaUtiliseAvecDonateur}
+                            onChange={(event) => { setDonA790BisDejaUtiliseAvecDonateur(Math.max(0, Math.min(100_000, Number(event.target.value) || 0))); setComputed(false) }}
+                            className="mt-1.5 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm tabular-nums"
+                          />
+                        </label>
+                        <label className="block text-[12px] text-amber-950">
+                          790 A bis déjà utilisé par chaque donataire avec les autres donateurs (hors lignes de l’historique ci-dessus, €)
+                          <input
+                            type="number"
+                            min="0"
+                            max="300000"
+                            step="1"
+                            value={donA790BisDejaUtilisePourDonataire}
+                            onChange={(event) => { setDonA790BisDejaUtilisePourDonataire(Math.max(0, Math.min(300_000, Number(event.target.value) || 0))); setComputed(false) }}
+                            className="mt-1.5 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm tabular-nums"
+                          />
+                          <span className="block mt-1 text-[11px] text-amber-800">Plafonds : 100 000 € par couple donateur-donataire et 300 000 € par donataire tous donateurs confondus.</span>
+                        </label>
+                        {donationType === 'neveu_niece' && (
+                          <label className="flex items-start gap-2 text-[12px] text-amber-950">
+                            <input
+                              type="checkbox"
+                              checked={donFamilialDonateurSansDescendance}
+                              onChange={(event) => { setDonFamilialDonateurSansDescendance(event.target.checked); setComputed(false) }}
+                              className="mt-0.5 h-4 w-4 accent-navy-700"
+                            />
+                            Le donateur n’a pas de descendant
+                          </label>
+                        )}
+                        {(dateDon < '2025-02-15' || dateDon > '2026-12-31' || dateDon === '') && <p className="text-[12px] text-red-700">La date doit être comprise entre le 15 février 2025 et le 31 décembre 2026 : l’exonération 790 A bis ne sera pas appliquée.</p>}
+                        {donA790BisMontantAffecte <= 0 && <p className="text-[12px] text-red-700">Indiquez le montant affecté à l’opération éligible pour calculer l’exonération.</p>}
+                        {donationType === 'neveu_niece' && !donFamilialDonateurSansDescendance && <p className="text-[12px] text-red-700">Pour un neveu ou une nièce, le donateur doit ne pas avoir de descendant.</p>}
+                      </div>
+                    )}
+                  </div>
+                )}
                 {donationType === 'enfant' && donationCount > 0 && montant > 0 && (
                   <div className="bg-emerald-50/60 rounded-xl border border-emerald-200/40 p-4 text-[13px] text-emerald-700">
                     <Lightbulb size={14} className="inline mr-1.5 text-emerald-500" />
-                    En renouvelant cette donation dans 15 ans, vous transmettrez <strong>{fmtNum(montant * 2)}&nbsp;€</strong> au total en franchise d'abattement ({fmtNum(100_000)}&nbsp;€ × {donationCount} × 2).
+                    L’abattement ordinaire est de <strong>{fmtNum(100_000)}&nbsp;€ par enfant et par donateur</strong> sur la période fiscale de 15 ans. Les historiques distincts sont saisis pour chaque donataire et pris en compte dans le rappel fiscal.
                   </div>
                 )}
               </div>
@@ -504,12 +726,16 @@ export default function Simulator() {
 
             {/* ── SUCCESSION MODE ── */}
             {mode === 'succession' && (<>
-            
+            <label className="mb-4 block rounded-xl border border-blue-200/70 bg-blue-50/60 p-4 text-[12px] text-navy-700">
+              Date de référence du décès pour le rappel fiscal
+              <input type="date" max={localDateInputValue()} value={dateReferenceSuccession} onChange={event => { setDateReferenceSuccession(event.target.value); setComputed(false) }} className="mt-1.5 w-full rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm" />
+              <span className="mt-1.5 block text-[11px] leading-relaxed text-navy-500">Les donations ordinaires faites dans les 15 ans précédant cette date sont rappelées. Pour une succession hypothétique, modifiez la date selon votre scénario.</span>
+            </label>
 
             {/* Conjoint */}
             <div className="flex items-center justify-between py-5 border-b border-navy-100">
               <div>
-                <div className="text-[15px] font-medium text-navy-900">Conjoint ou partenaire PACS</div>
+                <div className="text-[15px] font-medium text-navy-900">Conjoint marié</div>
                 {hasConjoint && (
                   <div className="text-[12px] text-emerald-600 font-medium mt-1">
                     Exonéré de droits de succession
@@ -533,9 +759,33 @@ export default function Simulator() {
               </button>
             </div>
 
+            <p className="mt-3 text-xs leading-relaxed text-navy-400">
+              Un partenaire PACS n’hérite pas automatiquement. Cette simulation ne calcule pas les legs prévus par testament.
+            </p>
+
             {/* Conjoint option */}
             {hasConjoint && nbEnfants > 0 && (
               <div className="py-6 border-b border-navy-100">
+                <div className="text-[13px] text-navy-500 mb-3">Tous les enfants sont-ils issus de vous et de votre conjoint ?</div>
+                <div className="grid grid-cols-2 gap-2 mb-5">
+                  <button
+                    type="button"
+                    aria-pressed={allChildrenCommon}
+                    onClick={() => { setAllChildrenCommon(true); setComputed(false) }}
+                    className={`rounded-lg border px-3 py-2 text-sm transition-colors ${allChildrenCommon ? 'border-navy-700 bg-navy-50 text-navy-800' : 'border-navy-100 text-navy-500'}`}
+                  >Oui, tous</button>
+                  <button
+                    type="button"
+                    aria-pressed={!allChildrenCommon}
+                    onClick={() => { setAllChildrenCommon(false); setConjointOption('pleine_propriete'); setComputed(false) }}
+                    className={`rounded-lg border px-3 py-2 text-sm transition-colors ${!allChildrenCommon ? 'border-navy-700 bg-navy-50 text-navy-800' : 'border-navy-100 text-navy-500'}`}
+                  >Non ou incertain</button>
+                </div>
+                {!allChildrenCommon && (
+                  <p className="mb-4 text-xs leading-relaxed text-amber-700">
+                    Dans ce cas, le scénario légal simplifié retient un quart en pleine propriété pour le conjoint; l’option usufruit n’est pas proposée.
+                  </p>
+                )}
                 <div className="text-[13px] text-navy-500 mb-3">Option du conjoint survivant</div>
                 <div className="relative flex bg-navy-100/70 rounded-xl p-[3px]">
                   <div
@@ -557,7 +807,8 @@ export default function Simulator() {
                   <button
                     type="button"
                     onClick={() => { setConjointOption('usufruit'); setComputed(false) }}
-                    className={`relative z-10 flex-1 py-2.5 text-[13px] font-medium rounded-[9px] transition-colors duration-200 ${
+                    disabled={!allChildrenCommon}
+                    className={`relative z-10 flex-1 py-2.5 text-[13px] font-medium rounded-[9px] transition-colors duration-200 disabled:opacity-40 disabled:cursor-not-allowed ${
                       conjointOption === 'usufruit' ? 'text-navy-900' : 'text-navy-400'
                     }`}
                   >
@@ -592,6 +843,9 @@ export default function Simulator() {
                         Nue-propriété : {((1 - getUsufruitRate(conjointAge)) * 100).toFixed(0)}%
                       </span>
                     </div>
+                    <p className="mt-3 text-[12px] leading-relaxed text-navy-500">
+                      L’option civile porte sur l’usufruit de la totalité des biens existants. Les pourcentages ci-dessus servent à estimer la valeur fiscale de l’usufruit et de la nue-propriété (article 669 CGI); ils ne décrivent pas un partage en pleine propriété. L’âge retenu doit être celui du conjoint au jour du décès.
+                    </p>
                   </div>
                 )}
               </div>
@@ -610,7 +864,7 @@ export default function Simulator() {
               <div className="flex items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => { setNbEnfants(Math.max(0, nbEnfants - 1)); setComputed(false) }}
+                  onClick={() => { const nextCount = Math.max(0, nbEnfants - 1); setNbEnfants(nextCount); setNbEnfantsHandicapes(Math.min(nbEnfantsHandicapes, nextCount)); setDonationsAnterieuresEnfants(items => items.slice(0, nextCount)); setComputed(false) }}
                   disabled={nbEnfants === 0}
                   className="w-9 h-9 rounded-full flex items-center justify-center text-navy-400 border border-navy-200/80 hover:border-navy-300 active:scale-[0.92] transition-all duration-150 disabled:opacity-25 disabled:pointer-events-none"
                 >
@@ -621,25 +875,61 @@ export default function Simulator() {
                 </span>
                 <button
                   type="button"
-                  onClick={() => { setNbEnfants(nbEnfants + 1); setComputed(false) }}
+                  onClick={() => { setNbEnfants(nbEnfants + 1); setDonationsAnterieuresEnfants(items => [...items, []]); setComputed(false) }}
                   className="w-9 h-9 rounded-full flex items-center justify-center text-navy-400 border border-navy-200/80 hover:border-navy-300 active:scale-[0.92] transition-all duration-150"
                 >
                   <span className="text-lg leading-none">+</span>
                 </button>
               </div>
             </div>
+            {nbEnfants > 0 && (
+              <label className="block mb-4 rounded-xl border border-amber-200/70 bg-amber-50/60 p-4 text-[12px] text-amber-950">
+                Nombre d’enfants remplissant les conditions de l’abattement handicap
+                <input
+                  type="number"
+                  min="0"
+                  max={nbEnfants}
+                  step="1"
+                  value={nbEnfantsHandicapes}
+                  onChange={(event) => { setNbEnfantsHandicapes(Math.max(0, Math.min(nbEnfants, Number(event.target.value) || 0))); setComputed(false) }}
+                  className="mt-1.5 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm tabular-nums"
+                />
+                <span className="block mt-1.5 text-[11px] leading-relaxed text-amber-900">L’abattement supplémentaire de 159 325 € vise une personne incapable de travailler dans des conditions normales de rentabilité en raison d’une infirmité physique ou mentale, congénitale ou acquise (CGI, art. 779 II). Ce calcul repose sur votre confirmation et ne vérifie pas les justificatifs.</span>
+              </label>
+            )}
+            {Array.from({ length: nbEnfants }, (_, index) => <PriorDonationsEditor
+              key={index}
+              title={`Historique des donations pour l’enfant ${index + 1}`}
+              history={donationsAnterieuresEnfants[index] ?? []}
+              dateDon={dateReferenceSuccession}
+              onChange={history => {
+                setDonationsAnterieuresEnfants(items => Array.from({ length: nbEnfants }, (_, childIndex) => childIndex === index ? history : items[childIndex] ?? []))
+                setComputed(false)
+              }}
+            />)}
 
             {/* Other heirs */}
             <div className="pt-5">
               <div className="text-[15px] font-medium text-navy-900 mb-1.5">Autres héritiers</div>
               {nbEnfants > 0 && otherHeirs.length === 0 && (
                 <p className="text-[12px] text-navy-300 leading-relaxed mb-3">
-                  En présence d'enfants, les autres héritiers ne reçoivent rien en dévolution légale.
+                  Dans ce scénario simplifié, seuls le conjoint et les enfants sont répartis. Les legs testamentaires ne sont pas simulés.
+                </p>
+              )}
+              {nbEnfants === 0 && hasConjoint && (
+                <p className="text-[12px] text-amber-700 leading-relaxed mb-3">
+                  Le partage n’est pas calculé sans connaître les ascendants survivants et les dispositions applicables. L’ajout d’autres bénéficiaires ne détermine pas leurs parts légales.
+                </p>
+              )}
+              {nbEnfants === 0 && !hasConjoint && otherHeirs.length > 0 && (
+                <p className="text-[12px] text-amber-700 leading-relaxed mb-3">
+                  Scénario hypothétique réparti à parts égales entre les bénéficiaires saisis; il ne détermine pas les héritiers légaux.
                 </p>
               )}
 
               {otherHeirs.map((heir) => (
-                <div key={heir.id} className="flex items-center gap-2.5 mt-3">
+                <div key={heir.id}>
+                <div className="flex items-center gap-2.5 mt-3">
                   <select
                     value={heir.type}
                     onChange={(e) => { updateOtherHeir(heir.id, 'type', e.target.value as HeirType); setComputed(false) }}
@@ -652,7 +942,7 @@ export default function Simulator() {
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={() => { updateOtherHeir(heir.id, 'count', Math.max(1, heir.count - 1)); setComputed(false) }}
+                      onClick={() => { resizeOtherHeirGroup(heir.id, Math.max(1, heir.count - 1)); setComputed(false) }}
                       className="w-7 h-7 rounded-full flex items-center justify-center text-navy-400 border border-navy-200/80 hover:border-navy-300 active:scale-[0.90] transition-all duration-150 disabled:opacity-25"
                       disabled={heir.count <= 1}
                     >
@@ -661,7 +951,7 @@ export default function Simulator() {
                     <span className="w-5 text-center text-[14px] font-medium text-navy-900 tabular-nums">{heir.count}</span>
                     <button
                       type="button"
-                      onClick={() => { updateOtherHeir(heir.id, 'count', heir.count + 1); setComputed(false) }}
+                      onClick={() => { resizeOtherHeirGroup(heir.id, heir.count + 1); setComputed(false) }}
                       className="w-7 h-7 rounded-full flex items-center justify-center text-navy-400 border border-navy-200/80 hover:border-navy-300 active:scale-[0.90] transition-all duration-150"
                     >
                       <span className="text-sm">+</span>
@@ -674,6 +964,46 @@ export default function Simulator() {
                   >
                     <Trash2 size={14} />
                   </button>
+                </div>
+                <label className="mt-2 block rounded-xl border border-amber-200/70 bg-amber-50/60 p-3 text-[12px] text-amber-950">
+                  Nombre de personnes de ce groupe remplissant les conditions de l’abattement handicap
+                  <input
+                    type="number"
+                    min="0"
+                    max={heir.count}
+                    step="1"
+                    value={heir.nbHandicapes}
+                    onChange={(event) => { updateOtherHeir(heir.id, 'nbHandicapes', Math.max(0, Math.min(heir.count, Number(event.target.value) || 0))); setComputed(false) }}
+                    className="mt-1.5 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm tabular-nums"
+                  />
+                  <span className="block mt-1 text-[11px] leading-relaxed text-amber-900">1 personne éligible : abattement supplémentaire jusqu’à 159 325 € (CGI, art. 779 II). Conditions légales et justificatifs à vérifier.</span>
+                </label>
+                {Array.from({ length: heir.count }, (_, personIndex) => <PriorDonationsEditor
+                  key={`${heir.id}-history-${personIndex}`}
+                  title={`Historique — ${OTHER_HEIR_OPTIONS.find(option => option.value === heir.type)?.label ?? 'Héritier'} ${personIndex + 1}`}
+                  history={heir.donationsAnterieuresParPersonne?.[personIndex] ?? []}
+                  dateDon={dateReferenceSuccession}
+                  onChange={history => { setOtherHeirHistory(heir.id, personIndex, history); setComputed(false) }}
+                />)}
+                {heir.type === 'frere_soeur' && nbEnfants === 0 && !hasConjoint && (
+                  <div className="mt-2 rounded-xl bg-amber-50/70 border border-amber-200/70 p-3">
+                    <label className="block text-[12px] font-medium text-amber-950">
+                      Exonération totale du frère ou de la sœur (article 796-0 ter CGI)
+                      <select
+                        value={heir.frereSoeurExoneration}
+                        onChange={(event) => { updateOtherHeir(heir.id, 'frereSoeurExoneration', event.target.value); setComputed(false) }}
+                        className="mt-1.5 w-full h-10 px-3 rounded-lg bg-white border border-amber-300 text-[13px]"
+                      >
+                        <option value="incertain">À vérifier avant calcul</option>
+                        <option value="oui">Oui, les trois conditions sont remplies</option>
+                        <option value="non">Non, au moins une condition ne l’est pas</option>
+                      </select>
+                    </label>
+                    <p className="mt-2 text-[11px] leading-relaxed text-amber-900">
+                      Les trois conditions cumulatives : le frère/la sœur est célibataire, veuf, divorcé ou séparé de corps au décès; il/elle a plus de 50 ans ou une infirmité l’empêchant de subvenir à ses besoins; il/elle a vécu sans interruption avec le défunt pendant les cinq années précédant le décès. Ce choix s’applique à tout le groupe : séparez les personnes dont la situation diffère.
+                    </p>
+                  </div>
+                )}
                 </div>
               ))}
 
@@ -700,6 +1030,15 @@ export default function Simulator() {
           </button>
         </form>
 
+        {computed && successionResult?.unsupportedReason && (
+          <div ref={resultsRef} role="status" className="mt-12 rounded-2xl border border-amber-200 bg-amber-50 p-6 sm:p-8">
+            <h2 className="font-serif text-xl font-semibold text-navy-900">Cette situation demande une analyse personnalisée</h2>
+            <p className="mt-2 text-sm leading-relaxed text-navy-700">{successionResult.unsupportedReason}</p>
+            <p className="mt-3 text-sm text-navy-600">Aucun montant de droits ni partage n’est calculé pour éviter de présenter une répartition juridique incertaine comme une estimation.</p>
+            <p className="mt-3 text-sm font-medium text-navy-700">Demandez à un notaire de vérifier la dévolution selon les ascendants survivants, le régime matrimonial, les donations entre époux et les dispositions testamentaires.</p>
+          </div>
+        )}
+
         {/* ══════════════ RESULTS ══════════════ */}
         {computed && activeResults.length > 0 && (
           <div ref={resultsRef} className="mt-16">
@@ -709,18 +1048,18 @@ export default function Simulator() {
                 {mode === 'succession' ? 'Total des droits de succession' : 'Total des droits de donation'}
               </div>
               <div className="font-serif text-[3rem] sm:text-[4rem] text-navy-900 tracking-[-0.03em] leading-none tabular-nums">
-                {fmtNum(animatedDroits)}
-                <span className="text-[1.75rem] sm:text-[2.25rem] text-navy-300 ml-1.5">€</span>
+                {hasUnsupportedResult ? 'À vérifier' : fmtNum(animatedDroits)}
+                {!hasUnsupportedResult && <span className="text-[1.75rem] sm:text-[2.25rem] text-navy-300 ml-1.5">€</span>}
               </div>
               <div className="flex items-center justify-center gap-8 mt-5 text-[13px]">
                 <div>
                   <span className="text-navy-400">Net transmis </span>
-                  <span className="font-semibold text-navy-700 tabular-nums">{fmtNum(animatedNet)} €</span>
+                  <span className="font-semibold text-navy-700 tabular-nums">{hasUnsupportedResult ? '—' : `${fmtNum(animatedNet)} €`}</span>
                 </div>
                 <div className="w-px h-4 bg-navy-200" />
                 <div>
                   <span className="text-navy-400">Taux effectif </span>
-                  <span className="font-semibold text-navy-700 tabular-nums">{fmtPct(tauxEffectifGlobal)}</span>
+                  <span className="font-semibold text-navy-700 tabular-nums">{hasUnsupportedResult ? '—' : fmtPct(tauxEffectifGlobal)}</span>
                 </div>
               </div>
             </div>
@@ -768,6 +1107,7 @@ export default function Simulator() {
                 key={i}
                 className="bg-white rounded-2xl border border-navy-200/40 shadow-[0_1px_2px_rgba(0,0,0,0.03),0_4px_16px_rgba(0,0,0,0.04)] p-6 sm:p-8 mb-3"
               >
+                {r.unsupportedReason && <div role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{r.unsupportedReason}</div>}
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex items-center gap-2.5">
                     <span
@@ -776,35 +1116,52 @@ export default function Simulator() {
                     />
                     <span className="text-[15px] font-medium text-navy-900">{r.label}</span>
                   </div>
-                  <span className="text-[15px] font-semibold text-navy-900 tabular-nums">
-                    {fmt(r.part * r.count)}
-                  </span>
+                    <span className="text-[15px] font-semibold text-navy-900 tabular-nums">
+                      {fmtEUR(r.part * r.count)}
+                    </span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-y-3 gap-x-6 ml-5">
                   <div>
                     <div className="text-[11px] text-navy-300 mb-1">Abattement</div>
-                    <div className="text-[13px] font-medium tabular-nums">
-                      {r.type === 'conjoint' ? (
-                        <span className="text-emerald-600">Exonéré</span>
-                      ) : (
-                        <span className="text-navy-600">{fmt(r.abattement)}</span>
-                      )}
-                    </div>
+                        <div className="text-[13px] font-medium tabular-nums">
+                          {r.type === 'conjoint' ? (
+                            <span className="text-emerald-600">Exonéré</span>
+                          ) : r.exonereFrereSoeur ? (
+                            <span className="text-emerald-600">Exonéré sous conditions</span>
+                          ) : (
+                            <span className="text-navy-600">{fmtEUR(r.abattement)}</span>
+                          )}
+                        </div>
                   </div>
+                  {(r.donFamilial || 0) > 0 && (
+                    <div className="col-span-2 sm:col-span-4 rounded-lg bg-blue-50 px-3 py-2 text-[12px] text-blue-800">
+                      Dont exonération du don familial : {fmtEUR(r.donFamilial || 0)} par donataire (article 790 G CGI)
+                    </div>
+                  )}
+                  {(r.donFamilialA790Bis || 0) > 0 && (
+                    <div className="col-span-2 sm:col-span-4 rounded-lg bg-amber-50 px-3 py-2 text-[12px] text-amber-900">
+                      Dont exonération temporaire : {fmtEUR(r.donFamilialA790Bis || 0)} par donataire (article 790 A bis CGI)
+                    </div>
+                  )}
                   <div>
                     <div className="text-[11px] text-navy-300 mb-1">Assiette taxable</div>
-                    <div className="text-[13px] font-medium text-navy-600 tabular-nums">{fmt(r.assietteTaxable)}</div>
+                    <div className="text-[13px] font-medium text-navy-600 tabular-nums">{fmtEUR(r.assietteTaxable)}</div>
                   </div>
+                  {(r.abattementHandicap || 0) > 0 && (
+                    <div className="col-span-2 sm:col-span-4 rounded-lg bg-amber-50 px-3 py-2 text-[12px] text-amber-900">
+                      Abattement handicap appliqué : {fmtEUR(r.abattementHandicap || 0)} par bénéficiaire (article 779 II CGI)
+                    </div>
+                  )}
                   <div>
                     <div className="text-[11px] text-navy-300 mb-1">
                       Droits{r.count > 1 ? ' (unitaire)' : ''}
                     </div>
-                    <div className="text-[13px] font-medium text-red-600 tabular-nums">{fmt(r.droits)}</div>
+                    <div className="text-[13px] font-medium text-red-600 tabular-nums">{fmtEUR(r.droits)}</div>
                   </div>
                   {r.count > 1 ? (
                     <div>
                       <div className="text-[11px] text-navy-300 mb-1">Total ×{r.count}</div>
-                      <div className="text-[13px] font-semibold text-red-600 tabular-nums">{fmt(r.droitsTotal)}</div>
+                      <div className="text-[13px] font-semibold text-red-600 tabular-nums">{fmtEUR(r.droitsTotal)}</div>
                     </div>
                   ) : (
                     <div>
@@ -908,7 +1265,7 @@ export default function Simulator() {
                       </p>
                     )}
                     <p>
-                      <span className="font-medium text-navy-800">Don familial d'argent</span> — En plus de l'abattement classique, chaque enfant/petit-enfant peut recevoir {fmtNum(31_865)} € en franchise de droits si le donateur a moins de 80 ans (art. 790 G CGI).
+                      <span className="font-medium text-navy-800">Don familial d'argent</span> — Une exonération supplémentaire jusqu'à {fmtNum(31_865)} € peut s'appliquer sous conditions d'âge, de lien de parenté, de pleine propriété et de délai de 15 ans. Elle n'est incluse dans le calcul que si vous confirmez ces conditions.
                     </p>
                     <p>
                       <span className="font-medium text-navy-800">Donation en nue-propriété</span> — Donner la nue-propriété d'un bien en conservant l'usufruit réduit la base taxable de 40 à 90% selon votre âge.
@@ -943,9 +1300,12 @@ export default function Simulator() {
             </div>
 
             {/* Disclaimer */}
-            <p className="text-center text-[11px] text-navy-300 leading-relaxed mt-8">
-              Simulation indicative basée sur le barème fiscal en vigueur et la dévolution légale.
-              Ne constitue pas un conseil fiscal ou juridique.
+            <p className="text-center text-[11px] text-navy-400 leading-relaxed mt-8 max-w-2xl mx-auto">
+              Estimation brute simplifiée : les donations ordinaires antérieures saisies pour chaque bénéficiaire sont rappelées sur 15 ans à partir de la date de référence choisie pour la succession; les droits antérieurs payés sont déduits. Les dons 790 G et 790 A bis restent hors rappel ordinaire. Les montants, régimes et droits payés sont déclaratifs. Elle ne modélise pas la représentation, les dispositions testamentaires, la liquidation du régime matrimonial ni toutes les règles de partage entre héritiers. L’abattement handicap repose sur votre confirmation et les justificatifs ne sont pas vérifiés.
+              Les parts affichées reposent sur les options saisies. Vérifiez votre situation avec un notaire.
+              Ce résultat ne constitue pas un conseil fiscal ou juridique. Barème vérifié le 24 décembre 2026 selon les informations publiées par{' '}
+              <a className="underline" href="https://www.impots.gouv.fr/particulier/questions/comment-dois-je-calculer-les-droits-de-succession" target="_blank" rel="noreferrer">impots.gouv.fr</a> et{' '}
+              <a className="underline" href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006431087" target="_blank" rel="noreferrer">l’article 757 du Code civil</a> pour le conjoint avec enfants.
             </p>
           </div>
         )}

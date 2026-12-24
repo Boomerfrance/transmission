@@ -101,11 +101,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return res.status(403).json({ error: 'Accès réservé aux administrateurs.' })
       }
 
-      const { id, ...updates } = req.body
+      const { id, ...updates } = req.body as Partial<typeof schema.blogArticles.$inferInsert> & { id?: string }
       if (!id) return res.status(400).json({ error: 'id est requis.' })
 
-      const allowedFields: Record<string, any> = {}
-      for (const key of ['title', 'slug', 'summary', 'content', 'category', 'published', 'authorName']) {
+      const allowedFields: Partial<typeof schema.blogArticles.$inferInsert> = {}
+      for (const key of ['title', 'slug', 'summary', 'content', 'category', 'published', 'authorName'] as const) {
         if (updates[key] !== undefined) allowedFields[key] = updates[key]
       }
       allowedFields.updatedAt = new Date()

@@ -1,29 +1,33 @@
+import { Suspense, lazy } from 'react'
 import { Routes, Route } from 'react-router-dom'
-import Landing from './pages/Landing'
-import Login from './pages/Login'
-import Signup from './pages/Signup'
-import Dashboard from './pages/Dashboard'
-import Simulator from './pages/Simulator'
-import FamilyCanvas from './pages/FamilyCanvas'
-import FamilyTree from './pages/FamilyTree'
-import Patrimony from './pages/Patrimony'
-import Documents from './pages/Documents'
-import Checklist from './pages/Checklist'
-import ExportDossier from './pages/ExportDossier'
-import ChatHistory from './pages/ChatHistory'
-import Invitations from './pages/Invitations'
-import AdminPanel from './pages/AdminPanel'
-import Blog from './pages/Blog'
-import BlogArticle from './pages/BlogArticle'
-import ForgotPassword from './pages/ForgotPassword'
-import ResetPassword from './pages/ResetPassword'
-import Legal from './pages/Legal'
 import Layout from './components/Layout'
 import AuthLayout from './components/AuthLayout'
 import ProtectedRoute from './components/ProtectedRoute'
 
+const Landing = lazy(() => import('./pages/Landing'))
+const Login = lazy(() => import('./pages/Login'))
+const Signup = lazy(() => import('./pages/Signup'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Simulator = lazy(() => import('./pages/Simulator'))
+const FamilyCanvas = lazy(() => import('./pages/FamilyCanvas'))
+const FamilyTree = lazy(() => import('./pages/FamilyTree'))
+const Patrimony = lazy(() => import('./pages/Patrimony'))
+const Documents = lazy(() => import('./pages/Documents'))
+const Checklist = lazy(() => import('./pages/Checklist'))
+const ExportDossier = lazy(() => import('./pages/ExportDossier'))
+const ChatHistory = lazy(() => import('./pages/ChatHistory'))
+const Invitations = lazy(() => import('./pages/Invitations'))
+const AdminPanel = lazy(() => import('./pages/AdminPanel'))
+const Blog = lazy(() => import('./pages/Blog'))
+const BlogArticle = lazy(() => import('./pages/BlogArticle'))
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'))
+const ResetPassword = lazy(() => import('./pages/ResetPassword'))
+const Legal = lazy(() => import('./pages/Legal'))
+const AccountSettings = lazy(() => import('./pages/AccountSettings'))
+
 export default function App() {
   return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-sm text-navy-500" role="status">Chargement…</div>}>
     <Routes>
       {/* Public */}
       <Route path="/" element={<Landing />} />
@@ -53,8 +57,10 @@ export default function App() {
           <Route path="/invitations" element={<Invitations />} />
           <Route path="/dossier" element={<ExportDossier />} />
           <Route path="/admin" element={<AdminPanel />} />
+          <Route path="/compte" element={<AccountSettings />} />
         </Route>
       </Route>
     </Routes>
+    </Suspense>
   )
 }

@@ -56,9 +56,31 @@ export interface Auth0UserInfo {
   sub: string
   email: string
   name: string
+  emailVerified: boolean
 }
 
-let cachedJwks: any = null
+interface Auth0Jwk {
+  kid: string
+  kty: string
+  n: string
+  e: string
+  use?: string
+  alg?: string
+}
+
+interface Auth0Jwks {
+  keys?: Auth0Jwk[]
+}
+
+interface Auth0Claims extends jwt.JwtPayload {
+  sub: string
+  email?: string
+  name?: string
+  nickname?: string
+  email_verified?: boolean
+}
+
+let cachedJwks: Auth0Jwks | null = null
 let jwksCachedAt = 0
 const JWKS_CACHE_MS = 60 * 60 * 1000 // 1 hour
 
@@ -88,11 +110,11 @@ export async function verifyAuth0Token(idToken: string): Promise<Auth0UserInfo> 
 
   // Fetch the JWKS and find the matching key
   const jwks = await getJwks()
-  const jwk = jwks.keys?.find((k: any) => k.kid === decoded.header.kid)
+  const jwk = jwks.keys?.find((key) => key.kid === decoded.header.kid)
   if (!jwk) throw new Error('Signing key not found in JWKS')
 
   // Convert JWK to PEM using Node.js crypto
-  const publicKey = crypto.createPublicKey({ key: jwk, format: 'jwk' })
+  const publicKey = crypto.createPublicKey({ key: jwk as crypto.webcrypto.JsonWebKey, format: 'jwk' })
   const pem = publicKey.export({ type: 'spki', format: 'pem' }) as string
 
   // Verify the token signature, audience, issuer, and expiration
@@ -100,7 +122,7 @@ export async function verifyAuth0Token(idToken: string): Promise<Auth0UserInfo> 
     algorithms: ['RS256'],
     audience: AUTH0_CLIENT_ID,
     issuer: `https://${AUTH0_DOMAIN}/`,
-  }) as any
+  }) as Auth0Claims
 
   if (!payload.email) {
     throw new Error('Token does not contain an email claim')
@@ -110,5 +132,6 @@ export async function verifyAuth0Token(idToken: string): Promise<Auth0UserInfo> 
     sub: payload.sub,
     email: payload.email,
     name: payload.name || payload.nickname || payload.email.split('@')[0],
+    emailVerified: payload.email_verified === true,
   }
 }
