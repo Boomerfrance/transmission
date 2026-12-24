@@ -27,16 +27,12 @@ const CATEGORY_META: Record<string, { label: string; emoji: string; color: strin
 
 const CATEGORY_ORDER = ['documents', 'patrimoine', 'famille', 'juridique', 'fiscal']
 
-const DOCUMENT_TASKS: Record<number, { category: string; keywords: string[] }> = {
-  1: { category: 'identite', keywords: ['identite', 'cni', 'passeport', 'livret'] },
-  2: { category: 'identite', keywords: ['naissance'] },
-  3: { category: 'patrimoine', keywords: ['propriete', 'titre'] },
-  4: { category: 'patrimoine', keywords: ['releve', 'compte'] },
-  5: { category: 'patrimoine', keywords: ['assurance-vie', 'assurance vie'] },
-}
-
-function normalizeText(value: string): string {
-  return value.toLocaleLowerCase('fr-FR').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+const DOCUMENT_TASKS: Record<number, { category: string; categoryLabel: string }> = {
+  1: { category: 'identite', categoryLabel: 'Identité' },
+  2: { category: 'identite', categoryLabel: 'Identité' },
+  3: { category: 'patrimoine', categoryLabel: 'Patrimoine' },
+  4: { category: 'patrimoine', categoryLabel: 'Patrimoine' },
+  5: { category: 'patrimoine', categoryLabel: 'Patrimoine' },
 }
 
 export default function Checklist() {
@@ -142,10 +138,7 @@ export default function Checklist() {
   function linkedDocuments(item: ChecklistItem): Document[] {
     const task = DOCUMENT_TASKS[item.sortOrder]
     if (!task || item.category !== 'documents') return []
-    return documents.filter((doc) => {
-      const name = normalizeText(doc.name)
-      return doc.category === task.category && task.keywords.some((keyword) => name.includes(normalizeText(keyword)))
-    })
+    return documents.filter((doc) => doc.category === task.category)
   }
 
   // Group items by category
@@ -375,8 +368,8 @@ export default function Checklist() {
                                 return (
                                   <span className="text-xs text-navy-500">
                                     {linked.length > 0
-                                      ? `${obtained} pièce${obtained > 1 ? 's' : ''} obtenue${obtained > 1 ? 's' : ''} sur ${linked.length} suivie${linked.length > 1 ? 's' : ''} dans Documents`
-                                      : 'Aucune pièce correspondante dans Documents'}
+                                      ? `${obtained} pièce${obtained > 1 ? 's' : ''} obtenue${obtained > 1 ? 's' : ''} parmi ${linked.length} suivie${linked.length > 1 ? 's' : ''} dans la catégorie ${DOCUMENT_TASKS[item.sortOrder].categoryLabel}. Vérifiez les intitulés.`
+                                      : `Aucune pièce suivie dans la catégorie ${DOCUMENT_TASKS[item.sortOrder].categoryLabel}.`}
                                   </span>
                                 )
                               })()}

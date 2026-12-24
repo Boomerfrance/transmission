@@ -72,6 +72,7 @@ Make Transmission a trustworthy, guided preparation workspace for French familie
 - **Authentication continuity:** protected routes now preserve their path, query, and hash through sign-in so users return to the workspace or section they originally opened.
 - **Authentication secret safety:** custom session and password-reset JWTs require a configured secret of at least 32 bytes; missing or too-short values fail closed with an authentication service error, with generation guidance in the environment example and README.
 - **Deletion clarity:** the account page distinguishes deleting active app data from provider-managed backup retention and no longer promises definitive or immediate erasure.
+- **Checklist document links:** default document tasks now show the relevant category count and ask users to verify document titles; they no longer infer a match from filename keywords.
 
 ## Remaining release work
 
