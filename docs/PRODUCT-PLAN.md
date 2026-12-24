@@ -71,7 +71,7 @@ Help a French family turn a complex transmission question into a clear, shared p
 
 **Exit checks:** observed users can complete the first estimate, invite a collaborator, and produce a notary-ready draft without coaching; no high-severity accessibility or trust issue remains open.
 
-**Accessibility slice:** connected visible names to document form fields and checklist entry fields, and exposed checklist category expanded state to assistive technology. This is a focused code review improvement; it does not replace keyboard and screen-reader sessions with users.
+**Accessibility slice:** connected visible names to document form fields, checklist entry fields, and the simulator's first-use amount and beneficiary inputs. The simulator now announces mode, spouse options, beneficiary counts, and count controls; checklist categories expose expanded state to assistive technology. This is a focused code review improvement; it does not replace keyboard and screen-reader sessions with users.
 
 ## First implementation slice
 

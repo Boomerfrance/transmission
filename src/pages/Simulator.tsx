@@ -496,7 +496,7 @@ export default function Simulator() {
         )}
 
         {/* ── Mode toggle ── */}
-        <div className="relative flex bg-navy-100/70 rounded-xl p-[3px] mb-12 max-w-md mx-auto">
+        <div role="group" aria-label="Type de simulation" className="relative flex bg-navy-100/70 rounded-xl p-[3px] mb-12 max-w-md mx-auto">
           <div
             className="absolute top-[3px] bottom-[3px] rounded-[9px] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.06),0_0.5px_1px_rgba(0,0,0,0.04)] transition-all duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
             style={{
@@ -506,6 +506,7 @@ export default function Simulator() {
           />
           <button
             type="button"
+            aria-pressed={mode === 'succession'}
             onClick={() => { setMode('succession'); setComputed(false) }}
             className={`relative z-10 flex-1 py-2.5 text-[13px] font-medium rounded-[9px] transition-colors duration-200 ${
               mode === 'succession' ? 'text-navy-900' : 'text-navy-400'
@@ -515,6 +516,7 @@ export default function Simulator() {
           </button>
           <button
             type="button"
+            aria-pressed={mode === 'donation'}
             onClick={() => { setMode('donation'); setComputed(false) }}
             className={`relative z-10 flex-1 py-2.5 text-[13px] font-medium rounded-[9px] transition-colors duration-200 ${
               mode === 'donation' ? 'text-navy-900' : 'text-navy-400'
@@ -527,11 +529,12 @@ export default function Simulator() {
         <form onSubmit={handleSubmit}>
           {/* ── Patrimoine ── */}
           <section className="mb-12">
-            <label className="block text-[11px] font-medium text-navy-400 uppercase tracking-[0.1em] mb-3">
+            <label htmlFor="simulator-amount" className="block text-[11px] font-medium text-navy-400 uppercase tracking-[0.1em] mb-3">
               Patrimoine net taxable
             </label>
             <div className="relative">
               <input
+                id="simulator-amount"
                 type="text"
                 inputMode="numeric"
                 value={montantRaw}
@@ -570,8 +573,9 @@ export default function Simulator() {
             {mode === 'donation' && (
               <div className="space-y-5">
                 <div>
-                  <div className="text-[13px] text-navy-500 mb-3">À qui donnez-vous ?</div>
+                  <label htmlFor="simulator-donation-type" className="mb-3 block text-[13px] text-navy-500">À qui donnez-vous ?</label>
                   <select
+                    id="simulator-donation-type"
                     value={donationType}
                     onChange={e => { setDonationType(e.target.value as HeirType); setComputed(false) }}
                     className="w-full h-12 px-4 bg-navy-50/60 rounded-xl text-[14px] text-navy-700 border border-navy-200/60 focus:border-navy-400/80 focus:bg-white outline-none transition-all duration-200 appearance-none cursor-pointer"
@@ -593,13 +597,13 @@ export default function Simulator() {
                       {(donationType === 'enfant' || donationType === 'petit_enfant' || donationType === 'arriere_petit_enfant') && ' (par donateur et donataire, rappel fiscal de 15 ans)'}
                     </div>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <button type="button" onClick={() => { const next = Math.max(1, donationCount - 1); setDonationCount(next); setDonationsAnterieuresParDonataire(items => items.slice(0, next)); setComputed(false) }} disabled={donationCount <= 1}
+                  <div role="group" aria-label="Nombre de donataires" className="flex items-center gap-3">
+                    <button type="button" aria-label="Retirer un donataire" onClick={() => { const next = Math.max(1, donationCount - 1); setDonationCount(next); setDonationsAnterieuresParDonataire(items => items.slice(0, next)); setComputed(false) }} disabled={donationCount <= 1}
                       className="w-9 h-9 rounded-full flex items-center justify-center text-navy-400 border border-navy-200/80 hover:border-navy-300 active:scale-[0.92] transition-all duration-150 disabled:opacity-25 disabled:pointer-events-none">
                       <span className="text-lg leading-none">−</span>
                     </button>
-                    <span className="w-6 text-center text-[17px] font-semibold text-navy-900 tabular-nums select-none">{donationCount}</span>
-                    <button type="button" onClick={() => { setDonationCount(donationCount + 1); setDonationsAnterieuresParDonataire(items => [...items, []]); setComputed(false) }}
+                    <span aria-live="polite" className="w-6 text-center text-[17px] font-semibold text-navy-900 tabular-nums select-none">{donationCount}</span>
+                    <button type="button" aria-label="Ajouter un donataire" onClick={() => { setDonationCount(donationCount + 1); setDonationsAnterieuresParDonataire(items => [...items, []]); setComputed(false) }}
                       className="w-9 h-9 rounded-full flex items-center justify-center text-navy-400 border border-navy-200/80 hover:border-navy-300 active:scale-[0.92] transition-all duration-150">
                       <span className="text-lg leading-none">+</span>
                     </button>
@@ -842,6 +846,7 @@ export default function Simulator() {
               <button
                 type="button"
                 role="switch"
+                aria-label="Conjoint marié dans le scénario de succession"
                 aria-checked={hasConjoint}
                 onClick={() => { setHasConjoint(!hasConjoint); setComputed(false) }}
                 className={`relative w-[51px] h-[31px] rounded-full transition-colors duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] flex-shrink-0 ${
@@ -864,7 +869,7 @@ export default function Simulator() {
             {hasConjoint && nbEnfants > 0 && (
               <div className="py-6 border-b border-navy-100">
                 <div className="text-[13px] text-navy-500 mb-3">Tous les enfants sont-ils issus de vous et de votre conjoint ?</div>
-                <div className="grid grid-cols-2 gap-2 mb-5">
+                <div role="group" aria-label="Enfants issus du couple" className="grid grid-cols-2 gap-2 mb-5">
                   <button
                     type="button"
                     aria-pressed={allChildrenCommon}
@@ -884,7 +889,7 @@ export default function Simulator() {
                   </p>
                 )}
                 <div className="text-[13px] text-navy-500 mb-3">Option du conjoint survivant</div>
-                <div className="relative flex bg-navy-100/70 rounded-xl p-[3px]">
+                <div role="group" aria-label="Option de succession du conjoint survivant" className="relative flex bg-navy-100/70 rounded-xl p-[3px]">
                   <div
                     className="absolute top-[3px] bottom-[3px] rounded-[9px] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.06),0_0.5px_1px_rgba(0,0,0,0.04)] transition-all duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
                     style={{
@@ -894,6 +899,7 @@ export default function Simulator() {
                   />
                   <button
                     type="button"
+                    aria-pressed={conjointOption === 'pleine_propriete'}
                     onClick={() => { setConjointOption('pleine_propriete'); setComputed(false) }}
                     className={`relative z-10 flex-1 py-2.5 text-[13px] font-medium rounded-[9px] transition-colors duration-200 ${
                       conjointOption === 'pleine_propriete' ? 'text-navy-900' : 'text-navy-400'
@@ -903,6 +909,7 @@ export default function Simulator() {
                   </button>
                   <button
                     type="button"
+                    aria-pressed={conjointOption === 'usufruit'}
                     onClick={() => { setConjointOption('usufruit'); setComputed(false) }}
                     disabled={!allChildrenCommon}
                     className={`relative z-10 flex-1 py-2.5 text-[13px] font-medium rounded-[9px] transition-colors duration-200 disabled:opacity-40 disabled:cursor-not-allowed ${
@@ -919,12 +926,13 @@ export default function Simulator() {
                 ) : (
                   <div className="mt-5">
                     <div className="flex items-center justify-between mb-2.5">
-                      <span className="text-[13px] text-navy-500">Âge du conjoint</span>
+                      <label htmlFor="simulator-spouse-age" className="text-[13px] text-navy-500">Âge du conjoint</label>
                       <span className="text-[13px] font-semibold text-navy-900 tabular-nums">
                         {conjointAge} ans
                       </span>
                     </div>
                     <input
+                      id="simulator-spouse-age"
                       type="range"
                       min="20"
                       max="95"
@@ -958,20 +966,22 @@ export default function Simulator() {
                   </div>
                 )}
               </div>
-              <div className="flex items-center gap-3">
+              <div role="group" aria-label="Nombre d’enfants" className="flex items-center gap-3">
                 <button
                   type="button"
+                  aria-label="Retirer un enfant"
                   onClick={() => { const nextCount = Math.max(0, nbEnfants - 1); setNbEnfants(nextCount); setNbEnfantsHandicapes(Math.min(nbEnfantsHandicapes, nextCount)); setDonationsAnterieuresEnfants(items => items.slice(0, nextCount)); setComputed(false) }}
                   disabled={nbEnfants === 0}
                   className="w-9 h-9 rounded-full flex items-center justify-center text-navy-400 border border-navy-200/80 hover:border-navy-300 active:scale-[0.92] transition-all duration-150 disabled:opacity-25 disabled:pointer-events-none"
                 >
                   <span className="text-lg leading-none">−</span>
                 </button>
-                <span className="w-6 text-center text-[17px] font-semibold text-navy-900 tabular-nums select-none">
+                <span aria-live="polite" className="w-6 text-center text-[17px] font-semibold text-navy-900 tabular-nums select-none">
                   {nbEnfants}
                 </span>
                 <button
                   type="button"
+                  aria-label="Ajouter un enfant"
                   onClick={() => { setNbEnfants(nbEnfants + 1); setDonationsAnterieuresEnfants(items => [...items, []]); setComputed(false) }}
                   className="w-9 h-9 rounded-full flex items-center justify-center text-navy-400 border border-navy-200/80 hover:border-navy-300 active:scale-[0.92] transition-all duration-150"
                 >
