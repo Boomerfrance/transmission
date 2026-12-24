@@ -54,6 +54,8 @@ export default function Layout() {
   const [notifsError, setNotifsError] = useState(false)
   const [notifActionError, setNotifActionError] = useState(false)
   const [unreadError, setUnreadError] = useState(false)
+  const [markingAllRead, setMarkingAllRead] = useState(false)
+  const [markingReadId, setMarkingReadId] = useState<string | null>(null)
 
   const initials = user?.name
     ? user.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)
@@ -113,17 +115,24 @@ export default function Layout() {
   }
 
   const markAllRead = async () => {
+    if (markingAllRead) return
+    setMarkingAllRead(true)
+    setNotifActionError(false)
     try {
       await notifApi.markAllRead()
       setUnreadCount(0)
       setNotifs(prev => prev.map(n => ({ ...n, isRead: true })))
       setNotifActionError(false)
     } catch { setNotifActionError(true) }
+    finally { setMarkingAllRead(false) }
   }
 
   const handleNotifClick = async (notif: Notification) => {
+    if (markingReadId || markingAllRead) return
     let markedRead = notif.isRead
     if (!notif.isRead) {
+      setMarkingReadId(notif.id)
+      setNotifActionError(false)
       try {
         await notifApi.markRead(notif.id)
         setUnreadCount(prev => Math.max(0, prev - 1))
@@ -131,6 +140,7 @@ export default function Layout() {
         setNotifActionError(false)
         markedRead = true
       } catch { setNotifActionError(true) }
+      finally { setMarkingReadId(null) }
     }
     if (notif.linkTo && markedRead) {
       navigate(notif.linkTo)
@@ -268,8 +278,8 @@ export default function Layout() {
                   Notifications
                 </h3>
                 {unreadCount > 0 && (
-                  <button onClick={markAllRead} className="text-xs text-navy-500 hover:text-navy-700">
-                    Tout marquer lu
+                  <button onClick={markAllRead} disabled={markingAllRead || markingReadId !== null} className="text-xs text-navy-500 hover:text-navy-700 disabled:cursor-wait disabled:opacity-60">
+                    {markingAllRead ? 'Mise à jour…' : 'Tout marquer lu'}
                   </button>
                 )}
               </div>
@@ -295,7 +305,9 @@ export default function Layout() {
                     <button
                       key={notif.id}
                       onClick={() => handleNotifClick(notif)}
-                      className={`w-full text-left p-3 border-b border-navy-50 hover:bg-navy-50/50 transition-colors ${
+                      disabled={markingAllRead || markingReadId !== null}
+                      aria-busy={markingReadId === notif.id}
+                      className={`w-full text-left p-3 border-b border-navy-50 hover:bg-navy-50/50 transition-colors disabled:cursor-wait disabled:opacity-60 ${
                         !notif.isRead ? 'bg-blue-50/30' : ''
                       }`}
                     >
