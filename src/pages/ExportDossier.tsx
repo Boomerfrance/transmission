@@ -151,6 +151,7 @@ export default function ExportDossier() {
   const [scenarioName, setScenarioName] = useState('')
   const [scenarioError, setScenarioError] = useState('')
   const [scenarioListError, setScenarioListError] = useState('')
+  const [scenarioActionMessage, setScenarioActionMessage] = useState('')
   const [scenarioRestoredMessage, setScenarioRestoredMessage] = useState('')
 
   const dossierChildren = preview?.familyMembers.filter(m => dossierHeirType(m.relationship) === 'enfant') ?? []
@@ -261,6 +262,7 @@ export default function ExportDossier() {
     if (!preview || !successionEstimate || !canSaveScenario) return
     setSavingScenario(true)
     setScenarioError('')
+    setScenarioActionMessage('')
     const includedBeneficiaries = preview.familyMembers.filter(member => {
       const type = dossierHeirType(member.relationship)
       return type === 'conjoint' || type === 'enfant' || selectedOtherHeirs.some(other => other.id === member.id)
@@ -290,6 +292,7 @@ export default function ExportDossier() {
       const saved = await exportApi.saveScenario({ name: scenarioName.trim() || defaultName, snapshot })
       setSavedScenarios(current => [saved, ...current].slice(0, 20))
       setScenarioName('')
+      setScenarioActionMessage(`Scénario « ${saved.name} » enregistré et partagé dans l’espace familial.`)
     } catch (err) {
       setScenarioError(err instanceof Error ? err.message : 'Impossible d’enregistrer ce scénario.')
     } finally {
@@ -323,9 +326,11 @@ export default function ExportDossier() {
     if (!confirm(`Supprimer « ${scenario.name} » de l’espace familial ?`)) return
     setDeletingScenarioId(scenario.id)
     setScenarioError('')
+    setScenarioActionMessage('')
     try {
       await exportApi.deleteScenario(scenario.id)
       setSavedScenarios(current => current.filter(item => item.id !== scenario.id))
+      setScenarioActionMessage(`Scénario « ${scenario.name} » supprimé de l’espace familial.`)
     } catch (err) {
       setScenarioError(err instanceof Error ? err.message : 'Impossible de supprimer ce scénario.')
     } finally {
@@ -1127,6 +1132,7 @@ export default function ExportDossier() {
 
           {scenarioListError && <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert"><span>{scenarioListError}</span><button type="button" onClick={() => void loadSavedScenarios()} className="min-h-10 rounded-md px-3 font-medium underline">Réessayer</button></div>}
           {scenarioError && <p className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{scenarioError}</p>}
+          {scenarioActionMessage && <p className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900" role="status">{scenarioActionMessage}</p>}
           {scenarioRestoredMessage && <p className="mt-3 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-900" role="status">{scenarioRestoredMessage}</p>}
           {scenariosLoading ? (
             <div className="mt-4 flex items-center gap-2 text-sm text-navy-500"><Loader2 size={15} className="animate-spin" /> Chargement des scénarios…</div>
