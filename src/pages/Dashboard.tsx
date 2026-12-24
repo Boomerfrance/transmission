@@ -210,6 +210,15 @@ export default function Dashboard() {
           cta: 'Préparer les questions',
         })
       }
+      if (assetList?.some((asset) => asset.category === 'financier' && /assurance[\s-]?vie/i.test(asset.label))) {
+        prompts.push({
+          id: 'life-insurance',
+          title: 'Contrat d’assurance-vie à documenter',
+          detail: 'Le simulateur ne prend pas en compte les clauses ni les versements de ce contrat. Préparez le nom de l’assureur, la clause bénéficiaire et les dates de versement pour les vérifier avec le notaire ou l’assureur.',
+          route: '/dossier#notary-questions-heading',
+          cta: 'Préparer les questions',
+        })
+      }
       if (assetList?.some((asset) => asset.category === 'professionnel')) {
         prompts.push({
           id: 'business-assets',
