@@ -12,8 +12,9 @@ import {
   FileDown,
 } from 'lucide-react'
 import { useAuth } from '../lib/AuthContext'
-import { assets as assetsApi, canvas as canvasApi, documents as docsApi, checklist as checklistApi, family as familyApi, activity as activityApi, type FamilyActivityEvent } from '../lib/api'
+import { assets as assetsApi, canvas as canvasApi, documents as docsApi, checklist as checklistApi, family as familyApi, activity as activityApi, invitations as invitationsApi, type FamilyActivityEvent, type Invitation } from '../lib/api'
 import { getDashboardJourney } from '../lib/dashboard-journey'
+import { getDashboardActivityPresentation } from '../lib/dashboard-activity'
 
 const tools = [
   {
@@ -63,6 +64,30 @@ const tools = [
 // Total number of canvas questions across all sections
 const TOTAL_CANVAS_QUESTIONS = 15
 
+const canvasQuestionTitles: Record<string, string> = {
+  core_values: 'Valeurs familiales',
+  transmission_goal: 'Objectif de transmission',
+  family_story: 'Histoire familiale',
+  family_situation: 'Situation matrimoniale',
+  children_desc: 'Situation des enfants',
+  special_situations: 'Situations particulières',
+  main_residence: 'Résidence principale',
+  key_assets: 'Biens importants',
+  asset_wishes: 'Souhaits sur les biens',
+  protection_priority: 'Priorité de protection',
+  existing_donations: 'Donations antérieures',
+  concerns: 'Préoccupations',
+  family_discussion: 'Discussion familiale',
+  alignment_level: 'Niveau d’accord familial',
+  additional_notes: 'Précisions complémentaires',
+}
+
+interface DashboardActivityEntry extends FamilyActivityEvent {
+  actionLabel: string
+  subject: string
+  route: string
+}
+
 export default function Dashboard() {
   const { user } = useAuth()
   const [assetCount, setAssetCount] = useState(0)
@@ -74,18 +99,19 @@ export default function Dashboard() {
   const [checkTotal, setCheckTotal] = useState(0)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
-  const [activity, setActivity] = useState<FamilyActivityEvent[]>([])
+  const [activity, setActivity] = useState<DashboardActivityEntry[]>([])
+  const [pendingInvitations, setPendingInvitations] = useState<Invitation[] | null>(null)
+  const [acceptedInvitationCount, setAcceptedInvitationCount] = useState(0)
 
   const loadDashboard = useCallback(async () => {
     setLoading(true)
     try {
-      const [assetList, canvasList, docsList, checkList, familyList, activityList] = await Promise.all([
+      const [assetList, canvasList, docsList, checkList, familyList] = await Promise.all([
         assetsApi.list(),
         canvasApi.list(),
         docsApi.list(),
         checklistApi.list(),
         familyApi.listMembers(),
-        activityApi.list(),
       ])
       const answeredCanvas = canvasList.filter((answer) => answer.answer.trim().length > 0)
       setAssetCount(assetList.length)
@@ -95,8 +121,29 @@ export default function Dashboard() {
       setDocsTotal(docsList.length)
       setCheckDone(checkList.filter((item) => item.isCompleted).length)
       setCheckTotal(checkList.length)
-      setActivity(activityList)
       setLoadError(false)
+
+      const [activityResult, invitationResult] = await Promise.allSettled([
+        activityApi.list(),
+        invitationsApi.list(),
+      ])
+      const sentInvitations = invitationResult.status === 'fulfilled' ? invitationResult.value.sent : null
+      setPendingInvitations(sentInvitations?.filter((invitation) => invitation.status === 'pending') ?? null)
+      setAcceptedInvitationCount(sentInvitations?.filter((invitation) => invitation.status === 'accepted').length ?? 0)
+
+      const activityList = activityResult.status === 'fulfilled' ? activityResult.value : []
+      const context = {
+        assets: new Map(assetList.map((asset) => [asset.id, asset.label])),
+        canvas: new Map(canvasList.map((answer) => [answer.id, canvasQuestionTitles[answer.questionId] || 'Réponse du Canvas'])),
+        checklist: new Map(checkList.map((item) => [item.id, item.title])),
+        documents: new Map(docsList.map((document) => [document.id, document.name])),
+        familyMembers: new Map(familyList.map((member) => [member.id, member.name])),
+        invitations: new Map((sentInvitations ?? []).map((invitation) => [invitation.id, invitation.inviteeEmail])),
+      }
+      setActivity(activityList.map((event) => {
+        const presentation = getDashboardActivityPresentation(event, context)
+        return { ...event, actionLabel: presentation.action, subject: presentation.subject, route: presentation.route }
+      }))
 
     } catch {
       // Do not turn unavailable data into empty states or show new-user onboarding.
@@ -244,25 +291,65 @@ export default function Dashboard() {
       </section>
 
       {/* AI Assistant hint */}
-      {activity.length > 0 && (
-        <section className="bg-white rounded-xl border border-navy-100 p-5 mb-8" aria-labelledby="activity-heading">
-          <h2 id="activity-heading" className="font-semibold text-navy-800 mb-4">Activité récente</h2>
-          <ul className="space-y-3">
-            {activity.slice(0, 8).map((event) => (
-              <li key={event.id} className="flex items-start gap-3 text-sm">
-                <span className="mt-1.5 h-2 w-2 rounded-full bg-gold-500 flex-shrink-0" aria-hidden="true" />
-                <span className="text-navy-700">
-                  <strong className="font-medium">{event.actorName}</strong>{' '}
-                  {activityLabel(event)}
-                  <span className="block text-xs text-navy-400 mt-0.5">
-                    {new Date(event.createdAt).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })}
+      <section className="mb-8 grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(260px,0.6fr)]" aria-label="Collaboration familiale">
+        <div className="rounded-xl border border-navy-100 bg-white p-5" aria-labelledby="activity-heading">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h2 id="activity-heading" className="font-semibold text-navy-800">Contributions récentes</h2>
+            <span className="text-xs text-navy-400">Dans cet espace familial</span>
+          </div>
+          {activity.length > 0 ? (
+            <ul className="space-y-3">
+              {activity.slice(0, 6).map((event) => (
+                <li key={event.id} className="flex items-start gap-3 text-sm">
+                  <span className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-gold-500" aria-hidden="true" />
+                  <span className="text-navy-700">
+                    <strong className="font-medium">{event.actorName}</strong>{' '}
+                    {event.actionLabel}{' '}
+                    <Link to={event.route} className="font-medium text-navy-800 underline decoration-navy-200 underline-offset-2 hover:text-gold-700">{event.subject}</Link>.
+                    <span className="mt-0.5 block text-xs text-navy-400">
+                      {new Date(event.createdAt).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })}
+                    </span>
                   </span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm leading-relaxed text-navy-500">Les contributions de votre famille apparaîtront ici au fil de la préparation.</p>
+          )}
+        </div>
+
+        <div className="rounded-xl border border-navy-100 bg-white p-5" aria-labelledby="collaboration-heading">
+          <h2 id="collaboration-heading" className="font-semibold text-navy-800">Préparer à plusieurs</h2>
+          {pendingInvitations === null ? (
+            <p className="mt-3 text-sm text-navy-500">État des invitations momentanément indisponible.</p>
+          ) : (
+            <>
+              <p className="mt-3 text-sm leading-relaxed text-navy-600">
+                {pendingInvitations.length > 0
+                  ? `${pendingInvitations.length} invitation${pendingInvitations.length > 1 ? 's' : ''} en attente de réponse.`
+                  : acceptedInvitationCount > 0
+                    ? `${acceptedInvitationCount} proche${acceptedInvitationCount > 1 ? 's ont' : ' a'} rejoint cet espace.`
+                    : 'Invitez un proche pour préparer le dossier ensemble.'}
+              </p>
+              {pendingInvitations.length > 0 && (
+                <ul className="mt-3 space-y-1.5 text-xs text-navy-500" aria-label="Invitations en attente">
+                  {pendingInvitations.slice(0, 3).map((invitation) => (
+                    <li key={invitation.id} className="truncate">En attente : {invitation.inviteeEmail}</li>
+                  ))}
+                  {pendingInvitations.length > 3 && <li>Et {pendingInvitations.length - 3} autre(s)…</li>}
+                </ul>
+              )}
+              <Link to="/invitations" className="mt-4 inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-navy-200 px-3 py-2 text-sm font-medium text-navy-700 hover:border-navy-300 hover:bg-navy-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-500">
+                {pendingInvitations.length > 0 ? 'Gérer les invitations' : 'Inviter un proche'}
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            </>
+          )}
+          <p className="mt-4 border-t border-navy-100 pt-3 text-xs leading-relaxed text-navy-400">
+            Les réponses du Canvas reflètent la dernière saisie partagée. Elles ne constituent pas encore un suivi des accords de chaque proche.
+          </p>
+        </div>
+      </section>
 
       {/* AI Assistant hint */}
       <div className="bg-gradient-to-r from-gold-50 to-amber-50/50 border border-gold-200/60 rounded-xl p-5">
@@ -285,10 +372,4 @@ export default function Dashboard() {
       </div>
     </div>
   )
-}
-
-function activityLabel(event: FamilyActivityEvent): string {
-  const action = ({ created: 'a ajouté', updated: 'a modifié', deleted: 'a supprimé', accepted: 'a accepté', declined: 'a décliné', cancelled: 'a annulé' } as Record<string, string>)[event.action] || 'a effectué une action sur'
-  const entity = ({ asset: 'un bien', canvas_answer: 'une réponse du questionnaire', checklist_item: 'une tâche', document: 'un document', family_member: 'un membre familial', invitation: 'une invitation' } as Record<string, string>)[event.entityType] || 'un élément'
-  return `${action} ${entity}.`
 }

@@ -41,7 +41,9 @@ Help a French family turn a complex transmission question into a clear, shared p
 - Show who contributed, what changed, and what still needs agreement.
 - Improve mobile navigation and long-form data entry for the main household flows.
 
-**Implemented slice:** the dashboard now ranks five observable preparation milestones, presents one primary next step, and keeps the simulator as an optional exploration link. Dossier readiness no longer counts as complete merely because inputs exist.
+**Implemented slice:** the dashboard ranks five observable preparation milestones, presents one primary next step, keeps the simulator as an optional exploration link, and shows recent contributors against the current records they changed. It also shows pending collaborator invitations. Dossier readiness no longer counts as complete merely because inputs exist.
+
+**Current boundary:** the Canvas stores one shared answer per question. Its activity history can show who last changed a response, but the app does not yet track each person's agreement. The dashboard says so instead of presenting shared answers as consensus.
 
 **Exit checks:** the dashboard has one primary action and a useful progress summary; collaborators can tell what they can edit and which items are unresolved; core flows work at mobile widths.
 
