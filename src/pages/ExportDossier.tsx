@@ -11,6 +11,8 @@ import { exportApi, type DossierExport } from '../lib/api'
 import { jsPDF } from 'jspdf'
 import {
   computeSuccession,
+  HEIR_LABELS,
+  type HeirType,
   type PriorDonation,
   type SuccessionInput,
   fmtEUR,
@@ -44,6 +46,18 @@ const ASSET_CATEGORIES: Record<string, string> = {
 
 const PRIOR_DONATION_REGIMES = ['ordinaire', '790G', '790Abis', 'inconnu'] as const
 
+function dossierHeirType(relationship: string): HeirType | null {
+  const normalized = relationship.toLocaleLowerCase('fr-FR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '')
+  if (['conjoint', 'conjointe'].includes(normalized)) return 'conjoint'
+  if (['fils', 'fille', 'enfant'].includes(normalized)) return 'enfant'
+  if (['petitfils', 'petitefille', 'petitenfant'].includes(normalized)) return 'petit_enfant'
+  if (['arrierepetitfils', 'arrierepetitefille', 'arrierepetitenfant'].includes(normalized)) return 'arriere_petit_enfant'
+  if (['frere', 'soeur', 'freresoeur'].includes(normalized)) return 'frere_soeur'
+  if (['neveu', 'niece', 'neveuniece'].includes(normalized)) return 'neveu_niece'
+  if (['autre', 'autrepersonne'].includes(normalized)) return 'autre'
+  return null
+}
+
 function emptyPriorDonation(): PriorDonation {
   return { regime: 'ordinaire', date: '', montant: 0, droitsPayes: null }
 }
@@ -76,20 +90,31 @@ export default function ExportDossier() {
   const [dateReference, setDateReference] = useState(() => localDateInputValue())
   const [enfantsHandicapes, setEnfantsHandicapes] = useState<boolean[]>([])
   const [donationsAnterieuresEnfants, setDonationsAnterieuresEnfants] = useState<PriorDonation[][]>([])
+  const [includedOtherHeirs, setIncludedOtherHeirs] = useState<Record<string, boolean>>({})
+  const [otherHeirDisability, setOtherHeirDisability] = useState<Record<string, boolean>>({})
+  const [otherHeirExemption, setOtherHeirExemption] = useState<Record<string, 'oui' | 'non' | 'incertain'>>({})
+  const [otherHeirHistories, setOtherHeirHistories] = useState<Record<string, PriorDonation[]>>({})
 
-  const dossierChildren = preview?.familyMembers.filter(m => {
-    const relationship = m.relationship.toLowerCase()
-    return relationship.includes('enfant') && !relationship.includes('petit')
+  const dossierChildren = preview?.familyMembers.filter(m => dossierHeirType(m.relationship) === 'enfant') ?? []
+  const dossierOtherHeirs = preview?.familyMembers.filter(m => {
+    const type = dossierHeirType(m.relationship)
+    return type !== null && type !== 'conjoint' && type !== 'enfant'
   }) ?? []
+  const unclassifiedMembers = preview?.familyMembers.filter(m => dossierHeirType(m.relationship) === null) ?? []
+  const selectedOtherHeirs = dossierOtherHeirs.filter(member => includedOtherHeirs[member.id])
   const childHistories = dossierChildren.map((_, index) => donationsAnterieuresEnfants[index] ?? [])
   const childDisability = dossierChildren.map((_, index) => enfantsHandicapes[index] ?? false)
   const nbEnfantsHandicapes = childDisability.filter(Boolean).length
-  const hasIncompleteHistory = childHistories.some(history => history.some(priorDonationIsIncomplete))
+  const allIncludedHistories = [
+    ...childHistories,
+    ...selectedOtherHeirs.map(member => otherHeirHistories[member.id] ?? []),
+  ]
+  const hasIncompleteHistory = allIncludedHistories.some(history => history.some(priorDonationIsIncomplete))
   const parsedDateReference = /^\d{4}-\d{2}-\d{2}$/.test(dateReference) ? new Date(`${dateReference}T00:00:00.000Z`) : null
   const hasInvalidDateReference = !parsedDateReference || Number.isNaN(parsedDateReference.getTime())
     || parsedDateReference.toISOString().slice(0, 10) !== dateReference
     || dateReference > localDateInputValue()
-  const hasHistoryAfterReference = childHistories.some(history => history.some(gift => gift.date && gift.date >= dateReference))
+  const hasHistoryAfterReference = allIncludedHistories.some(history => history.some(gift => gift.date && gift.date >= dateReference))
 
   function updateChildHistory(childIndex: number, update: (history: PriorDonation[]) => PriorDonation[]) {
     setDonationsAnterieuresEnfants(current => {
@@ -97,6 +122,10 @@ export default function ExportDossier() {
       next[childIndex] = update(next[childIndex] ?? [])
       return next
     })
+  }
+
+  function updateOtherHeirHistory(memberId: string, update: (history: PriorDonation[]) => PriorDonation[]) {
+    setOtherHeirHistories(current => ({ ...current, [memberId]: update(current[memberId] ?? []) }))
   }
 
   async function loadPreview() {
@@ -279,11 +308,13 @@ export default function ExportDossier() {
       const taxDisclaimers = [
         'Estimation brute simplifiée; barème vérifié le 24 décembre 2026. Ne constitue pas un conseil fiscal.',
         `Date de référence du décès : ${parsedDateReference?.toLocaleDateString('fr-FR') ?? 'invalide'}. Rappel fiscal sur les 15 ans précédant cette date.`,
-        'Rappel des donations ordinaires saisies pour chaque enfant, entre les mêmes donateurs et bénéficiaires. Les valeurs sont déclaratives.',
-        'Les exonérations 790 G et 790 A bis restent séparées du rappel ordinaire. Le PDF ne recueille pas encore l’historique des autres catégories d’héritiers.',
-        'Hors représentation, testament, liquidation du régime matrimonial et exonération éventuelle d’un frère ou d’une sœur.',
+        'Rappel des donations ordinaires déclarées pour chaque bénéficiaire retenu dans le scénario. Les montants, régimes et droits payés sont déclaratifs.',
+        'Les régimes 790 G et 790 A bis sont listés séparément et restent hors du rappel ordinaire.',
+        'Les autres bénéficiaires sont sélectionnés manuellement. Leur présence dans l’arbre familial ne prouve pas qu’ils héritent; le scénario ne détermine pas les parts civiles.',
+        ...(unclassifiedMembers.length > 0 ? [`Liens non classés et donc exclus du chiffrage : ${unclassifiedMembers.map(member => `${member.name} (${member.relationship})`).join(', ')}.`] : []),
+        'Les cas de représentation, les dispositions testamentaires et la liquidation du régime matrimonial ne sont pas modélisés. Les parts des autres bénéficiaires reposent sur une répartition hypothétique simplifiée.',
+        'L’exonération d’un frère ou d’une sœur n’est appliquée que si les trois conditions sont déclarées remplies; un statut incertain empêche le chiffrage.',
         'L’éligibilité à l’abattement handicap repose sur votre déclaration; aucun justificatif n’est vérifié.',
-        'Les parts reposent sur une masse saisie et un scénario simplifié; elles ne fixent pas la dévolution civile.',
       ]
       for (const disclaimer of taxDisclaimers) {
         const lines = doc.splitTextToSize(disclaimer, contentWidth)
@@ -297,11 +328,19 @@ export default function ExportDossier() {
 
       // Use shared tax engine
       const members = preview.familyMembers
-      const hasConjoint = members.some(m => m.relationship.toLowerCase().includes('conjoint'))
-      const enfants = members.filter(m => m.relationship.toLowerCase().includes('enfant') && !m.relationship.toLowerCase().includes('petit'))
+      const hasConjoint = members.some(m => dossierHeirType(m.relationship) === 'conjoint')
+      const enfants = dossierChildren
       const nbEnfants = enfants.length
-      const conjointBirthYear = members.find(m => m.relationship.toLowerCase().includes('conjoint'))?.birthYear
-      const conjointAge = conjointBirthYear ? new Date().getFullYear() - conjointBirthYear : 65
+      const otherHeirs: SuccessionInput['otherHeirs'] = selectedOtherHeirs.map(member => {
+        const type = dossierHeirType(member.relationship) as Exclude<HeirType, 'conjoint' | 'enfant'>
+        return {
+          type,
+          count: 1,
+          nbHandicapes: otherHeirDisability[member.id] ? 1 : 0,
+          donationsAnterieuresParPersonne: [otherHeirHistories[member.id] ?? []],
+          ...(type === 'frere_soeur' ? { frereSoeurExoneration: otherHeirExemption[member.id] ?? 'incertain' } : {}),
+        }
+      })
 
       const input: SuccessionInput = {
         montant: preview.patrimoine.total,
@@ -315,8 +354,8 @@ export default function ExportDossier() {
         // conservative statutory scenario instead of assuming all are common.
         allChildrenCommon: false,
         conjointOption: 'pleine_propriete',
-        conjointAge,
-        otherHeirs: [],
+        conjointAge: 65,
+        otherHeirs,
       }
 
       const result = computeSuccession(input)
@@ -337,19 +376,26 @@ export default function ExportDossier() {
       doc.text('Scénario succession', margin, y)
       y += 8
 
-      if (enfants.length > 0) {
+      const historyEntries = [
+        ...enfants.map((child, childIndex) => ({ name: child.name, relationship: 'Enfant', history: childHistories[childIndex] ?? [] })),
+        ...selectedOtherHeirs.map(member => ({
+          name: member.name,
+          relationship: member.relationship,
+          history: otherHeirHistories[member.id] ?? [],
+        })),
+      ]
+      if (historyEntries.length > 0) {
         checkSpace(15)
         doc.setFontSize(11)
         doc.setFont('helvetica', 'bold')
-        doc.text('Donations antérieures déclarées par enfant', margin + 4, y)
+        doc.text('Donations antérieures déclarées par bénéficiaire', margin + 4, y)
         y += 7
         doc.setFontSize(9)
         doc.setFont('helvetica', 'normal')
-        enfants.forEach((child, childIndex) => {
-          const history = childHistories[childIndex] ?? []
+        historyEntries.forEach(({ name, relationship, history }) => {
           checkSpace(9 + history.length * 5)
           doc.setFont('helvetica', 'bold')
-          doc.text(`${child.name} :`, margin + 4, y)
+          doc.text(`${name} — ${relationship} :`, margin + 4, y)
           y += 5
           doc.setFont('helvetica', 'normal')
           if (history.length === 0) {
@@ -393,17 +439,24 @@ export default function ExportDossier() {
         y += 4
       }
 
+      let childResultIndex = 0
+      let otherHeirResultIndex = 0
       for (const heir of result.heirs) {
         if (heir.type === 'conjoint') {
           doc.setFontSize(10)
           doc.setFont('helvetica', 'normal')
           doc.text('• Conjoint survivant : exonéré de droits de succession (art. 796-0 bis CGI)', margin + 4, y)
           y += 7
-        } else if (heir.type === 'enfant') {
+        } else {
+          const memberName = heir.type === 'enfant'
+            ? enfants[childResultIndex++]?.name
+            : selectedOtherHeirs[otherHeirResultIndex++]?.name
+          const resultLabel = memberName ? `${memberName} (${heir.label})` : heir.label
           doc.setFontSize(10)
-          doc.setFont('helvetica', 'normal')
-          doc.text(`• ${heir.count} enfant${heir.count > 1 ? 's' : ''} — Part par enfant : ${fmtEUR(heir.partBrute / heir.count)}`, margin + 4, y)
+          doc.setFont('helvetica', 'bold')
+          doc.text(`• ${resultLabel} — part estimée : ${fmtEUR(heir.partBrute / Math.max(heir.count, 1))}`, margin + 4, y)
           y += 6
+          doc.setFont('helvetica', 'normal')
           doc.text(`  Abattement personnel : ${fmtEUR(heir.abattement)}`, margin + 4, y)
           y += 6
           if ((heir.abattementHandicap ?? 0) > 0) {
@@ -412,15 +465,27 @@ export default function ExportDossier() {
           }
           doc.text(`  Assiette taxable : ${fmtEUR(heir.assietteTaxable)}`, margin + 4, y)
           y += 6
-          doc.text(`  Droits par enfant : ${fmtEUR(heir.droits)}`, margin + 4, y)
+          doc.text(`  Droits estimés : ${fmtEUR(heir.droits)}`, margin + 4, y)
           y += 8
           doc.setFont('helvetica', 'bold')
-          doc.text(`  Total droits de succession estimés : ${fmtEUR(heir.droitsTotal)}`, margin + 4, y)
+          if (heir.exonereFrereSoeur) {
+            doc.text('  Exonération totale déclarée (frère ou sœur; conditions à justifier)', margin + 4, y)
+          } else {
+            doc.text(`  Droits totaux estimés pour ce groupe : ${fmtEUR(heir.droitsTotal)}`, margin + 4, y)
+          }
           y += 6
           doc.setFont('helvetica', 'normal')
           doc.text(`  Taux effectif : ${heir.tauxEffectif.toFixed(1).replace('.', ',')}%`, margin + 4, y)
           y += 10
         }
+      }
+
+      if (!result.unsupportedReason && result.heirs.length > 0) {
+        checkSpace(10)
+        doc.setFont('helvetica', 'bold')
+        doc.text(`Total estimé des droits de succession : ${fmtEUR(result.totalDroits)}`, margin + 4, y)
+        y += 9
+        doc.setFont('helvetica', 'normal')
       }
 
       // Pacte Dutreil check
@@ -601,54 +666,89 @@ export default function ExportDossier() {
             </p>
             <div className="mt-5 border-t border-navy-100 pt-4">
               <h2 className="text-sm font-semibold text-navy-800">Donations antérieures de chaque enfant</h2>
-              <p className="mt-1 text-xs leading-relaxed text-navy-500">Saisissez les donations faites par le défunt à chaque enfant. Les historiques peuvent différer d’un enfant à l’autre. Pour un même enfant, regroupez ici les dons du même donateur; dates, valeurs et droits payés sont déclaratifs. Si un don comportait une part 790 G ou 790 A bis et un reliquat ordinaire, créez une ligne distincte pour chaque part.</p>
+              <p className="mt-1 text-xs leading-relaxed text-navy-500">Saisissez les donations faites par le défunt à chaque enfant. Les historiques peuvent différer d’un enfant à l’autre. Regroupez ici les dons du même donateur; dates, valeurs et droits payés sont déclaratifs. Si un don comportait une part 790 G ou 790 A bis et un reliquat ordinaire, créez une ligne distincte pour chaque part.</p>
               <div className="mt-3 space-y-4">
-                {dossierChildren.map((child, childIndex) => {
-                  const history = childHistories[childIndex] ?? []
-                  return (
-                    <section key={`${child.name}-${childIndex}`} className="rounded-xl border border-navy-100 p-3">
-                      <div className="mb-3 flex items-center justify-between gap-3">
-                        <h3 className="text-xs font-semibold text-navy-700">{child.name}{childDisability[childIndex] ? ' — abattement handicap déclaré' : ''}</h3>
-                        <button
-                          type="button"
-                          onClick={() => updateChildHistory(childIndex, entries => [...entries, emptyPriorDonation()])}
-                          className="rounded-lg border border-navy-200 px-2.5 py-1.5 text-xs font-medium text-navy-700 hover:bg-navy-50"
-                        >Ajouter un don</button>
-                      </div>
-                      {history.length === 0 ? <p className="text-xs text-navy-400">Aucun don antérieur saisi.</p> : (
-                        <div className="space-y-3">
-                          {history.map((donation, donationIndex) => (
-                            <div key={donationIndex} className="grid grid-cols-1 gap-2 rounded-lg bg-navy-50/60 p-3 sm:grid-cols-2 lg:grid-cols-4">
-                              <label className="text-[11px] text-navy-500">Régime
-                                <select
-                                  value={donation.regime}
-                                  onChange={event => updateChildHistory(childIndex, entries => entries.map((entry, index) => index === donationIndex ? { ...entry, regime: event.target.value as PriorDonation['regime'] } : entry))}
-                                  className="mt-1 w-full rounded-md border border-navy-200 bg-white px-2 py-1.5 text-xs"
-                                >
-                                  {PRIOR_DONATION_REGIMES.map(regime => <option key={regime} value={regime}>{regime === 'ordinaire' ? 'Ordinaire' : regime === '790G' ? '790 G' : regime === '790Abis' ? '790 A bis' : 'Inconnu'}</option>)}
-                                </select>
-                              </label>
-                              <label className="text-[11px] text-navy-500">Date
-                                <input type="date" value={donation.date} max={new Date().toISOString().slice(0, 10)} onChange={event => updateChildHistory(childIndex, entries => entries.map((entry, index) => index === donationIndex ? { ...entry, date: event.target.value } : entry))} className="mt-1 w-full rounded-md border border-navy-200 bg-white px-2 py-1.5 text-xs" />
-                              </label>
-                              <label className="text-[11px] text-navy-500">Montant (€)
-                                <input type="number" min="1" step="1" value={donation.montant || ''} onChange={event => updateChildHistory(childIndex, entries => entries.map((entry, index) => index === donationIndex ? { ...entry, montant: Number(event.target.value) || 0 } : entry))} className="mt-1 w-full rounded-md border border-navy-200 bg-white px-2 py-1.5 text-xs" />
-                              </label>
-                              <label className="text-[11px] text-navy-500">Droits déjà payés (€)
-                                <input type="number" min="0" step="1" value={donation.droitsPayes ?? ''} onChange={event => updateChildHistory(childIndex, entries => entries.map((entry, index) => index === donationIndex ? { ...entry, droitsPayes: event.target.value === '' ? null : Number(event.target.value) } : entry))} className="mt-1 w-full rounded-md border border-navy-200 bg-white px-2 py-1.5 text-xs" />
-                              </label>
-                              <button type="button" onClick={() => updateChildHistory(childIndex, entries => entries.filter((_, index) => index !== donationIndex))} className="justify-self-start text-xs text-red-600 hover:text-red-800">Supprimer ce don</button>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </section>
-                  )
-                })}
+                {dossierChildren.map((child, childIndex) => (
+                  <PriorDonationHistoryEditor
+                    key={child.id}
+                    title={`${child.name}${childDisability[childIndex] ? ' — abattement handicap déclaré' : ''}`}
+                    history={childHistories[childIndex] ?? []}
+                    onChange={update => updateChildHistory(childIndex, update)}
+                  />
+                ))}
               </div>
               <p className="mt-3 text-[11px] leading-relaxed text-navy-400">Les dons ordinaires de plus de 15 ans ne sont pas rappelés. Les lignes 790 G et 790 A bis sont conservées dans le dossier, mais exclues du rappel ordinaire. Les lignes incomplètes ou de régime inconnu bloquent le téléchargement afin d’éviter un montant trompeur.</p>
             </div>
           </div>
+      )}
+      {preview && dossierOtherHeirs.length > 0 && (
+        <section className="mb-6 rounded-2xl border border-navy-100/60 bg-white p-5 shadow-sm">
+          <h2 className="text-sm font-semibold text-navy-800">Autres bénéficiaires du scénario hypothétique</h2>
+          <p className="mt-1 text-xs leading-relaxed text-navy-500">
+            L’arbre familial ne détermine pas qui hérite. Cochez uniquement les personnes que vous souhaitez inclure dans ce scénario préparatoire. Les parts des autres bénéficiaires restent simplifiées et doivent être vérifiées par un notaire.
+          </p>
+          {unclassifiedMembers.length > 0 && (
+            <p className="mt-2 text-xs leading-relaxed text-amber-800">
+              Liens non pris en compte dans le chiffrage : {unclassifiedMembers.map(member => `${member.name} (${member.relationship})`).join(', ')}. Le simulateur ne classe pas ces situations.
+            </p>
+          )}
+          <div className="mt-4 space-y-4">
+            {dossierOtherHeirs.map(member => {
+              const type = dossierHeirType(member.relationship)
+              const included = includedOtherHeirs[member.id] ?? false
+              return (
+                <section key={member.id} className="rounded-xl border border-navy-100 p-3">
+                  <label className="flex items-start gap-2 text-sm text-navy-700">
+                    <input
+                      type="checkbox"
+                      checked={included}
+                      onChange={event => setIncludedOtherHeirs(current => ({ ...current, [member.id]: event.target.checked }))}
+                      className="mt-0.5 h-4 w-4 accent-navy-700"
+                    />
+                    <span><strong>{member.name}</strong> — {member.relationship} ({type ? HEIR_LABELS[type] : 'lien non classé'})</span>
+                  </label>
+                  {included && (
+                    <div className="mt-3 space-y-3 border-t border-navy-100 pt-3">
+                      {type === 'frere_soeur' && (
+                        <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-3">
+                          <label className="block text-xs font-medium text-amber-950">
+                            Conditions d’exonération du frère ou de la sœur (article 796-0 ter CGI)
+                            <select
+                              value={otherHeirExemption[member.id] ?? 'incertain'}
+                              onChange={event => setOtherHeirExemption(current => ({ ...current, [member.id]: event.target.value as 'oui' | 'non' | 'incertain' }))}
+                              className="mt-1.5 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm"
+                            >
+                              <option value="incertain">À vérifier avant calcul</option>
+                              <option value="oui">Oui, les trois conditions sont remplies</option>
+                              <option value="non">Non, au moins une condition ne l’est pas</option>
+                            </select>
+                          </label>
+                          <p className="mt-2 text-[11px] leading-relaxed text-amber-900">
+                            Célibataire, veuf, divorcé ou séparé de corps au décès; plus de 50 ans ou infirme et incapable de subvenir à ses besoins par son travail; domicile constant avec le défunt pendant les cinq années précédant le décès. Le calcul est bloqué si ce statut reste incertain.
+                          </p>
+                        </div>
+                      )}
+                      <label className="flex items-start gap-2 text-xs text-navy-700">
+                        <input
+                          type="checkbox"
+                          checked={otherHeirDisability[member.id] ?? false}
+                          onChange={event => setOtherHeirDisability(current => ({ ...current, [member.id]: event.target.checked }))}
+                          className="mt-0.5 h-4 w-4 accent-navy-700"
+                        />
+                        Cette personne remplit, selon ma déclaration, les conditions de l’abattement handicap (CGI, art. 779 II).
+                      </label>
+                      <PriorDonationHistoryEditor
+                        title={`Donations antérieures — ${member.name}`}
+                        history={otherHeirHistories[member.id] ?? []}
+                        onChange={update => updateOtherHeirHistory(member.id, update)}
+                      />
+                    </div>
+                  )}
+                </section>
+              )
+            })}
+          </div>
+        </section>
       )}
       <div className="bg-white rounded-2xl border border-navy-100/60 shadow-sm p-6 mb-6">
         <div className="flex items-start gap-4">
@@ -812,5 +912,55 @@ export default function ExportDossier() {
         </div>
       )}
     </div>
+  )
+}
+
+function PriorDonationHistoryEditor({
+  title,
+  history,
+  onChange,
+}: {
+  title: string
+  history: PriorDonation[]
+  onChange: (update: (history: PriorDonation[]) => PriorDonation[]) => void
+}) {
+  return (
+    <section className="rounded-xl border border-navy-100 p-3">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h3 className="text-xs font-semibold text-navy-700">{title}</h3>
+        <button
+          type="button"
+          onClick={() => onChange(entries => [...entries, emptyPriorDonation()])}
+          className="rounded-lg border border-navy-200 px-2.5 py-1.5 text-xs font-medium text-navy-700 hover:bg-navy-50"
+        >Ajouter un don</button>
+      </div>
+      {history.length === 0 ? <p className="text-xs text-navy-400">Aucun don antérieur saisi.</p> : (
+        <div className="space-y-3">
+          {history.map((donation, donationIndex) => (
+            <div key={donationIndex} className="grid grid-cols-1 gap-2 rounded-lg bg-navy-50/60 p-3 sm:grid-cols-2 lg:grid-cols-4">
+              <label className="text-[11px] text-navy-500">Régime
+                <select
+                  value={donation.regime}
+                  onChange={event => onChange(entries => entries.map((entry, index) => index === donationIndex ? { ...entry, regime: event.target.value as PriorDonation['regime'] } : entry))}
+                  className="mt-1 w-full rounded-md border border-navy-200 bg-white px-2 py-1.5 text-xs"
+                >
+                  {PRIOR_DONATION_REGIMES.map(regime => <option key={regime} value={regime}>{regime === 'ordinaire' ? 'Ordinaire' : regime === '790G' ? '790 G' : regime === '790Abis' ? '790 A bis' : 'Inconnu'}</option>)}
+                </select>
+              </label>
+              <label className="text-[11px] text-navy-500">Date
+                <input type="date" value={donation.date} max={localDateInputValue()} onChange={event => onChange(entries => entries.map((entry, index) => index === donationIndex ? { ...entry, date: event.target.value } : entry))} className="mt-1 w-full rounded-md border border-navy-200 bg-white px-2 py-1.5 text-xs" />
+              </label>
+              <label className="text-[11px] text-navy-500">Montant (€)
+                <input type="number" min="1" step="1" value={donation.montant || ''} onChange={event => onChange(entries => entries.map((entry, index) => index === donationIndex ? { ...entry, montant: Number(event.target.value) || 0 } : entry))} className="mt-1 w-full rounded-md border border-navy-200 bg-white px-2 py-1.5 text-xs" />
+              </label>
+              <label className="text-[11px] text-navy-500">Droits déjà payés (€)
+                <input type="number" min="0" step="1" value={donation.droitsPayes ?? ''} onChange={event => onChange(entries => entries.map((entry, index) => index === donationIndex ? { ...entry, droitsPayes: event.target.value === '' ? null : Number(event.target.value) } : entry))} className="mt-1 w-full rounded-md border border-navy-200 bg-white px-2 py-1.5 text-xs" />
+              </label>
+              <button type="button" onClick={() => onChange(entries => entries.filter((_, index) => index !== donationIndex))} className="justify-self-start text-xs text-red-600 hover:text-red-800">Supprimer ce don</button>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
   )
 }
