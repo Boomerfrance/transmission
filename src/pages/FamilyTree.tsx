@@ -155,21 +155,25 @@ function TreeNodeCard({ node, members, onEdit, onDelete, onAddChild, depth = 0 }
 export default function FamilyTree() {
   const [members, setMembers] = useState<FamilyMember[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [showForm, setShowForm] = useState(false)
   const [editing, setEditing] = useState<FamilyMember | null>(null)
   const [form, setForm] = useState({ name: '', relationship: 'fils', birthYear: '', notes: '', parentId: '' })
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
+  const [actionError, setActionError] = useState('')
   const [viewMode, setViewMode] = useState<'graph' | 'list'>(() => window.matchMedia('(max-width: 767px)').matches ? 'list' : 'graph')
   const formDialogRef = useRef<HTMLDivElement>(null)
   const formOpenerRef = useRef<HTMLElement | null>(null)
 
   const load = useCallback(async () => {
+    setLoading(true)
+    setLoadError(false)
     try {
       const data = await familyApi.listMembers()
       setMembers(data)
-    } catch (err) {
-      console.error(err)
+    } catch {
+      setLoadError(true)
     } finally {
       setLoading(false)
     }
@@ -263,11 +267,12 @@ export default function FamilyTree() {
 
   const handleDelete = async (id: string) => {
     if (!confirm('Supprimer ce membre ?')) return
+    setActionError('')
     try {
       await familyApi.deleteMember(id)
       await load()
-    } catch (err) {
-      console.error(err)
+    } catch {
+      setActionError('Impossible de supprimer ce membre. Réessayez.')
     }
   }
 
@@ -282,6 +287,20 @@ export default function FamilyTree() {
     else if (['petit-fils', 'petite-fille'].includes(m.relationship)) generations.add('grandchildren')
     else generations.add('other')
   })
+
+  if (loading) {
+    return <div className="py-12 text-center text-navy-400" role="status">Chargement de l’arbre familial…</div>
+  }
+
+  if (loadError) {
+    return (
+      <section className="mx-auto mt-8 max-w-2xl rounded-2xl border border-amber-200 bg-white p-6 shadow-sm sm:p-8" role="alert">
+        <h1 className="mb-2 font-serif text-2xl font-bold text-navy-900">Arbre familial indisponible</h1>
+        <p className="mb-5 text-sm leading-relaxed text-navy-600">Les membres enregistrés n’ont pas pu être chargés. Réessayez avant de modifier l’arbre; nous ne pouvons pas confirmer son état pour le moment.</p>
+        <button type="button" onClick={() => void load()} disabled={loading} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-navy-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-navy-700 disabled:opacity-50">Réessayer</button>
+      </section>
+    )
+  }
 
   return (
     <div className="space-y-6">
@@ -302,6 +321,8 @@ export default function FamilyTree() {
           Ajouter
         </button>
       </div>
+
+      {actionError && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{actionError}</p>}
 
       {/* View toggle */}
       {members.length > 0 && (
@@ -342,9 +363,7 @@ export default function FamilyTree() {
       </div>
 
       {/* Tree */}
-      {loading ? (
-        <div className="text-center py-12 text-navy-400">Chargement...</div>
-      ) : members.length === 0 ? (
+      {members.length === 0 ? (
         <div className="bg-white rounded-2xl border border-navy-100 p-12 text-center">
           <Users className="mx-auto text-navy-200 mb-4" size={48} />
           <h3 className="text-lg font-semibold text-navy-800 mb-2">Aucun membre ajouté</h3>

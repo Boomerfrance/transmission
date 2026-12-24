@@ -17,6 +17,7 @@ export default function Invitations() {
   const [sent, setSent] = useState<Invitation[]>([])
   const [received, setReceived] = useState<Invitation[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [email, setEmail] = useState('')
   const [role, setRole] = useState('member')
   const [sending, setSending] = useState(false)
@@ -24,12 +25,14 @@ export default function Invitations() {
   const [success, setSuccess] = useState('')
 
   const load = useCallback(async () => {
+    setLoading(true)
+    setLoadError(false)
     try {
       const data = await invApi.list()
       setSent(data.sent)
       setReceived(data.received)
-    } catch (err) {
-      console.error(err)
+    } catch {
+      setLoadError(true)
     } finally {
       setLoading(false)
     }
@@ -88,6 +91,16 @@ export default function Invitations() {
 
   if (loading) {
     return <div className="text-center py-12 text-navy-400">Chargement...</div>
+  }
+
+  if (loadError) {
+    return (
+      <section className="mx-auto mt-8 max-w-2xl rounded-2xl border border-amber-200 bg-white p-6 shadow-sm sm:p-8" role="alert">
+        <h1 className="mb-2 font-serif text-2xl font-bold text-navy-900">Invitations indisponibles</h1>
+        <p className="mb-5 text-sm leading-relaxed text-navy-600">L’état des invitations n’a pas pu être chargé. Réessayez avant d’en envoyer une ou de répondre à une invitation.</p>
+        <button type="button" onClick={() => void load()} disabled={loading} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-navy-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-navy-700 disabled:opacity-50">Réessayer</button>
+      </section>
+    )
   }
 
   return (
