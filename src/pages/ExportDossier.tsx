@@ -270,6 +270,7 @@ export default function ExportDossier() {
     const snapshot: SavedDossierScenarioSnapshot = {
       version: 1,
       dateReference,
+      taxRulesVerifiedAt: TAX_RULES_VERIFIED_AT,
       patrimoineNet: preview.patrimoine.total,
       assumptions: { conjointOption: 'pleine_propriete', conjointAge: 65, allChildrenCommon: false },
       members: preview.familyMembers.map(({ id, name, relationship }) => ({ id, name, relationship })),
@@ -1148,7 +1149,8 @@ export default function ExportDossier() {
                     const current = [...preview.familyMembers].sort((a, b) => a.id.localeCompare(b.id))[index]
                     return member.id === current?.id && member.relationship === current?.relationship
                   })
-                const difference = sameFamilyComposition && successionEstimate && canSaveScenario
+                const sameTaxRuleReview = scenario.snapshot.taxRulesVerifiedAt === TAX_RULES_VERIFIED_AT
+                const difference = sameFamilyComposition && sameTaxRuleReview && successionEstimate && canSaveScenario
                   ? successionEstimate.totalDroits - scenario.snapshot.result.totalDroits
                   : null
                 const giftCount = [
@@ -1187,6 +1189,7 @@ export default function ExportDossier() {
                         Écart avec l’estimation actuelle affichée : {difference === 0 ? '0 €' : `${difference > 0 ? '+' : '−'}${fmtEUR(Math.abs(difference))}`}
                       </p>
                     )}
+                    {sameFamilyComposition && !sameTaxRuleReview && <p className="mt-2 text-[11px] leading-relaxed text-amber-800">Comparaison non affichée : la date de vérification du barème diffère ou n’a pas été conservée pour cet instantané. Le résultat enregistré reste consultable avec sa date de création.</p>}
                     <button
                       type="button"
                       onClick={() => restoreScenarioSettings(scenario)}
@@ -1204,6 +1207,7 @@ export default function ExportDossier() {
                           </ul>
                         </div>
                         <p className="text-navy-600">Hypothèses : conjoint en pleine propriété, âge retenu 65 ans, enfants présumés non communs.</p>
+                        <p className="text-navy-600">Date de vérification du barème : {scenario.snapshot.taxRulesVerifiedAt ?? 'non conservée dans cet ancien instantané'}.</p>
                         <p className="text-navy-600">{giftCount} donation{giftCount === 1 ? '' : 's'} antérieure{giftCount === 1 ? '' : 's'} déclarée{giftCount === 1 ? '' : 's'} · {disabledCount} abattement{disabledCount === 1 ? '' : 's'} handicap déclaré{disabledCount === 1 ? '' : 's'}.</p>
                         <div>
                           <p className="font-medium text-navy-700">Résultats enregistrés</p>

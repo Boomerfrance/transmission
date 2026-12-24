@@ -48,6 +48,7 @@ function isScenarioSnapshot(value: unknown): boolean {
         && typeof row.droitsTotal === 'number' && Number.isFinite(row.droitsTotal) && row.droitsTotal >= 0
     })
   return snapshot.version === 1
+    && (snapshot.taxRulesVerifiedAt === undefined || (typeof snapshot.taxRulesVerifiedAt === 'string' && snapshot.taxRulesVerifiedAt.length <= 100))
     && assumptions !== undefined
     && assumptions.conjointOption === 'pleine_propriete'
     && assumptions.conjointAge === 65

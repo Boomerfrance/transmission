@@ -367,6 +367,7 @@ export interface DossierExport {
 export interface SavedDossierScenarioSnapshot {
   version: 1
   dateReference: string
+  taxRulesVerifiedAt?: string
   patrimoineNet: number
   assumptions: {
     conjointOption: 'pleine_propriete'
