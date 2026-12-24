@@ -34,7 +34,7 @@ Help a French family turn a complex transmission question into a clear, shared p
 - Let a user carry a completed scenario into account creation without entering it again.
 - Show a clear boundary between an indicative estimate and a notary-validated result.
 
-**Implemented slice:** an unauthenticated user can keep the full succession or donation form in the current browser tab, complete Auth0 signup, and return to the simulator with the inputs restored. Scenario details are not placed in the URL or sent with the signup request.
+**Implemented slice:** an unauthenticated user can keep the full succession or donation form in the current browser tab, complete Auth0 signup, and return to the simulator with the inputs restored. Scenario details are not placed in the URL or sent with the signup request. Optional prior-gift histories now stay collapsed until requested, and open automatically when a resumed scenario already contains history.
 
 **Exit checks:** a new visitor can reach a first estimate without creating an account; after signup, the estimate can be resumed or saved without re-entry; unsupported scenarios explain what information is missing.
 

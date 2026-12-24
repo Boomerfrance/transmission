@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect } from 'react'
+import { useState, useMemo, useRef, useEffect, useId } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -71,18 +71,30 @@ function PriorDonationsEditor({ title, history, onChange, dateDon }: {
   onChange: (history: PriorDonation[]) => void
   dateDon: string
 }) {
+  const [expanded, setExpanded] = useState(history.length > 0)
+  const historyId = useId()
+
   return (
-    <div className="rounded-xl border border-navy-200/70 bg-navy-50/50 p-4">
-      <div className="flex items-center justify-between gap-3">
+    <section className="rounded-xl border border-navy-200/70 bg-navy-50/50 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-[12px] font-semibold text-navy-700">{title}</h3>
-          <p className="mt-1 text-[11px] leading-relaxed text-navy-500">Dons faits par le même donateur à ce bénéficiaire. Pour un don mixte, séparez la part exonérée (790 G / 790 A bis) et le reliquat ordinaire.</p>
+          <h3 className="text-[12px] font-semibold text-navy-700">{title} <span className="font-normal text-navy-400">(optionnel)</span></h3>
+          {history.length > 0 && <p className="mt-1 text-[11px] text-navy-500">{history.length} don{history.length > 1 ? 's' : ''} saisi{history.length > 1 ? 's' : ''}</p>}
         </div>
-        <button type="button" onClick={() => onChange([...history, { regime: 'ordinaire', date: '', montant: 0, droitsPayes: null }])} className="flex shrink-0 items-center gap-1 rounded-lg border border-navy-200 bg-white px-2.5 py-2 text-[11px] font-medium text-navy-700 hover:bg-navy-100">
-          <Plus size={13} /> Ajouter
+        <button
+          type="button"
+          aria-expanded={expanded}
+          aria-controls={historyId}
+          onClick={() => setExpanded(current => !current)}
+          className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border border-navy-200 bg-white px-3 py-2 text-[11px] font-medium text-navy-700 hover:bg-navy-100"
+        >
+          {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+          {expanded ? 'Masquer' : history.length > 0 ? 'Voir / modifier' : 'Ajouter des dons antérieurs'}
         </button>
       </div>
-      {history.length > 0 && <div className="mt-3 space-y-3">
+      <div id={historyId} hidden={!expanded} className="mt-3 space-y-3">
+        <p className="text-[11px] leading-relaxed text-navy-500">Dons faits par le même donateur à ce bénéficiaire. Pour un don mixte, séparez la part exonérée (790 G / 790 A bis) et le reliquat ordinaire.</p>
+        {history.length === 0 && <p className="rounded-lg bg-white px-3 py-2 text-[11px] text-navy-500">Aucun don antérieur saisi.</p>}
         {history.map((donation, index) => <div key={index} className="grid grid-cols-1 gap-2 rounded-lg border border-navy-100 bg-white p-3 sm:grid-cols-[1.2fr_1fr_1fr_1fr_auto]">
           <label className="text-[11px] text-navy-500">Régime
             <select value={donation.regime} onChange={event => onChange(history.map((item, i) => i === index ? { ...item, regime: event.target.value as PriorDonation['regime'] } : item))} className="mt-1 w-full rounded-md border border-navy-200 px-2 py-1.5 text-xs">
@@ -103,9 +115,12 @@ function PriorDonationsEditor({ title, history, onChange, dateDon }: {
           </label>
           <button type="button" aria-label={`Supprimer le don antérieur ${index + 1}`} onClick={() => onChange(history.filter((_, i) => i !== index))} className="self-end rounded-md p-2 text-navy-400 hover:bg-red-50 hover:text-red-600"><Trash2 size={15} /></button>
         </div>)}
-      </div>}
-      <p className="mt-3 text-[11px] leading-relaxed text-navy-400">Les dons ordinaires de plus de 15 ans sont ignorés; les lignes 790 G et 790 A bis restent hors rappel ordinaire. Les droits payés sont requis pour chaque don ordinaire saisi.</p>
-    </div>
+        <button type="button" onClick={() => onChange([...history, { regime: 'ordinaire', date: '', montant: 0, droitsPayes: null }])} className="flex min-h-10 items-center gap-1.5 rounded-lg border border-navy-200 bg-white px-3 py-2 text-[11px] font-medium text-navy-700 hover:bg-navy-100">
+          <Plus size={13} /> Ajouter un don antérieur
+        </button>
+        <p className="text-[11px] leading-relaxed text-navy-400">Les dons ordinaires de plus de 15 ans sont ignorés; les lignes 790 G et 790 A bis restent hors rappel ordinaire. Les droits payés sont requis pour chaque don ordinaire saisi.</p>
+      </div>
+    </section>
   )
 }
 
