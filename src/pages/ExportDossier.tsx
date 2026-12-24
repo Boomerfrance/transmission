@@ -543,7 +543,7 @@ export default function ExportDossier() {
         `Barème vérifié le ${TAX_RULES_VERIFIED_AT} selon les informations publiées par impots.gouv.fr. Les références et règles applicables restent à confirmer pour votre situation.`,
         `Date de référence du décès : ${parsedDateReference?.toLocaleDateString('fr-FR') ?? 'invalide'}. Rappel fiscal sur les 15 ans précédant cette date.`,
         'Rappel des donations ordinaires déclarées pour chaque bénéficiaire retenu dans le scénario. Les montants, régimes et droits payés sont déclaratifs.',
-        'Les régimes 790 G et 790 A bis sont listés séparément et restent hors du rappel ordinaire.',
+        'Les régimes 790 G et 790 A bis sont listés séparément et restent hors du rappel ordinaire. Une ligne 790 A bis datée hors période (15 février 2025–31 décembre 2026) doit être vérifiée.',
         'Les autres bénéficiaires sont sélectionnés manuellement. Leur présence dans l’arbre familial ne prouve pas qu’ils héritent; le scénario ne détermine pas les parts civiles.',
         ...(unclassifiedMembers.length > 0 ? [`Liens non classés et donc exclus du chiffrage : ${unclassifiedMembers.map(member => `${member.name} (${member.relationship})`).join(', ')}.`] : []),
         'Les cas de représentation, les dispositions testamentaires et la liquidation du régime matrimonial ne sont pas modélisés. Les parts des autres bénéficiaires reposent sur une répartition hypothétique simplifiée.',
@@ -625,7 +625,9 @@ export default function ExportDossier() {
                 : donation.regime === '790G'
                   ? '790 G (séparé)'
                   : donation.regime === '790Abis'
-                    ? '790 A bis (séparé)'
+                    ? donation.date < '2025-02-15' || donation.date > '2026-12-31'
+                      ? '790 A bis déclaré — date hors période, régime à vérifier'
+                      : '790 A bis (séparé)'
                     : 'inconnu'
               const rightsLabel = donation.droitsPayes === null ? 'non renseignés' : fmtEUR(donation.droitsPayes)
               const line = `${donation.date || 'date manquante'} — ${regimeLabel} — ${fmtEUR(donation.montant)} — droits payés saisis : ${rightsLabel}`
