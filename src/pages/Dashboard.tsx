@@ -338,12 +338,18 @@ export default function Dashboard() {
               </div>
               <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-1" aria-label="Étapes de préparation">
                 {journey.milestones.map((milestone) => (
-                  <li key={milestone.id} className="flex items-start gap-2 text-xs">
-                    <CheckCircle2 size={14} className={`mt-0.5 shrink-0 ${milestone.complete ? 'text-emerald-300' : 'text-white/30'}`} aria-hidden="true" />
-                    <span className="min-w-0">
-                      <span className={`block ${milestone.complete ? 'text-emerald-200' : 'text-navy-100'}`}>{milestone.title}</span>
-                      <span className="mt-0.5 block text-[11px] leading-snug text-navy-300">{milestone.progressLabel}</span>
-                    </span>
+                  <li key={milestone.id}>
+                    <Link
+                      to={milestone.route}
+                      aria-label={`${milestone.title}: ${milestone.progressLabel}`}
+                      className="group -mx-2 flex min-h-11 items-start gap-2 rounded-lg px-2 py-1.5 text-xs transition-colors hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white"
+                    >
+                      <CheckCircle2 size={14} className={`mt-0.5 shrink-0 ${milestone.complete ? 'text-emerald-300' : 'text-white/30'}`} aria-hidden="true" />
+                      <span className="min-w-0">
+                        <span className={`block group-hover:text-white ${milestone.complete ? 'text-emerald-200' : 'text-navy-100'}`}>{milestone.title}</span>
+                        <span className="mt-0.5 block text-[11px] leading-snug text-navy-300">{milestone.progressLabel}</span>
+                      </span>
+                    </Link>
                   </li>
                 ))}
               </ul>
