@@ -234,8 +234,17 @@ async function handleInvitations(req: VercelRequest, res: VercelResponse, auth: 
     try {
       // Get sent invitations (for family owner)
       const familyId = await getFamilyId(auth.userId)
-      const sent = familyId
-        ? await db.select().from(schema.invitations).where(eq(schema.invitations.familyId, familyId)).orderBy(schema.invitations.createdAt)
+      const canInvite = familyId ? await canEditFamily(auth.userId, familyId) : false
+      const sent = familyId && canInvite
+        ? await db.select({
+            id: schema.invitations.id,
+            familyId: schema.invitations.familyId,
+            invitedBy: schema.invitations.invitedBy,
+            inviteeEmail: schema.invitations.inviteeEmail,
+            role: schema.invitations.role,
+            status: schema.invitations.status,
+            createdAt: schema.invitations.createdAt,
+          }).from(schema.invitations).where(eq(schema.invitations.familyId, familyId)).orderBy(schema.invitations.createdAt)
         : []
 
       // Get received invitations
@@ -247,7 +256,6 @@ async function handleInvitations(req: VercelRequest, res: VercelResponse, auth: 
           inviteeEmail: schema.invitations.inviteeEmail,
           role: schema.invitations.role,
           status: schema.invitations.status,
-          token: schema.invitations.token,
           createdAt: schema.invitations.createdAt,
           familyName: schema.families.name,
           inviterName: schema.users.name,
@@ -258,7 +266,6 @@ async function handleInvitations(req: VercelRequest, res: VercelResponse, auth: 
         .where(and(eq(schema.invitations.inviteeEmail, auth.email), eq(schema.invitations.status, 'pending')))
         .orderBy(schema.invitations.createdAt)
 
-      const canInvite = familyId ? await canEditFamily(auth.userId, familyId) : false
       return res.status(200).json({ sent, received, canInvite })
     } catch (err) {
       console.error('Invitations GET error:', err)

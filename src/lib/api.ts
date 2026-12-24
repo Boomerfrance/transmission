@@ -214,7 +214,6 @@ export interface Invitation {
   inviteeEmail: string
   role: string
   status: string
-  token: string
   createdAt: string
   familyName?: string | null
   inviterName?: string | null
