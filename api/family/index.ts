@@ -103,6 +103,26 @@ async function getFamilyId(userId: string): Promise<string | null> {
   return family?.id || null
 }
 
+async function hasValidFamilyParent(familyId: string, parentId: unknown, childId?: string): Promise<boolean> {
+  if (parentId === null || parentId === undefined || parentId === '') return true
+  if (typeof parentId !== 'string') return false
+
+  const members = await db.select({ id: schema.familyMembers.id, parentId: schema.familyMembers.parentId })
+    .from(schema.familyMembers)
+    .where(eq(schema.familyMembers.familyId, familyId))
+  const byId = new Map(members.map((member) => [member.id, member.parentId]))
+  if (!byId.has(parentId) || parentId === childId) return false
+
+  const seen = new Set<string>()
+  let currentId: string | null = parentId
+  while (currentId) {
+    if (currentId === childId || seen.has(currentId)) return false
+    seen.add(currentId)
+    currentId = byId.get(currentId) ?? null
+  }
+  return true
+}
+
 async function handleMembers(req: VercelRequest, res: VercelResponse, auth: { userId: string; email: string; role: string }) {
   const familyId = await getFamilyId(auth.userId)
   if (!familyId) return res.status(404).json({ error: 'Aucune famille trouvée.' })
@@ -127,6 +147,9 @@ async function handleMembers(req: VercelRequest, res: VercelResponse, auth: { us
     const { name, relationship, birthYear, notes, parentId } = req.body
     if (!name || !relationship) {
       return res.status(400).json({ error: 'Nom et lien de parenté sont requis.' })
+    }
+    if (!(await hasValidFamilyParent(familyId, parentId))) {
+      return res.status(400).json({ error: 'Le parent doit appartenir à cet espace familial.' })
     }
 
     try {
@@ -156,7 +179,12 @@ async function handleMembers(req: VercelRequest, res: VercelResponse, auth: { us
       if (relationship !== undefined) updates.relationship = relationship
       if (birthYear !== undefined) updates.birthYear = birthYear
       if (notes !== undefined) updates.notes = notes
-      if (parentId !== undefined) updates.parentId = parentId
+      if (parentId !== undefined) {
+        if (!(await hasValidFamilyParent(familyId, parentId, id))) {
+          return res.status(400).json({ error: 'Le parent doit appartenir à cet espace familial et ne pas créer de boucle.' })
+        }
+        updates.parentId = parentId || null
+      }
 
       const [updated] = await db
         .update(schema.familyMembers)
