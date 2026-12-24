@@ -191,6 +191,15 @@ export default function Dashboard() {
           cta: 'Vérifier la famille',
         })
       }
+      if (canvasList?.some((answer) => answer.questionId === 'special_situations' && answer.answer.trim().length > 0)) {
+        prompts.push({
+          id: 'special-situation',
+          title: 'Situation particulière à examiner',
+          detail: 'Vous avez décrit une situation particulière dans le Canvas. Notez les faits et les pièces utiles pour demander au notaire quelles conséquences sont à examiner.',
+          route: '/dossier#notary-questions-heading',
+          cta: 'Préparer les questions',
+        })
+      }
       if (canvasList?.some((answer) => answer.questionId === 'existing_donations'
         && answer.answer !== 'Non, aucune' && answer.answer.trim().length > 0)) {
         prompts.push({

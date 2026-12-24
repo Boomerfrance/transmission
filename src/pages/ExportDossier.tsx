@@ -80,6 +80,7 @@ function buildNotaryQuestions(preview: DossierExport): string[] {
   const canvasDiscussions = preview.canvas.filter(answer => answer.agreementStatus === 'needs_discussion')
   const hasPriorGifts = preview.canvas.some(answer => answer.questionId === 'existing_donations'
     && answer.answer.trim().length > 0 && answer.answer !== 'Non, aucune')
+  const hasSpecialSituation = preview.canvas.some(answer => answer.questionId === 'special_situations' && answer.answer.trim().length > 0)
   const hasRealEstate = preview.patrimoine.assets.some(asset => asset.category === 'immobilier')
   const hasLifeInsurance = preview.patrimoine.assets.some(asset => asset.category === 'financier' && /assurance[\s-]?vie/i.test(asset.label))
   const hasBusinessAssets = preview.patrimoine.assets.some(asset => asset.category === 'professionnel')
@@ -91,6 +92,9 @@ function buildNotaryQuestions(preview: DossierExport): string[] {
   }
   if (hasPriorGifts) {
     questions.push('Les donations antérieures et leurs justificatifs ont-ils tous été pris en compte pour chaque bénéficiaire concerné ?')
+  }
+  if (hasSpecialSituation) {
+    questions.push('Quelles conséquences et quelles pièces faut-il examiner pour la situation particulière décrite dans le Canvas ?')
   }
   if (hasRealEstate) {
     questions.push('Les titres de propriété, quotes-parts, dettes et valeurs des biens immobiliers sont-ils à jour ?')
