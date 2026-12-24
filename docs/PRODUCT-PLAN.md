@@ -41,7 +41,7 @@ Help a French family turn a complex transmission question into a clear, shared p
 - Show who contributed, what changed, and what still needs agreement.
 - Improve mobile navigation and long-form data entry for the main household flows.
 
-**Implemented slice:** the dashboard ranks five observable preparation milestones, presents one primary next step, keeps the simulator as an optional exploration link, and shows recent contributors against the current records they changed. It also shows pending collaborator invitations. Canvas responses can be marked “à discuter” or “accord familial noté”; an explicitly open point keeps Canvas in the dashboard's next step. Dossier readiness no longer counts as complete merely because inputs exist.
+**Implemented slice:** the dashboard ranks five observable preparation milestones, presents one primary next step, keeps the simulator as an optional exploration link, and shows recent contributors against the current records they changed. It also shows pending collaborator invitations. Canvas responses can be marked “à discuter” or “accord familial noté”; an explicitly open point keeps Canvas in the dashboard's next step. Dossier readiness no longer counts as complete merely because inputs exist. Mobile layouts now expose four primary destinations, keep the full menu keyboard-dismissible, wrap the Canvas scale controls, and open the family tree in its more usable list view by default.
 
 **Current boundary:** Canvas agreement markers are a family's self-reported shared state. They record who last changed the marker, but the app does not collect each person's separate vote or verify consensus. The interface says so and uses “accord familial noté,” not a legal validation claim.
 

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { Users, Plus, Edit3, Trash2, X, ChevronDown, ChevronRight, UserPlus, GitBranch, List } from 'lucide-react'
 import { family as familyApi, type FamilyMember } from '../lib/api'
 
@@ -71,14 +71,19 @@ function TreeNodeCard({ node, members, onEdit, onDelete, onAddChild, depth = 0 }
     <div className={depth > 0 ? 'ml-6 border-l-2 border-navy-100 pl-4' : ''}>
       <div className="group flex items-start gap-3 py-2">
         {node.children.length > 0 && (
-          <button onClick={() => setExpanded(!expanded)} className="mt-1.5 text-navy-400 hover:text-navy-600">
+          <button
+            onClick={() => setExpanded(!expanded)}
+            aria-label={`${expanded ? 'Réduire' : 'Développer'} la branche de ${node.name}`}
+            aria-expanded={expanded}
+            className="mt-1.5 min-h-10 min-w-10 text-navy-400 hover:text-navy-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy-500"
+          >
             {expanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
           </button>
         )}
         {node.children.length === 0 && <div className="w-4" />}
 
         <div className="flex-1 bg-white rounded-xl border border-navy-100 p-4 shadow-sm hover:shadow-md transition-shadow">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-gradient-to-br from-navy-700 to-navy-500 flex items-center justify-center shadow-sm">
                 <span className="text-white font-semibold text-sm">
@@ -86,7 +91,7 @@ function TreeNodeCard({ node, members, onEdit, onDelete, onAddChild, depth = 0 }
                 </span>
               </div>
               <div>
-                <h3 className="font-semibold text-navy-800 text-lg">{node.name}</h3>
+                <h3 className="break-words font-semibold text-navy-800 text-lg">{node.name}</h3>
                 <div className="flex items-center gap-2 mt-0.5">
                   <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${colorClass}`}>
                     {relLabel}
@@ -97,23 +102,26 @@ function TreeNodeCard({ node, members, onEdit, onDelete, onAddChild, depth = 0 }
                 </div>
               </div>
             </div>
-            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="flex items-center gap-1 self-end opacity-100 transition-opacity focus-within:opacity-100 sm:self-auto sm:opacity-0 sm:group-hover:opacity-100">
               <button
                 onClick={() => onAddChild(node.id)}
                 title="Ajouter un enfant"
-                className="p-1.5 text-navy-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+                aria-label={`Ajouter un enfant à ${node.name}`}
+                className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 transition-colors hover:bg-green-50 hover:text-green-600"
               >
                 <UserPlus size={16} />
               </button>
               <button
                 onClick={() => onEdit(node)}
-                className="p-1.5 text-navy-400 hover:text-navy-600 hover:bg-navy-50 rounded-lg transition-colors"
+                aria-label={`Modifier ${node.name}`}
+                className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 transition-colors hover:bg-navy-50 hover:text-navy-600"
               >
                 <Edit3 size={16} />
               </button>
               <button
                 onClick={() => onDelete(node.id)}
-                className="p-1.5 text-navy-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                aria-label={`Supprimer ${node.name}`}
+                className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 transition-colors hover:bg-red-50 hover:text-red-600"
               >
                 <Trash2 size={16} />
               </button>
@@ -151,7 +159,10 @@ export default function FamilyTree() {
   const [editing, setEditing] = useState<FamilyMember | null>(null)
   const [form, setForm] = useState({ name: '', relationship: 'fils', birthYear: '', notes: '', parentId: '' })
   const [saving, setSaving] = useState(false)
-  const [viewMode, setViewMode] = useState<'graph' | 'list'>('graph')
+  const [formError, setFormError] = useState<string | null>(null)
+  const [viewMode, setViewMode] = useState<'graph' | 'list'>(() => window.matchMedia('(max-width: 767px)').matches ? 'list' : 'graph')
+  const formDialogRef = useRef<HTMLDivElement>(null)
+  const formOpenerRef = useRef<HTMLElement | null>(null)
 
   const load = useCallback(async () => {
     try {
@@ -166,13 +177,51 @@ export default function FamilyTree() {
 
   useEffect(() => { load() }, [load])
 
+  useEffect(() => {
+    if (!showForm) return
+
+    const previousOverflow = document.body.style.overflow
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setShowForm(false)
+        return
+      }
+      if (event.key !== 'Tab') return
+
+      const dialog = formDialogRef.current
+      const focusable = dialog?.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+      if (!focusable?.length) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+    document.body.style.overflow = 'hidden'
+    formDialogRef.current?.querySelector<HTMLInputElement>('input')?.focus()
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', handleKeyDown)
+      formOpenerRef.current?.focus()
+    }
+  }, [showForm])
+
   const openAdd = (parentId?: string) => {
+    formOpenerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    setFormError(null)
     setEditing(null)
     setForm({ name: '', relationship: 'fils', birthYear: '', notes: '', parentId: parentId || '' })
     setShowForm(true)
   }
 
   const openEdit = (m: FamilyMember) => {
+    formOpenerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    setFormError(null)
     setEditing(m)
     setForm({
       name: m.name,
@@ -186,6 +235,7 @@ export default function FamilyTree() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    setFormError(null)
     setSaving(true)
     try {
       const data = {
@@ -205,6 +255,7 @@ export default function FamilyTree() {
       await load()
     } catch (err) {
       console.error(err)
+      setFormError(err instanceof Error ? err.message : 'Impossible d’enregistrer ce membre. Réessayez.')
     } finally {
       setSaving(false)
     }
@@ -235,7 +286,7 @@ export default function FamilyTree() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl sm:text-3xl font-serif text-navy-800 flex items-center gap-3">
             <Users className="text-gold-500" size={28} />
@@ -245,7 +296,7 @@ export default function FamilyTree() {
         </div>
         <button
           onClick={() => openAdd()}
-          className="flex items-center gap-2 bg-navy-800 text-white px-4 py-2.5 rounded-xl hover:bg-navy-700 transition-colors shadow-sm text-sm font-medium"
+          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-navy-800 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-navy-700 sm:w-auto"
         >
           <Plus size={18} />
           Ajouter
@@ -326,8 +377,10 @@ export default function FamilyTree() {
                 const colors = REL_COLORS[m.relationship] || 'bg-gray-100 text-gray-700 border-gray-200'
                 const initials = m.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase()
                 return (
-                  <div
-                    className={`flex flex-col items-center cursor-pointer group ${size === 'sm' ? 'w-20' : 'w-28'}`}
+                  <button
+                    type="button"
+                    aria-label={`Modifier ${m.name}, ${rel?.label || m.relationship}`}
+                    className={`group flex flex-col items-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-500 ${size === 'sm' ? 'w-20' : 'w-28'}`}
                     onClick={() => openEdit(m)}
                   >
                     <div className={`${size === 'sm' ? 'w-12 h-12 text-sm' : 'w-16 h-16 text-lg'} rounded-full ${colors} border-2 flex items-center justify-center font-bold group-hover:shadow-lg transition-shadow`}>
@@ -340,7 +393,7 @@ export default function FamilyTree() {
                       {rel?.label || m.relationship}
                       {m.birthYear ? ` (${m.birthYear})` : ''}
                     </span>
-                  </div>
+                  </button>
                 )
               }
 
@@ -456,17 +509,26 @@ export default function FamilyTree() {
 
       {/* Form Modal */}
       {showForm && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl w-full max-w-lg shadow-xl">
-            <div className="flex items-center justify-between p-6 border-b border-navy-100">
-              <h2 className="text-lg font-semibold text-navy-800">
+        <div
+          className="fixed inset-0 z-50 overflow-y-auto bg-black/40 p-4"
+          ref={formDialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="family-member-form-title"
+          onClick={(event) => { if (event.target === event.currentTarget) setShowForm(false) }}
+        >
+          <div className="flex min-h-full items-start justify-center sm:items-center">
+          <div className="max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-2xl bg-white shadow-xl">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-navy-100 bg-white px-4 py-4 sm:px-6">
+              <h2 id="family-member-form-title" className="text-lg font-semibold text-navy-800">
                 {editing ? 'Modifier le membre' : 'Ajouter un membre'}
               </h2>
-              <button onClick={() => setShowForm(false)} className="text-navy-400 hover:text-navy-600">
+              <button onClick={() => setShowForm(false)} aria-label="Fermer le formulaire" className="min-h-11 min-w-11 rounded-lg text-navy-400 hover:bg-navy-50 hover:text-navy-600">
                 <X size={20} />
               </button>
             </div>
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4 p-4 sm:p-6">
+              {formError && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{formError}</p>}
               <div>
                 <label className="block text-sm font-medium text-navy-700 mb-1">Nom complet *</label>
                 <input
@@ -474,7 +536,7 @@ export default function FamilyTree() {
                   value={form.name}
                   onChange={e => setForm({ ...form, name: e.target.value })}
                   required
-                  className="w-full px-4 py-2.5 border border-navy-200 rounded-xl focus:ring-2 focus:ring-navy-300 focus:border-navy-400 outline-none text-navy-800"
+                  className="min-h-11 w-full rounded-xl border border-navy-200 px-4 py-2.5 text-navy-800 outline-none focus:border-navy-400 focus:ring-2 focus:ring-navy-300"
                   placeholder="Prénom Nom"
                 />
               </div>
@@ -483,7 +545,7 @@ export default function FamilyTree() {
                 <select
                   value={form.relationship}
                   onChange={e => setForm({ ...form, relationship: e.target.value })}
-                  className="w-full px-4 py-2.5 border border-navy-200 rounded-xl focus:ring-2 focus:ring-navy-300 focus:border-navy-400 outline-none text-navy-800"
+                  className="min-h-11 w-full rounded-xl border border-navy-200 px-4 py-2.5 text-navy-800 outline-none focus:border-navy-400 focus:ring-2 focus:ring-navy-300"
                 >
                   {RELATIONSHIPS.map(r => (
                     <option key={r.value} value={r.value}>{r.label}</option>
@@ -497,8 +559,8 @@ export default function FamilyTree() {
                   value={form.birthYear}
                   onChange={e => setForm({ ...form, birthYear: e.target.value })}
                   min="1900"
-                  max="2030"
-                  className="w-full px-4 py-2.5 border border-navy-200 rounded-xl focus:ring-2 focus:ring-navy-300 focus:border-navy-400 outline-none text-navy-800"
+                  max={new Date().getFullYear()}
+                  className="min-h-11 w-full rounded-xl border border-navy-200 px-4 py-2.5 text-navy-800 outline-none focus:border-navy-400 focus:ring-2 focus:ring-navy-300"
                   placeholder="1965"
                 />
               </div>
@@ -507,7 +569,7 @@ export default function FamilyTree() {
                 <select
                   value={form.parentId}
                   onChange={e => setForm({ ...form, parentId: e.target.value })}
-                  className="w-full px-4 py-2.5 border border-navy-200 rounded-xl focus:ring-2 focus:ring-navy-300 focus:border-navy-400 outline-none text-navy-800"
+                  className="min-h-11 w-full rounded-xl border border-navy-200 px-4 py-2.5 text-navy-800 outline-none focus:border-navy-400 focus:ring-2 focus:ring-navy-300"
                 >
                   <option value="">— Racine de l'arbre —</option>
                   {members.filter(m => m.id !== editing?.id).map(m => (
@@ -521,7 +583,7 @@ export default function FamilyTree() {
                   value={form.notes}
                   onChange={e => setForm({ ...form, notes: e.target.value })}
                   rows={2}
-                  className="w-full px-4 py-2.5 border border-navy-200 rounded-xl focus:ring-2 focus:ring-navy-300 focus:border-navy-400 outline-none text-navy-800 resize-none"
+                  className="min-h-20 w-full resize-y rounded-xl border border-navy-200 px-4 py-2.5 text-navy-800 outline-none focus:border-navy-400 focus:ring-2 focus:ring-navy-300"
                   placeholder="Informations complémentaires..."
                 />
               </div>
@@ -529,19 +591,20 @@ export default function FamilyTree() {
                 <button
                   type="button"
                   onClick={() => setShowForm(false)}
-                  className="flex-1 py-2.5 border border-navy-200 rounded-xl text-navy-600 hover:bg-navy-50 transition-colors text-sm font-medium"
+                  className="min-h-11 flex-1 rounded-xl border border-navy-200 py-2.5 text-sm font-medium text-navy-600 transition-colors hover:bg-navy-50"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex-1 py-2.5 bg-navy-800 text-white rounded-xl hover:bg-navy-700 transition-colors text-sm font-medium disabled:opacity-50"
+                  className="min-h-11 flex-1 rounded-xl bg-navy-800 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-700 disabled:opacity-50"
                 >
                   {saving ? 'Enregistrement...' : (editing ? 'Modifier' : 'Ajouter')}
                 </button>
               </div>
             </form>
+          </div>
           </div>
         </div>
       )}

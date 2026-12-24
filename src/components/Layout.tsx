@@ -73,6 +73,21 @@ export default function Layout() {
     return () => clearInterval(interval)
   }, [loadUnread])
 
+  useEffect(() => {
+    if (!mobileOpen) return
+
+    const previousOverflow = document.body.style.overflow
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileOpen(false)
+    }
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [mobileOpen])
+
   const openNotifs = async () => {
     setShowNotifs(!showNotifs)
     if (!showNotifs) {
@@ -112,15 +127,24 @@ export default function Layout() {
         </Link>
         <div className="flex items-center gap-2">
           {/* Mobile notification bell */}
-          <button onClick={openNotifs} className="relative p-2 text-navy-600">
+          <button onClick={openNotifs} aria-label={`Notifications${unreadCount ? `, ${unreadCount} non lue${unreadCount > 1 ? 's' : ''}` : ''}`} className="relative min-h-11 min-w-11 p-2 text-navy-600">
             <Bell size={20} />
             {unreadCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+              <span aria-hidden="true" className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
                 {unreadCount > 9 ? '9+' : unreadCount}
               </span>
             )}
           </button>
-          <button onClick={() => setMobileOpen(!mobileOpen)} className="p-2 text-navy-600">
+          <button
+            onClick={() => {
+              setShowNotifs(false)
+              setMobileOpen(!mobileOpen)
+            }}
+            aria-label={mobileOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+            aria-expanded={mobileOpen}
+            aria-controls="primary-navigation"
+            className="min-h-11 min-w-11 p-2 text-navy-600"
+          >
             {mobileOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
@@ -129,6 +153,8 @@ export default function Layout() {
       <div className="flex">
         {/* Sidebar */}
         <aside
+          id="primary-navigation"
+          aria-label="Navigation principale"
           className={`
             fixed inset-y-0 left-0 z-30 w-64 bg-white border-r border-navy-100 transform transition-transform lg:translate-x-0 lg:static lg:z-auto
             ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}
@@ -166,6 +192,7 @@ export default function Layout() {
                     key={to}
                     to={to}
                     onClick={() => setMobileOpen(false)}
+                    aria-current={active ? 'page' : undefined}
                     className={`
                       flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors
                       ${active
@@ -259,11 +286,33 @@ export default function Layout() {
 
         {/* Main */}
         <main className="flex-1 min-h-screen lg:min-h-0">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 lg:py-8">
             <Outlet />
           </div>
         </main>
       </div>
+
+      {!mobileOpen && (
+        <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-navy-200/80 bg-white/95 px-1 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(15,23,42,0.06)] backdrop-blur lg:hidden" aria-label="Raccourcis de navigation">
+          {nav.slice(0, 4).map(({ to, label, icon: Icon }) => {
+            const active = pathname === to
+            const shortLabel = to === '/tableau-de-bord' ? 'Accueil' : to === '/arbre-familial' ? 'Famille' : label
+            return (
+              <Link
+                key={to}
+                to={to}
+                onClick={() => setMobileOpen(false)}
+                aria-current={active ? 'page' : undefined}
+                className={`relative flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-navy-500 ${active ? 'text-navy-900' : 'text-navy-400 hover:text-navy-700'}`}
+              >
+                {active && <span className="absolute inset-x-5 top-0 h-0.5 rounded-full bg-gold-500" aria-hidden="true" />}
+                <Icon size={19} strokeWidth={active ? 2.4 : 1.8} aria-hidden="true" />
+                <span>{shortLabel}</span>
+              </Link>
+            )
+          })}
+        </nav>
+      )}
     </div>
   )
 }

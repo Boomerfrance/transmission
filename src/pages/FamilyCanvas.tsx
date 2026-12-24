@@ -335,7 +335,7 @@ export default function FamilyCanvas() {
   return (
     <div>
       {/* Header */}
-      <div className="flex items-start justify-between mb-6">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-navy-900 mb-1">
             Canvas Familial
@@ -350,7 +350,7 @@ export default function FamilyCanvas() {
         <button
           onClick={handleSaveAll}
           disabled={saving}
-          className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-navy-600 border border-navy-200 rounded-lg hover:bg-navy-50 transition-colors disabled:opacity-50"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-navy-200 px-4 py-2 text-sm font-medium text-navy-600 transition-colors hover:bg-navy-50 disabled:opacity-50 sm:w-auto"
         >
           {saving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
           {saving ? 'Sauvegarde...' : 'Tout sauvegarder'}
@@ -364,7 +364,7 @@ export default function FamilyCanvas() {
             {canvasError}
           </div>
         )}
-        <div className="flex items-center justify-between mb-2">
+        <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <span className="text-sm font-medium text-navy-600">
             Section {currentSection + 1} / {sections.length}
           </span>
@@ -417,7 +417,7 @@ export default function FamilyCanvas() {
       </div>
 
       {/* Section content */}
-      <div className="bg-white rounded-2xl shadow-sm border border-navy-100/60 p-6 sm:p-8 mb-6">
+      <div className="mb-6 rounded-2xl border border-navy-100/60 bg-white p-4 shadow-sm sm:p-8">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-10 h-10 rounded-xl bg-navy-100 text-navy-600 flex items-center justify-center">
             <section.icon size={20} />
@@ -477,13 +477,13 @@ export default function FamilyCanvas() {
                 </div>
               )}
               {q.type === 'scale' && (
-                <div className="flex gap-2">
+                <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">
                   {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
                     <button
                       key={n}
                       type="button"
                       onClick={() => updateAnswer(q.id, String(n))}
-                      className={`w-10 h-10 rounded-lg border text-sm font-medium transition-all ${
+                      className={`min-h-11 w-full rounded-lg border text-sm font-medium transition-all ${
                         answers[q.id] === String(n)
                           ? 'border-navy-600 bg-navy-800 text-white'
                           : 'border-navy-200 text-navy-600 hover:border-navy-300 hover:bg-navy-50'
