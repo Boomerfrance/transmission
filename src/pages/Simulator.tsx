@@ -915,8 +915,14 @@ export default function Simulator() {
                       />
                       <span>
                         Inclure l’exonération temporaire de l’article 790 A bis
-                        <span className="block mt-1 text-[12px] leading-relaxed text-amber-900">
-                          Elle concerne certains dons d’argent en pleine propriété effectués du 15 février 2025 au 31 décembre 2026. Cochez uniquement si les fonds sont affectés dans les six mois à un logement neuf/VEFA (résidence principale du donataire ou d’un locataire) ou à des travaux de rénovation énergétique éligibles dans la résidence principale du donataire, sans avantage fiscal incompatible, et si l’engagement de conservation/occupation pendant cinq ans sera respecté. Cette exonération se cumule avec les abattements ordinaires et le 790 G. La déclaration se fait sur formulaire 2735, pas dans le service en ligne.
+                        <span className="mt-1 block text-[12px] leading-relaxed text-amber-900">
+                          Réservée à certains dons d’argent en pleine propriété effectués du 15 février 2025 au 31 décembre 2026. Les fonds doivent être affectés dans les six mois à l’une de ces opérations :
+                          <ul className="mt-1 list-disc space-y-1 pl-4">
+                            <li>Achat d’un logement neuf ou en VEFA, conservé comme résidence principale du donataire ou loué comme résidence principale pendant cinq ans à partir de l’acquisition ou de l’achèvement si celui-ci est postérieur.</li>
+                            <li>Travaux éligibles à MaPrimeRénov dans un logement dont le donataire est propriétaire et qu’il affecte à sa résidence principale pendant cinq ans après la fin des travaux.</li>
+                            <li>Les mêmes dépenses ne doivent pas bénéficier de MaPrimeRénov, d’une déduction de charges ou du crédit d’impôt pour l’emploi d’un salarié à domicile.</li>
+                          </ul>
+                          Elle se cumule avec les abattements ordinaires et le 790 G. La déclaration de ce régime temporaire se fait sur le formulaire 2735. Le simulateur ne vérifie ni les conditions, ni les justificatifs.
                         </span>
                       </span>
                     </label>
@@ -1569,7 +1575,8 @@ export default function Simulator() {
               <ul className="mt-3 list-disc space-y-2 pl-5 text-xs leading-relaxed">
                 <li><a className="underline underline-offset-2" href="https://www.impots.gouv.fr/particulier/questions/comment-dois-je-calculer-les-droits-de-succession" target="_blank" rel="noreferrer">Impots.gouv.fr — calcul des droits de succession</a></li>
                 <li><a className="underline underline-offset-2" href="https://bofip.impots.gouv.fr/bofip/1767-PGP.html/identifiant%3DBOI-ENR-DMTG-10-50-50-20230711" target="_blank" rel="noreferrer">BOFiP — transmissions successives et rappel fiscal</a></li>
-                <li><a className="underline underline-offset-2" href="https://bofip.impots.gouv.fr/bofip/3362-PGP.html/identifiant%3DBOI-ENR-DMTG-20-20-20-20250904" target="_blank" rel="noreferrer">BOFiP — exonérations applicables aux donations</a></li>
+                <li><a className="underline underline-offset-2" href="https://bofip.impots.gouv.fr/bofip/3362-PGP.html/identifiant%3DBOI-ENR-DMTG-20-20-20-20250904" target="_blank" rel="noreferrer">BOFiP — exonérations applicables aux donations, dont le 790 A bis</a></li>
+                <li><a className="underline underline-offset-2" href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000051203670" target="_blank" rel="noreferrer">Légifrance — article 790 A bis du CGI</a></li>
                 <li><a className="underline underline-offset-2" href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006431087" target="_blank" rel="noreferrer">Légifrance — article 757 du Code civil</a></li>
               </ul>
             </details>
