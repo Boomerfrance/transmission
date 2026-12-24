@@ -97,7 +97,7 @@ function buildNotaryQuestions(preview: DossierExport): string[] {
     questions.push('Quels régimes, évaluations et justificatifs faut-il examiner pour les actifs professionnels ?')
   }
   if (hasUnclassifiedFamily) {
-    questions.push('Les liens familiaux et la qualité d’héritier des personnes non classées dans cet espace sont-ils correctement établis ?')
+    questions.push('Les proches enregistrés hors des catégories modélisées par cette estimation ont-ils des droits ou un rôle à signaler au notaire ?')
   }
   if (pendingDocuments.length > 0) {
     const names = pendingDocuments.slice(0, 3).map(document => document.name).join(', ')
