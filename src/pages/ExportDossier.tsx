@@ -1106,12 +1106,14 @@ export default function ExportDossier() {
                         type="button"
                         onClick={() => void saveScenario()}
                         disabled={!canSaveScenario || savingScenario || savedScenarios.length >= 20}
+                        aria-describedby={savedScenarios.length >= 20 ? 'scenario-cap-message' : undefined}
                         className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-navy-800 px-4 py-2 text-sm font-medium text-white hover:bg-navy-700 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {savingScenario ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
                         Enregistrer
                       </button>
                     </div>
+                    {savedScenarios.length >= 20 && <p id="scenario-cap-message" className="mt-2 text-xs leading-relaxed text-amber-800" role="status">La famille a atteint la limite de 20 scénarios. Supprimez un instantané dans la liste ci-dessous pour en enregistrer un autre.</p>}
                     <p className="mt-2 text-[11px] leading-relaxed text-navy-500">Instantané partagé dans l’espace familial avec les personnes qui y ont accès. Il conserve les hypothèses saisies et le résultat affiché à cette date.</p>
                   </div>}
                 </div>
