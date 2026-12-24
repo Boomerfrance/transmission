@@ -19,6 +19,7 @@ export interface DashboardMilestone {
   title: string
   route: string
   complete: boolean
+  progressLabel: string
 }
 
 export interface DashboardNextAction {
@@ -70,18 +71,37 @@ function getNextActionCta(id: DashboardMilestoneId, input: DashboardJourneyInput
 }
 
 export function getDashboardJourney(input: DashboardJourneyInput) {
+  const canvasNeedsDiscussion = input.canvasNeedsDiscussion ?? 0
   const milestones: DashboardMilestone[] = [
-    { id: 'family', title: 'Structure familiale', route: '/arbre-familial', complete: input.familyCount > 0 },
-    { id: 'patrimony', title: 'Inventorier le patrimoine', route: '/patrimoine', complete: input.assetCount > 0 },
+    {
+      id: 'family', title: 'Structure familiale', route: '/arbre-familial', complete: input.familyCount > 0,
+      progressLabel: input.familyCount > 0 ? `${input.familyCount} personne${input.familyCount === 1 ? '' : 's'} enregistrée${input.familyCount === 1 ? '' : 's'}` : 'À commencer',
+    },
+    {
+      id: 'patrimony', title: 'Inventorier le patrimoine', route: '/patrimoine', complete: input.assetCount > 0,
+      progressLabel: input.assetCount > 0 ? `${input.assetCount} élément${input.assetCount === 1 ? '' : 's'} inventorié${input.assetCount === 1 ? '' : 's'}` : 'À commencer',
+    },
     {
       id: 'canvas',
       title: 'Exprimer vos intentions',
       route: '/canvas-familial',
       complete: input.canvasTotal > 0 && input.canvasAnswered >= input.canvasTotal && (input.canvasNeedsDiscussion ?? 0) === 0,
+      progressLabel: `${input.canvasAnswered} / ${input.canvasTotal} réponses${canvasNeedsDiscussion > 0 ? ` · ${canvasNeedsDiscussion} à discuter` : ''}`,
     },
-    { id: 'documents', title: 'Rassembler les documents', route: '/documents', complete: input.docsTotal > 0 && input.docsObtained >= input.docsTotal },
-    { id: 'checklist', title: 'Terminer la checklist', route: '/checklist', complete: input.checklistTotal > 0 && input.checklistDone >= input.checklistTotal },
-    { id: 'estimate', title: 'Explorer une estimation', route: '/simulateur', complete: input.estimateReviewed },
+    {
+      id: 'documents', title: 'Rassembler les documents', route: '/documents',
+      complete: input.docsTotal > 0 && input.docsObtained >= input.docsTotal,
+      progressLabel: input.docsTotal > 0 ? `${input.docsObtained} / ${input.docsTotal} obtenus` : 'Aucune pièce suivie',
+    },
+    {
+      id: 'checklist', title: 'Terminer la checklist', route: '/checklist',
+      complete: input.checklistTotal > 0 && input.checklistDone >= input.checklistTotal,
+      progressLabel: input.checklistTotal > 0 ? `${input.checklistDone} / ${input.checklistTotal} étapes cochées` : 'Aucune étape suivie',
+    },
+    {
+      id: 'estimate', title: 'Explorer une estimation', route: '/simulateur', complete: input.estimateReviewed,
+      progressLabel: input.estimateReviewed ? 'Consultée' : 'À explorer',
+    },
   ]
   const nextMilestone = milestones.find((milestone) => !milestone.complete)
   const completedCount = milestones.filter((milestone) => milestone.complete).length
