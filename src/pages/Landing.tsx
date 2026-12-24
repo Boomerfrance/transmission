@@ -34,13 +34,13 @@ export default function Landing() {
             <div className="flex items-center gap-3">
               <button
                 onClick={() => void login()}
-                className="text-sm font-medium text-navy-600 hover:text-navy-800 transition-colors"
+                className="min-h-11 rounded-lg px-3 text-sm font-medium text-navy-600 transition-colors hover:bg-navy-50 hover:text-navy-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700"
               >
                 Connexion
               </button>
               <Link
                 to="/inscription"
-                className="text-sm font-medium bg-navy-800 text-white px-4 py-2 rounded-lg hover:bg-navy-700 transition-colors shadow-sm"
+                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-navy-800 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700"
               >
                 Commencer
               </Link>
