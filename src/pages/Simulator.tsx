@@ -1431,6 +1431,19 @@ export default function Simulator() {
               <a className="underline" href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006431087" target="_blank" rel="noreferrer">l’article 757 du Code civil</a> pour le conjoint avec enfants.
             </p>
 
+            <details className="mx-auto mt-3 max-w-2xl rounded-xl border border-navy-100 bg-white px-4 py-3 text-sm text-navy-700">
+              <summary className="cursor-pointer font-medium">Consulter les sources fiscales</summary>
+              <p className="mt-2 text-xs leading-relaxed text-navy-500">
+                Références utilisées pour les règles générales et le rappel des donations. Elles ne couvrent pas chaque situation familiale ni chaque exception.
+              </p>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-xs leading-relaxed">
+                <li><a className="underline underline-offset-2" href="https://www.impots.gouv.fr/particulier/questions/comment-dois-je-calculer-les-droits-de-succession" target="_blank" rel="noreferrer">Impots.gouv.fr — calcul des droits de succession</a></li>
+                <li><a className="underline underline-offset-2" href="https://bofip.impots.gouv.fr/bofip/1767-PGP.html/identifiant%3DBOI-ENR-DMTG-10-50-50-20230711" target="_blank" rel="noreferrer">BOFiP — transmissions successives et rappel fiscal</a></li>
+                <li><a className="underline underline-offset-2" href="https://bofip.impots.gouv.fr/bofip/3362-PGP.html/identifiant%3DBOI-ENR-DMTG-20-20-20-20250904" target="_blank" rel="noreferrer">BOFiP — exonérations applicables aux donations</a></li>
+                <li><a className="underline underline-offset-2" href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006431087" target="_blank" rel="noreferrer">Légifrance — article 757 du Code civil</a></li>
+              </ul>
+            </details>
+
             {!user && !hasUnsupportedResult && activeResults.length > 0 && (
               <section className="mt-8 rounded-2xl border border-navy-200 bg-navy-50/70 p-5 sm:p-6" aria-labelledby="resume-account-title">
                 <h2 id="resume-account-title" className="font-serif text-xl font-semibold text-navy-900">Gardez cette simulation en avançant</h2>
