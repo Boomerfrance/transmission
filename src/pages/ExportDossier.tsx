@@ -305,7 +305,7 @@ export default function ExportDossier() {
       `Biens inventoriés : ${preview.patrimoine.assets.filter(a => a.category !== 'dette').length}${preview.patrimoine.assets.filter(a => a.category === 'dette').length > 0 ? ` + ${preview.patrimoine.assets.filter(a => a.category === 'dette').length} dette(s)` : ''}`,
       `Questions canvas complétées : ${preview.canvas.length}`,
       `Points Canvas à discuter : ${preview.canvas.filter(answer => answer.agreementStatus === 'needs_discussion').length}`,
-      `Accords familiaux notés : ${preview.canvas.filter(answer => answer.agreementStatus === 'agreed').length}`,
+      `Accords signalés : ${preview.canvas.filter(answer => answer.agreementStatus === 'agreed').length}`,
       `Checklist : ${preview.checklist.completed} / ${preview.checklist.total} (${preview.checklist.progress}%)`,
       `Documents : ${preview.documents.obtained} / ${preview.documents.total} obtenus`,
     ]
@@ -651,7 +651,7 @@ export default function ExportDossier() {
           doc.setTextColor(ca.agreementStatus === 'needs_discussion' ? 146 : 21, ca.agreementStatus === 'needs_discussion' ? 64 : 94, ca.agreementStatus === 'needs_discussion' ? 14 : 61)
           const marker = ca.agreementStatus === 'needs_discussion'
             ? 'À discuter ensemble'
-            : `Accord familial noté${ca.agreementActorName ? ` par ${ca.agreementActorName}` : ''}`
+            : `Accord signalé${ca.agreementActorName ? ` par ${ca.agreementActorName}` : ''}`
           doc.text(`Statut : ${marker}`, margin + 4, y)
           y += 5
           doc.setTextColor(15, 23, 42)

@@ -360,7 +360,7 @@ export default function FamilyCanvas() {
             Répondez aux questions pour construire votre dossier de préparation à la transmission.
           </p>
           <p className="mt-2 max-w-2xl text-xs leading-relaxed text-navy-400">
-            Pour chaque réponse, vous pouvez signaler un point à discuter ou noter un accord familial. Ces statuts sont déclaratifs : ils ne vérifient pas l’avis de chaque proche.
+            Pour chaque réponse, vous pouvez signaler un point à discuter ou indiquer qu’un accord a été trouvé. Le nom de la personne qui signale l’accord est affiché; l’application ne recueille pas l’avis de chaque proche.
           </p>
         </div>
         <button
@@ -523,7 +523,7 @@ export default function FamilyCanvas() {
                       : agreementStatus === 'needs_discussion'
                         ? 'À discuter ensemble'
                         : agreementStatus === 'agreed'
-                          ? 'Accord familial noté'
+                          ? 'Accord signalé'
                           : 'Discussion à confirmer'}
                     </span>
                     {answerRecord?.agreementActorName && agreementStatus !== 'not_reviewed' && (
@@ -552,7 +552,7 @@ export default function FamilyCanvas() {
                     onClick={() => void setAgreementStatus(q.id, agreementStatus === 'agreed' ? 'not_reviewed' : 'agreed')}
                     className={`min-h-9 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${agreementStatus === 'agreed' ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-navy-200 bg-white text-navy-600 hover:bg-navy-100'}`}
                   >
-                    {agreementStatus === 'agreed' ? 'Retirer l’accord noté' : 'Accord familial noté'}
+                    {agreementStatus === 'agreed' ? 'Retirer le signalement' : 'Signaler un accord'}
                   </button>
                 </div>
                 {(!answerRecord || !answerRecord.answer.trim()) && (

@@ -33,7 +33,7 @@ const actionLabels: Record<string, string> = {
   accepted: 'a accepté',
   declined: 'a décliné',
   cancelled: 'a annulé',
-  agreement_confirmed: 'a noté un accord familial pour',
+  agreement_confirmed: 'a signalé un accord pour',
   agreement_needs_discussion: 'a signalé un point à discuter pour',
   agreement_reset: 'a retiré le statut de discussion pour',
 }
