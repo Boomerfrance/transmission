@@ -199,8 +199,8 @@ export default function Documents() {
     setShowForm(true)
   }
 
-  function resetForm() {
-    setForm(emptyForm)
+  function resetForm(category = 'identite') {
+    setForm({ ...emptyForm, category })
     setEditingId(null)
     setShowForm(false)
     setPendingFile(null)
@@ -259,7 +259,7 @@ export default function Documents() {
           </p>
         </div>
         <button
-          onClick={() => { resetForm(); setShowForm(true) }}
+          onClick={() => { resetForm(filterCat === 'all' ? 'identite' : filterCat); setShowForm(true) }}
           aria-label="Ajouter un document"
           className="flex min-h-11 flex-shrink-0 items-center justify-center gap-1.5 rounded-lg bg-navy-800 px-3 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-700 sm:px-4"
         >
@@ -375,7 +375,7 @@ export default function Documents() {
             <h2 className="font-semibold text-navy-800">
               {editingId ? 'Modifier le document' : 'Ajouter un document'}
             </h2>
-            <button onClick={resetForm} aria-label="Fermer le formulaire" disabled={submitting} className="min-h-11 min-w-11 rounded-lg text-navy-400 hover:bg-navy-50 hover:text-navy-600 disabled:opacity-50">
+            <button onClick={() => resetForm()} aria-label="Fermer le formulaire" disabled={submitting} className="min-h-11 min-w-11 rounded-lg text-navy-400 hover:bg-navy-50 hover:text-navy-600 disabled:opacity-50">
               <X size={18} />
             </button>
           </div>
@@ -466,7 +466,7 @@ export default function Documents() {
             </div>
 
             <div className="flex justify-end gap-2 border-t border-navy-100 pt-3">
-              <button type="button" onClick={resetForm} disabled={submitting} className="min-h-11 rounded-lg px-4 py-2 text-sm text-navy-600 hover:bg-navy-50 hover:text-navy-800 disabled:opacity-50">
+              <button type="button" onClick={() => resetForm()} disabled={submitting} className="min-h-11 rounded-lg px-4 py-2 text-sm text-navy-600 hover:bg-navy-50 hover:text-navy-800 disabled:opacity-50">
                 Annuler
               </button>
               <button
@@ -491,7 +491,7 @@ export default function Documents() {
             Commencez par ajouter les documents nécessaires à votre dossier.
           </p>
           <button
-            onClick={() => { resetForm(); setShowForm(true) }}
+            onClick={() => { resetForm(filterCat === 'all' ? 'identite' : filterCat); setShowForm(true) }}
             className="text-sm font-medium text-navy-600 hover:text-navy-800"
           >
             + Ajouter un document

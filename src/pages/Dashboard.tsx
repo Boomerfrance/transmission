@@ -190,8 +190,8 @@ export default function Dashboard() {
           id: 'business-assets',
           title: 'Actifs professionnels repérés',
           detail: 'Le simulateur ne modélise pas la transmission d’entreprise. Demandez au notaire et à l’expert-comptable quelles évaluations et pièces préparer.',
-          route: '/documents',
-          cta: 'Préparer les documents',
+          route: '/documents?category=patrimoine',
+          cta: 'Ajouter une pièce patrimoniale',
         })
       }
       setSituationPrompts(prompts)
