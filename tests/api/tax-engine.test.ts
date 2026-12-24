@@ -114,4 +114,20 @@ describe('French transmission tax scenarios', () => {
     expect(result.unsupportedReason).toMatch(/ascendants survivants/)
     expect(result.heirs).toEqual([])
   })
+
+  it('withholds an estimate when no supported beneficiary is included', () => {
+    const result = computeSuccession({
+      montant: 500_000,
+      hasConjoint: false,
+      nbEnfants: 0,
+      allChildrenCommon: false,
+      conjointOption: 'pleine_propriete',
+      conjointAge: 65,
+      otherHeirs: [],
+    })
+
+    expect(result.unsupportedReason).toMatch(/Aucun bénéficiaire pris en charge/)
+    expect(result.heirs).toEqual([])
+    expect(result.totalDroits).toBe(0)
+  })
 })

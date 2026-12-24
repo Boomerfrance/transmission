@@ -23,6 +23,7 @@
 | Petit-enfant et donation | Donation de 31 865 € au petit-enfant | Le simulateur applique l’abattement de droit commun de donation; vérifier séparément tout cumul avec le don familial de somme d’argent, soumis à ses propres conditions |
 | PDF, bénéficiaires autres que les enfants | 300 000 €, sans conjoint ni enfant, frère et neveu sélectionnés avec des historiques différents | Parts réparties à titre hypothétique; vérifier la visibilité des limites de parenté, de représentation et de dévolution civile |
 | Exonération frère/sœur | Succession sans conjoint ni descendant, sœur sélectionnée, conditions non confirmées | Aucun montant chiffré tant que l’éligibilité n’est pas déclarée; vérifier les conditions et le message d’abstention |
+| Aucun bénéficiaire pris en charge | Succession avec montant positif, aucun conjoint, enfant ou autre bénéficiaire simulé | Aucun montant estimé; vérifier la demande d’informations complémentaires |
 
 ## Décisions à obtenir du professionnel
 

@@ -267,6 +267,16 @@ export function computeSuccession(input: SuccessionInput): SuccessionResult {
   if (donationsAnterieuresEnfants && donationsAnterieuresEnfants.length !== nbEnfants) {
     return { montant, heirs: [], totalDroits: 0, netTransmis: montant, tauxEffectifGlobal: 0, unsupportedReason: 'L’historique doit être renseigné séparément pour chaque enfant.' }
   }
+  if (!hasConjoint && nbEnfants === 0 && !otherHeirs.some(heir => heir.count > 0)) {
+    return {
+      montant,
+      heirs: [],
+      totalDroits: 0,
+      netTransmis: montant,
+      tauxEffectifGlobal: 0,
+      unsupportedReason: 'Aucun bénéficiaire pris en charge n’est renseigné. Ajoutez un bénéficiaire au scénario ou faites établir la dévolution par un notaire.',
+    }
+  }
   if (enfantsHandicapes && (enfantsHandicapes.length !== nbEnfants || enfantsHandicapes.some(value => typeof value !== 'boolean'))) {
     return { montant, heirs: [], totalDroits: 0, netTransmis: montant, tauxEffectifGlobal: 0, unsupportedReason: 'Le statut déclaré des enfants ne correspond pas au nombre de bénéficiaires.' }
   }
