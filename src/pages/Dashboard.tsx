@@ -105,7 +105,27 @@ export default function Dashboard() {
   const [activity, setActivity] = useState<DashboardActivityEntry[] | null>(null)
   const [pendingInvitations, setPendingInvitations] = useState<Invitation[] | null>(null)
   const [acceptedInvitationCount, setAcceptedInvitationCount] = useState(0)
+  const [invitationsLoading, setInvitationsLoading] = useState(true)
+  const [invitationsError, setInvitationsError] = useState(false)
   const [estimateReviewed, setEstimateReviewed] = useState(false)
+
+  const loadInvitations = useCallback(async () => {
+    setInvitationsLoading(true)
+    setInvitationsError(false)
+    try {
+      const data = await invitationsApi.list()
+      setPendingInvitations(data.sent.filter((invitation) => invitation.status === 'pending'))
+      setAcceptedInvitationCount(data.sent.filter((invitation) => invitation.status === 'accepted').length)
+      return data.sent
+    } catch {
+      setPendingInvitations(null)
+      setAcceptedInvitationCount(0)
+      setInvitationsError(true)
+      return null
+    } finally {
+      setInvitationsLoading(false)
+    }
+  }, [])
 
   const loadDashboard = useCallback(async () => {
     setLoading(true)
@@ -133,11 +153,9 @@ export default function Dashboard() {
 
       const [activityResult, invitationResult] = await Promise.allSettled([
         activityApi.list(),
-        invitationsApi.list(),
+        loadInvitations(),
       ])
-      const sentInvitations = invitationResult.status === 'fulfilled' ? invitationResult.value.sent : null
-      setPendingInvitations(sentInvitations?.filter((invitation) => invitation.status === 'pending') ?? null)
-      setAcceptedInvitationCount(sentInvitations?.filter((invitation) => invitation.status === 'accepted').length ?? 0)
+      const sentInvitations = invitationResult.status === 'fulfilled' ? invitationResult.value : null
 
       const context = {
         assets: new Map(assetList.map((asset) => [asset.id, asset.label])),
@@ -160,7 +178,7 @@ export default function Dashboard() {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [loadInvitations])
 
   useEffect(() => {
     void loadDashboard()
@@ -344,7 +362,14 @@ export default function Dashboard() {
         <div className="rounded-xl border border-navy-100 bg-white p-5" aria-labelledby="collaboration-heading">
           <h2 id="collaboration-heading" className="font-semibold text-navy-800">Préparer à plusieurs</h2>
           {pendingInvitations === null ? (
-            <p className="mt-3 text-sm text-navy-500">État des invitations momentanément indisponible.</p>
+            <div className="mt-3 text-sm text-navy-500" role={invitationsLoading ? 'status' : 'alert'}>
+              <p>{invitationsLoading ? 'Chargement des invitations…' : 'État des invitations momentanément indisponible.'}</p>
+              {invitationsError && (
+                <button type="button" onClick={() => void loadInvitations()} disabled={invitationsLoading} className="mt-2 min-h-10 rounded-md px-2 font-medium text-navy-800 underline disabled:opacity-50">
+                  Réessayer
+                </button>
+              )}
+            </div>
           ) : (
             <>
               <p className="mt-3 text-sm leading-relaxed text-navy-600">
