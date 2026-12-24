@@ -25,6 +25,7 @@ const CANVAS_QUESTIONS: Record<string, string> = {
   'values-family_story': 'Y a-t-il une histoire familiale à préserver ?',
   'family-family_situation': 'Quelle est votre situation matrimoniale ?',
   'family-children_desc': 'Décrivez brièvement la situation de vos enfants.',
+  'family-children_other_union': 'Les enfants concernés sont-ils tous issus de la même union ?',
   'family-special_situations': 'Y a-t-il des situations particulières à prendre en compte ?',
   'housing-main_residence': 'Le conjoint doit-il pouvoir rester dans la résidence principale ?',
   'housing-key_assets': 'Quels biens ont une importance particulière ?',

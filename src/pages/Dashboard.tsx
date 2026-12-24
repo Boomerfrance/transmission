@@ -63,7 +63,15 @@ const tools = [
 ]
 
 // Total number of canvas questions across all sections
-const TOTAL_CANVAS_QUESTIONS = 15
+const TOTAL_CANVAS_QUESTIONS = 16
+
+interface SituationPrompt {
+  id: string
+  title: string
+  detail: string
+  route: string
+  cta: string
+}
 
 const canvasQuestionTitles: Record<string, string> = {
   core_values: 'Valeurs familiales',
@@ -71,6 +79,7 @@ const canvasQuestionTitles: Record<string, string> = {
   family_story: 'Histoire familiale',
   family_situation: 'Situation matrimoniale',
   children_desc: 'Situation des enfants',
+  children_other_union: 'Enfants issus de plusieurs unions',
   special_situations: 'Situations particulières',
   main_residence: 'Résidence principale',
   key_assets: 'Biens importants',
@@ -108,6 +117,7 @@ export default function Dashboard() {
   const [invitationsLoading, setInvitationsLoading] = useState(true)
   const [invitationsError, setInvitationsError] = useState(false)
   const [estimateReviewed, setEstimateReviewed] = useState(false)
+  const [situationPrompts, setSituationPrompts] = useState<SituationPrompt[]>([])
 
   const loadInvitations = useCallback(async () => {
     setInvitationsLoading(true)
@@ -145,6 +155,46 @@ export default function Dashboard() {
       setCanvasDiscussionLabels(canvasList
         .filter((answer) => answer.agreementStatus === 'needs_discussion')
         .map((answer) => canvasQuestionTitles[answer.questionId] || 'Réponse du Canvas'))
+      const prompts: SituationPrompt[] = []
+      const otherUnionAnswer = canvasList.find((answer) => answer.questionId === 'children_other_union')?.answer
+      if (otherUnionAnswer === 'Non' || otherUnionAnswer === 'Je ne sais pas') {
+        prompts.push({
+          id: 'blended-family',
+          title: 'Liens familiaux à vérifier',
+          detail: 'Vous avez indiqué que les enfants ne sont pas tous issus de la même union, ou que ce point reste à confirmer. Vérifiez les liens dans l’arbre familial et demandez au notaire de confirmer les droits civils.',
+          route: '/arbre-familial',
+          cta: 'Vérifier la famille',
+        })
+      }
+      if (canvasList.some((answer) => answer.questionId === 'existing_donations'
+        && answer.answer !== 'Non, aucune' && answer.answer.trim().length > 0)) {
+        prompts.push({
+          id: 'prior-gifts',
+          title: 'Donations antérieures à intégrer',
+          detail: 'Vous avez signalé des donations antérieures ou un doute. Renseignez-les par bénéficiaire avant d’interpréter une estimation.',
+          route: '/dossier',
+          cta: 'Renseigner les donations',
+        })
+      }
+      if (assetList.some((asset) => asset.category === 'immobilier')) {
+        prompts.push({
+          id: 'property',
+          title: 'Biens immobiliers repérés',
+          detail: 'Faites confirmer la propriété, les quotes-parts et les valeurs à retenir dans l’inventaire.',
+          route: '/dossier',
+          cta: 'Préparer les questions',
+        })
+      }
+      if (assetList.some((asset) => asset.category === 'professionnel')) {
+        prompts.push({
+          id: 'business-assets',
+          title: 'Actifs professionnels repérés',
+          detail: 'Le simulateur ne modélise pas la transmission d’entreprise. Demandez au notaire et à l’expert-comptable quelles évaluations et pièces préparer.',
+          route: '/documents',
+          cta: 'Préparer les documents',
+        })
+      }
+      setSituationPrompts(prompts)
       setDocsObtained(docsList.filter((document) => document.status === 'obtenu').length)
       setDocsTotal(docsList.length)
       setCheckDone(checkList.filter((item) => item.isCompleted).length)
@@ -296,6 +346,29 @@ export default function Dashboard() {
               </ul>
             </div>
           </div>
+        </section>
+      )}
+
+      {!loading && situationPrompts.length > 0 && (
+        <section className="mb-8 rounded-2xl border border-amber-200 bg-amber-50/70 p-5 sm:p-6" aria-labelledby="situation-prompts-heading">
+          <div className="mb-4 flex items-start gap-3">
+            <AlertCircle size={19} className="mt-0.5 shrink-0 text-amber-700" aria-hidden="true" />
+            <div>
+              <h2 id="situation-prompts-heading" className="font-semibold text-navy-900">À vérifier pour votre situation</h2>
+              <p className="mt-1 text-xs leading-relaxed text-navy-600">Ces rappels s’appuient sur les informations de votre espace et préparent les échanges avec vos professionnels.</p>
+            </div>
+          </div>
+          <ul className="grid gap-3 md:grid-cols-2">
+            {situationPrompts.map((prompt) => (
+              <li key={prompt.id} className="rounded-xl border border-amber-200/80 bg-white p-4">
+                <h3 className="text-sm font-semibold text-navy-800">{prompt.title}</h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-navy-600">{prompt.detail}</p>
+                <Link to={prompt.route} className="mt-3 inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold text-navy-800 underline underline-offset-2 hover:text-amber-800">
+                  {prompt.cta}<ArrowRight size={13} aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

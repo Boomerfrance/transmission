@@ -80,6 +80,12 @@ const sections: Section[] = [
         placeholder: 'Ex : 2 enfants — Marie (32 ans, mariée, 2 enfants) et Paul (28 ans, célibataire)',
       },
       {
+        id: 'children_other_union',
+        label: 'Les enfants concernés sont-ils tous issus de la même union ?',
+        type: 'select',
+        options: ['Oui', 'Non', 'Je ne sais pas', 'Sans objet'],
+      },
+      {
         id: 'special_situations',
         label: 'Situations particulières à prendre en compte ?',
         type: 'textarea',
