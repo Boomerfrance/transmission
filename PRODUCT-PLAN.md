@@ -71,6 +71,7 @@ Make Transmission a trustworthy, guided preparation workspace for French familie
 - **Authentication recovery:** failed Auth0 login and registration redirects now show a clear retry state. Landing-page signup calls the retryable registration route; reset-password routes use the same accessible error and recovery screen.
 - **Authentication continuity:** protected routes now preserve their path, query, and hash through sign-in so users return to the workspace or section they originally opened.
 - **Authentication secret safety:** custom session and password-reset JWTs require a configured secret of at least 32 bytes; missing or too-short values fail closed with an authentication service error, with generation guidance in the environment example and README.
+- **Deletion clarity:** the account page distinguishes deleting active app data from provider-managed backup retention and no longer promises definitive or immediate erasure.
 
 ## Remaining release work
 

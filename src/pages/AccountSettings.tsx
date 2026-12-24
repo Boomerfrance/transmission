@@ -147,10 +147,10 @@ export default function AccountSettings() {
           <div>
             <h2 className="font-semibold text-red-800">Supprimer le compte</h2>
             <p className="text-sm text-navy-600 mt-1">
-              Cette action est définitive. Si vous êtes propriétaire d’un espace partagé, transférez d’abord la propriété ou retirez les autres membres.
+              Cette action supprime votre compte et les données de l’espace familial quand vous en êtes le seul membre. Si vous êtes propriétaire d’un espace partagé, transférez d’abord la propriété ou retirez les autres membres.
             </p>
             <p className="text-sm text-navy-600 mt-2">
-              Si vous êtes seul propriétaire, la suppression efface aussi les membres, biens, fichiers, réponses du canvas, checklist, invitations et conversations de cette famille.
+              La suppression retire ces données des systèmes actifs de Lègue Facile. Des copies de sauvegarde gérées par nos fournisseurs peuvent subsister pendant leur durée de conservation; nous ne pouvons pas les supprimer directement ni garantir leur effacement immédiat.
             </p>
           </div>
         </div>
@@ -187,7 +187,7 @@ export default function AccountSettings() {
             disabled={submitting || authProvider === null || !user || confirmationEmail !== user.email}
             className="rounded-lg bg-red-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {submitting ? 'Suppression…' : 'Supprimer définitivement mon compte'}
+            {submitting ? 'Suppression…' : 'Supprimer mon compte'}
           </button>
         </form>
       </section>
