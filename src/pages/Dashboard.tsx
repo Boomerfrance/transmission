@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   Users,
   Landmark,
@@ -73,39 +73,51 @@ export default function Dashboard() {
   const [checkDone, setCheckDone] = useState(0)
   const [checkTotal, setCheckTotal] = useState(0)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [showOnboarding, setShowOnboarding] = useState(false)
   const [activity, setActivity] = useState<FamilyActivityEvent[]>([])
 
-  useEffect(() => {
-    async function load() {
-      let hasData = false
-      try {
-        const [assetList, canvasList, docsList, checkList, familyList, activityList] = await Promise.all([
-          assetsApi.list().catch(() => []),
-          canvasApi.list().catch(() => []),
-          docsApi.list().catch(() => []),
-          checklistApi.list().catch(() => []),
-          familyApi.listMembers().catch(() => []),
-          activityApi.list().catch(() => []),
-        ])
-        setAssetCount(assetList.length)
-        setFamilyCount(familyList.length)
-        setCanvasAnswered(canvasList.filter((a) => a.answer.trim().length > 0).length)
-        setDocsObtained(docsList.filter((d) => d.status === 'obtenu').length)
-        setDocsTotal(docsList.length)
-        setCheckDone(checkList.filter((c) => c.isCompleted).length)
-        setCheckTotal(checkList.length)
-        setActivity(activityList)
-        hasData = assetList.length > 0 || familyList.length > 0 || canvasList.filter((a) => a.answer.trim().length > 0).length > 0
-      } catch { /* ignore */ }
+  const loadDashboard = useCallback(async () => {
+    setLoading(true)
+    try {
+      const [assetList, canvasList, docsList, checkList, familyList, activityList] = await Promise.all([
+        assetsApi.list(),
+        canvasApi.list(),
+        docsApi.list(),
+        checklistApi.list(),
+        familyApi.listMembers(),
+        activityApi.list(),
+      ])
+      const answeredCanvas = canvasList.filter((answer) => answer.answer.trim().length > 0)
+      setAssetCount(assetList.length)
+      setFamilyCount(familyList.length)
+      setCanvasAnswered(answeredCanvas.length)
+      setDocsObtained(docsList.filter((document) => document.status === 'obtenu').length)
+      setDocsTotal(docsList.length)
+      setCheckDone(checkList.filter((item) => item.isCompleted).length)
+      setCheckTotal(checkList.length)
+      setActivity(activityList)
+      setLoadError(false)
+
+      const hasData = assetList.length > 0
+        || familyList.length > 0
+        || answeredCanvas.length > 0
+        || docsList.some((document) => document.status !== 'a_fournir')
+        || checkList.some((item) => item.isCompleted)
+        || activityList.length > 0
+      setShowOnboarding(!hasData && !localStorage.getItem('onboarding_dismissed'))
+    } catch {
+      // Do not turn unavailable data into empty states or show new-user onboarding.
+      setLoadError(true)
+      setShowOnboarding(false)
+    } finally {
       setLoading(false)
-      // Show onboarding for new users who haven't dismissed it
-      if (!hasData && !localStorage.getItem('onboarding_dismissed')) {
-        setShowOnboarding(true)
-      }
     }
-    load()
   }, [])
+
+  useEffect(() => {
+    void loadDashboard()
+  }, [loadDashboard])
 
   // Compute step status dynamically
   const hasAssets = assetCount > 0
@@ -151,6 +163,29 @@ export default function Dashboard() {
   const progress = Math.round((doneCount / Math.max(steps.length - 1, 1)) * 100)
 
   const firstName = user?.name?.split(' ')[0] || 'Bonjour'
+
+  if (loadError) {
+    return (
+      <section className="mx-auto mt-8 max-w-2xl rounded-2xl border border-amber-200 bg-white p-6 shadow-sm sm:p-8" role="alert">
+        <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+          <AlertCircle size={22} />
+        </div>
+        <p className="mb-1 text-sm font-medium text-amber-800">Tableau de bord indisponible</p>
+        <h1 className="mb-3 font-serif text-2xl font-bold text-navy-900">Vos données n’ont pas pu être chargées.</h1>
+        <p className="mb-6 max-w-xl text-sm leading-relaxed text-navy-600">
+          Le service n’a pas répondu à toutes les demandes. Nous ne pouvons pas confirmer l’état de votre espace pour le moment.
+        </p>
+        <button
+          type="button"
+          onClick={() => void loadDashboard()}
+          disabled={loading}
+          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-navy-800 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-700 disabled:cursor-wait disabled:opacity-70"
+        >
+          {loading ? 'Nouvelle tentative…' : 'Réessayer'}
+        </button>
+      </section>
+    )
+  }
 
   return (
     <div>

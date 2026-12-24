@@ -1,0 +1,64 @@
+# Product plan: make Transmission useful, trustworthy, and easy to finish
+
+## Product promise
+
+Help a French family turn a complex transmission question into a clear, shared preparation for a notary meeting. The app should give useful value before asking for extensive data, guide the family to one meaningful next step, and keep estimates honest about their assumptions.
+
+## Product principles
+
+1. **Earn trust with accurate states and claims.** Never present a loading failure as an empty account or describe the service as fully confidential while it sends selected assistant context to an external model provider.
+2. **Give one clear next action.** A family should know what to do next without navigating a list of unrelated modules.
+3. **Let users start small.** Public simulation is already available; build a path from a simple first result into a saved family workspace.
+4. **Make assumptions visible at the moment they matter.** Especially for tax estimates, collaboration, and AI data sharing.
+5. **Support the notary handoff.** The product succeeds when a family arrives with a coherent, reviewable dossier, not when every form is filled.
+
+## Roadmap
+
+### Phase 1 — Reliable first sessions and return visits (in progress)
+
+- Distinguish loading, empty, ready, and failed states in the dashboard.
+- Show the onboarding guide only after all dashboard data requests succeed and the workspace is genuinely empty.
+- Make retries visible and preserve the user's sense that existing information has not vanished.
+- Audit public claims against actual data flows and remove unsupported privacy promises.
+
+**Exit checks:** a failed dashboard request never shows onboarding or zero-valued progress as confirmed data; retry reloads all dashboard sources; a genuinely empty account sees onboarding once; an account with contributed data does not.
+
+### Phase 2 — Reach a useful first result quickly
+
+- Shape the public simulator as the primary first-use path and keep it available without registration.
+- Explain required inputs in plain language and progressively disclose advanced tax history.
+- Let a user carry a completed scenario into account creation without entering it again.
+- Show a clear boundary between an indicative estimate and a notary-validated result.
+
+**Exit checks:** a new visitor can reach a first estimate without creating an account; after signup, the estimate can be resumed or saved without re-entry; unsupported scenarios explain what information is missing.
+
+### Phase 3 — Turn the workspace into a guided family workbench
+
+- Replace generic module completion with a ranked next action based on the family's actual state.
+- Group family, assets, decisions, documents, and estimate into a short preparation path.
+- Show who contributed, what changed, and what still needs agreement.
+- Improve mobile navigation and long-form data entry for the main household flows.
+
+**Exit checks:** the dashboard has one primary action and a useful progress summary; collaborators can tell what they can edit and which items are unresolved; core flows work at mobile widths.
+
+### Phase 4 — Make the notary handoff dependable
+
+- Improve the dossier preview before PDF export, including missing inputs and assumptions.
+- Add scenario comparison and saved snapshots only where the underlying tax rules support them.
+- Keep professional review cases linked to calculations and display their validation state.
+- Make the PDF readable, navigable, and explicit about unsupported legal situations.
+
+**Exit checks:** a family can review the dossier before export; saved scenarios preserve their input date and assumptions; no unsupported case produces a confident-looking amount.
+
+### Phase 5 — Validate with families and refine
+
+- Run short, task-based usability sessions with first-time users and family collaborators.
+- Prioritize observed confusion, abandonment, and repeated data entry over feature volume.
+- Add accessibility checks for keyboard use, contrast, status announcements, and form errors.
+- Review privacy wording and data handling with the responsible professional before making definitive public claims.
+
+**Exit checks:** observed users can complete the first estimate, invite a collaborator, and produce a notary-ready draft without coaching; no high-severity accessibility or trust issue remains open.
+
+## First implementation slice
+
+The dashboard currently catches each API failure and substitutes an empty list. It can then show zero counts and launch the new-user guide while the user's data is merely unavailable. Phase 1 starts by making dashboard loading atomic and recoverable, detecting existing contributions across all loaded sections, and presenting a focused retry state. This is the first shipped slice; continue through Phase 1 before moving to the public first-use path.
