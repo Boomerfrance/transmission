@@ -50,6 +50,7 @@ export default function Layout() {
   const [desktopViewport, setDesktopViewport] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches)
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null)
   const sidebarRef = useRef<HTMLElement>(null)
+  const mainRef = useRef<HTMLElement>(null)
   const mobileMenuWasOpen = useRef(false)
   const [unreadCount, setUnreadCount] = useState(0)
   const [showNotifs, setShowNotifs] = useState(false)
@@ -89,6 +90,23 @@ export default function Layout() {
       mobileMenuButtonRef.current?.focus()
     }
   }, [desktopViewport, mobileOpen])
+
+  const handleMobileMenuKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (desktopViewport || !mobileOpen || event.key !== 'Tab' || !sidebarRef.current) return
+    const focusable = Array.from(sidebarRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'))
+      .filter((element) => element.getClientRects().length > 0)
+    const first = focusable[0]
+    const last = focusable[focusable.length - 1]
+    if (!first || !last) return
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault()
+      last.focus()
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault()
+      first.focus()
+    }
+  }
 
   const loadUnread = useCallback(async () => {
     try {
@@ -223,9 +241,12 @@ export default function Layout() {
         <aside
           ref={sidebarRef}
           id="primary-navigation"
+          role={desktopViewport ? undefined : 'dialog'}
+          aria-modal={!desktopViewport && mobileOpen ? true : undefined}
           aria-label="Navigation principale"
           aria-hidden={!desktopViewport && !mobileOpen}
           inert={!desktopViewport && !mobileOpen}
+          onKeyDown={handleMobileMenuKeyDown}
           className={`
             fixed inset-y-0 left-0 z-30 w-64 bg-white border-r border-navy-100 transform transition-transform lg:translate-x-0 lg:static lg:z-auto
             ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}
@@ -372,7 +393,7 @@ export default function Layout() {
         )}
 
         {/* Main */}
-        <main className="flex-1 min-h-screen lg:min-h-0">
+        <main ref={mainRef} inert={!desktopViewport && mobileOpen} className="flex-1 min-h-screen lg:min-h-0">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 lg:py-8">
             {familyRole === 'member' && (
               <p className="mb-5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm leading-relaxed text-blue-900" role="status">
