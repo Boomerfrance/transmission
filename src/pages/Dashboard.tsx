@@ -256,6 +256,17 @@ export default function Dashboard() {
           cta: 'Ajouter une pièce patrimoniale',
         })
       }
+      const promptPriority = [
+        'prior-gifts',
+        'blended-family',
+        'unequal-protection-priority',
+        'main-residence-priority',
+        'special-situation',
+        'property',
+        'life-insurance',
+        'business-assets',
+      ]
+      prompts.sort((first, second) => promptPriority.indexOf(first.id) - promptPriority.indexOf(second.id))
       setSituationPrompts(prompts)
       setDocsObtained(docsList?.filter((document) => document.status === 'obtenu').length ?? 0)
       setDocsNotApplicable(docsList?.filter((document) => document.status === 'non_concerne').length ?? 0)
