@@ -75,6 +75,12 @@ function localDateInputValue(date = new Date()): string {
   return `${year}-${month}-${day}`
 }
 
+function formatFrenchDateOnly(value: string): string {
+  const parsed = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00.000Z`) : null
+  if (!parsed || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) return value || 'date non conservée'
+  return parsed.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+}
+
 function buildNotaryQuestions(preview: DossierExport): string[] {
   const questions: string[] = []
   const canvasDiscussions = preview.canvas.filter(answer => answer.agreementStatus === 'needs_discussion')
@@ -775,7 +781,7 @@ export default function ExportDossier() {
         doc.setFont('helvetica', 'normal')
         const scenarioLines = [
           `Enregistré le ${new Date(scenario.createdAt).toLocaleString('fr-FR')} par ${scenario.createdByName ?? 'créateur non disponible'}.`,
-          `Date de référence : ${scenario.snapshot.dateReference} · Barème vérifié le ${scenario.snapshot.taxRulesVerifiedAt ?? 'date non conservée'}.`,
+          `Date de référence : ${formatFrenchDateOnly(scenario.snapshot.dateReference)} · Barème vérifié le ${scenario.snapshot.taxRulesVerifiedAt ?? 'date non conservée'}.`,
           `Patrimoine net enregistré : ${fmtEUR(scenario.snapshot.patrimoineNet)} · Droits estimés enregistrés : ${fmtEUR(scenario.snapshot.result.totalDroits)}.`,
           `Bénéficiaires déclarés : ${scenario.snapshot.beneficiaries.map(member => `${member.name} (${member.relationship})`).join(', ') || 'aucun'}.`,
           ...scenario.snapshot.result.heirs.map(heir => `${heir.label} : part indicative ${fmtEUR(heir.partBrute)} · droits ${fmtEUR(heir.droitsTotal)}.`),
@@ -1232,7 +1238,7 @@ export default function ExportDossier() {
                           Enregistré le {new Date(scenario.createdAt).toLocaleString('fr-FR')} par {scenario.createdByName ?? 'créateur non disponible'}
                         </p>
                         <p className="mt-1 text-xs leading-relaxed text-navy-500">
-                          Date de référence {scenario.snapshot.dateReference} · Barème vérifié le {scenario.snapshot.taxRulesVerifiedAt ?? 'date non conservée'}
+                          Date de référence {formatFrenchDateOnly(scenario.snapshot.dateReference)} · Barème vérifié le {scenario.snapshot.taxRulesVerifiedAt ?? 'date non conservée'}
                         </p>
                       </div>
                       {canEditFamily && <button
