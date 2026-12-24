@@ -38,7 +38,7 @@ const SUGGESTED_DOCS = [
   { name: 'Contrat(s) d\'assurance-vie', category: 'patrimoine' },
   { name: 'Relevés de comptes bancaires', category: 'patrimoine' },
   { name: 'Dernier avis d\'imposition', category: 'fiscal' },
-  { name: 'Déclaration ISF/IFI (si applicable)', category: 'fiscal' },
+  { name: 'Dernier avis IFI (si concerné)', category: 'fiscal' },
   { name: 'Testament (si existant)', category: 'juridique' },
   { name: 'Contrat de mariage', category: 'juridique' },
   { name: 'Acte de donation antérieur', category: 'juridique' },
@@ -58,29 +58,43 @@ const MAX_FILE_SIZE = 2 * 1024 * 1024 // 2MB
 export default function Documents() {
   const [docs, setDocs] = useState<Document[]>([])
   const [loading, setLoading] = useState(true)
+  const [pageError, setPageError] = useState('')
+  const [formError, setFormError] = useState('')
   const [showForm, setShowForm] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [form, setForm] = useState<FormData>(emptyForm)
   const [pendingFile, setPendingFile] = useState<{ name: string; type: string; size: number; data: string } | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [addingSuggestion, setAddingSuggestion] = useState<string | null>(null)
+  const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
   const [filterCat, setFilterCat] = useState<string>('all')
   const [filterStatus, setFilterStatus] = useState<string>('all')
 
   useEffect(() => { loadDocs() }, [])
 
   async function loadDocs() {
+    setLoading(true)
+    setPageError('')
     try {
       const data = await docsApi.list()
       setDocs(data)
-    } catch { /* ignore */ }
-    setLoading(false)
+    } catch {
+      setPageError('Impossible de charger les documents. Vérifiez votre connexion puis réessayez.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!form.name.trim()) return
+    if (!form.name.trim()) {
+      setFormError('Indiquez un nom pour ce document.')
+      return
+    }
     setSubmitting(true)
+    setFormError('')
     try {
       const payload: Parameters<typeof docsApi.create>[0] = { ...form }
       if (pendingFile) {
@@ -98,27 +112,43 @@ export default function Documents() {
         setDocs((prev) => [...prev, created])
       }
       resetForm()
-    } catch { /* ignore */ }
-    setSubmitting(false)
+    } catch {
+      setFormError('Enregistrement impossible. Vérifiez votre connexion puis réessayez.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
+    if (!/\.(pdf|jpe?g|png|docx?)$/i.test(file.name)) {
+      setFormError('Format non pris en charge. Choisissez un PDF, une image JPG ou PNG, ou un document Word.')
+      e.target.value = ''
+      return
+    }
     if (file.size > MAX_FILE_SIZE) {
-      alert('Fichier trop volumineux (max 2 Mo)')
+      setFormError('Ce fichier dépasse 2 Mo. Choisissez un fichier plus léger.')
+      e.target.value = ''
       return
     }
     const reader = new FileReader()
     reader.onload = () => {
-      const base64 = (reader.result as string).split(',')[1]
+      if (typeof reader.result !== 'string' || !reader.result.includes(',')) {
+        setFormError('Lecture du fichier impossible. Essayez de le sélectionner à nouveau.')
+        return
+      }
+      const base64 = reader.result.split(',')[1]
       setPendingFile({ name: file.name, type: file.type, size: file.size, data: base64 })
+      setFormError('')
       if (!form.name.trim()) setForm(f => ({ ...f, name: file.name.replace(/\.[^.]+$/, '') }))
     }
+    reader.onerror = () => setFormError('Lecture du fichier impossible. Essayez de le sélectionner à nouveau.')
     reader.readAsDataURL(file)
   }
 
   async function handleDownload(doc: Document) {
+    setPageError('')
     try {
       const result = await docsApi.download(doc.id)
       const link = document.createElement('a')
@@ -126,23 +156,35 @@ export default function Documents() {
       link.download = result.fileName || doc.name
       link.click()
     } catch {
-      alert('Erreur lors du téléchargement.')
+      setPageError('Téléchargement impossible. Vérifiez votre connexion puis réessayez.')
     }
   }
 
   async function handleDelete(id: string) {
     if (!confirm('Supprimer ce document ?')) return
+    setDeletingId(id)
+    setPageError('')
     try {
       await docsApi.delete(id)
       setDocs((prev) => prev.filter((d) => d.id !== id))
-    } catch { /* ignore */ }
+    } catch {
+      setPageError('Suppression impossible. Vérifiez votre connexion puis réessayez.')
+    } finally {
+      setDeletingId(null)
+    }
   }
 
   async function handleStatusChange(doc: Document, newStatus: string) {
+    setUpdatingStatusId(doc.id)
+    setPageError('')
     try {
       const updated = await docsApi.update({ id: doc.id, status: newStatus })
       setDocs((prev) => prev.map((d) => (d.id === doc.id ? updated : d)))
-    } catch { /* ignore */ }
+    } catch {
+      setPageError(`Impossible de modifier le statut de « ${doc.name} ».`)
+    } finally {
+      setUpdatingStatusId(null)
+    }
   }
 
   function startEdit(doc: Document) {
@@ -156,15 +198,22 @@ export default function Documents() {
     setEditingId(null)
     setShowForm(false)
     setPendingFile(null)
+    setFormError('')
   }
 
   async function addSuggested(sug: { name: string; category: string }) {
     // Don't add if already exists
     if (docs.some((d) => d.name === sug.name)) return
+    setAddingSuggestion(sug.name)
+    setPageError('')
     try {
       const created = await docsApi.create({ name: sug.name, category: sug.category })
       setDocs((prev) => [...prev, created])
-    } catch { /* ignore */ }
+    } catch {
+      setPageError(`Impossible d’ajouter « ${sug.name} ». Réessayez.`)
+    } finally {
+      setAddingSuggestion(null)
+    }
   }
 
   const filtered = docs.filter((d) => {
@@ -194,7 +243,7 @@ export default function Documents() {
   return (
     <div>
       {/* Header */}
-      <div className="flex items-start justify-between mb-6">
+      <div className="mb-6 flex items-start justify-between gap-3">
         <div>
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-navy-900 mb-1">
             Documents 📄
@@ -205,12 +254,23 @@ export default function Documents() {
         </div>
         <button
           onClick={() => { resetForm(); setShowForm(true) }}
-          className="flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium bg-navy-800 text-white rounded-lg hover:bg-navy-700 transition-colors"
+          aria-label="Ajouter un document"
+          className="flex min-h-11 flex-shrink-0 items-center justify-center gap-1.5 rounded-lg bg-navy-800 px-3 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-700 sm:px-4"
         >
           <Plus size={16} />
           <span className="hidden sm:inline">Ajouter</span>
         </button>
       </div>
+
+      {pageError && (
+        <div className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3" role="alert">
+          <AlertCircle size={16} className="mt-0.5 flex-shrink-0 text-red-500" />
+          <p className="text-sm text-red-700">{pageError}</p>
+          <button onClick={() => void loadDocs()} className="ml-auto min-h-11 flex-shrink-0 rounded px-2 text-sm font-medium text-red-700 hover:bg-red-100">
+            Recharger
+          </button>
+        </div>
+      )}
 
       {/* Progress bar */}
       <div className="bg-white rounded-2xl border border-navy-100/60 shadow-sm p-5 mb-6">
@@ -218,7 +278,14 @@ export default function Documents() {
           <span className="text-sm font-medium text-navy-700">Progression des documents</span>
           <span className="text-lg font-bold text-navy-800">{progress}%</span>
         </div>
-        <div className="w-full bg-navy-100 rounded-full h-2.5 mb-3">
+        <div
+          className="mb-3 h-2.5 w-full rounded-full bg-navy-100"
+          role="progressbar"
+          aria-label="Progression des documents obtenus"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={progress}
+        >
           <div
             className="bg-gradient-to-r from-green-500 to-emerald-400 h-2.5 rounded-full transition-all duration-500"
             style={{ width: `${progress}%` }}
@@ -241,7 +308,7 @@ export default function Documents() {
       </div>
 
       {/* Suggestions (only if < 5 docs) */}
-      {docs.length < 5 && (
+      {docs.length < 5 && !pageError && (
         <div className="bg-navy-50 border border-navy-100 rounded-xl p-4 mb-6">
           <p className="text-sm font-medium text-navy-700 mb-2">📋 Documents recommandés :</p>
           <div className="flex flex-wrap gap-2">
@@ -249,9 +316,10 @@ export default function Documents() {
               <button
                 key={sug.name}
                 onClick={() => addSuggested(sug)}
-                className="text-xs px-3 py-1.5 rounded-full border border-navy-200 text-navy-600 hover:bg-white hover:border-navy-300 transition-colors"
+                disabled={addingSuggestion !== null}
+                className="min-h-10 rounded-full border border-navy-200 px-3 py-2 text-left text-xs text-navy-600 transition-colors hover:border-navy-300 hover:bg-white disabled:opacity-60"
               >
-                + {sug.name}
+                {addingSuggestion === sug.name ? 'Ajout…' : `+ ${sug.name}`}
               </button>
             ))}
           </div>
@@ -263,6 +331,7 @@ export default function Documents() {
         <div className="flex flex-wrap gap-2 mb-4 items-center">
           <Filter size={14} className="text-navy-400" />
           <select
+            aria-label="Filtrer par catégorie"
             value={filterCat}
             onChange={(e) => setFilterCat(e.target.value)}
             className="text-xs px-2 py-1.5 border border-navy-200 rounded-lg bg-white text-navy-600"
@@ -273,6 +342,7 @@ export default function Documents() {
             ))}
           </select>
           <select
+            aria-label="Filtrer par statut"
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
             className="text-xs px-2 py-1.5 border border-navy-200 rounded-lg bg-white text-navy-600"
@@ -287,15 +357,16 @@ export default function Documents() {
 
       {/* Form (modal-like) */}
       {showForm && (
-        <div className="bg-white rounded-2xl border border-navy-200 shadow-lg p-6 mb-6">
+        <div className="mb-6 rounded-2xl border border-navy-200 bg-white p-4 shadow-lg sm:p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-semibold text-navy-800">
               {editingId ? 'Modifier le document' : 'Ajouter un document'}
             </h2>
-            <button onClick={resetForm} className="p-1 text-navy-400 hover:text-navy-600">
+            <button onClick={resetForm} aria-label="Fermer le formulaire" disabled={submitting} className="min-h-11 min-w-11 rounded-lg text-navy-400 hover:bg-navy-50 hover:text-navy-600 disabled:opacity-50">
               <X size={18} />
             </button>
           </div>
+          {formError && <p className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{formError}</p>}
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-navy-700 mb-1">Nom du document</label>
@@ -308,13 +379,13 @@ export default function Documents() {
                 required
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
               <div>
                 <label className="block text-sm font-medium text-navy-700 mb-1">Catégorie</label>
                 <select
                   value={form.category}
                   onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
-                  className="w-full px-3 py-2.5 border border-navy-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-navy-500/20 focus:border-navy-400"
+                  className="min-h-11 w-full rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
                 >
                   {CATEGORIES.map((c) => (
                     <option key={c.value} value={c.value}>{c.emoji} {c.label}</option>
@@ -326,7 +397,7 @@ export default function Documents() {
                 <select
                   value={form.status}
                   onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
-                  className="w-full px-3 py-2.5 border border-navy-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-navy-500/20 focus:border-navy-400"
+                  className="min-h-11 w-full rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
                 >
                   {STATUS_OPTIONS.map((s) => (
                     <option key={s.value} value={s.value}>{s.label}</option>
@@ -356,11 +427,11 @@ export default function Documents() {
                 className="hidden"
               />
               {pendingFile ? (
-                <div className="flex items-center gap-2 px-3 py-2.5 border border-emerald-200 bg-emerald-50 rounded-lg">
+                <div className="flex min-h-11 items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5">
                   <File size={16} className="text-emerald-600 flex-shrink-0" />
                   <span className="text-sm text-emerald-700 flex-1 truncate">{pendingFile.name}</span>
                   <span className="text-xs text-emerald-500">{(pendingFile.size / 1024).toFixed(0)} Ko</span>
-                  <button type="button" onClick={() => setPendingFile(null)} className="text-emerald-400 hover:text-red-500">
+                  <button type="button" onClick={() => { setPendingFile(null); if (fileInputRef.current) fileInputRef.current.value = '' }} aria-label="Retirer le fichier sélectionné" className="min-h-10 min-w-10 rounded text-emerald-400 hover:bg-emerald-100 hover:text-red-500">
                     <X size={14} />
                   </button>
                 </div>
@@ -368,7 +439,7 @@ export default function Documents() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-full flex items-center justify-center gap-2 px-3 py-3 border-2 border-dashed border-navy-200 rounded-lg text-sm text-navy-500 hover:border-navy-400 hover:text-navy-700 transition-colors"
+                  className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-navy-200 px-3 py-3 text-sm text-navy-500 transition-colors hover:border-navy-400 hover:text-navy-700"
                 >
                   <Upload size={16} />
                   Choisir un fichier
@@ -376,14 +447,14 @@ export default function Documents() {
               )}
             </div>
 
-            <div className="flex justify-end gap-2">
-              <button type="button" onClick={resetForm} className="px-4 py-2 text-sm text-navy-600 hover:text-navy-800">
+            <div className="flex justify-end gap-2 border-t border-navy-100 pt-3">
+              <button type="button" onClick={resetForm} disabled={submitting} className="min-h-11 rounded-lg px-4 py-2 text-sm text-navy-600 hover:bg-navy-50 hover:text-navy-800 disabled:opacity-50">
                 Annuler
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex items-center gap-1.5 px-5 py-2.5 text-sm font-medium bg-navy-800 text-white rounded-lg hover:bg-navy-700 disabled:opacity-50"
+                className="flex min-h-11 items-center gap-1.5 rounded-lg bg-navy-800 px-5 py-2.5 text-sm font-medium text-white hover:bg-navy-700 disabled:opacity-50"
               >
                 {submitting ? <Loader2 size={15} className="animate-spin" /> : null}
                 {editingId ? 'Modifier' : 'Ajouter'}
@@ -394,7 +465,7 @@ export default function Documents() {
       )}
 
       {/* Document list */}
-      {filtered.length === 0 && docs.length === 0 ? (
+      {filtered.length === 0 && docs.length === 0 && pageError ? null : filtered.length === 0 && docs.length === 0 ? (
         <div className="text-center py-16 bg-white rounded-2xl border border-navy-100/60">
           <FolderOpen size={48} className="mx-auto text-navy-300 mb-4" />
           <h3 className="font-semibold text-navy-700 mb-1">Aucun document</h3>
@@ -420,9 +491,9 @@ export default function Documents() {
             return (
               <div
                 key={doc.id}
-                className="bg-white rounded-xl border border-navy-100/60 shadow-sm p-4 hover:border-navy-200 transition-colors"
+                className="rounded-xl border border-navy-100/60 bg-white p-4 shadow-sm transition-colors hover:border-navy-200"
               >
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="flex items-start gap-3 flex-1 min-w-0">
                     <div className="w-10 h-10 rounded-lg bg-navy-50 flex items-center justify-center flex-shrink-0 text-lg">
                       {cat?.emoji || '📎'}
@@ -443,27 +514,29 @@ export default function Documents() {
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 flex-shrink-0">
+                  <div className="flex flex-wrap items-center gap-2 sm:flex-shrink-0">
                     {/* Status selector */}
                     <select
                       value={doc.status}
                       onChange={(e) => handleStatusChange(doc, e.target.value)}
-                      className={`text-xs px-2.5 py-1.5 rounded-full border font-medium ${statusCfg.bg} ${statusCfg.color} appearance-none cursor-pointer`}
+                      aria-label={`Statut de ${doc.name}`}
+                      disabled={updatingStatusId === doc.id || deletingId === doc.id}
+                      className={`min-h-10 rounded-full border px-3 py-2 text-xs font-medium ${statusCfg.bg} ${statusCfg.color} cursor-pointer disabled:opacity-60`}
                     >
                       {STATUS_OPTIONS.map((s) => (
                         <option key={s.value} value={s.value}>{s.label}</option>
                       ))}
                     </select>
                     {doc.fileName && (
-                      <button onClick={() => handleDownload(doc)} className="p-1.5 text-navy-400 hover:text-emerald-600" title="Télécharger">
+                      <button onClick={() => handleDownload(doc)} aria-label={`Télécharger ${doc.fileName}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 hover:bg-emerald-50 hover:text-emerald-600">
                         <Download size={14} />
                       </button>
                     )}
-                    <button onClick={() => startEdit(doc)} className="p-1.5 text-navy-400 hover:text-navy-600">
+                    <button onClick={() => startEdit(doc)} disabled={deletingId === doc.id} aria-label={`Modifier ${doc.name}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 hover:bg-navy-50 hover:text-navy-600 disabled:opacity-50">
                       <Pencil size={14} />
                     </button>
-                    <button onClick={() => handleDelete(doc.id)} className="p-1.5 text-navy-400 hover:text-red-500">
-                      <Trash2 size={14} />
+                    <button onClick={() => handleDelete(doc.id)} disabled={deletingId === doc.id} aria-label={`Supprimer ${doc.name}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 hover:bg-red-50 hover:text-red-500 disabled:opacity-50">
+                      {deletingId === doc.id ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
                     </button>
                   </div>
                 </div>
