@@ -58,7 +58,7 @@ Observer si la personne trouve les contrôles, repère l’auteur de la réponse
 
 Dans un espace de démonstration contenant des instantanés enregistrés par des comptes différents : « Retrouvez les scénarios, dites-moi qui a enregistré chacun et à quelle date le barème a été vérifié, puis comparez celui dont le patrimoine correspond à l’estimation actuelle. » Demandez ensuite de comparer l’instantané dont le patrimoine net diffère et de reprendre les réglages. Enfin, téléchargez le PDF et retrouvez les scénarios qu’il contient. Modifiez la structure familiale fictive et observez ce que l’outil permet encore de comparer ou de reprendre. Utilisez un autre espace contenant 20 instantanés pour vérifier que la limite et la façon de libérer une place sont comprises.
 
-Observer si la personne distingue un résultat enregistré d’un résultat recalculé, trouve l’auteur et les dates en français, comprend pourquoi la comparaison est masquée quand le patrimoine net, la composition familiale ou la date de vérification du barème diffère, repère les instantanés conservés dans le PDF et sait supprimer un scénario pour libérer une place.
+Observer si la personne distingue un résultat enregistré d’un résultat recalculé, trouve l’auteur et les dates en français, comprend pourquoi la comparaison est masquée quand le patrimoine net, la composition familiale ou la date de vérification du barème diffère, repère les instantanés conservés dans le PDF et comprend que supprimer un scénario le retire de l’espace familial partagé.
 
 ### 5. Préparer le rendez-vous
 

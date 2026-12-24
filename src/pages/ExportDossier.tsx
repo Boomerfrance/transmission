@@ -154,6 +154,7 @@ export default function ExportDossier() {
   const [scenariosLoading, setScenariosLoading] = useState(false)
   const [savingScenario, setSavingScenario] = useState(false)
   const [deletingScenarioId, setDeletingScenarioId] = useState<string | null>(null)
+  const [confirmingScenarioDeleteId, setConfirmingScenarioDeleteId] = useState<string | null>(null)
   const [scenarioName, setScenarioName] = useState('')
   const [scenarioError, setScenarioError] = useState('')
   const [scenarioListError, setScenarioListError] = useState('')
@@ -330,8 +331,9 @@ export default function ExportDossier() {
   }
 
   async function deleteScenario(scenario: SavedDossierScenario) {
-    if (!confirm(`Supprimer « ${scenario.name} » de l’espace familial ?`)) return
+    if (deletingScenarioId) return
     setDeletingScenarioId(scenario.id)
+    setConfirmingScenarioDeleteId(null)
     setScenarioError('')
     setScenarioActionMessage('')
     try {
@@ -1243,14 +1245,25 @@ export default function ExportDossier() {
                       </div>
                       {canEditFamily && <button
                         type="button"
-                        onClick={() => void deleteScenario(scenario)}
-                        disabled={deletingScenarioId === scenario.id}
-                        aria-label={`Supprimer le scénario ${scenario.name}`}
+                        onClick={() => setConfirmingScenarioDeleteId(current => current === scenario.id ? null : scenario.id)}
+                        disabled={deletingScenarioId !== null}
+                        aria-expanded={confirmingScenarioDeleteId === scenario.id}
+                        aria-controls={confirmingScenarioDeleteId === scenario.id ? `scenario-delete-confirmation-${scenario.id}` : undefined}
+                        aria-label={confirmingScenarioDeleteId === scenario.id ? `Annuler la suppression du scénario ${scenario.name}` : `Supprimer le scénario ${scenario.name}`}
                         className="flex min-h-11 min-w-11 flex-shrink-0 items-center justify-center rounded-lg text-navy-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
                       >
                         {deletingScenarioId === scenario.id ? <Loader2 size={15} className="animate-spin" /> : <Trash2 size={15} />}
                       </button>}
                     </div>
+                    {canEditFamily && confirmingScenarioDeleteId === scenario.id && (
+                      <div id={`scenario-delete-confirmation-${scenario.id}`} className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3" role="group" aria-label={`Confirmation pour ${scenario.name}`}>
+                        <p className="text-sm leading-relaxed text-red-900" role="status">Supprimer « {scenario.name} » de l’espace familial ? Les autres membres ne le verront plus.</p>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <button type="button" onClick={() => setConfirmingScenarioDeleteId(null)} className="min-h-10 rounded-lg border border-navy-200 bg-white px-3 text-xs font-medium text-navy-700 hover:bg-navy-50">Annuler</button>
+                          <button type="button" onClick={() => void deleteScenario(scenario)} disabled={deletingScenarioId !== null} className="min-h-10 rounded-lg bg-red-700 px-3 text-xs font-semibold text-white hover:bg-red-800 disabled:cursor-wait disabled:opacity-60">{deletingScenarioId === scenario.id ? 'Suppression…' : 'Confirmer la suppression'}</button>
+                        </div>
+                      </div>
+                    )}
                     <div className="mt-3 grid grid-cols-1 gap-2 rounded-lg bg-navy-50 px-3 py-3 text-sm sm:grid-cols-2">
                       <p><span className="text-navy-500">Patrimoine net</span><br /><strong className="text-navy-900">{fmtEUR(scenario.snapshot.patrimoineNet)}</strong></p>
                       <p><span className="text-navy-500">Droits estimés</span><br /><strong className="text-navy-900">{fmtEUR(scenario.snapshot.result.totalDroits)}</strong></p>
