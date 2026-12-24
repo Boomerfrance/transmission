@@ -107,10 +107,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [auth0Loading]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const login = useCallback(() => {
+    setError(null)
     loginWithRedirect()
   }, [loginWithRedirect])
 
   const signup = useCallback((returnTo = '/tableau-de-bord') => {
+    setError(null)
     return loginWithRedirect({
       authorizationParams: { screen_hint: 'signup' },
       appState: { returnTo },
