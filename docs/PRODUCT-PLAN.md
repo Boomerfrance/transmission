@@ -19,7 +19,7 @@ Help a French family turn a complex transmission question into a clear, shared p
 - Distinguish loading, empty, ready, and failed states in the dashboard.
 - Show the onboarding guide only after all dashboard data requests succeed and the workspace is genuinely empty.
 - Make retries visible and preserve the user's sense that existing information has not vanished.
-- Audit public claims against actual data flows and remove unsupported privacy promises.
+- Audit public claims against actual data flows, explain the assistant's external data flow at the point of use, and remove unsupported privacy promises.
 
 **Exit checks:** a failed dashboard request never shows onboarding or zero-valued progress as confirmed data; retry reloads all dashboard sources; a genuinely empty account sees onboarding once; an account with contributed data does not.
 

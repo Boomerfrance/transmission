@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { MessageSquare, Plus, Trash2, Send, ArrowLeft, Bot, User, Loader2 } from 'lucide-react'
+import { MessageSquare, Plus, Trash2, Send, ArrowLeft, Bot, User, Loader2, ShieldAlert } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
 import { chat as chatApi, type Conversation, type ConversationFull } from '../lib/api'
 
@@ -197,6 +198,16 @@ export default function ChatHistory() {
               {activeConv?.title || 'Nouvelle conversation'}
             </h3>
             <p className="text-xs text-navy-400">Assistant IA Lègue Facile</p>
+          </div>
+        </div>
+
+        <div className="mx-4 mt-3 rounded-xl border border-amber-200 bg-amber-50/80 px-3.5 py-3 text-xs leading-relaxed text-amber-950">
+          <div className="flex items-start gap-2">
+            <ShieldAlert size={16} className="mt-0.5 shrink-0 text-amber-700" />
+            <p>
+              Vos messages et l’historique sont transmis à OpenRouter. Le contexte peut inclure les membres de votre famille, les biens et les réponses du Canvas; la requête est envoyée au modèle choisi. Les conversations sont aussi enregistrées dans votre espace. Évitez les détails sensibles inutiles.{' '}
+              <Link to="/mentions-legales?tab=rgpd" className="font-semibold underline underline-offset-2">Détails</Link>
+            </p>
           </div>
         </div>
 

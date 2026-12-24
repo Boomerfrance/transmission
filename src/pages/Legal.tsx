@@ -170,22 +170,22 @@ function RGPD() {
   return (
     <>
       <h1 className="font-serif text-2xl font-bold text-navy-900 mb-6">Politique de confidentialité</h1>
-      <P><em>Dernière mise à jour : juillet 2026</em></P>
+      <P><em>Informations sur les traitements visibles dans l’application — mises à jour le 24 décembre 2026.</em></P>
 
       <Heading>1. Responsable du traitement</Heading>
       <P>
-        Le responsable du traitement des données personnelles est [Nom de la société], joignable à l'adresse
-        contact@leguefacile.fr.
+        L’identité juridique et l’adresse du responsable du traitement doivent être renseignées par l’éditeur de Lègue Facile.
+        Pour toute question, contactez contact@leguefacile.fr.
       </P>
 
       <Heading>2. Données collectées</Heading>
-      <P>Nous collectons les données suivantes :</P>
+      <P>Selon les fonctionnalités utilisées, l’application traite notamment :</P>
       <ul className="list-disc list-inside text-sm text-navy-600 mb-3 space-y-1 ml-2">
-        <li><strong>Données d'identification :</strong> nom, prénom, adresse email</li>
-        <li><strong>Données patrimoniales :</strong> biens immobiliers, financiers, professionnels, dettes (saisies volontairement)</li>
-        <li><strong>Données familiales :</strong> composition familiale, dates de naissance, liens de parenté</li>
-        <li><strong>Données d'usage :</strong> conversations avec l'assistant IA, réponses au canvas familial</li>
-        <li><strong>Données techniques :</strong> adresse IP, type de navigateur (logs serveur)</li>
+        <li><strong>Compte :</strong> nom, adresse email, rôle et empreinte du mot de passe pour les comptes concernés</li>
+        <li><strong>Espace familial :</strong> noms, liens et années de naissance déclarés, biens, dettes, réponses au Canvas, checklist et activité de l’espace</li>
+        <li><strong>Documents :</strong> nom, catégorie, notes et fichier téléversé</li>
+        <li><strong>Assistant :</strong> messages et réponses des conversations</li>
+        <li><strong>Services techniques :</strong> les services d’hébergement, d’authentification, d’email et d’IA peuvent traiter des données techniques selon leur configuration et leurs propres conditions</li>
       </ul>
 
       <Heading>3. Finalités du traitement</Heading>
@@ -199,8 +199,7 @@ function RGPD() {
 
       <Heading>4. Base légale</Heading>
       <P>
-        Le traitement est fondé sur : l'exécution du contrat (CGU), votre consentement (assistant IA, cookies),
-        et notre intérêt légitime (amélioration du service, sécurité).
+        La base légale applicable à chaque finalité doit être précisée par le responsable du traitement. Le code de l’application ne permet pas de confirmer les bases légales, les durées ni les modalités de consentement retenues pour le service déployé.
       </P>
 
       <Heading>5. Partage des données</Heading>
@@ -208,20 +207,20 @@ function RGPD() {
         Vos données ne sont jamais vendues. Elles peuvent être partagées avec :
       </P>
       <ul className="list-disc list-inside text-sm text-navy-600 mb-3 space-y-1 ml-2">
-        <li><strong>Vercel</strong> (hébergement) — données techniques</li>
-        <li><strong>Neon</strong> (base de données PostgreSQL) — données applicatives, chiffrées au repos</li>
-        <li><strong>OpenRouter / modèles IA</strong> — contenu des conversations (anonymisé côté serveur)</li>
-        <li><strong>Resend</strong> (emails transactionnels) — adresse email uniquement</li>
+        <li><strong>Vercel</strong> — hébergement de l’application et de ses fonctions serveur</li>
+        <li><strong>Neon</strong> — base PostgreSQL utilisée pour les données applicatives</li>
+        <li><strong>Auth0</strong> — authentification fédérée lorsque cette option est utilisée</li>
+        <li><strong>OpenRouter et le fournisseur du modèle choisi</strong> — lorsque l’assistant est activé, le message, l’historique de conversation et un contexte pouvant contenir le nom de la famille, les membres, les biens et les réponses du Canvas sont transmis pour produire la réponse. Ces données ne sont pas anonymisées par l’application.</li>
+        <li><strong>Resend</strong> — si le service d’email est configuré, l’adresse destinataire et le contenu du message transactionnel (par exemple une invitation ou un lien de réinitialisation)</li>
       </ul>
       <P>
         Les membres de votre famille invités ont accès aux données partagées dans votre espace familial, selon les
-        permissions que vous définissez.
+        permissions attribuées à leur compte. Les conversations de l’assistant sont également enregistrées dans la base de l’application.
       </P>
 
       <Heading>6. Durée de conservation</Heading>
       <P>
-        Vos données sont conservées tant que votre compte est actif. Après suppression du compte, les données sont
-        effacées sous 30 jours, sauf obligation légale de conservation.
+        L’application ne définit pas de durée générale de conservation. Une demande de suppression efface les enregistrements applicatifs visés par le code; les journaux, sauvegardes ou copies détenus par les fournisseurs dépendent de leurs paramètres et contrats. Aucun délai global de 30 jours ne peut être confirmé à partir du dépôt.
       </P>
 
       <Heading>7. Vos droits (RGPD)</Heading>
@@ -235,8 +234,7 @@ function RGPD() {
         <li><strong>Droit de retrait du consentement</strong> — à tout moment</li>
       </ul>
       <P>
-        Pour exercer ces droits, contactez-nous à <strong>contact@leguefacile.fr</strong> ou via la fonction
-        d'export de dossier dans votre espace.
+        L’export JSON est disponible dans « Compte et données »; les pièces jointes doivent être téléchargées séparément dans « Documents ». Pour exercer un droit ou poser une question, contactez <strong>contact@leguefacile.fr</strong>.
       </P>
 
       <Heading>8. Sécurité</Heading>
@@ -250,8 +248,7 @@ function RGPD() {
 
       <Heading>9. Contact</Heading>
       <P>
-        Pour toute question relative à vos données personnelles, contactez notre délégué à la protection des données
-        à l'adresse : <strong>dpo@leguefacile.fr</strong>.
+        Pour toute question relative à vos données personnelles, contactez <strong>contact@leguefacile.fr</strong>. La désignation et les coordonnées d’un éventuel délégué à la protection des données doivent être confirmées par l’éditeur.
       </P>
       <P>
         Vous pouvez également adresser une réclamation à la CNIL : <a href="https://www.cnil.fr" target="_blank" rel="noopener noreferrer" className="underline text-navy-700 hover:text-navy-900">www.cnil.fr</a>.
