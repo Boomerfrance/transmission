@@ -946,6 +946,11 @@ export default function Simulator() {
                             className="mt-1.5 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm"
                           />
                         </label>
+                        {dateDon && (dateDon < '2025-02-15' || dateDon > '2026-12-31') && (
+                          <p role="status" className="rounded-lg border border-amber-300 bg-white px-3 py-2 text-[12px] leading-relaxed text-amber-950">
+                            Cette date est hors de la période du 15 février 2025 au 31 décembre 2026 : l’exonération 790 A bis ne sera pas appliquée. Si vous déclarez un don antérieur, choisissez sa date effective dans cette période.
+                          </p>
+                        )}
                         <label className="block text-[12px] text-amber-950">
                           Montant de ce don affecté à l’opération éligible, par donataire (€)
                           <input
