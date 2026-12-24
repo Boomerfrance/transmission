@@ -148,7 +148,7 @@ export default function Landing() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="font-serif text-3xl sm:text-4xl font-bold text-navy-900 mb-4">
-              Tout ce dont votre famille a besoin
+              Les outils pour préparer votre rendez-vous
             </h2>
             <p className="text-navy-500 text-lg max-w-2xl mx-auto">
               Des outils pour rassembler les informations familiales, faire ressortir les points à discuter et préparer votre rendez-vous chez le notaire.
@@ -205,7 +205,7 @@ export default function Landing() {
               Comment ça marche
             </h2>
             <p className="text-navy-500 text-lg max-w-2xl mx-auto">
-              En 4 étapes simples, préparez votre famille à la transmission patrimoniale.
+              Un parcours de préparation en quatre étapes.
             </p>
           </div>
 
