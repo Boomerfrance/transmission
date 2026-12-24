@@ -1,0 +1,69 @@
+import { describe, expect, it } from 'vitest'
+import { getDashboardJourney } from '../../src/lib/dashboard-journey.js'
+
+describe('dashboard preparation journey', () => {
+  it('points a new workspace to the family tree first', () => {
+    const journey = getDashboardJourney({
+      familyCount: 0,
+      assetCount: 0,
+      canvasAnswered: 0,
+      canvasTotal: 15,
+      docsObtained: 0,
+      docsTotal: 8,
+      checklistDone: 0,
+      checklistTotal: 10,
+    })
+
+    expect(journey.nextAction).toMatchObject({ id: 'family', route: '/arbre-familial', cta: 'Structurer ma famille' })
+    expect(journey.progress).toBe(0)
+  })
+
+  it('selects the first incomplete preparation step and reports its real count', () => {
+    const journey = getDashboardJourney({
+      familyCount: 3,
+      assetCount: 2,
+      canvasAnswered: 7,
+      canvasTotal: 15,
+      docsObtained: 4,
+      docsTotal: 8,
+      checklistDone: 2,
+      checklistTotal: 10,
+    })
+
+    expect(journey.nextAction).toMatchObject({ id: 'canvas', detail: '7 sur 15 réponses complétées.' })
+    expect(journey.completedCount).toBe(2)
+    expect(journey.progress).toBe(40)
+  })
+
+  it('does not claim completion for empty document or checklist lists', () => {
+    const journey = getDashboardJourney({
+      familyCount: 1,
+      assetCount: 1,
+      canvasAnswered: 15,
+      canvasTotal: 15,
+      docsObtained: 0,
+      docsTotal: 0,
+      checklistDone: 0,
+      checklistTotal: 0,
+    })
+
+    expect(journey.nextAction.id).toBe('documents')
+    expect(journey.nextAction.detail).toContain('ajoutez les premières pièces utiles')
+  })
+
+  it('offers the dossier after all five preparation milestones are complete', () => {
+    const journey = getDashboardJourney({
+      familyCount: 3,
+      assetCount: 5,
+      canvasAnswered: 15,
+      canvasTotal: 15,
+      docsObtained: 8,
+      docsTotal: 8,
+      checklistDone: 10,
+      checklistTotal: 10,
+    })
+
+    expect(journey.nextAction).toMatchObject({ id: 'dossier', route: '/dossier', cta: 'Relire mon dossier' })
+    expect(journey.progress).toBe(100)
+  })
+})

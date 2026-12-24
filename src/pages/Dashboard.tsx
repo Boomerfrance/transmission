@@ -7,58 +7,58 @@ import {
   Calculator,
   ArrowRight,
   CheckCircle2,
-  Clock,
   AlertCircle,
   Sparkles,
   FileDown,
 } from 'lucide-react'
 import { useAuth } from '../lib/AuthContext'
 import { assets as assetsApi, canvas as canvasApi, documents as docsApi, checklist as checklistApi, family as familyApi, activity as activityApi, type FamilyActivityEvent } from '../lib/api'
-import OnboardingWizard from '../components/OnboardingWizard'
+import { getDashboardJourney } from '../lib/dashboard-journey'
 
-const steps = [
+const tools = [
   {
     icon: Users,
     title: 'Structure familiale',
-    desc: 'Ajoutez les personnes concernées par votre transmission',
+    desc: 'Ajoutez ou mettez à jour les personnes concernées.',
     to: '/arbre-familial',
-    key: 'family',
   },
   {
     icon: Landmark,
-    title: 'Cartographie patrimoine',
-    desc: 'Inventoriez vos biens et avoirs',
+    title: 'Patrimoine',
+    desc: 'Inventoriez vos biens et vos dettes.',
     to: '/patrimoine',
-    key: 'patrimony',
+  },
+  {
+    icon: Sparkles,
+    title: 'Canvas familial',
+    desc: 'Posez vos intentions et ouvrez la discussion.',
+    to: '/canvas-familial',
   },
   {
     icon: FileText,
     title: 'Documents',
-    desc: 'Rassemblez les pièces nécessaires',
+    desc: 'Rassemblez les pièces utiles au rendez-vous.',
     to: '/documents',
-    key: 'documents',
+  },
+  {
+    icon: CheckCircle2,
+    title: 'Checklist',
+    desc: 'Suivez les autres étapes de préparation.',
+    to: '/checklist',
   },
   {
     icon: Calculator,
-    title: 'Estimation indicative',
-    desc: 'Explorez un scénario de succession ou de donation',
+    title: 'Simulateur',
+    desc: 'Explorez une estimation indicative de succession ou de donation.',
     to: '/simulateur',
-    key: 'estimate',
   },
   {
     icon: FileDown,
     title: 'Dossier Notaire',
-    desc: 'Exportez votre dossier complet en PDF',
+    desc: 'Relisez et exportez votre dossier de préparation.',
     to: '/dossier',
-    key: 'dossier',
   },
 ]
-
-const statusConfig = {
-  done: { icon: CheckCircle2, color: 'text-green-500', bg: 'bg-green-50', label: 'Terminé' },
-  current: { icon: Clock, color: 'text-navy-600', bg: 'bg-navy-100', label: 'En cours' },
-  todo: { icon: AlertCircle, color: 'text-navy-300', bg: 'bg-navy-50', label: 'À faire' },
-}
 
 // Total number of canvas questions across all sections
 const TOTAL_CANVAS_QUESTIONS = 15
@@ -74,7 +74,6 @@ export default function Dashboard() {
   const [checkTotal, setCheckTotal] = useState(0)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
-  const [showOnboarding, setShowOnboarding] = useState(false)
   const [activity, setActivity] = useState<FamilyActivityEvent[]>([])
 
   const loadDashboard = useCallback(async () => {
@@ -99,17 +98,9 @@ export default function Dashboard() {
       setActivity(activityList)
       setLoadError(false)
 
-      const hasData = assetList.length > 0
-        || familyList.length > 0
-        || answeredCanvas.length > 0
-        || docsList.some((document) => document.status !== 'a_fournir')
-        || checkList.some((item) => item.isCompleted)
-        || activityList.length > 0
-      setShowOnboarding(!hasData && !localStorage.getItem('onboarding_dismissed'))
     } catch {
       // Do not turn unavailable data into empty states or show new-user onboarding.
       setLoadError(true)
-      setShowOnboarding(false)
     } finally {
       setLoading(false)
     }
@@ -119,48 +110,16 @@ export default function Dashboard() {
     void loadDashboard()
   }, [loadDashboard])
 
-  // Compute step status dynamically
-  const hasAssets = assetCount > 0
-  const hasFamily = familyCount > 0
-  const canvasDone = canvasAnswered >= TOTAL_CANVAS_QUESTIONS
-  const canvasStarted = canvasAnswered > 0
-  const allDocsObtained = docsTotal > 0 && docsObtained === docsTotal
-  const someDocsStarted = docsObtained > 0
-  const allCheckDone = checkTotal > 0 && checkDone === checkTotal
-  const someCheckStarted = checkDone > 0
-
-  function getStatus(key: string): 'done' | 'current' | 'todo' {
-    switch (key) {
-      case 'family':
-        return hasFamily ? 'done' : 'current'
-      case 'patrimony':
-        if (hasAssets) return 'done'
-        return hasFamily ? 'current' : 'todo'
-      case 'canvas':
-        if (canvasDone) return 'done'
-        if (canvasStarted || hasAssets) return 'current'
-        return 'todo'
-      case 'documents':
-        if (allDocsObtained) return 'done'
-        if (someDocsStarted || canvasStarted) return 'current'
-        return 'todo'
-      case 'estimate':
-        return hasAssets || canvasStarted || someDocsStarted ? 'current' : 'todo'
-      case 'checklist':
-        if (allCheckDone) return 'done'
-        if (someCheckStarted || hasAssets) return 'current'
-        return 'todo'
-      case 'dossier':
-        if (allCheckDone && allDocsObtained && canvasDone && hasAssets) return 'done'
-        if (allDocsObtained && hasAssets) return 'current'
-        return 'todo'
-      default: return 'todo'
-    }
-  }
-
-  const doneCount = steps.filter((s) => getStatus(s.key) === 'done').length
-  // The estimate is an exploration step, so it is not counted as a persisted milestone.
-  const progress = Math.round((doneCount / Math.max(steps.length - 1, 1)) * 100)
+  const journey = getDashboardJourney({
+    familyCount,
+    assetCount,
+    canvasAnswered,
+    canvasTotal: TOTAL_CANVAS_QUESTIONS,
+    docsObtained,
+    docsTotal,
+    checklistDone: checkDone,
+    checklistTotal: checkTotal,
+  })
 
   const firstName = user?.name?.split(' ')[0] || 'Bonjour'
 
@@ -199,102 +158,90 @@ export default function Dashboard() {
         </p>
       </div>
 
-      {/* Onboarding wizard for new users */}
-      {showOnboarding && (
-        <OnboardingWizard
-          onDismiss={() => {
-            setShowOnboarding(false)
-            localStorage.setItem('onboarding_dismissed', '1')
-          }}
-        />
-      )}
-
-      {/* Progress overview */}
-      <div className="bg-gradient-to-r from-navy-800 to-navy-700 rounded-2xl p-6 sm:p-8 mb-8 text-white">
-        <div className="flex items-start justify-between mb-6">
-          <div>
-            <div className="text-navy-200 text-sm mb-1">Progression globale</div>
-            <div className="text-3xl font-bold">{loading ? '…' : `${progress}%`}</div>
-          </div>
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-navy-600/50 text-sm">
-            <Sparkles size={14} />
-            {progress < 50 ? 'Phase 1 : Découverte' : progress < 100 ? 'Phase 2 : Préparation' : 'Phase 3 : Finalisation'}
-          </div>
+      {/* Guided next step and observable preparation progress */}
+      {loading ? (
+        <div className="mb-8 rounded-2xl border border-navy-100 bg-white p-6 text-sm text-navy-500" role="status">
+          Chargement de votre prochaine étape…
         </div>
-        <div className="w-full bg-navy-600/50 rounded-full h-2.5">
-          <div
-            className="bg-gradient-to-r from-gold-400 to-gold-300 h-2.5 rounded-full transition-all duration-700"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
-        <div className="flex justify-between text-xs text-navy-300 mt-2">
-          <span>Famille</span>
-          <span>Patrimoine</span>
-          <span>Documents</span>
-          <span>Estimation</span>
-          <span>Dossier</span>
-        </div>
-      </div>
-
-      {/* Steps */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-        {steps.map(({ icon: Icon, title, desc, to, key }) => {
-          const status = getStatus(key)
-          const cfg = statusConfig[status]
-          const StatusIcon = cfg.icon
-          return (
-            <Link
-              key={key}
-              to={to}
-              className={`group p-5 rounded-xl border transition-all ${
-                status === 'current'
-                  ? 'border-navy-300 bg-white shadow-md shadow-navy-100/40 ring-1 ring-navy-200'
-                  : 'border-navy-100 bg-white hover:border-navy-200 hover:shadow-sm'
-              }`}
-            >
-              <div className="flex items-start justify-between mb-3">
-                <div className={`w-10 h-10 rounded-lg ${cfg.bg} ${cfg.color} flex items-center justify-center`}>
-                  <Icon size={20} />
-                </div>
-                <div className={`flex items-center gap-1.5 text-xs font-medium ${cfg.color}`}>
-                  <StatusIcon size={13} />
-                  {cfg.label}
-                </div>
+      ) : (
+        <section className="relative mb-8 overflow-hidden rounded-2xl bg-gradient-to-br from-navy-900 via-navy-800 to-navy-700 p-6 text-white shadow-sm sm:p-8" aria-labelledby="next-step-title">
+          <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full border border-white/10" aria-hidden="true" />
+          <div className="pointer-events-none absolute -right-8 -top-12 h-40 w-40 rounded-full border border-gold-300/10" aria-hidden="true" />
+          <div className="relative grid gap-8 md:grid-cols-[minmax(0,1.35fr)_minmax(240px,0.65fr)] md:items-end">
+            <div>
+              <div className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-gold-300">
+                <Sparkles size={15} /> Votre prochain pas
               </div>
-              <h3 className="font-semibold text-navy-800 mb-1">{title}</h3>
-              <p className="text-navy-500 text-sm mb-3">{desc}</p>
-              {status === 'current' && (
-                <div className="flex items-center gap-1 text-sm font-medium text-navy-600 group-hover:text-navy-800">
-                  Continuer
-                  <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
-                </div>
-              )}
-            </Link>
-          )
-        })}
-      </div>
+              <h2 id="next-step-title" className="max-w-xl font-serif text-2xl font-bold leading-tight sm:text-3xl">
+                {journey.nextAction.title}
+              </h2>
+              <p className="mt-3 max-w-lg text-sm leading-relaxed text-navy-100">
+                {journey.nextAction.detail}
+              </p>
+              <Link
+                to={journey.nextAction.route}
+                className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg bg-gold-400 px-4 py-2.5 text-sm font-semibold text-navy-950 transition-colors hover:bg-gold-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                {journey.nextAction.cta}
+                <ArrowRight size={16} />
+              </Link>
+            </div>
 
-      {/* Stats bar */}
-      {!loading && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
-          <div className="bg-white rounded-xl border border-navy-100 p-4">
-            <div className="text-xs text-navy-500 mb-1">Biens inventoriés</div>
-            <div className="text-2xl font-bold text-navy-800">{assetCount}</div>
+            <div className="rounded-xl border border-white/10 bg-white/5 p-4 sm:p-5">
+              <div className="mb-3 flex items-end justify-between gap-3">
+                <div>
+                  <p className="text-xs text-navy-200">Préparation</p>
+                  <p className="mt-1 text-2xl font-semibold tabular-nums">{journey.completedCount}<span className="text-base font-normal text-navy-200"> / {journey.totalCount}</span></p>
+                </div>
+                <span className="text-sm font-medium text-gold-300">{journey.progress}%</span>
+              </div>
+              <div
+                className="h-2 overflow-hidden rounded-full bg-white/10"
+                role="progressbar"
+                aria-label="Étapes de préparation terminées"
+                aria-valuemin={0}
+                aria-valuemax={journey.totalCount}
+                aria-valuenow={journey.completedCount}
+              >
+                <div className="h-full rounded-full bg-gold-400 transition-[width] duration-500" style={{ width: `${journey.progress}%` }} />
+              </div>
+              <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-1" aria-label="Étapes de préparation">
+                {journey.milestones.map((milestone) => (
+                  <li key={milestone.id} className={`flex items-center gap-2 text-xs ${milestone.complete ? 'text-emerald-200' : 'text-navy-200'}`}>
+                    <CheckCircle2 size={14} className={milestone.complete ? 'text-emerald-300' : 'text-white/30'} aria-hidden="true" />
+                    {milestone.title}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
-          <div className="bg-white rounded-xl border border-navy-100 p-4">
-            <div className="text-xs text-navy-500 mb-1">Questions canvas</div>
-            <div className="text-2xl font-bold text-navy-800">{canvasAnswered} / {TOTAL_CANVAS_QUESTIONS}</div>
-          </div>
-          <div className="bg-white rounded-xl border border-navy-100 p-4">
-            <div className="text-xs text-navy-500 mb-1">Documents obtenus</div>
-            <div className="text-2xl font-bold text-navy-800">{docsObtained} / {docsTotal || '—'}</div>
-          </div>
-          <div className="bg-white rounded-xl border border-navy-100 p-4">
-            <div className="text-xs text-navy-500 mb-1">Checklist</div>
-            <div className="text-2xl font-bold text-navy-800">{checkDone} / {checkTotal || '—'}</div>
-          </div>
-        </div>
+        </section>
       )}
+
+      {/* Tools remain available without competing with the primary next step. */}
+      <section className="mb-8" aria-labelledby="tools-heading">
+        <div className="mb-4 flex items-end justify-between gap-4">
+          <div>
+            <h2 id="tools-heading" className="font-serif text-xl font-bold text-navy-900">Vos espaces de préparation</h2>
+            <p className="mt-1 text-sm text-navy-500">Revenez à chaque outil quand vous en avez besoin.</p>
+          </div>
+          <span className="hidden text-xs text-navy-400 sm:inline">Le simulateur reste exploratoire</span>
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {tools.map(({ icon: Icon, title, desc, to }) => (
+            <Link key={to} to={to} className="group rounded-xl border border-navy-100 bg-white p-4 transition-all hover:border-navy-200 hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-500">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-navy-50 text-navy-700 transition-colors group-hover:bg-gold-50 group-hover:text-gold-700">
+                  <Icon size={18} />
+                </span>
+                <ArrowRight size={15} className="text-navy-300 transition-transform group-hover:translate-x-0.5 group-hover:text-navy-700" aria-hidden="true" />
+              </div>
+              <h3 className="text-sm font-semibold text-navy-800">{title}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-navy-500">{desc}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
 
       {/* AI Assistant hint */}
       {activity.length > 0 && (

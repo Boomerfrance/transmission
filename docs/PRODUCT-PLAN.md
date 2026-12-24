@@ -17,11 +17,11 @@ Help a French family turn a complex transmission question into a clear, shared p
 ### Phase 1 — Reliable first sessions and return visits (in progress)
 
 - Distinguish loading, empty, ready, and failed states in the dashboard.
-- Show the onboarding guide only after all dashboard data requests succeed and the workspace is genuinely empty.
+- Show a data-backed next action only after all dashboard requests succeed; use that action as the first-session guide instead of stacking a separate onboarding tour.
 - Make retries visible and preserve the user's sense that existing information has not vanished.
 - Audit public claims against actual data flows, explain the assistant's external data flow at the point of use, and remove unsupported privacy promises.
 
-**Exit checks:** a failed dashboard request never shows onboarding or zero-valued progress as confirmed data; retry reloads all dashboard sources; a genuinely empty account sees onboarding once; an account with contributed data does not.
+**Exit checks:** a failed dashboard request never shows onboarding or zero-valued progress as confirmed data; retry reloads all dashboard sources; an empty account sees the family setup as its first step; an account with contributed data sees its next incomplete milestone.
 
 ### Phase 2 — Reach a useful first result quickly
 
@@ -34,12 +34,14 @@ Help a French family turn a complex transmission question into a clear, shared p
 
 **Exit checks:** a new visitor can reach a first estimate without creating an account; after signup, the estimate can be resumed or saved without re-entry; unsupported scenarios explain what information is missing.
 
-### Phase 3 — Turn the workspace into a guided family workbench
+### Phase 3 — Turn the workspace into a guided family workbench (in progress)
 
 - Replace generic module completion with a ranked next action based on the family's actual state.
 - Group family, assets, decisions, documents, and estimate into a short preparation path.
 - Show who contributed, what changed, and what still needs agreement.
 - Improve mobile navigation and long-form data entry for the main household flows.
+
+**Implemented slice:** the dashboard now ranks five observable preparation milestones, presents one primary next step, and keeps the simulator as an optional exploration link. Dossier readiness no longer counts as complete merely because inputs exist.
 
 **Exit checks:** the dashboard has one primary action and a useful progress summary; collaborators can tell what they can edit and which items are unresolved; core flows work at mobile widths.
 
@@ -63,4 +65,4 @@ Help a French family turn a complex transmission question into a clear, shared p
 
 ## First implementation slice
 
-The dashboard currently catches each API failure and substitutes an empty list. It can then show zero counts and launch the new-user guide while the user's data is merely unavailable. Phase 1 starts by making dashboard loading atomic and recoverable, detecting existing contributions across all loaded sections, and presenting a focused retry state. This is the first shipped slice; continue through Phase 1 before moving to the public first-use path.
+The dashboard previously caught each API failure and substituted an empty list, which could show zero counts and launch the new-user guide while the user's data was merely unavailable. Phase 1 made dashboard loading atomic and recoverable, detected existing contributions across all loaded sections, and added a focused retry state. Phase 2 now preserves public simulator input through signup. Phase 3 is replacing generic completion labels with an explicit, data-backed next step and preparation progress.
