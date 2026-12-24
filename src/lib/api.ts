@@ -392,6 +392,7 @@ export interface SavedDossierScenario {
   name: string
   snapshot: SavedDossierScenarioSnapshot
   createdAt: string
+  createdByName: string | null
 }
 
 export const exportApi = {

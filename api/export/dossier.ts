@@ -85,8 +85,10 @@ async function handleScenarioRequest(req: VercelRequest, res: VercelResponse, fa
       name: schema.successionScenarios.name,
       snapshot: schema.successionScenarios.snapshot,
       createdAt: schema.successionScenarios.createdAt,
+      createdByName: schema.users.name,
     })
       .from(schema.successionScenarios)
+      .leftJoin(schema.users, eq(schema.successionScenarios.createdBy, schema.users.id))
       .where(eq(schema.successionScenarios.familyId, familyId))
       .orderBy(desc(schema.successionScenarios.createdAt))
       .limit(20)
@@ -123,7 +125,11 @@ async function handleScenarioRequest(req: VercelRequest, res: VercelResponse, fa
         snapshot: schema.successionScenarios.snapshot,
         createdAt: schema.successionScenarios.createdAt,
       })
-    return res.status(201).json(created)
+    const [creator] = await db.select({ name: schema.users.name })
+      .from(schema.users)
+      .where(eq(schema.users.id, userId))
+      .limit(1)
+    return res.status(201).json({ ...created, createdByName: creator?.name ?? null })
   }
 
   if (req.method === 'DELETE') {
