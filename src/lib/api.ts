@@ -220,18 +220,23 @@ export interface Invitation {
 }
 
 export const invitations = {
-  list: () => request<{ sent: Invitation[]; received: Invitation[]; canInvite: boolean }>('/family?section=invitations'),
+  list: (params: { invitationId?: string; token?: string } = {}) => {
+    const query = new URLSearchParams({ section: 'invitations' })
+    if (params.invitationId) query.set('invitation', params.invitationId)
+    if (params.token) query.set('token', params.token)
+    return request<{ sent: Invitation[]; received: Invitation[]; canInvite: boolean; linkedInvitationId: string | null }>(`/family?${query}`)
+  },
   create: (email: string, role?: string) =>
     request<Invitation>('/family?section=invitations', { method: 'POST', body: JSON.stringify({ email, role }) }),
-  accept: (invitationId: string) =>
+  accept: (invitationId: string, proof: { token?: string; idToken?: string } = {}) =>
     request<{ success: boolean }>('/family?section=invitations&action=accept', {
       method: 'POST',
-      body: JSON.stringify({ invitationId }),
+      body: JSON.stringify({ invitationId, ...proof }),
     }),
-  decline: (invitationId: string) =>
+  decline: (invitationId: string, proof: { token?: string; idToken?: string } = {}) =>
     request<Invitation>('/family?section=invitations', {
       method: 'PATCH',
-      body: JSON.stringify({ invitationId, action: 'decline' }),
+      body: JSON.stringify({ invitationId, action: 'decline', ...proof }),
     }),
   cancel: (invitationId: string) =>
     request<Invitation>('/family?section=invitations', {

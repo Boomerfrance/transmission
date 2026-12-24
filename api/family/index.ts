@@ -17,7 +17,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { eq, and, desc } from 'drizzle-orm'
 import { db, schema } from '../_lib/db.js'
-import { getAuthUser } from '../_lib/auth.js'
+import { getAuthUser, verifyAuth0Token } from '../_lib/auth.js'
 import { handleCors } from '../_lib/cors.js'
 import { canEditFamily, getUserFamilyId } from '../_lib/family.js'
 import { recordFamilyActivity } from '../_lib/activity.js'
@@ -101,6 +101,22 @@ async function getFamilyId(userId: string): Promise<string | null> {
     .limit(1)
 
   return family?.id || null
+}
+
+async function confirmsInviteeEmail(userId: string, accountEmail: string, storedToken: string, token: unknown, idToken: unknown) {
+  if (typeof token === 'string' && token === storedToken) return true
+  if (typeof idToken !== 'string') return false
+
+  try {
+    const verified = await verifyAuth0Token(idToken)
+    const [user] = await db.select({ passwordHash: schema.users.passwordHash }).from(schema.users)
+      .where(eq(schema.users.id, userId)).limit(1)
+    return user?.passwordHash === `AUTH0:${verified.sub}`
+      && verified.email === accountEmail
+      && verified.emailVerified
+  } catch {
+    return false
+  }
 }
 
 async function hasValidFamilyParent(familyId: string, parentId: unknown, childId?: string): Promise<boolean> {
@@ -266,7 +282,24 @@ async function handleInvitations(req: VercelRequest, res: VercelResponse, auth: 
         .where(and(eq(schema.invitations.inviteeEmail, auth.email), eq(schema.invitations.status, 'pending')))
         .orderBy(schema.invitations.createdAt)
 
-      return res.status(200).json({ sent, received, canInvite })
+      const requestedInvitationId = typeof req.query.invitation === 'string' ? req.query.invitation : null
+      const requestedToken = typeof req.query.token === 'string' ? req.query.token : null
+      const [linkedInvitation] = requestedInvitationId
+        ? await db.select({ id: schema.invitations.id }).from(schema.invitations).where(and(
+            eq(schema.invitations.id, requestedInvitationId),
+            eq(schema.invitations.inviteeEmail, auth.email),
+            eq(schema.invitations.status, 'pending'),
+            ...(requestedToken ? [eq(schema.invitations.token, requestedToken)] : []),
+          )).limit(1)
+        : requestedToken
+          ? await db.select({ id: schema.invitations.id }).from(schema.invitations).where(and(
+              eq(schema.invitations.token, requestedToken),
+              eq(schema.invitations.inviteeEmail, auth.email),
+              eq(schema.invitations.status, 'pending'),
+            )).limit(1)
+          : []
+
+      return res.status(200).json({ sent, received, canInvite, linkedInvitationId: linkedInvitation?.id ?? null })
     } catch (err) {
       console.error('Invitations GET error:', err)
       return res.status(500).json({ error: 'Erreur serveur.' })
@@ -278,10 +311,25 @@ async function handleInvitations(req: VercelRequest, res: VercelResponse, auth: 
 
     // Accept invitation
     if (action === 'accept') {
-      const { invitationId } = req.body
+      const { invitationId, token, idToken } = req.body || {}
       if (!invitationId) return res.status(400).json({ error: 'invitationId requis.' })
 
       try {
+        const [candidate] = await db.select({
+          id: schema.invitations.id,
+          token: schema.invitations.token,
+        }).from(schema.invitations).where(and(
+          eq(schema.invitations.id, invitationId),
+          eq(schema.invitations.inviteeEmail, auth.email),
+          eq(schema.invitations.status, 'pending'),
+        )).limit(1)
+
+        if (!candidate) return res.status(404).json({ error: 'Invitation non trouvée ou déjà traitée.' })
+
+        if (!(await confirmsInviteeEmail(auth.userId, auth.email, candidate.token, token, idToken))) {
+          return res.status(403).json({ error: 'Ce lien ne confirme pas l’adresse invitée. Ouvrez le dernier email d’invitation ou demandez à la personne invitante d’annuler puis de renvoyer l’invitation.' })
+        }
+
         const [invitation] = await db
           .update(schema.invitations)
           .set({ status: 'accepted', acceptedBy: auth.userId, updatedAt: new Date() })
@@ -378,14 +426,14 @@ async function handleInvitations(req: VercelRequest, res: VercelResponse, auth: 
           'invitation',
           'Invitation reçue',
           `Vous avez été invité(e) à rejoindre un espace familial sur Lègue Facile.`,
-          '/invitations'
+          `/invitations?invitation=${invitation.id}&token=${token}`
         )
       }
 
       // Send invitation email
       const [inviter] = await db.select({ name: schema.users.name }).from(schema.users).where(eq(schema.users.id, auth.userId)).limit(1)
       const [familyInfo] = await db.select({ name: schema.families.name }).from(schema.families).where(eq(schema.families.id, familyId)).limit(1)
-      const acceptUrl = `${APP_URL}/invitations?invitation=${invitation.id}`
+      const acceptUrl = `${APP_URL}/invitations?invitation=${invitation.id}&token=${token}`
 
       await sendInvitationEmail({
         to: email,
@@ -402,12 +450,21 @@ async function handleInvitations(req: VercelRequest, res: VercelResponse, auth: 
   }
 
   if (req.method === 'PATCH') {
-    const { invitationId, action } = req.body
+    const { invitationId, action, token, idToken } = req.body || {}
     if (!invitationId) return res.status(400).json({ error: 'invitationId requis.' })
 
     try {
       let scope
       if (action === 'decline') {
+        const [candidate] = await db.select({ token: schema.invitations.token }).from(schema.invitations).where(and(
+          eq(schema.invitations.id, invitationId),
+          eq(schema.invitations.inviteeEmail, auth.email),
+          eq(schema.invitations.status, 'pending'),
+        )).limit(1)
+        if (!candidate) return res.status(404).json({ error: 'Invitation non trouvée.' })
+        if (!(await confirmsInviteeEmail(auth.userId, auth.email, candidate.token, token, idToken))) {
+          return res.status(403).json({ error: 'Ouvrez le dernier email d’invitation pour confirmer cette action.' })
+        }
         scope = and(eq(schema.invitations.id, invitationId), eq(schema.invitations.inviteeEmail, auth.email), eq(schema.invitations.status, 'pending'))
       } else if (action === 'cancel') {
         const familyId = await getFamilyId(auth.userId)

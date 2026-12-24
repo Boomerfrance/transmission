@@ -3,6 +3,7 @@ import { UserPlus, Send, Check, X, Clock, Mail, Users, AlertCircle, Loader2 } fr
 import { invitations as invApi, type Invitation } from '../lib/api'
 import { useAuth } from '../lib/AuthContext'
 import { useSearchParams } from 'react-router-dom'
+import { useAuth0 } from '@auth0/auth0-react'
 
 function formatDate(dateStr: string) {
   return new Date(dateStr).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -17,8 +18,11 @@ const STATUS_LABELS: Record<string, { label: string; color: string; icon: typeof
 
 export default function Invitations() {
   const { refreshFamilyAccess } = useAuth()
-  const [searchParams] = useSearchParams()
-  const linkedInvitationId = searchParams.get('invitation')
+  const { getIdTokenClaims } = useAuth0()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const requestedInvitationId = searchParams.get('invitation') || undefined
+  const linkedInvitationToken = searchParams.get('token') || undefined
+  const [linkedInvitationId, setLinkedInvitationId] = useState<string | null>(null)
   const [sent, setSent] = useState<Invitation[]>([])
   const [received, setReceived] = useState<Invitation[]>([])
   const [canInvite, setCanInvite] = useState(false)
@@ -35,16 +39,17 @@ export default function Invitations() {
     setLoading(true)
     setLoadError(false)
     try {
-      const data = await invApi.list()
+      const data = await invApi.list({ invitationId: requestedInvitationId, token: linkedInvitationToken })
       setSent(data.sent)
       setReceived(data.received)
       setCanInvite(data.canInvite)
+      setLinkedInvitationId(data.linkedInvitationId)
     } catch {
       setLoadError(true)
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [linkedInvitationToken, requestedInvitationId])
 
   useEffect(() => { load() }, [load])
 
@@ -79,9 +84,15 @@ export default function Invitations() {
     setProcessingInvitationId(id)
     setError('')
     try {
-      await invApi.accept(id)
+      let idToken: string | undefined
+      if (!linkedInvitationToken) {
+        const claims = await getIdTokenClaims()
+        idToken = claims?.__raw
+      }
+      await invApi.accept(id, { token: linkedInvitationToken, idToken })
       await refreshFamilyAccess()
       setSuccess('Invitation acceptée ! Vous avez maintenant accès à l\'espace familial.')
+      setSearchParams({}, { replace: true })
       await load()
       setTimeout(() => setSuccess(''), 3000)
     } catch (err: unknown) {
@@ -95,7 +106,13 @@ export default function Invitations() {
     setProcessingInvitationId(id)
     setError('')
     try {
-      await invApi.decline(id)
+      let idToken: string | undefined
+      if (!linkedInvitationToken) {
+        const claims = await getIdTokenClaims()
+        idToken = claims?.__raw
+      }
+      await invApi.decline(id, { token: linkedInvitationToken, idToken })
+      setSearchParams({}, { replace: true })
       await load()
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Erreur')
