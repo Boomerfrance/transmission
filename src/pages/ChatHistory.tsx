@@ -226,7 +226,7 @@ export default function ChatHistory() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-w-lg mx-auto mt-6">
                 {[
                   'Quels sont les abattements en ligne directe ?',
-                  'Comment optimiser ma transmission ?',
+                  'Quelles questions poser au notaire avant une donation ?',
                   'Quels documents préparer pour le notaire ?',
                   'Donation vs succession : quelles différences ?',
                 ].map(q => (
