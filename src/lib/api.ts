@@ -214,6 +214,8 @@ export interface Invitation {
   status: string
   token: string
   createdAt: string
+  familyName?: string | null
+  inviterName?: string | null
 }
 
 export const invitations = {

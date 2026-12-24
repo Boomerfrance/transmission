@@ -29,6 +29,8 @@ Canvas now also blocks its editable blank state when saved answers cannot be loa
 
 Family Tree and Invitations now use explicit load-failure states with retry instead of showing empty family or invitation lists. Family member deletion failures are reported in the page.
 
+Received invitations now identify the family space and inviter, and their decision controls wrap on narrow screens so the user can make an informed choice on mobile.
+
 Chat History now distinguishes unavailable history and conversations from empty states, reports deletion failures, and keeps a failed message in the composer instead of inserting a fake assistant reply. Conversation selection and deletion are separate controls, removing nested buttons.
 
 **Landing page trust pass:** removed three unsourced inheritance statistics, including a broad tax-rate claim. Replaced them with concrete product outcomes and clarified that the simulator gives an indicative estimate for later review with a notary.

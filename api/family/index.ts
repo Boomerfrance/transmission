@@ -212,8 +212,21 @@ async function handleInvitations(req: VercelRequest, res: VercelResponse, auth: 
 
       // Get received invitations
       const received = await db
-        .select()
+        .select({
+          id: schema.invitations.id,
+          familyId: schema.invitations.familyId,
+          invitedBy: schema.invitations.invitedBy,
+          inviteeEmail: schema.invitations.inviteeEmail,
+          role: schema.invitations.role,
+          status: schema.invitations.status,
+          token: schema.invitations.token,
+          createdAt: schema.invitations.createdAt,
+          familyName: schema.families.name,
+          inviterName: schema.users.name,
+        })
         .from(schema.invitations)
+        .leftJoin(schema.families, eq(schema.families.id, schema.invitations.familyId))
+        .leftJoin(schema.users, eq(schema.users.id, schema.invitations.invitedBy))
         .where(and(eq(schema.invitations.inviteeEmail, auth.email), eq(schema.invitations.status, 'pending')))
         .orderBy(schema.invitations.createdAt)
 

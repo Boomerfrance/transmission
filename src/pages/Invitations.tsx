@@ -138,16 +138,15 @@ export default function Invitations() {
           </h2>
           <div className="space-y-3">
             {received.map(inv => (
-              <div key={inv.id} className="bg-white rounded-xl border border-gold-200 p-4 flex items-center justify-between gap-4">
-                <div>
-                  <p className="text-sm font-medium text-navy-800">
-                    Vous avez été invité(e) à rejoindre un espace familial
-                  </p>
-                  <p className="text-xs text-navy-400 mt-1">
+              <div key={inv.id} className="flex flex-col gap-4 rounded-xl border border-gold-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-navy-800">Espace familial : « {inv.familyName || 'Famille'} »</p>
+                  <p className="mt-1 text-xs text-navy-500">Invitation de {inv.inviterName || 'un proche'}</p>
+                  <p className="mt-1 text-xs text-navy-400">
                     Rôle : {inv.role === 'editor' ? 'Éditeur' : 'Membre'} • Reçue le {formatDate(inv.createdAt)}
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     onClick={() => handleAccept(inv.id)}
                     className="flex items-center gap-1.5 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm font-medium"
