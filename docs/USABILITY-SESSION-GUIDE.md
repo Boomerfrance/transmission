@@ -41,7 +41,13 @@ Avec un compte invité éditeur de démonstration : « Acceptez l’invitation, 
 
 Observer si la personne trouve les contrôles, repère l’auteur de la réponse partagée et comprend que le statut ne recueille pas le vote de chaque proche. Si un second compte de démonstration est disponible, répéter l’observation avec un membre en lecture seule et noter la différence d’accès.
 
-### 4. Préparer le rendez-vous
+### 4. Revenir aux scénarios enregistrés
+
+Dans un espace de démonstration contenant deux instantanés enregistrés par des comptes différents : « Retrouvez les scénarios, dites-moi qui a enregistré chacun et à quelle date le barème a été vérifié, puis comparez-en un avec l’estimation actuelle. » Modifiez ensuite la structure familiale fictive et observez ce que l’outil permet encore de comparer ou de reprendre. Utilisez un autre espace contenant 20 instantanés pour vérifier que la limite et la façon de libérer une place sont comprises.
+
+Observer si la personne distingue un résultat enregistré d’un résultat recalculé, trouve l’auteur et la date de chaque scénario, comprend pourquoi une comparaison ou une reprise peut être désactivée après un changement familial ou de date du barème, puis sait supprimer un instantané pour libérer une place.
+
+### 5. Préparer le rendez-vous
 
 « Le Canvas indique des donations antérieures et l’inventaire contient un bien immobilier. Préparez les questions ou les pièces à revoir avec un notaire. Une pièce proposée ne concerne pas votre scénario fictif : indiquez-le dans le suivi. »
 
