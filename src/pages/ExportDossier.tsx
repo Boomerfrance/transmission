@@ -1167,7 +1167,7 @@ export default function ExportDossier() {
                       <div className="min-w-0">
                         <h3 className="font-medium text-navy-900">{scenario.name}</h3>
                         <p className="mt-1 text-xs leading-relaxed text-navy-500">
-                          Enregistré le {new Date(scenario.createdAt).toLocaleString('fr-FR')} par {scenario.createdByName ?? 'un membre qui a quitté la famille'} · Date de référence {scenario.snapshot.dateReference}
+                          Enregistré le {new Date(scenario.createdAt).toLocaleString('fr-FR')} par {scenario.createdByName ?? 'créateur non disponible'} · Date de référence {scenario.snapshot.dateReference}
                         </p>
                       </div>
                       {canEditFamily && <button
