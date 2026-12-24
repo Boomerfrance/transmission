@@ -22,17 +22,24 @@ import { notifications as notifApi, type Notification } from '../lib/api'
 
 const nav = [
   { to: '/tableau-de-bord', label: 'Tableau de bord', icon: LayoutDashboard },
+  { to: '/arbre-familial', label: 'Structure familiale', icon: TreePine },
   { to: '/patrimoine', label: 'Patrimoine', icon: Landmark },
   { to: '/canvas-familial', label: 'Canvas familial', icon: Users },
-  { to: '/arbre-familial', label: 'Arbre familial', icon: TreePine },
   { to: '/documents', label: 'Documents', icon: FileText },
   { to: '/checklist', label: 'Checklist', icon: CheckSquare },
+  { to: '/dossier', label: 'Dossier Notaire', icon: FileDown },
   { to: '/assistant', label: 'Assistant IA', icon: MessageSquare },
   { to: '/invitations', label: 'Invitations', icon: UserPlus },
   { to: '/compte', label: 'Compte et données', icon: Settings },
-  { to: '/dossier', label: 'Dossier Notaire', icon: FileDown },
   { to: '/blog', label: 'Blog & FAQ', icon: BookOpen },
   { to: '/admin', label: 'Administration', icon: Settings, adminOnly: true },
+]
+
+const mobileNav = [
+  { to: '/tableau-de-bord', label: 'Accueil', icon: LayoutDashboard },
+  { to: '/arbre-familial', label: 'Famille', icon: TreePine },
+  { to: '/patrimoine', label: 'Patrimoine', icon: Landmark },
+  { to: '/documents', label: 'Documents', icon: FileText },
 ]
 
 export default function Layout() {
@@ -322,9 +329,8 @@ export default function Layout() {
 
       {!mobileOpen && (
         <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-navy-200/80 bg-white/95 px-1 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(15,23,42,0.06)] backdrop-blur lg:hidden" aria-label="Raccourcis de navigation">
-          {nav.slice(0, 4).map(({ to, label, icon: Icon }) => {
+          {mobileNav.map(({ to, label, icon: Icon }) => {
             const active = pathname === to
-            const shortLabel = to === '/tableau-de-bord' ? 'Accueil' : to === '/arbre-familial' ? 'Famille' : label
             return (
               <Link
                 key={to}
@@ -335,7 +341,7 @@ export default function Layout() {
               >
                 {active && <span className="absolute inset-x-5 top-0 h-0.5 rounded-full bg-gold-500" aria-hidden="true" />}
                 <Icon size={19} strokeWidth={active ? 2.4 : 1.8} aria-hidden="true" />
-                <span>{shortLabel}</span>
+                <span>{label}</span>
               </Link>
             )
           })}
