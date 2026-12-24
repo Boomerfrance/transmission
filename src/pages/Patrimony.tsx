@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import {
   Home,
   Briefcase,
@@ -44,6 +44,22 @@ function fmt(n: number): string {
   return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n)
 }
 
+function parseEuroAmount(value: string): number | null {
+  const compact = value.replace(/[\s\u00a0\u202f]/g, '').trim()
+  if (!compact) return null
+
+  let normalized = compact
+  if (compact.includes(',')) {
+    normalized = compact.replace(/\./g, '').replace(',', '.')
+  } else if (/^\d{1,3}(?:\.\d{3})+$/.test(compact)) {
+    normalized = compact.replace(/\./g, '')
+  }
+
+  if (!/^\d+(?:\.\d{1,2})?$/.test(normalized)) return null
+  const amount = Number(normalized)
+  return Number.isFinite(amount) && amount > 0 ? amount : null
+}
+
 function apiToLocal(a: ApiAsset): Asset {
   return {
     id: a.id,
@@ -62,6 +78,44 @@ export default function Patrimony() {
   const [editId, setEditId] = useState<string | null>(null)
   const [form, setForm] = useState({ category: 'immobilier' as AssetCategory, label: '', value: '', notes: '' })
   const [submitting, setSubmitting] = useState(false)
+  const [formError, setFormError] = useState('')
+  const formDialogRef = useRef<HTMLDivElement>(null)
+  const formOpenerRef = useRef<HTMLElement | null>(null)
+  const submittingRef = useRef(false)
+
+  useEffect(() => {
+    if (!showForm) return
+
+    const previousOverflow = document.body.style.overflow
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !submittingRef.current) {
+        setShowForm(false)
+        return
+      }
+      if (event.key !== 'Tab') return
+
+      const dialog = formDialogRef.current
+      const focusable = dialog?.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+      if (!focusable?.length) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+    document.body.style.overflow = 'hidden'
+    formDialogRef.current?.querySelector<HTMLInputElement>('input')?.focus()
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', handleKeyDown)
+      formOpenerRef.current?.focus()
+    }
+  }, [showForm])
 
   useEffect(() => {
     async function load() {
@@ -89,6 +143,8 @@ export default function Patrimony() {
   }, {} as Record<AssetCategory, number>)
 
   const openForm = (asset?: Asset) => {
+    formOpenerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    setFormError('')
     if (asset) {
       setEditId(asset.id)
       setForm({ category: asset.category, label: asset.label, value: String(asset.value), notes: asset.notes })
@@ -100,16 +156,27 @@ export default function Patrimony() {
   }
 
   const openDebtForm = () => {
+    formOpenerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    setFormError('')
     setEditId(null)
     setForm({ category: 'dette', label: '', value: '', notes: '' })
     setShowForm(true)
   }
 
   const saveAsset = async () => {
-    const value = parseFloat(form.value.replace(/\s/g, '')) || 0
-    if (!form.label.trim()) return
+    const value = parseEuroAmount(form.value)
+    if (!form.label.trim()) {
+      setFormError('Ajoutez une description pour identifier ce bien ou cette dette.')
+      return
+    }
+    if (value === null) {
+      setFormError('Saisissez un montant supérieur à 0, avec au plus deux décimales. Exemple : 125 000,50.')
+      return
+    }
 
     setSubmitting(true)
+    submittingRef.current = true
+    setFormError('')
     try {
       if (editId) {
         const updated = await assetsApi.update({ id: editId, category: form.category, label: form.label, value, notes: form.notes || undefined })
@@ -121,9 +188,10 @@ export default function Patrimony() {
       setShowForm(false)
     } catch (err) {
       console.error('Save error:', err)
-      setError('Erreur lors de la sauvegarde.')
+      setFormError('Erreur lors de la sauvegarde. Vérifiez votre connexion puis réessayez.')
     }
     setSubmitting(false)
+    submittingRef.current = false
   }
 
   const deleteAsset = async (id: string) => {
@@ -148,7 +216,7 @@ export default function Patrimony() {
   return (
     <div>
       {/* Header */}
-      <div className="flex items-start justify-between mb-6">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-navy-900 mb-1">
             Cartographie du patrimoine
@@ -157,20 +225,24 @@ export default function Patrimony() {
             Inventoriez biens et dettes pour connaître votre patrimoine net.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
           <button
             onClick={openDebtForm}
-            className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium border border-red-200 text-red-600 rounded-lg hover:bg-red-50 transition-colors"
+            aria-label="Ajouter une dette"
+            className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-red-200 px-3 py-2 text-xs font-medium text-red-600 transition-colors hover:bg-red-50 sm:px-4 sm:text-sm"
           >
             <CreditCard size={15} />
-            Ajouter une dette
+            <span className="sm:hidden">Dette</span>
+            <span className="hidden sm:inline">Ajouter une dette</span>
           </button>
           <button
             onClick={() => openForm()}
-            className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium bg-navy-800 text-white rounded-lg hover:bg-navy-700 transition-colors"
+            aria-label="Ajouter un bien"
+            className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-navy-800 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-navy-700 sm:px-4 sm:text-sm"
           >
             <Plus size={15} />
-            Ajouter un bien
+            <span className="sm:hidden">Bien</span>
+            <span className="hidden sm:inline">Ajouter un bien</span>
           </button>
         </div>
       </div>
@@ -248,7 +320,8 @@ export default function Patrimony() {
             const cfg = categoryConfig[asset.category]
             const Icon = cfg.icon
             return (
-              <div key={asset.id} className="flex items-center gap-4 px-6 py-4 hover:bg-navy-50/30 transition-colors">
+              <div key={asset.id} className="flex flex-col gap-3 px-4 py-4 transition-colors hover:bg-navy-50/30 sm:flex-row sm:items-center sm:px-6">
+                <div className="flex min-w-0 items-start gap-3">
                 <div className={`w-10 h-10 rounded-lg ${cfg.bg} ${cfg.color} flex items-center justify-center flex-shrink-0`}>
                   <Icon size={18} />
                 </div>
@@ -258,6 +331,8 @@ export default function Patrimony() {
                     <div className="text-xs text-navy-400 mt-0.5">{asset.notes}</div>
                   )}
                 </div>
+                </div>
+                <div className="flex items-center justify-between gap-3 pl-[52px] sm:ml-auto sm:pl-0">
                 <div className="text-right flex-shrink-0">
                   <div className="font-semibold text-navy-800">{fmt(asset.value)}</div>
                   <div className="text-xs text-navy-400">
@@ -265,12 +340,13 @@ export default function Patrimony() {
                   </div>
                 </div>
                 <div className="flex items-center gap-1 flex-shrink-0">
-                  <button onClick={() => openForm(asset)} className="p-1.5 text-navy-400 hover:text-navy-600 transition-colors">
+                  <button onClick={() => openForm(asset)} aria-label={`Modifier ${asset.label}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 transition-colors hover:bg-navy-100 hover:text-navy-600">
                     <Edit2 size={14} />
                   </button>
-                  <button onClick={() => deleteAsset(asset.id)} className="p-1.5 text-navy-400 hover:text-red-500 transition-colors">
+                  <button onClick={() => deleteAsset(asset.id)} aria-label={`Supprimer ${asset.label}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 transition-colors hover:bg-red-50 hover:text-red-500">
                     <Trash2 size={14} />
                   </button>
+                </div>
                 </div>
               </div>
             )
@@ -303,7 +379,8 @@ export default function Patrimony() {
             const cfg = categoryConfig[asset.category]
             const Icon = cfg.icon
             return (
-              <div key={asset.id} className="flex items-center gap-4 px-6 py-4 hover:bg-red-50/30 transition-colors">
+              <div key={asset.id} className="flex flex-col gap-3 px-4 py-4 transition-colors hover:bg-red-50/30 sm:flex-row sm:items-center sm:px-6">
+                <div className="flex min-w-0 items-start gap-3">
                 <div className={`w-10 h-10 rounded-lg ${cfg.bg} ${cfg.color} flex items-center justify-center flex-shrink-0`}>
                   <Icon size={18} />
                 </div>
@@ -313,16 +390,19 @@ export default function Patrimony() {
                     <div className="text-xs text-navy-400 mt-0.5">{asset.notes}</div>
                   )}
                 </div>
+                </div>
+                <div className="flex items-center justify-between gap-3 pl-[52px] sm:ml-auto sm:pl-0">
                 <div className="text-right flex-shrink-0">
                   <div className="font-semibold text-red-600">−{fmt(asset.value)}</div>
                 </div>
                 <div className="flex items-center gap-1 flex-shrink-0">
-                  <button onClick={() => openForm(asset)} className="p-1.5 text-navy-400 hover:text-navy-600 transition-colors">
+                  <button onClick={() => openForm(asset)} aria-label={`Modifier ${asset.label}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 transition-colors hover:bg-navy-100 hover:text-navy-600">
                     <Edit2 size={14} />
                   </button>
-                  <button onClick={() => deleteAsset(asset.id)} className="p-1.5 text-navy-400 hover:text-red-500 transition-colors">
+                  <button onClick={() => deleteAsset(asset.id)} aria-label={`Supprimer ${asset.label}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 transition-colors hover:bg-red-50 hover:text-red-500">
                     <Trash2 size={14} />
                   </button>
+                </div>
                 </div>
               </div>
             )
@@ -342,23 +422,31 @@ export default function Patrimony() {
 
       {/* Add/Edit modal */}
       {showForm && (
-        <div className="fixed inset-0 bg-black/30 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-navy-100">
-              <h3 className="font-semibold text-navy-800">
+        <div
+          className="fixed inset-0 z-50 overflow-y-auto bg-black/40 p-3 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="patrimony-form-title"
+          onClick={(event) => { if (event.target === event.currentTarget && !submitting) setShowForm(false) }}
+        >
+          <div ref={formDialogRef} className="flex min-h-full items-start justify-center sm:items-center">
+          <div className="max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto rounded-2xl bg-white shadow-2xl sm:max-h-[calc(100dvh-2rem)]">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-navy-100 bg-white px-4 py-4 sm:px-6">
+              <h3 id="patrimony-form-title" className="font-semibold text-navy-800">
                 {editId
                   ? form.category === 'dette' ? 'Modifier la dette' : 'Modifier le bien'
                   : form.category === 'dette' ? 'Ajouter une dette' : 'Ajouter un bien'}
               </h3>
-              <button onClick={() => setShowForm(false)} className="p-1.5 text-navy-400 hover:text-navy-600">
+              <button type="button" onClick={() => setShowForm(false)} aria-label="Fermer le formulaire" disabled={submitting} className="min-h-11 min-w-11 rounded-lg text-navy-400 hover:bg-navy-50 hover:text-navy-600 disabled:opacity-50">
                 <X size={18} />
               </button>
             </div>
 
-            <div className="p-6 space-y-4">
+            <form onSubmit={(event) => { event.preventDefault(); void saveAsset() }} className="space-y-4 p-4 sm:p-6">
+              {formError && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{formError}</p>}
               <div>
                 <label className="block text-sm font-medium text-navy-700 mb-1.5">Catégorie</label>
-                <div className="grid grid-cols-2 gap-2">
+                <div className={`grid gap-2 ${form.category === 'dette' ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'}`}>
                   {(form.category === 'dette'
                     ? [debtCategory] as AssetCategory[]
                     : actifCategories
@@ -370,7 +458,8 @@ export default function Patrimony() {
                         key={cat}
                         type="button"
                         onClick={() => setForm((f) => ({ ...f, category: cat }))}
-                        className={`flex items-center gap-2 px-3 py-2.5 rounded-lg border text-sm font-medium transition-all ${
+                        aria-pressed={form.category === cat}
+                        className={`flex min-h-11 items-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-medium transition-all ${
                           form.category === cat
                             ? cat === 'dette'
                               ? 'border-red-600 bg-red-600 text-white'
@@ -392,10 +481,11 @@ export default function Patrimony() {
                 </label>
                 <input
                   type="text"
+                  required
                   value={form.label}
-                  onChange={(e) => setForm((f) => ({ ...f, label: e.target.value }))}
+                  onChange={(e) => { setFormError(''); setForm((f) => ({ ...f, label: e.target.value })) }}
                   placeholder={form.category === 'dette' ? 'Ex : Emprunt immobilier Résidence principale' : 'Ex : Appartement Paris 15e'}
-                  className="w-full px-4 py-2.5 border border-navy-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-navy-500/20 focus:border-navy-400"
+                  className="min-h-11 w-full rounded-lg border border-navy-200 px-4 py-2.5 text-sm focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
                 />
               </div>
 
@@ -405,11 +495,15 @@ export default function Patrimony() {
                 </label>
                 <input
                   type="text"
+                  inputMode="decimal"
+                  autoComplete="off"
+                  aria-describedby="patrimony-amount-help"
                   value={form.value}
-                  onChange={(e) => setForm((f) => ({ ...f, value: e.target.value }))}
+                  onChange={(e) => { setFormError(''); setForm((f) => ({ ...f, value: e.target.value })) }}
                   placeholder={form.category === 'dette' ? '150 000' : '500 000'}
-                  className="w-full px-4 py-2.5 border border-navy-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-navy-500/20 focus:border-navy-400"
+                  className="min-h-11 w-full rounded-lg border border-navy-200 px-4 py-2.5 text-sm focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
                 />
+                <p id="patrimony-amount-help" className="mt-1 text-xs text-navy-400">Montant en euros. Les espaces et la virgule décimale sont acceptés.</p>
               </div>
 
               <div>
@@ -419,22 +513,23 @@ export default function Patrimony() {
                   onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
                   placeholder={form.category === 'dette' ? 'Banque, taux, échéance…' : 'Détails supplémentaires...'}
                   rows={2}
-                  className="w-full px-4 py-2.5 border border-navy-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-navy-500/20 focus:border-navy-400 resize-none"
+                  className="min-h-20 w-full resize-y rounded-lg border border-navy-200 px-4 py-2.5 text-sm focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
                 />
               </div>
-            </div>
 
-            <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-navy-100">
+            <div className="sticky bottom-0 flex items-center justify-end gap-2 border-t border-navy-100 bg-white px-4 py-3 sm:px-6">
               <button
+                type="button"
                 onClick={() => setShowForm(false)}
-                className="px-4 py-2 text-sm font-medium text-navy-600 border border-navy-200 rounded-lg hover:bg-navy-50"
+                disabled={submitting}
+                className="min-h-11 rounded-lg border border-navy-200 px-4 py-2 text-sm font-medium text-navy-600 hover:bg-navy-50 disabled:opacity-50"
               >
                 Annuler
               </button>
               <button
-                onClick={saveAsset}
+                type="submit"
                 disabled={submitting}
-                className={`flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white rounded-lg disabled:opacity-50 ${
+                className={`flex min-h-11 items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50 ${
                   form.category === 'dette'
                     ? 'bg-red-600 hover:bg-red-500'
                     : 'bg-navy-800 hover:bg-navy-700'
@@ -444,6 +539,8 @@ export default function Patrimony() {
                 {editId ? 'Enregistrer' : 'Ajouter'}
               </button>
             </div>
+            </form>
+          </div>
           </div>
         </div>
       )}
