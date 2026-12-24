@@ -81,6 +81,7 @@ function buildNotaryQuestions(preview: DossierExport): string[] {
   const hasPriorGifts = preview.canvas.some(answer => answer.questionId === 'existing_donations'
     && answer.answer.trim().length > 0 && answer.answer !== 'Non, aucune')
   const hasRealEstate = preview.patrimoine.assets.some(asset => asset.category === 'immobilier')
+  const hasLifeInsurance = preview.patrimoine.assets.some(asset => asset.category === 'financier' && /assurance[\s-]?vie/i.test(asset.label))
   const hasBusinessAssets = preview.patrimoine.assets.some(asset => asset.category === 'professionnel')
   const hasUnclassifiedFamily = preview.familyMembers.some(member => dossierHeirType(member.relationship) === null)
   const pendingDocuments = preview.documents.items.filter(document => !['obtenu', 'non_concerne'].includes(document.status))
@@ -93,6 +94,9 @@ function buildNotaryQuestions(preview: DossierExport): string[] {
   }
   if (hasRealEstate) {
     questions.push('Les titres de propriété, quotes-parts, dettes et valeurs des biens immobiliers sont-ils à jour ?')
+  }
+  if (hasLifeInsurance) {
+    questions.push('Pour les contrats d’assurance-vie, les clauses bénéficiaires et les dates de versement sont-elles à jour et correctement comprises ?')
   }
   if (hasBusinessAssets) {
     questions.push('Quels régimes, évaluations et justificatifs faut-il examiner pour les actifs professionnels ?')
