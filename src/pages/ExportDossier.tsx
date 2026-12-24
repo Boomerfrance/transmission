@@ -1211,7 +1211,8 @@ export default function ExportDossier() {
                     return member.id === current?.id && member.relationship === current?.relationship
                   })
                 const sameTaxRuleReview = scenario.snapshot.taxRulesVerifiedAt === TAX_RULES_VERIFIED_AT
-                const difference = sameFamilyComposition && sameTaxRuleReview && successionEstimate && canSaveScenario
+                const samePatrimoine = scenario.snapshot.patrimoineNet === preview.patrimoine.total
+                const difference = sameFamilyComposition && sameTaxRuleReview && samePatrimoine && successionEstimate && canSaveScenario
                   ? successionEstimate.totalDroits - scenario.snapshot.result.totalDroits
                   : null
                 const giftCount = [
@@ -1254,6 +1255,7 @@ export default function ExportDossier() {
                       </p>
                     )}
                     {sameFamilyComposition && !sameTaxRuleReview && <p className="mt-2 text-[11px] leading-relaxed text-amber-800">Comparaison non affichée : la date de vérification du barème diffère ou n’a pas été conservée pour cet instantané. Le résultat enregistré reste consultable avec sa date de création.</p>}
+                    {sameFamilyComposition && sameTaxRuleReview && !samePatrimoine && <p className="mt-2 text-[11px] leading-relaxed text-amber-800">Comparaison non affichée : le patrimoine net enregistré ({fmtEUR(scenario.snapshot.patrimoineNet)}) diffère de l’inventaire actuel ({fmtEUR(preview.patrimoine.total)}). Le résultat enregistré reste consultable avec sa date de création.</p>}
                     <button
                       type="button"
                       onClick={() => restoreScenarioSettings(scenario)}
