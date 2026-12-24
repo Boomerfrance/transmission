@@ -172,7 +172,7 @@ export default function Simulator() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const [mode, setMode] = useState<SimMode>('succession')
-  const [montantRaw, setMontantRaw] = useState('')
+  const [amountsRaw, setAmountsRaw] = useState<Record<SimMode, string>>({ succession: '', donation: '' })
   const [hasConjoint, setHasConjoint] = useState(false)
   const [nbEnfants, setNbEnfants] = useState(0)
   const [nbEnfantsHandicapes, setNbEnfantsHandicapes] = useState(0)
@@ -204,11 +204,13 @@ export default function Simulator() {
   const [resumedDraft, setResumedDraft] = useState(false)
   const [draftSaveError, setDraftSaveError] = useState('')
   // Patrimoine link
-  const [patrimoineTotal, setPatrimoineTotal] = useState<number | null>(null)
+  const [patrimoineLoaded, setPatrimoineLoaded] = useState(false)
   const [loadingPatrimoine, setLoadingPatrimoine] = useState(false)
   const [patrimoineMessage, setPatrimoineMessage] = useState('')
 
   const resultsRef = useRef<HTMLDivElement>(null)
+  const montantRaw = amountsRaw[mode]
+  const setMontantRaw = (value: string) => setAmountsRaw(current => ({ ...current, [mode]: value }))
   const montant = parseMontant(montantRaw)
 
   useEffect(() => {
@@ -221,7 +223,7 @@ export default function Simulator() {
       if (!draft) throw new Error('Brouillon invalide')
 
       setMode(draft.mode)
-      setMontantRaw(draft.montantRaw)
+      setAmountsRaw(current => ({ ...current, [draft.mode]: draft.montantRaw }))
       setHasConjoint(draft.hasConjoint)
       setNbEnfants(draft.nbEnfants)
       setNbEnfantsHandicapes(draft.nbEnfantsHandicapes)
@@ -265,7 +267,7 @@ export default function Simulator() {
     try {
       const data = await assetsApi.list()
       if (data.length === 0) {
-        setPatrimoineTotal(null)
+        setPatrimoineLoaded(false)
         setPatrimoineMessage('Aucun bien ou dette n’est enregistré dans cet espace. Vous pouvez saisir un montant manuellement.')
         return
       }
@@ -274,15 +276,17 @@ export default function Simulator() {
       const totalActif = actif.reduce((s: number, a: Asset) => s + Number(a.value), 0)
       const totalPassif = passif.reduce((s: number, a: Asset) => s + Number(a.value), 0)
       const total = totalActif - totalPassif
-      setPatrimoineTotal(total)
       if (total > 0) {
-        setMontantRaw(fmtNum(total))
+        setAmountsRaw(current => ({ ...current, succession: fmtNum(total) }))
+        setPatrimoineLoaded(true)
+        setPatrimoineMessage(`Patrimoine importé : ${fmtNum(total)} € nets, dettes déduites. Vérifiez le montant avant le calcul.`)
         setComputed(false)
       } else {
+        setPatrimoineLoaded(false)
         setPatrimoineMessage('Le patrimoine net enregistré est nul ou négatif. Vérifiez les biens et dettes, ou saisissez un autre montant.')
       }
     } catch {
-      setPatrimoineTotal(null)
+      setPatrimoineLoaded(false)
       setPatrimoineMessage('Impossible de charger le patrimoine enregistré. Votre saisie manuelle reste disponible; réessayez plus tard.')
     } finally {
       setLoadingPatrimoine(false)
@@ -557,7 +561,7 @@ export default function Simulator() {
           {/* ── Patrimoine ── */}
           <section className="mb-12">
             <label htmlFor="simulator-amount" className="block text-[11px] font-medium text-navy-400 uppercase tracking-[0.1em] mb-3">
-              Patrimoine net taxable
+              {mode === 'succession' ? 'Patrimoine net taxable' : 'Montant du don envisagé'}
             </label>
             <div className="relative">
               <input
@@ -565,7 +569,14 @@ export default function Simulator() {
                 type="text"
                 inputMode="numeric"
                 value={montantRaw}
-                onChange={(e) => { setMontantRaw(e.target.value); setComputed(false) }}
+                onChange={(e) => {
+                  setMontantRaw(e.target.value)
+                  if (mode === 'succession') {
+                    setPatrimoineLoaded(false)
+                    setPatrimoineMessage('')
+                  }
+                  setComputed(false)
+                }}
                 onBlur={handlePatrimoineBlur}
                 placeholder="500 000"
                 className="w-full h-16 pl-6 pr-14 bg-navy-50/60 rounded-2xl text-[1.5rem] font-medium text-navy-900 placeholder:text-navy-300/50 border border-navy-200/60 focus:border-navy-400/80 focus:bg-white focus:shadow-[0_0_0_4px_rgba(24,27,37,0.04)] outline-none transition-all duration-300"
@@ -578,7 +589,7 @@ export default function Simulator() {
                   ? 'Valeur nette de l\'ensemble du patrimoine après déduction des dettes'
                   : 'Montant total que vous souhaitez donner'}
               </p>
-              {user && (
+              {user && mode === 'succession' && (
                 <button
                   type="button"
                   onClick={() => void loadPatrimoine()}
@@ -586,12 +597,13 @@ export default function Simulator() {
                   className="flex min-h-10 flex-shrink-0 items-center gap-1.5 rounded-lg bg-navy-50 px-3 py-1.5 text-[12px] text-navy-600 transition-all duration-200 hover:bg-navy-100 hover:text-navy-800 disabled:opacity-50"
                 >
                   <Landmark size={12} />
-                  {loadingPatrimoine ? 'Chargement…' : patrimoineTotal !== null ? 'Actualiser' : 'Utiliser mon patrimoine'}
+                  {loadingPatrimoine ? 'Chargement…' : patrimoineLoaded ? 'Actualiser mon patrimoine' : 'Utiliser mon patrimoine'}
                 </button>
               )}
             </div>
             {!user && <p className="mt-2 text-[11px] leading-relaxed text-navy-400">Le chargement des biens de l’espace est disponible après connexion. Vous pouvez saisir le montant manuellement.</p>}
-            {patrimoineMessage && <p className="mt-2 text-[11px] leading-relaxed text-amber-800" role="status">{patrimoineMessage}</p>}
+            {mode === 'donation' && <p className="mt-2 text-[11px] leading-relaxed text-navy-500">Saisissez le montant que vous envisagez de donner. Le patrimoine total de l’espace n’est pas repris pour une donation.</p>}
+            {patrimoineMessage && mode === 'succession' && <p className={`mt-2 text-[11px] leading-relaxed ${patrimoineLoaded ? 'text-emerald-700' : 'text-amber-800'}`} role="status">{patrimoineMessage}</p>}
           </section>
 
           {/* ── Héritiers / Donataires ── */}
