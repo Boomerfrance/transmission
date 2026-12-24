@@ -15,6 +15,7 @@ import { useAuth } from '../lib/AuthContext'
 import { assets as assetsApi, canvas as canvasApi, documents as docsApi, checklist as checklistApi, family as familyApi, activity as activityApi, invitations as invitationsApi, type FamilyActivityEvent, type Invitation } from '../lib/api'
 import { getDashboardJourney } from '../lib/dashboard-journey'
 import { getDashboardActivityPresentation } from '../lib/dashboard-activity'
+import { hasReviewedEstimate } from '../lib/estimate-review'
 
 const tools = [
   {
@@ -104,6 +105,7 @@ export default function Dashboard() {
   const [activity, setActivity] = useState<DashboardActivityEntry[] | null>(null)
   const [pendingInvitations, setPendingInvitations] = useState<Invitation[] | null>(null)
   const [acceptedInvitationCount, setAcceptedInvitationCount] = useState(0)
+  const [estimateReviewed, setEstimateReviewed] = useState(false)
 
   const loadDashboard = useCallback(async () => {
     setLoading(true)
@@ -164,6 +166,10 @@ export default function Dashboard() {
     void loadDashboard()
   }, [loadDashboard])
 
+  useEffect(() => {
+    setEstimateReviewed(user?.id ? hasReviewedEstimate(user.id) : false)
+  }, [user?.id])
+
   const journey = getDashboardJourney({
     familyCount,
     assetCount,
@@ -175,6 +181,7 @@ export default function Dashboard() {
     docsTotal,
     checklistDone: checkDone,
     checklistTotal: checkTotal,
+    estimateReviewed,
   })
 
   const firstName = user?.name?.split(' ')[0] || 'Bonjour'

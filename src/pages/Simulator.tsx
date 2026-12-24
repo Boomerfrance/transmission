@@ -13,6 +13,7 @@ import {
 import { assets as assetsApi, type Asset } from '../lib/api'
 import { useAuth } from '../lib/AuthContext'
 import { parseSimulatorDraft, type ConjointOption, type OtherHeir, type SimulatorDraft, type SimulatorMode } from '../lib/simulator-draft'
+import { markEstimateReviewed } from '../lib/estimate-review'
 import {
   computeSuccession,
   computeDonation,
@@ -422,6 +423,7 @@ export default function Simulator() {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (montant > 0 && hasAnyHeirs) markEstimateReviewed(user?.id)
     setComputed(true)
     setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100)
   }

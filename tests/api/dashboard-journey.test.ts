@@ -12,6 +12,7 @@ describe('dashboard preparation journey', () => {
       docsTotal: 8,
       checklistDone: 0,
       checklistTotal: 10,
+      estimateReviewed: false,
     })
 
     expect(journey.nextAction).toMatchObject({ id: 'family', route: '/arbre-familial', cta: 'Structurer ma famille' })
@@ -28,11 +29,12 @@ describe('dashboard preparation journey', () => {
       docsTotal: 8,
       checklistDone: 2,
       checklistTotal: 10,
+      estimateReviewed: false,
     })
 
     expect(journey.nextAction).toMatchObject({ id: 'canvas', detail: '7 sur 15 réponses complétées.' })
     expect(journey.completedCount).toBe(2)
-    expect(journey.progress).toBe(40)
+    expect(journey.progress).toBe(33)
   })
 
   it('does not claim completion for empty document or checklist lists', () => {
@@ -45,13 +47,14 @@ describe('dashboard preparation journey', () => {
       docsTotal: 0,
       checklistDone: 0,
       checklistTotal: 0,
+      estimateReviewed: false,
     })
 
     expect(journey.nextAction.id).toBe('documents')
     expect(journey.nextAction.detail).toContain('ajoutez les premières pièces utiles')
   })
 
-  it('offers the dossier after all five preparation milestones are complete', () => {
+  it('offers the estimate before the dossier when the preparation steps are complete', () => {
     const journey = getDashboardJourney({
       familyCount: 3,
       assetCount: 5,
@@ -61,6 +64,24 @@ describe('dashboard preparation journey', () => {
       docsTotal: 8,
       checklistDone: 10,
       checklistTotal: 10,
+      estimateReviewed: false,
+    })
+
+    expect(journey.nextAction).toMatchObject({ id: 'estimate', route: '/simulateur', cta: 'Explorer une estimation' })
+    expect(journey.progress).toBe(83)
+  })
+
+  it('offers the dossier after an estimate has been explored', () => {
+    const journey = getDashboardJourney({
+      familyCount: 3,
+      assetCount: 5,
+      canvasAnswered: 15,
+      canvasTotal: 15,
+      docsObtained: 8,
+      docsTotal: 8,
+      checklistDone: 10,
+      checklistTotal: 10,
+      estimateReviewed: true,
     })
 
     expect(journey.nextAction).toMatchObject({ id: 'dossier', route: '/dossier', cta: 'Relire mon dossier' })

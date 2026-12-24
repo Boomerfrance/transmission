@@ -9,9 +9,10 @@ export interface DashboardJourneyInput {
   docsTotal: number
   checklistDone: number
   checklistTotal: number
+  estimateReviewed: boolean
 }
 
-export type DashboardMilestoneId = 'family' | 'patrimony' | 'canvas' | 'documents' | 'checklist'
+export type DashboardMilestoneId = 'family' | 'patrimony' | 'canvas' | 'documents' | 'checklist' | 'estimate'
 
 export interface DashboardMilestone {
   id: DashboardMilestoneId
@@ -52,6 +53,10 @@ function getNextActionDetail(id: DashboardMilestoneId, input: DashboardJourneyIn
       : 'Ouvrez la checklist pour afficher les étapes de préparation.'
   }
 
+  if (id === 'estimate') {
+    return 'Explorez une estimation indicative à partir des informations que vous saisissez dans le simulateur.'
+  }
+
   return 'Cette étape prépare les informations nécessaires pour la suite.'
 }
 
@@ -60,7 +65,8 @@ function getNextActionCta(id: DashboardMilestoneId, input: DashboardJourneyInput
   if (id === 'patrimony') return 'Inventorier mes biens'
   if (id === 'canvas') return (input.canvasNeedsDiscussion ?? 0) > 0 ? 'Revoir les points à discuter' : 'Continuer le Canvas'
   if (id === 'documents') return 'Voir les documents'
-  return 'Continuer la checklist'
+  if (id === 'checklist') return 'Continuer la checklist'
+  return 'Explorer une estimation'
 }
 
 export function getDashboardJourney(input: DashboardJourneyInput) {
@@ -75,6 +81,7 @@ export function getDashboardJourney(input: DashboardJourneyInput) {
     },
     { id: 'documents', title: 'Rassembler les documents', route: '/documents', complete: input.docsTotal > 0 && input.docsObtained >= input.docsTotal },
     { id: 'checklist', title: 'Terminer la checklist', route: '/checklist', complete: input.checklistTotal > 0 && input.checklistDone >= input.checklistTotal },
+    { id: 'estimate', title: 'Explorer une estimation', route: '/simulateur', complete: input.estimateReviewed },
   ]
   const nextMilestone = milestones.find((milestone) => !milestone.complete)
   const completedCount = milestones.filter((milestone) => milestone.complete).length
