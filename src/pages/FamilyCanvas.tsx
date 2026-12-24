@@ -12,6 +12,7 @@ import {
   Loader2,
 } from 'lucide-react'
 import { canvas as canvasApi, type CanvasAnswer, type CanvasAgreementStatus } from '../lib/api'
+import { useAuth } from '../lib/AuthContext'
 
 interface Section {
   id: string
@@ -173,6 +174,7 @@ const sections: Section[] = [
 ]
 
 export default function FamilyCanvas() {
+  const { canEditFamily } = useAuth()
   const [currentSection, setCurrentSection] = useState(0)
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [answerRecords, setAnswerRecords] = useState<Record<string, CanvasAnswer>>({})
@@ -383,20 +385,20 @@ export default function FamilyCanvas() {
             Canvas Familial
           </h1>
           <p className="text-navy-500 text-sm">
-            Répondez aux questions pour construire votre dossier de préparation à la transmission.
+            {canEditFamily ? 'Répondez aux questions pour construire votre dossier de préparation à la transmission.' : 'Consultez les réponses partagées et les points de discussion de votre famille.'}
           </p>
           <p className="mt-2 max-w-2xl text-xs leading-relaxed text-navy-400">
             Pour chaque réponse, vous pouvez signaler un point à discuter ou indiquer qu’un accord a été trouvé. Le nom de la personne qui signale l’accord est affiché; l’application ne recueille pas l’avis de chaque proche.
           </p>
         </div>
-        <button
+        {canEditFamily && <button
           onClick={handleSaveAll}
           disabled={saving || saveQueue.length > 0}
           className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-navy-200 px-4 py-2 text-sm font-medium text-navy-600 transition-colors hover:bg-navy-50 disabled:opacity-50 sm:w-auto"
         >
           {saving || saveQueue.length > 0 ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
           {saving || saveQueue.length > 0 ? 'Sauvegarde...' : 'Tout sauvegarder'}
-        </button>
+        </button>}
       </div>
 
       {/* Progress */}
@@ -478,7 +480,7 @@ export default function FamilyCanvas() {
             const answerMatchesSaved = Boolean(answerRecord && answerRecord.answer === answers[q.id])
             const agreementStatus = answerMatchesSaved ? answerRecord?.agreementStatus || 'not_reviewed' : 'not_reviewed'
             const isAnswerPending = saving || saveQueue.some((item) => item.questionId === q.id)
-            const canReview = Boolean(answerRecord && answers[q.id]?.trim() && answerRecord.answer === answers[q.id] && !isAnswerPending)
+            const canReview = Boolean(canEditFamily && answerRecord && answers[q.id]?.trim() && answerRecord.answer === answers[q.id] && !isAnswerPending)
             const agreementSaving = agreementSavingId === answerRecord?.id
 
             return (
@@ -487,6 +489,7 @@ export default function FamilyCanvas() {
               {q.type === 'textarea' && (
                 <textarea
                   value={answers[q.id] || ''}
+                  readOnly={!canEditFamily}
                   onChange={(e) => updateAnswer(q.id, e.target.value)}
                   placeholder={q.placeholder}
                   rows={3}
@@ -497,6 +500,7 @@ export default function FamilyCanvas() {
                 <input
                   type="text"
                   value={answers[q.id] || ''}
+                  readOnly={!canEditFamily}
                   onChange={(e) => updateAnswer(q.id, e.target.value)}
                   placeholder={q.placeholder}
                   className="w-full px-4 py-2.5 border border-navy-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-navy-500/20 focus:border-navy-400 transition-colors"
@@ -508,6 +512,7 @@ export default function FamilyCanvas() {
                     <button
                       key={opt}
                       type="button"
+                      disabled={!canEditFamily}
                       onClick={() => updateAnswer(q.id, opt)}
                       className={`text-left px-3 py-2.5 rounded-lg border text-sm transition-all ${
                         answers[q.id] === opt
@@ -526,6 +531,7 @@ export default function FamilyCanvas() {
                     <button
                       key={n}
                       type="button"
+                      disabled={!canEditFamily}
                       onClick={() => updateAnswer(q.id, String(n))}
                       className={`min-h-11 w-full rounded-lg border text-sm font-medium transition-all ${
                         answers[q.id] === String(n)
@@ -570,7 +576,7 @@ export default function FamilyCanvas() {
                   )}
                   {agreementSaving && <Loader2 size={14} className="animate-spin text-navy-400" aria-label="Enregistrement du statut" />}
                 </div>
-                <div className="mt-2 flex flex-wrap gap-2">
+                {canEditFamily && <div className="mt-2 flex flex-wrap gap-2">
                   <button
                     type="button"
                     aria-pressed={agreementStatus === 'needs_discussion'}
@@ -589,7 +595,7 @@ export default function FamilyCanvas() {
                   >
                     {agreementStatus === 'agreed' ? 'Retirer le signalement' : 'Signaler un accord'}
                   </button>
-                </div>
+                </div>}
                 {(!answerRecord || !answerRecord.answer.trim()) && (
                   <p className="mt-2 text-[11px] leading-relaxed text-navy-400">Enregistrez une réponse avant de suivre sa discussion.</p>
                 )}

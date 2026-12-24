@@ -20,6 +20,7 @@ import {
   TAX_RULES_VERIFIED_AT,
 } from '../lib/tax-engine'
 import { buildDossierSuccessionInput, dossierHeirType } from '../lib/dossier-succession'
+import { useAuth } from '../lib/AuthContext'
 
 const CANVAS_QUESTIONS: Record<string, string> = {
   'values-core_values': 'Quelles sont les valeurs les plus importantes de votre famille ?',
@@ -113,6 +114,7 @@ function buildNotaryQuestions(preview: DossierExport): string[] {
 }
 
 export default function ExportDossier() {
+  const { canEditFamily } = useAuth()
   const location = useLocation()
   const autoLoadRequested = useRef(false)
   const [loading, setLoading] = useState(false)
@@ -1014,7 +1016,7 @@ export default function ExportDossier() {
                   <p className="mt-2 text-[11px] leading-relaxed text-navy-500">
                     Les parts reposent sur des hypothèses simplifiées. Le calcul ne détermine pas la dévolution civile; la part attribuée aux autres bénéficiaires est hypothétique. Testament, régime matrimonial, représentation, assurance-vie et régimes particuliers des actifs professionnels ne sont pas modélisés séparément.
                   </p>
-                  <div className="mt-4 border-t border-navy-100 pt-4">
+                  {canEditFamily && <div className="mt-4 border-t border-navy-100 pt-4">
                     <label htmlFor="saved-scenario-name" className="block text-xs font-medium text-navy-700">Nommer cet instantané</label>
                     <div className="mt-2 flex flex-col gap-2 sm:flex-row">
                       <input
@@ -1037,7 +1039,7 @@ export default function ExportDossier() {
                       </button>
                     </div>
                     <p className="mt-2 text-[11px] leading-relaxed text-navy-500">Instantané partagé dans l’espace familial avec les personnes qui y ont accès. Il conserve les hypothèses saisies et le résultat affiché à cette date.</p>
-                  </div>
+                  </div>}
                 </div>
               ) : null}
             </div>
@@ -1089,7 +1091,7 @@ export default function ExportDossier() {
                           Enregistré le {new Date(scenario.createdAt).toLocaleString('fr-FR')} · Date de référence {scenario.snapshot.dateReference}
                         </p>
                       </div>
-                      <button
+                      {canEditFamily && <button
                         type="button"
                         onClick={() => void deleteScenario(scenario)}
                         disabled={deletingScenarioId === scenario.id}
@@ -1097,7 +1099,7 @@ export default function ExportDossier() {
                         className="flex min-h-11 min-w-11 flex-shrink-0 items-center justify-center rounded-lg text-navy-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
                       >
                         {deletingScenarioId === scenario.id ? <Loader2 size={15} className="animate-spin" /> : <Trash2 size={15} />}
-                      </button>
+                      </button>}
                     </div>
                     <div className="mt-3 grid grid-cols-1 gap-2 rounded-lg bg-navy-50 px-3 py-3 text-sm sm:grid-cols-2">
                       <p><span className="text-navy-500">Patrimoine net</span><br /><strong className="text-navy-900">{fmtEUR(scenario.snapshot.patrimoineNet)}</strong></p>

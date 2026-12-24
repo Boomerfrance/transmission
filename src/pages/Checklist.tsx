@@ -15,6 +15,7 @@ import {
   AlertCircle,
 } from 'lucide-react'
 import { checklist as checklistApi, documents as documentsApi, type ChecklistItem, type Document } from '../lib/api'
+import { useAuth } from '../lib/AuthContext'
 
 const CATEGORY_META: Record<string, { label: string; emoji: string; color: string }> = {
   documents: { label: 'Documents à rassembler', emoji: '📄', color: 'border-l-amber-400' },
@@ -40,6 +41,7 @@ function normalizeText(value: string): string {
 
 export default function Checklist() {
   const navigate = useNavigate()
+  const { canEditFamily } = useAuth()
   const [items, setItems] = useState<ChecklistItem[]>([])
   const [documents, setDocuments] = useState<Document[]>([])
   const [loading, setLoading] = useState(true)
@@ -181,14 +183,14 @@ export default function Checklist() {
             Vérifiez chaque étape avant votre rendez-vous chez le notaire.
           </p>
         </div>
-        <button
+        {canEditFamily && <button
           onClick={() => setShowAdd(true)}
           aria-label="Ajouter une étape"
           className="flex min-h-11 flex-shrink-0 items-center justify-center gap-1.5 rounded-lg bg-navy-800 px-3 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-700 sm:px-4"
         >
           <Plus size={16} />
           <span className="hidden sm:inline">Ajouter</span>
-        </button>
+        </button>}
       </div>
 
       {error && (
@@ -245,7 +247,7 @@ export default function Checklist() {
       </div>
 
       {/* Add form */}
-      {showAdd && (
+      {canEditFamily && showAdd && (
         <div className="mb-6 rounded-xl border border-navy-200 bg-white p-4 shadow-lg sm:p-5">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-semibold text-navy-800 text-sm">Ajouter une étape personnalisée</h3>
@@ -345,8 +347,8 @@ export default function Checklist() {
                       <div className="flex min-w-0 items-start gap-3">
                         <button
                           onClick={() => handleToggle(item)}
-                          disabled={toggling === item.id}
-                          aria-label={`${item.isCompleted ? 'Décocher' : 'Cocher'} : ${item.title}`}
+                          disabled={!canEditFamily || toggling === item.id}
+                          aria-label={`${canEditFamily ? (item.isCompleted ? 'Décocher' : 'Cocher') : 'État'} : ${item.title}`}
                           aria-pressed={item.isCompleted}
                           className="mt-0.5 flex min-h-11 min-w-11 flex-shrink-0 items-center justify-center rounded-lg hover:bg-navy-100 disabled:opacity-50"
                         >
@@ -389,7 +391,7 @@ export default function Checklist() {
                           )}
                         </div>
                       </div>
-                      {!item.isDefault && (
+                      {canEditFamily && !item.isDefault && (
                         <button
                           onClick={() => handleDelete(item.id)}
                           aria-label={`Supprimer l’étape ${item.title}`}

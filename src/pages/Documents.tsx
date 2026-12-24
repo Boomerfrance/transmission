@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { documents as docsApi, type Document } from '../lib/api'
 import { useSearchParams } from 'react-router-dom'
+import { useAuth } from '../lib/AuthContext'
 
 const CATEGORIES = [
   { value: 'identite', label: 'Identité', emoji: '🪪' },
@@ -58,6 +59,7 @@ const emptyForm: FormData = { name: '', category: 'identite', status: 'a_fournir
 const MAX_FILE_SIZE = 2 * 1024 * 1024 // 2MB
 
 export default function Documents() {
+  const { canEditFamily } = useAuth()
   const [searchParams] = useSearchParams()
   const requestedCategory = searchParams.get('category')
   const [docs, setDocs] = useState<Document[]>([])
@@ -258,14 +260,14 @@ export default function Documents() {
             Suivez l'état des pièces à fournir pour le dossier de transmission.
           </p>
         </div>
-        <button
+        {canEditFamily && <button
           onClick={() => { resetForm(filterCat === 'all' ? 'identite' : filterCat); setShowForm(true) }}
           aria-label="Ajouter un document"
           className="flex min-h-11 flex-shrink-0 items-center justify-center gap-1.5 rounded-lg bg-navy-800 px-3 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-700 sm:px-4"
         >
           <Plus size={16} />
           <span className="hidden sm:inline">Ajouter</span>
-        </button>
+        </button>}
       </div>
 
       <aside className="mb-6 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50/80 p-4" aria-label="Confidentialité des documents">
@@ -369,7 +371,7 @@ export default function Documents() {
       )}
 
       {/* Form (modal-like) */}
-      {showForm && (
+      {canEditFamily && showForm && (
         <div className="mb-6 rounded-2xl border border-navy-200 bg-white p-4 shadow-lg sm:p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-semibold text-navy-800">
@@ -488,14 +490,14 @@ export default function Documents() {
           <FolderOpen size={48} className="mx-auto text-navy-300 mb-4" />
           <h3 className="font-semibold text-navy-700 mb-1">Aucun document</h3>
           <p className="text-sm text-navy-500 mb-4">
-            Commencez par ajouter les documents nécessaires à votre dossier.
+            {canEditFamily ? 'Ajoutez les documents nécessaires à votre dossier.' : 'Aucun document partagé n’a encore été ajouté à cet espace familial.'}
           </p>
-          <button
+          {canEditFamily && <button
             onClick={() => { resetForm(filterCat === 'all' ? 'identite' : filterCat); setShowForm(true) }}
             className="text-sm font-medium text-navy-600 hover:text-navy-800"
           >
             + Ajouter un document
-          </button>
+          </button>}
         </div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-8 text-navy-500 text-sm">
@@ -534,28 +536,30 @@ export default function Documents() {
                   </div>
                   <div className="flex flex-wrap items-center gap-2 sm:flex-shrink-0">
                     {/* Status selector */}
-                    <select
-                      value={doc.status}
-                      onChange={(e) => handleStatusChange(doc, e.target.value)}
-                      aria-label={`Statut de ${doc.name}`}
-                      disabled={updatingStatusId === doc.id || deletingId === doc.id}
-                      className={`min-h-10 rounded-full border px-3 py-2 text-xs font-medium ${statusCfg.bg} ${statusCfg.color} cursor-pointer disabled:opacity-60`}
-                    >
-                      {STATUS_OPTIONS.map((s) => (
-                        <option key={s.value} value={s.value}>{s.label}</option>
-                      ))}
-                    </select>
+                    {canEditFamily ? (
+                      <select
+                        value={doc.status}
+                        onChange={(e) => handleStatusChange(doc, e.target.value)}
+                        aria-label={`Statut de ${doc.name}`}
+                        disabled={updatingStatusId === doc.id || deletingId === doc.id}
+                        className={`min-h-10 rounded-full border px-3 py-2 text-xs font-medium ${statusCfg.bg} ${statusCfg.color} cursor-pointer disabled:opacity-60`}
+                      >
+                        {STATUS_OPTIONS.map((s) => (
+                          <option key={s.value} value={s.value}>{s.label}</option>
+                        ))}
+                      </select>
+                    ) : <span className={`rounded-full border px-3 py-2 text-xs font-medium ${statusCfg.bg} ${statusCfg.color}`}>{statusCfg.label}</span>}
                     {doc.fileName && (
                       <button onClick={() => handleDownload(doc)} aria-label={`Télécharger ${doc.fileName}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 hover:bg-emerald-50 hover:text-emerald-600">
                         <Download size={14} />
                       </button>
                     )}
-                    <button onClick={() => startEdit(doc)} disabled={deletingId === doc.id} aria-label={`Modifier ${doc.name}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 hover:bg-navy-50 hover:text-navy-600 disabled:opacity-50">
+                    {canEditFamily && <button onClick={() => startEdit(doc)} disabled={deletingId === doc.id} aria-label={`Modifier ${doc.name}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 hover:bg-navy-50 hover:text-navy-600 disabled:opacity-50">
                       <Pencil size={14} />
-                    </button>
-                    <button onClick={() => handleDelete(doc.id)} disabled={deletingId === doc.id} aria-label={`Supprimer ${doc.name}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 hover:bg-red-50 hover:text-red-500 disabled:opacity-50">
+                    </button>}
+                    {canEditFamily && <button onClick={() => handleDelete(doc.id)} disabled={deletingId === doc.id} aria-label={`Supprimer ${doc.name}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 hover:bg-red-50 hover:text-red-500 disabled:opacity-50">
                       {deletingId === doc.id ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
-                    </button>
+                    </button>}
                   </div>
                 </div>
               </div>

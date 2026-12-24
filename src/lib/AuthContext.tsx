@@ -14,6 +14,7 @@ interface AuthState {
   user: User | null
   familyId: string | null
   familyRole: 'owner' | 'editor' | 'member' | null
+  canEditFamily: boolean
   refreshFamilyAccess: () => Promise<void>
   loading: boolean
   error: string | null
@@ -148,9 +149,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setFamilyRole(null)
     }
   }, [])
+  const canEditFamily = familyRole === 'owner' || familyRole === 'editor'
 
   return (
-    <AuthContext.Provider value={{ user, familyId, familyRole, refreshFamilyAccess, loading: auth0Loading || !ready, error, login, signup, logout }}>
+    <AuthContext.Provider value={{ user, familyId, familyRole, canEditFamily, refreshFamilyAccess, loading: auth0Loading || !ready, error, login, signup, logout }}>
       {children}
     </AuthContext.Provider>
   )

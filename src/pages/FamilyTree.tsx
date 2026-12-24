@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { Users, Plus, Edit3, Trash2, X, ChevronDown, ChevronRight, UserPlus, GitBranch, List } from 'lucide-react'
 import { family as familyApi, type FamilyMember } from '../lib/api'
+import { useAuth } from '../lib/AuthContext'
 
 const RELATIONSHIPS = [
   { value: 'conjoint', label: 'Conjoint(e)' },
@@ -55,12 +56,13 @@ function buildTree(members: FamilyMember[]): TreeNode[] {
   return roots
 }
 
-function TreeNodeCard({ node, members, onEdit, onDelete, onAddChild, depth = 0 }: {
+function TreeNodeCard({ node, members, onEdit, onDelete, onAddChild, canEdit, depth = 0 }: {
   node: TreeNode
   members: FamilyMember[]
   onEdit: (m: FamilyMember) => void
   onDelete: (id: string) => void
   onAddChild: (parentId: string) => void
+  canEdit: boolean
   depth?: number
 }) {
   const [expanded, setExpanded] = useState(true)
@@ -102,7 +104,7 @@ function TreeNodeCard({ node, members, onEdit, onDelete, onAddChild, depth = 0 }
                 </div>
               </div>
             </div>
-            <div className="flex items-center gap-1 self-end opacity-100 transition-opacity focus-within:opacity-100 sm:self-auto sm:opacity-0 sm:group-hover:opacity-100">
+            {canEdit && <div className="flex items-center gap-1 self-end opacity-100 transition-opacity focus-within:opacity-100 sm:self-auto sm:opacity-0 sm:group-hover:opacity-100">
               <button
                 onClick={() => onAddChild(node.id)}
                 title="Ajouter un enfant"
@@ -125,7 +127,7 @@ function TreeNodeCard({ node, members, onEdit, onDelete, onAddChild, depth = 0 }
               >
                 <Trash2 size={16} />
               </button>
-            </div>
+            </div>}
           </div>
           {node.notes && (
             <p className="text-sm text-navy-500 mt-2 pl-13">{node.notes}</p>
@@ -143,6 +145,7 @@ function TreeNodeCard({ node, members, onEdit, onDelete, onAddChild, depth = 0 }
               onEdit={onEdit}
               onDelete={onDelete}
               onAddChild={onAddChild}
+              canEdit={canEdit}
               depth={depth + 1}
             />
           ))}
@@ -153,6 +156,7 @@ function TreeNodeCard({ node, members, onEdit, onDelete, onAddChild, depth = 0 }
 }
 
 export default function FamilyTree() {
+  const { canEditFamily } = useAuth()
   const [members, setMembers] = useState<FamilyMember[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
@@ -311,15 +315,15 @@ export default function FamilyTree() {
             <Users className="text-gold-500" size={28} />
             Arbre Familial
           </h1>
-          <p className="text-navy-500 mt-1">Visualisez et gérez les membres de votre famille</p>
+          <p className="text-navy-500 mt-1">{canEditFamily ? 'Visualisez et gérez les membres de votre famille' : 'Consultez la structure familiale partagée'}</p>
         </div>
-        <button
+        {canEditFamily && <button
           onClick={() => openAdd()}
           className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-navy-800 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-navy-700 sm:w-auto"
         >
           <Plus size={18} />
           Ajouter
-        </button>
+        </button>}
       </div>
 
       {actionError && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{actionError}</p>}
@@ -367,14 +371,14 @@ export default function FamilyTree() {
         <div className="bg-white rounded-2xl border border-navy-100 p-12 text-center">
           <Users className="mx-auto text-navy-200 mb-4" size={48} />
           <h3 className="text-lg font-semibold text-navy-800 mb-2">Aucun membre ajouté</h3>
-          <p className="text-navy-500 mb-6">Commencez par ajouter les membres de votre famille pour construire votre arbre.</p>
-          <button
+          <p className="text-navy-500 mb-6">{canEditFamily ? 'Ajoutez les personnes concernées pour construire votre arbre.' : 'Aucun membre n’a encore été ajouté à cet espace familial.'}</p>
+          {canEditFamily && <button
             onClick={() => openAdd()}
             className="bg-navy-800 text-white px-6 py-2.5 rounded-xl hover:bg-navy-700 transition-colors text-sm font-medium"
           >
             <Plus size={16} className="inline mr-2" />
             Ajouter le premier membre
-          </button>
+          </button>}
         </div>
       ) : viewMode === 'graph' ? (
         /* Graphical tree view */
@@ -395,6 +399,18 @@ export default function FamilyTree() {
                 const rel = RELATIONSHIPS.find(r => r.value === m.relationship)
                 const colors = REL_COLORS[m.relationship] || 'bg-gray-100 text-gray-700 border-gray-200'
                 const initials = m.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase()
+                const cardContent = (
+                  <>
+                    <div className={`${size === 'sm' ? 'w-12 h-12 text-sm' : 'w-16 h-16 text-lg'} rounded-full ${colors} border-2 flex items-center justify-center font-bold`}>
+                      {initials}
+                    </div>
+                    <p className={`mt-1.5 font-medium text-navy-800 text-center leading-tight ${size === 'sm' ? 'text-[10px]' : 'text-xs'}`}>{m.name}</p>
+                    <span className={`${size === 'sm' ? 'text-[9px]' : 'text-[10px]'} text-navy-400`}>
+                      {rel?.label || m.relationship}{m.birthYear ? ` (${m.birthYear})` : ''}
+                    </span>
+                  </>
+                )
+                if (!canEditFamily) return <div className={`flex flex-col items-center rounded-lg ${size === 'sm' ? 'w-20' : 'w-28'}`}>{cardContent}</div>
                 return (
                   <button
                     type="button"
@@ -402,16 +418,7 @@ export default function FamilyTree() {
                     className={`group flex flex-col items-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-500 ${size === 'sm' ? 'w-20' : 'w-28'}`}
                     onClick={() => openEdit(m)}
                   >
-                    <div className={`${size === 'sm' ? 'w-12 h-12 text-sm' : 'w-16 h-16 text-lg'} rounded-full ${colors} border-2 flex items-center justify-center font-bold group-hover:shadow-lg transition-shadow`}>
-                      {initials}
-                    </div>
-                    <p className={`mt-1.5 font-medium text-navy-800 text-center leading-tight ${size === 'sm' ? 'text-[10px]' : 'text-xs'}`}>
-                      {m.name}
-                    </p>
-                    <span className={`${size === 'sm' ? 'text-[9px]' : 'text-[10px]'} text-navy-400`}>
-                      {rel?.label || m.relationship}
-                      {m.birthYear ? ` (${m.birthYear})` : ''}
-                    </span>
+                    {cardContent}
                   </button>
                 )
               }
@@ -520,6 +527,7 @@ export default function FamilyTree() {
                 onEdit={openEdit}
                 onDelete={handleDelete}
                 onAddChild={(parentId) => openAdd(parentId)}
+                canEdit={canEditFamily}
               />
             ))}
           </div>
@@ -527,7 +535,7 @@ export default function FamilyTree() {
       )}
 
       {/* Form Modal */}
-      {showForm && (
+      {canEditFamily && showForm && (
         <div
           className="fixed inset-0 z-50 overflow-y-auto bg-black/40 p-4"
           ref={formDialogRef}

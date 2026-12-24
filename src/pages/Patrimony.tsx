@@ -18,6 +18,7 @@ import {
   Scale,
 } from 'lucide-react'
 import { assets as assetsApi, type Asset as ApiAsset } from '../lib/api'
+import { useAuth } from '../lib/AuthContext'
 
 type AssetCategory = 'immobilier' | 'financier' | 'professionnel' | 'autre' | 'dette'
 
@@ -71,6 +72,7 @@ function apiToLocal(a: ApiAsset): Asset {
 }
 
 export default function Patrimony() {
+  const { canEditFamily } = useAuth()
   const [assets, setAssets] = useState<Asset[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -225,7 +227,7 @@ export default function Patrimony() {
             Inventoriez biens et dettes pour connaître votre patrimoine net.
           </p>
         </div>
-        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
+        {canEditFamily && <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
           <button
             onClick={openDebtForm}
             aria-label="Ajouter une dette"
@@ -244,7 +246,7 @@ export default function Patrimony() {
             <span className="sm:hidden">Bien</span>
             <span className="hidden sm:inline">Ajouter un bien</span>
           </button>
-        </div>
+        </div>}
       </div>
 
       {error && (
@@ -339,14 +341,14 @@ export default function Patrimony() {
                     {totalActif > 0 ? ((asset.value / totalActif) * 100).toFixed(1) : 0}%
                   </div>
                 </div>
-                <div className="flex items-center gap-1 flex-shrink-0">
+                {canEditFamily && <div className="flex items-center gap-1 flex-shrink-0">
                   <button onClick={() => openForm(asset)} aria-label={`Modifier ${asset.label}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 transition-colors hover:bg-navy-100 hover:text-navy-600">
                     <Edit2 size={14} />
                   </button>
                   <button onClick={() => deleteAsset(asset.id)} aria-label={`Supprimer ${asset.label}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 transition-colors hover:bg-red-50 hover:text-red-500">
                     <Trash2 size={14} />
                   </button>
-                </div>
+                </div>}
                 </div>
               </div>
             )
@@ -356,9 +358,7 @@ export default function Patrimony() {
             <div className="px-6 py-12 text-center">
               <Landmark size={32} className="mx-auto text-navy-200 mb-3" />
               <p className="text-navy-500 text-sm">Aucun bien ajouté pour le moment.</p>
-              <button onClick={() => openForm()} className="mt-3 text-sm font-medium text-navy-600 hover:text-navy-800">
-                Ajouter votre premier bien
-              </button>
+              {canEditFamily && <button onClick={() => openForm()} className="mt-3 text-sm font-medium text-navy-600 hover:text-navy-800">Ajouter votre premier bien</button>}
             </div>
           )}
         </div>
@@ -395,14 +395,14 @@ export default function Patrimony() {
                 <div className="text-right flex-shrink-0">
                   <div className="font-semibold text-red-600">−{fmt(asset.value)}</div>
                 </div>
-                <div className="flex items-center gap-1 flex-shrink-0">
+                {canEditFamily && <div className="flex items-center gap-1 flex-shrink-0">
                   <button onClick={() => openForm(asset)} aria-label={`Modifier ${asset.label}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 transition-colors hover:bg-navy-100 hover:text-navy-600">
                     <Edit2 size={14} />
                   </button>
                   <button onClick={() => deleteAsset(asset.id)} aria-label={`Supprimer ${asset.label}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 transition-colors hover:bg-red-50 hover:text-red-500">
                     <Trash2 size={14} />
                   </button>
-                </div>
+                </div>}
                 </div>
               </div>
             )
@@ -412,16 +412,14 @@ export default function Patrimony() {
             <div className="px-6 py-8 text-center">
               <CreditCard size={28} className="mx-auto text-navy-200 mb-3" />
               <p className="text-navy-500 text-sm">Aucune dette déclarée.</p>
-              <button onClick={openDebtForm} className="mt-3 text-sm font-medium text-red-500 hover:text-red-700">
-                Ajouter un emprunt ou une dette
-              </button>
+              {canEditFamily && <button onClick={openDebtForm} className="mt-3 text-sm font-medium text-red-500 hover:text-red-700">Ajouter un emprunt ou une dette</button>}
             </div>
           )}
         </div>
       </div>
 
       {/* Add/Edit modal */}
-      {showForm && (
+      {canEditFamily && showForm && (
         <div
           className="fixed inset-0 z-50 overflow-y-auto bg-black/40 p-3 sm:p-4"
           role="dialog"
