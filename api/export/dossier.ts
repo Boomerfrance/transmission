@@ -188,7 +188,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // Fetch all data in parallel
     const [assetsList, canvasList, checklistList, documentsList, membersList] = await Promise.all([
       db.select().from(schema.assets).where(eq(schema.assets.familyId, family.id)).orderBy(schema.assets.category),
-      db.select().from(schema.canvasAnswers).where(eq(schema.canvasAnswers.familyId, family.id)),
+      db.select({ ...schema.canvasAnswers, answerActorName: schema.users.name })
+        .from(schema.canvasAnswers)
+        .leftJoin(schema.users, eq(schema.canvasAnswers.answeredBy, schema.users.id))
+        .where(eq(schema.canvasAnswers.familyId, family.id)),
       db.select().from(schema.checklistItems).where(eq(schema.checklistItems.familyId, family.id)).orderBy(schema.checklistItems.sortOrder),
       db.select().from(schema.documents).where(eq(schema.documents.familyId, family.id)).orderBy(schema.documents.category),
       db.select().from(schema.familyMembers).where(eq(schema.familyMembers.familyId, family.id)),

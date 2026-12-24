@@ -229,6 +229,7 @@ export default function FamilyCanvas() {
               ...prev,
               [item.questionId]: {
                 ...saved,
+                answerActorName: saved.answerActorName ?? current?.answerActorName ?? null,
                 agreementStatus: saved.agreementStatus ?? (answerChanged ? 'not_reviewed' : current?.agreementStatus ?? 'not_reviewed'),
                 agreementActorName: saved.agreementActorName ?? (answerChanged ? null : current?.agreementActorName ?? null),
                 agreementAt: saved.agreementAt ?? (answerChanged ? null : current?.agreementAt ?? null),
@@ -282,6 +283,7 @@ export default function FamilyCanvas() {
                 ...prev,
                 [q.id]: {
                   ...saved,
+                  answerActorName: saved.answerActorName ?? current?.answerActorName ?? null,
                   agreementStatus: saved.agreementStatus ?? (answerChanged ? 'not_reviewed' : current?.agreementStatus ?? 'not_reviewed'),
                   agreementActorName: saved.agreementActorName ?? (answerChanged ? null : current?.agreementActorName ?? null),
                   agreementAt: saved.agreementAt ?? (answerChanged ? null : current?.agreementAt ?? null),
@@ -539,6 +541,13 @@ export default function FamilyCanvas() {
                       </span>
                     )}
                   </div>
+                  {answerRecord && (
+                    <p className="mt-1 text-[11px] leading-relaxed text-navy-500">
+                      {answerMatchesSaved
+                        ? `Réponse partagée mise à jour le ${new Date(answerRecord.updatedAt).toLocaleDateString('fr-FR')}${answerRecord.answerActorName ? ` · saisie par ${answerRecord.answerActorName}` : ''}.`
+                        : 'Modification de la réponse partagée en attente d’enregistrement.'}
+                    </p>
+                  )}
                   {agreementSaving && <Loader2 size={14} className="animate-spin text-navy-400" aria-label="Enregistrement du statut" />}
                 </div>
                 <div className="mt-2 flex flex-wrap gap-2">

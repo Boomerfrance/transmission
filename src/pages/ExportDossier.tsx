@@ -703,6 +703,16 @@ export default function ExportDossier() {
           doc.text(line, margin + 4, y)
           y += 5
         })
+        checkSpace(6)
+        doc.setFont('helvetica', 'italic')
+        doc.setFontSize(8)
+        doc.setTextColor(110, 110, 110)
+        const answerDate = new Date(ca.updatedAt).toLocaleDateString('fr-FR')
+        doc.text(`Réponse partagée mise à jour le ${answerDate}${ca.answerActorName ? ` · saisie par ${ca.answerActorName}` : ''}`, margin + 4, y)
+        y += 5
+        doc.setTextColor(15, 23, 42)
+        doc.setFont('helvetica', 'normal')
+        doc.setFontSize(10)
         if (ca.agreementStatus === 'needs_discussion' || ca.agreementStatus === 'agreed') {
           checkSpace(7)
           doc.setFont('helvetica', 'italic')

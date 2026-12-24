@@ -20,7 +20,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     // GET — list all answers for this family
     if (req.method === 'GET') {
-      const answers = await db.select().from(schema.canvasAnswers).where(eq(schema.canvasAnswers.familyId, familyId))
+      const answers = await db.select({
+        ...schema.canvasAnswers,
+        answerActorName: schema.users.name,
+      }).from(schema.canvasAnswers)
+        .leftJoin(schema.users, eq(schema.canvasAnswers.answeredBy, schema.users.id))
+        .where(eq(schema.canvasAnswers.familyId, familyId))
       return res.status(200).json(await addCanvasAgreementStatus(familyId, answers))
     }
 
@@ -83,9 +88,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
       if (existing) {
         if (existing.answer === answer) return res.status(200).json(existing)
-        const [updated] = await db.update(schema.canvasAnswers).set({ answer, updatedAt: sql`now()` }).where(and(eq(schema.canvasAnswers.id, existing.id), eq(schema.canvasAnswers.familyId, familyId))).returning()
+        const [updated] = await db.update(schema.canvasAnswers).set({ answer, answeredBy: auth.userId, updatedAt: sql`now()` }).where(and(eq(schema.canvasAnswers.id, existing.id), eq(schema.canvasAnswers.familyId, familyId))).returning()
         await recordFamilyActivity(familyId, auth.userId, 'updated', 'canvas_answer', updated.id)
-        return res.status(200).json(updated)
+        const [actor] = await db.select({ name: schema.users.name }).from(schema.users).where(eq(schema.users.id, auth.userId)).limit(1)
+        return res.status(200).json({ ...updated, answerActorName: actor?.name ?? null })
       }
 
       const [created] = await db.insert(schema.canvasAnswers).values({
@@ -96,7 +102,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         answeredBy: auth.userId,
       }).returning()
       await recordFamilyActivity(familyId, auth.userId, 'created', 'canvas_answer', created.id)
-      return res.status(201).json(created)
+      const [actor] = await db.select({ name: schema.users.name }).from(schema.users).where(eq(schema.users.id, auth.userId)).limit(1)
+      return res.status(201).json({ ...created, answerActorName: actor?.name ?? null })
     }
 
     return res.status(405).json({ error: 'Method not allowed' })

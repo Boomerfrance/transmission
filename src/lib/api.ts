@@ -104,6 +104,7 @@ export interface CanvasAnswer {
   answer: string
   createdAt: string
   updatedAt: string
+  answerActorName?: string | null
   agreementStatus?: CanvasAgreementStatus
   agreementActorName?: string | null
   agreementAt?: string | null

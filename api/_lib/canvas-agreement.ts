@@ -3,8 +3,12 @@ import { db, schema } from './db.js'
 
 export type CanvasAgreementStatus = 'not_reviewed' | 'needs_discussion' | 'agreed'
 type CanvasAnswerRow = typeof schema.canvasAnswers.$inferSelect
+interface CanvasAnswerWithActor extends CanvasAnswerRow {
+  answerActorName?: string | null
+}
 
 export interface CanvasAnswerWithAgreement extends CanvasAnswerRow {
+  answerActorName: string | null
   agreementStatus: CanvasAgreementStatus
   agreementActorName: string | null
   agreementAt: Date | null
@@ -13,7 +17,7 @@ export interface CanvasAnswerWithAgreement extends CanvasAnswerRow {
 /** Attach the latest family discussion marker to each saved Canvas answer. */
 export async function addCanvasAgreementStatus(
   familyId: string,
-  answers: CanvasAnswerRow[],
+  answers: CanvasAnswerWithActor[],
 ): Promise<CanvasAnswerWithAgreement[]> {
   if (answers.length === 0) return []
 
@@ -53,6 +57,7 @@ export async function addCanvasAgreementStatus(
 
     return {
       ...answer,
+      answerActorName: answer.answerActorName ?? null,
       agreementStatus,
       agreementActorName: isAgreementEvent ? event?.actorName ?? 'Compte supprimé' : null,
       agreementAt: isAgreementEvent ? event?.createdAt ?? null : null,
