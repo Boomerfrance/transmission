@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../lib/AuthContext'
 import { assets as assetsApi, canvas as canvasApi, documents as docsApi, checklist as checklistApi, family as familyApi, activity as activityApi, invitations as invitationsApi, type FamilyActivityEvent, type Invitation } from '../lib/api'
-import { getDashboardJourney } from '../lib/dashboard-journey'
+import { getDashboardJourney, type DashboardMilestoneId } from '../lib/dashboard-journey'
 import { getDashboardActivityPresentation } from '../lib/dashboard-activity'
 import { hasReviewedEstimate } from '../lib/estimate-review'
 
@@ -111,6 +111,8 @@ export default function Dashboard() {
   const [checkTotal, setCheckTotal] = useState(0)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
+  const [partialLoadError, setPartialLoadError] = useState(false)
+  const [unavailableMilestones, setUnavailableMilestones] = useState<DashboardMilestoneId[]>([])
   const [activity, setActivity] = useState<DashboardActivityEntry[] | null>(null)
   const [pendingInvitations, setPendingInvitations] = useState<Invitation[] | null>(null)
   const [acceptedInvitationCount, setAcceptedInvitationCount] = useState(0)
@@ -139,24 +141,46 @@ export default function Dashboard() {
 
   const loadDashboard = useCallback(async () => {
     setLoading(true)
+    setLoadError(false)
+    setPartialLoadError(false)
     try {
-      const [assetList, canvasList, docsList, checkList, familyList] = await Promise.all([
+      const [assetsResult, canvasResult, docsResult, checklistResult, familyResult] = await Promise.allSettled([
         assetsApi.list(),
         canvasApi.list(),
         docsApi.list(),
         checklistApi.list(),
         familyApi.listMembers(),
       ])
-      const answeredCanvas = canvasList.filter((answer) => answer.answer.trim().length > 0)
-      setAssetCount(assetList.length)
-      setFamilyCount(familyList.length)
+      const unavailable: DashboardMilestoneId[] = []
+      const assetList = assetsResult.status === 'fulfilled' ? assetsResult.value : null
+      const canvasList = canvasResult.status === 'fulfilled' ? canvasResult.value : null
+      const docsList = docsResult.status === 'fulfilled' ? docsResult.value : null
+      const checkList = checklistResult.status === 'fulfilled' ? checklistResult.value : null
+      const familyList = familyResult.status === 'fulfilled' ? familyResult.value : null
+
+      if (!familyList) unavailable.push('family')
+      if (!assetList) unavailable.push('patrimony')
+      if (!canvasList) unavailable.push('canvas')
+      if (!docsList) unavailable.push('documents')
+      if (!checkList) unavailable.push('checklist')
+      setUnavailableMilestones(unavailable)
+      setPartialLoadError(unavailable.length > 0 && unavailable.length < 5)
+      setLoadError(unavailable.length === 5)
+
+      if (unavailable.length === 5) {
+        setActivity(null)
+        return
+      }
+
+      const answeredCanvas = canvasList?.filter((answer) => answer.answer.trim().length > 0) ?? []
+      setAssetCount(assetList?.length ?? 0)
+      setFamilyCount(familyList?.length ?? 0)
       setCanvasAnswered(answeredCanvas.length)
-      setCanvasNeedsDiscussion(canvasList.filter((answer) => answer.agreementStatus === 'needs_discussion').length)
-      setCanvasDiscussionLabels(canvasList
-        .filter((answer) => answer.agreementStatus === 'needs_discussion')
-        .map((answer) => canvasQuestionTitles[answer.questionId] || 'Réponse du Canvas'))
+      setCanvasNeedsDiscussion(canvasList?.filter((answer) => answer.agreementStatus === 'needs_discussion').length ?? 0)
+      setCanvasDiscussionLabels(canvasList?.filter((answer) => answer.agreementStatus === 'needs_discussion')
+        .map((answer) => canvasQuestionTitles[answer.questionId] || 'Réponse du Canvas') ?? [])
       const prompts: SituationPrompt[] = []
-      const otherUnionAnswer = canvasList.find((answer) => answer.questionId === 'children_other_union')?.answer
+      const otherUnionAnswer = canvasList?.find((answer) => answer.questionId === 'children_other_union')?.answer
       if (otherUnionAnswer === 'Non' || otherUnionAnswer === 'Je ne sais pas') {
         prompts.push({
           id: 'blended-family',
@@ -166,7 +190,7 @@ export default function Dashboard() {
           cta: 'Vérifier la famille',
         })
       }
-      if (canvasList.some((answer) => answer.questionId === 'existing_donations'
+      if (canvasList?.some((answer) => answer.questionId === 'existing_donations'
         && answer.answer !== 'Non, aucune' && answer.answer.trim().length > 0)) {
         prompts.push({
           id: 'prior-gifts',
@@ -176,7 +200,7 @@ export default function Dashboard() {
           cta: 'Renseigner les donations',
         })
       }
-      if (assetList.some((asset) => asset.category === 'immobilier')) {
+      if (assetList?.some((asset) => asset.category === 'immobilier')) {
         prompts.push({
           id: 'property',
           title: 'Biens immobiliers repérés',
@@ -185,7 +209,7 @@ export default function Dashboard() {
           cta: 'Préparer les questions',
         })
       }
-      if (assetList.some((asset) => asset.category === 'professionnel')) {
+      if (assetList?.some((asset) => asset.category === 'professionnel')) {
         prompts.push({
           id: 'business-assets',
           title: 'Actifs professionnels repérés',
@@ -195,11 +219,10 @@ export default function Dashboard() {
         })
       }
       setSituationPrompts(prompts)
-      setDocsObtained(docsList.filter((document) => document.status === 'obtenu').length)
-      setDocsTotal(docsList.length)
-      setCheckDone(checkList.filter((item) => item.isCompleted).length)
-      setCheckTotal(checkList.length)
-      setLoadError(false)
+      setDocsObtained(docsList?.filter((document) => document.status === 'obtenu').length ?? 0)
+      setDocsTotal(docsList?.length ?? 0)
+      setCheckDone(checkList?.filter((item) => item.isCompleted).length ?? 0)
+      setCheckTotal(checkList?.length ?? 0)
 
       const [activityResult, invitationResult] = await Promise.allSettled([
         activityApi.list(),
@@ -208,11 +231,11 @@ export default function Dashboard() {
       const sentInvitations = invitationResult.status === 'fulfilled' ? invitationResult.value : null
 
       const context = {
-        assets: new Map(assetList.map((asset) => [asset.id, asset.label])),
-        canvas: new Map(canvasList.map((answer) => [answer.id, canvasQuestionTitles[answer.questionId] || 'Réponse du Canvas'])),
-        checklist: new Map(checkList.map((item) => [item.id, item.title])),
-        documents: new Map(docsList.map((document) => [document.id, document.name])),
-        familyMembers: new Map(familyList.map((member) => [member.id, member.name])),
+        assets: new Map((assetList ?? []).map((asset) => [asset.id, asset.label])),
+        canvas: new Map((canvasList ?? []).map((answer) => [answer.id, canvasQuestionTitles[answer.questionId] || 'Réponse du Canvas'])),
+        checklist: new Map((checkList ?? []).map((item) => [item.id, item.title])),
+        documents: new Map((docsList ?? []).map((document) => [document.id, document.name])),
+        familyMembers: new Map((familyList ?? []).map((member) => [member.id, member.name])),
         invitations: new Map((sentInvitations ?? []).map((invitation) => [invitation.id, invitation.inviteeEmail])),
       }
       setActivity(activityResult.status === 'fulfilled'
@@ -225,6 +248,7 @@ export default function Dashboard() {
     } catch {
       // Do not turn unavailable data into empty states or show new-user onboarding.
       setLoadError(true)
+      setPartialLoadError(false)
     } finally {
       setLoading(false)
     }
@@ -250,6 +274,7 @@ export default function Dashboard() {
     checklistDone: checkDone,
     checklistTotal: checkTotal,
     estimateReviewed,
+    unavailableMilestones,
   })
 
   const firstName = user?.name?.split(' ')[0] || 'Bonjour'
@@ -289,6 +314,15 @@ export default function Dashboard() {
         </p>
       </div>
 
+      {partialLoadError && (
+        <div className="mb-6 flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between" role="status">
+          <p>Une partie de vos informations n’a pas pu être chargée. Les étapes concernées sont signalées comme indisponibles.</p>
+          <button type="button" onClick={() => void loadDashboard()} disabled={loading} className="min-h-11 shrink-0 rounded-lg border border-amber-300 bg-white px-3 font-semibold hover:bg-amber-100 disabled:cursor-wait disabled:opacity-60">
+            {loading ? 'Rechargement…' : 'Recharger les données'}
+          </button>
+        </div>
+      )}
+
       {/* Guided next step and observable preparation progress */}
       {loading ? (
         <div className="mb-8 rounded-2xl border border-navy-100 bg-white p-6 text-sm text-navy-500" role="status">
@@ -309,13 +343,24 @@ export default function Dashboard() {
               <p className="mt-3 max-w-lg text-sm leading-relaxed text-navy-100">
                 {journey.nextAction.detail}
               </p>
-              <Link
-                to={journey.nextAction.route}
-                className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg bg-gold-400 px-4 py-2.5 text-sm font-semibold text-navy-950 transition-colors hover:bg-gold-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              >
-                {journey.nextAction.cta}
-                <ArrowRight size={16} />
-              </Link>
+              {journey.nextAction.id === 'refresh' ? (
+                <button
+                  type="button"
+                  onClick={() => void loadDashboard()}
+                  disabled={loading}
+                  className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg bg-gold-400 px-4 py-2.5 text-sm font-semibold text-navy-950 transition-colors hover:bg-gold-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-wait disabled:opacity-60"
+                >
+                  {journey.nextAction.cta} <ArrowRight size={16} />
+                </button>
+              ) : (
+                <Link
+                  to={journey.nextAction.route}
+                  className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg bg-gold-400 px-4 py-2.5 text-sm font-semibold text-navy-950 transition-colors hover:bg-gold-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  {journey.nextAction.cta}
+                  <ArrowRight size={16} />
+                </Link>
+              )}
             </div>
 
             <div className="rounded-xl border border-white/10 bg-white/5 p-4 sm:p-5">

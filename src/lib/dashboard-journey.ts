@@ -1,3 +1,5 @@
+export type DashboardMilestoneId = 'family' | 'patrimony' | 'canvas' | 'documents' | 'checklist' | 'estimate'
+
 export interface DashboardJourneyInput {
   familyCount: number
   assetCount: number
@@ -10,9 +12,8 @@ export interface DashboardJourneyInput {
   checklistDone: number
   checklistTotal: number
   estimateReviewed: boolean
+  unavailableMilestones?: DashboardMilestoneId[]
 }
-
-export type DashboardMilestoneId = 'family' | 'patrimony' | 'canvas' | 'documents' | 'checklist' | 'estimate'
 
 export interface DashboardMilestone {
   id: DashboardMilestoneId
@@ -23,7 +24,7 @@ export interface DashboardMilestone {
 }
 
 export interface DashboardNextAction {
-  id: DashboardMilestoneId | 'dossier'
+  id: DashboardMilestoneId | 'dossier' | 'refresh'
   title: string
   detail: string
   cta: string
@@ -72,6 +73,7 @@ function getNextActionCta(id: DashboardMilestoneId, input: DashboardJourneyInput
 
 export function getDashboardJourney(input: DashboardJourneyInput) {
   const canvasNeedsDiscussion = input.canvasNeedsDiscussion ?? 0
+  const unavailableMilestones = new Set(input.unavailableMilestones ?? [])
   const milestones: DashboardMilestone[] = [
     {
       id: 'family', title: 'Structure familiale', route: '/arbre-familial', complete: input.familyCount > 0,
@@ -103,9 +105,23 @@ export function getDashboardJourney(input: DashboardJourneyInput) {
       progressLabel: input.estimateReviewed ? 'Consultée' : 'À explorer',
     },
   ]
+  for (const milestone of milestones) {
+    if (unavailableMilestones.has(milestone.id)) {
+      milestone.complete = false
+      milestone.progressLabel = 'Données indisponibles — à recharger'
+    }
+  }
   const nextMilestone = milestones.find((milestone) => !milestone.complete)
   const completedCount = milestones.filter((milestone) => milestone.complete).length
-  const nextAction: DashboardNextAction = nextMilestone
+  const nextAction: DashboardNextAction = nextMilestone && unavailableMilestones.has(nextMilestone.id)
+    ? {
+        id: 'refresh',
+        title: 'Avancement partiellement indisponible',
+        detail: 'Certaines informations n’ont pas pu être chargées. Rechargez le tableau de bord avant de poursuivre cette étape.',
+        cta: 'Recharger le tableau de bord',
+        route: '/tableau-de-bord',
+      }
+    : nextMilestone
     ? {
         id: nextMilestone.id,
         title: nextMilestone.title,
