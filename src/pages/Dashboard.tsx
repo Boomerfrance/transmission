@@ -101,7 +101,7 @@ export default function Dashboard() {
   const [checkTotal, setCheckTotal] = useState(0)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
-  const [activity, setActivity] = useState<DashboardActivityEntry[]>([])
+  const [activity, setActivity] = useState<DashboardActivityEntry[] | null>(null)
   const [pendingInvitations, setPendingInvitations] = useState<Invitation[] | null>(null)
   const [acceptedInvitationCount, setAcceptedInvitationCount] = useState(0)
 
@@ -137,7 +137,6 @@ export default function Dashboard() {
       setPendingInvitations(sentInvitations?.filter((invitation) => invitation.status === 'pending') ?? null)
       setAcceptedInvitationCount(sentInvitations?.filter((invitation) => invitation.status === 'accepted').length ?? 0)
 
-      const activityList = activityResult.status === 'fulfilled' ? activityResult.value : []
       const context = {
         assets: new Map(assetList.map((asset) => [asset.id, asset.label])),
         canvas: new Map(canvasList.map((answer) => [answer.id, canvasQuestionTitles[answer.questionId] || 'Réponse du Canvas'])),
@@ -146,10 +145,12 @@ export default function Dashboard() {
         familyMembers: new Map(familyList.map((member) => [member.id, member.name])),
         invitations: new Map((sentInvitations ?? []).map((invitation) => [invitation.id, invitation.inviteeEmail])),
       }
-      setActivity(activityList.map((event) => {
-        const presentation = getDashboardActivityPresentation(event, context)
-        return { ...event, actionLabel: presentation.action, subject: presentation.subject, route: presentation.route }
-      }))
+      setActivity(activityResult.status === 'fulfilled'
+        ? activityResult.value.map((event) => {
+            const presentation = getDashboardActivityPresentation(event, context)
+            return { ...event, actionLabel: presentation.action, subject: presentation.subject, route: presentation.route }
+          })
+        : null)
 
     } catch {
       // Do not turn unavailable data into empty states or show new-user onboarding.
@@ -305,7 +306,14 @@ export default function Dashboard() {
             <h2 id="activity-heading" className="font-semibold text-navy-800">Contributions récentes</h2>
             <span className="text-xs text-navy-400">Dans cet espace familial</span>
           </div>
-          {activity.length > 0 ? (
+          {activity === null ? (
+            <div className="text-sm leading-relaxed text-navy-500" role="status">
+              <p>Les contributions récentes sont momentanément indisponibles.</p>
+              <button type="button" onClick={() => void loadDashboard()} disabled={loading} className="mt-2 min-h-10 rounded-md px-2 font-medium text-navy-800 underline disabled:opacity-50">
+                Réessayer
+              </button>
+            </div>
+          ) : activity.length > 0 ? (
             <ul className="space-y-3">
               {activity.slice(0, 6).map((event) => (
                 <li key={event.id} className="flex items-start gap-3 text-sm">

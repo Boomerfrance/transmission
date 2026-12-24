@@ -23,6 +23,8 @@ Help a French family turn a complex transmission question into a clear, shared p
 
 **Exit checks:** a failed dashboard request never shows onboarding or zero-valued progress as confirmed data; retry reloads all dashboard sources; an empty account sees the family setup as its first step; an account with contributed data sees its next incomplete milestone.
 
+**Reliability refinement:** the recent-contributions panel now distinguishes an unavailable activity request from a genuinely empty history and offers a retry.
+
 **Landing page trust pass:** removed three unsourced inheritance statistics, including a broad tax-rate claim. Replaced them with concrete product outcomes and clarified that the simulator gives an indicative estimate for later review with a notary.
 
 **Assistant trust pass:** changed a suggested prompt that invited tax optimization advice into a question users can take to their notary, consistent with the assistant's existing external-data notice and advice boundary.
