@@ -25,6 +25,8 @@ Help a French family turn a complex transmission question into a clear, shared p
 
 **Landing page trust pass:** removed three unsourced inheritance statistics, including a broad tax-rate claim. Replaced them with concrete product outcomes and clarified that the simulator gives an indicative estimate for later review with a notary.
 
+**Simulator trust pass:** replaced unreviewed tax and estate-planning recommendations after results with scenario-specific questions users can take to a notary. The calculator still presents its indicative result and limitations.
+
 ### Phase 2 — Reach a useful first result quickly
 
 - Shape the public simulator as the primary first-use path and keep it available without registration.

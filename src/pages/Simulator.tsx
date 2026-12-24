@@ -1345,55 +1345,28 @@ export default function Simulator() {
               </div>
             )}
 
-            {/* Optimization tips */}
+            {/* Questions for professional review */}
             <div className="bg-gold-50/60 rounded-2xl border border-gold-200/40 p-6 sm:p-8 mb-3">
               <div className="flex items-center gap-2 mb-4">
                 <Lightbulb size={15} className="text-gold-500" />
-                <span className="text-[11px] font-semibold text-gold-600 uppercase tracking-[0.1em]">
-                  Pistes d'optimisation
-                </span>
+                <h2 className="text-[11px] font-semibold text-gold-700 uppercase tracking-[0.1em]">Questions à vérifier avec un notaire</h2>
               </div>
-              <div className="space-y-3.5 text-[13px] text-navy-600 leading-relaxed">
+              <ul className="list-disc space-y-3 pl-5 text-[13px] leading-relaxed text-navy-700">
                 {mode === 'donation' ? (
                   <>
-                    {donationType === 'enfant' && (
-                      <p>
-                        <span className="font-medium text-navy-800">Renouvellement tous les 15 ans</span> — L'abattement de {fmtNum(100_000)} € par enfant se renouvelle. Planifiez vos donations pour maximiser les abattements.
-                      </p>
-                    )}
-                    <p>
-                      <span className="font-medium text-navy-800">Don familial d'argent</span> — Une exonération supplémentaire jusqu'à {fmtNum(31_865)} € peut s'appliquer sous conditions d'âge, de lien de parenté, de pleine propriété et de délai de 15 ans. Elle n'est incluse dans le calcul que si vous confirmez ces conditions.
-                    </p>
-                    <p>
-                      <span className="font-medium text-navy-800">Donation en nue-propriété</span> — Donner la nue-propriété d'un bien en conservant l'usufruit réduit la base taxable de 40 à 90% selon votre âge.
-                    </p>
-                    <p>
-                      <span className="font-medium text-navy-800">Comparer avec la succession</span> — Basculez en mode « Succession » pour voir la différence de droits si vous ne faites rien.
-                    </p>
+                    <li>Les dates, montants, régimes et droits payés des dons antérieurs correspondent-ils aux justificatifs disponibles ?</li>
+                    <li>Les exonérations déclarées et les montants déjà utilisés sont-ils applicables à chaque donataire dans votre situation ?</li>
+                    <li>Quelles conséquences civiles et familiales faut-il examiner avant de choisir la forme ou le calendrier d’une donation ?</li>
                   </>
                 ) : (
                   <>
-                    {(nbEnfants > 0 || hasConjoint) && (
-                      <p>
-                        <span className="font-medium text-navy-800">Donations anticipées</span> — L'abattement de {fmtNum(100_000)} € par enfant se renouvelle tous les 15 ans. <button type="button" onClick={() => { setMode('donation'); setComputed(false) }} className="underline text-navy-800 hover:text-navy-600">Simuler une donation →</button>
-                      </p>
-                    )}
-                    {hasConjoint && nbEnfants > 0 && (
-                      <p>
-                        <span className="font-medium text-navy-800">Assurance-vie</span> — Chaque bénéficiaire profite d'un abattement supplémentaire de {fmtNum(152_500)} € sur les primes versées avant 70 ans (art. 990 I CGI).
-                      </p>
-                    )}
-                    <p>
-                      <span className="font-medium text-navy-800">Démembrement</span> — Donner la nue-propriété d'un bien réduit l'assiette taxable selon l'âge du donateur.
-                    </p>
-                    {montant > 500_000 && (
-                      <p>
-                        <span className="font-medium text-navy-800">Pacte Dutreil</span> — Transmission d'entreprise : exonération jusqu'à 75% de la valeur des titres.
-                      </p>
-                    )}
+                    <li>La composition familiale, les dispositions testamentaires et le régime matrimonial ont-ils été pris en compte pour établir les parts civiles ?</li>
+                    <li>Les dons antérieurs saisis sont-ils complets et correctement qualifiés au regard des actes et justificatifs ?</li>
+                    <li>Les actifs non modélisés ici, comme certains contrats d’assurance-vie ou biens professionnels, nécessitent-ils un traitement séparé ?</li>
                   </>
                 )}
-              </div>
+              </ul>
+              <p className="mt-4 text-[11px] leading-relaxed text-navy-600">Ces questions servent à préparer l’échange; elles ne constituent pas une recommandation fiscale ou juridique.</p>
             </div>
 
             {/* Disclaimer */}
