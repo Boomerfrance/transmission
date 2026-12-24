@@ -255,7 +255,9 @@ export default function Checklist() {
           </div>
           {formError && <p className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{formError}</p>}
           <form onSubmit={handleAdd} className="space-y-3">
+            <label htmlFor="checklist-new-title" className="block text-sm font-medium text-navy-700">Titre de l’étape</label>
             <input
+              id="checklist-new-title"
               type="text"
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
@@ -264,7 +266,9 @@ export default function Checklist() {
               required
             />
             <div className="flex flex-col gap-3 sm:flex-row">
+              <label htmlFor="checklist-new-category" className="sr-only">Catégorie de l’étape</label>
               <select
+                id="checklist-new-category"
                 value={newCategory}
                 onChange={(e) => setNewCategory(e.target.value)}
                 className="min-h-11 flex-1 rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-500/20"
@@ -274,7 +278,9 @@ export default function Checklist() {
                 ))}
               </select>
             </div>
+            <label htmlFor="checklist-new-description" className="block text-sm font-medium text-navy-700">Description (optionnel)</label>
             <textarea
+              id="checklist-new-description"
               value={newDesc}
               onChange={(e) => setNewDesc(e.target.value)}
               placeholder="Description (optionnel)..."
@@ -309,6 +315,7 @@ export default function Checklist() {
               {/* Category header */}
               <button
                 onClick={() => toggleCategory(category)}
+                aria-expanded={!collapsed}
                 className="w-full flex items-center justify-between px-5 py-3.5 hover:bg-navy-50/30 transition-colors"
               >
                 <div className="flex items-center gap-2.5">

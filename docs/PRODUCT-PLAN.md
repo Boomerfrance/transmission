@@ -69,6 +69,8 @@ Help a French family turn a complex transmission question into a clear, shared p
 
 **Exit checks:** observed users can complete the first estimate, invite a collaborator, and produce a notary-ready draft without coaching; no high-severity accessibility or trust issue remains open.
 
+**Accessibility slice:** connected visible names to document form fields and checklist entry fields, and exposed checklist category expanded state to assistive technology. This is a focused code review improvement; it does not replace keyboard and screen-reader sessions with users.
+
 ## First implementation slice
 
 The dashboard previously caught each API failure and substituted an empty list, which could show zero counts and launch the new-user guide while the user's data was merely unavailable. Phase 1 made dashboard loading atomic and recoverable, detected existing contributions across all loaded sections, and added a focused retry state. Phase 2 now preserves public simulator input through signup. Phase 3 is replacing generic completion labels with an explicit, data-backed next step and preparation progress.

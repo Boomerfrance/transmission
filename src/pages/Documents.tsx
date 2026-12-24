@@ -374,8 +374,9 @@ export default function Documents() {
           {formError && <p className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{formError}</p>}
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-navy-700 mb-1">Nom du document</label>
+                <label htmlFor="document-name" className="block text-sm font-medium text-navy-700 mb-1">Nom du document</label>
               <input
+                id="document-name"
                 type="text"
                 value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
@@ -386,8 +387,9 @@ export default function Documents() {
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
               <div>
-                <label className="block text-sm font-medium text-navy-700 mb-1">Catégorie</label>
+                <label htmlFor="document-category" className="block text-sm font-medium text-navy-700 mb-1">Catégorie</label>
                 <select
+                  id="document-category"
                   value={form.category}
                   onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
                   className="min-h-11 w-full rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
@@ -398,8 +400,9 @@ export default function Documents() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-navy-700 mb-1">Statut</label>
+                <label htmlFor="document-status" className="block text-sm font-medium text-navy-700 mb-1">Statut</label>
                 <select
+                  id="document-status"
                   value={form.status}
                   onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
                   className="min-h-11 w-full rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
@@ -411,8 +414,9 @@ export default function Documents() {
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium text-navy-700 mb-1">Notes (optionnel)</label>
+              <label htmlFor="document-notes" className="block text-sm font-medium text-navy-700 mb-1">Notes (optionnel)</label>
               <textarea
+                id="document-notes"
                 value={form.notes}
                 onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
                 placeholder="Où trouver ce document, remarques..."
@@ -423,8 +427,9 @@ export default function Documents() {
 
             {/* File upload */}
             <div>
-              <label className="block text-sm font-medium text-navy-700 mb-1">Fichier (optionnel, max 2 Mo)</label>
+              <label htmlFor="document-file" className="block text-sm font-medium text-navy-700 mb-1">Fichier (optionnel, max 2 Mo)</label>
               <input
+                id="document-file"
                 ref={fileInputRef}
                 type="file"
                 onChange={handleFileSelect}
