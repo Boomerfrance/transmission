@@ -121,6 +121,7 @@ export default function Dashboard() {
   const [invitationsError, setInvitationsError] = useState(false)
   const [estimateReviewed, setEstimateReviewed] = useState(false)
   const [situationPrompts, setSituationPrompts] = useState<SituationPrompt[]>([])
+  const [showAllSituationPrompts, setShowAllSituationPrompts] = useState(false)
 
   const loadInvitations = useCallback(async () => {
     setInvitationsLoading(true)
@@ -451,8 +452,8 @@ export default function Dashboard() {
               <p className="mt-1 text-xs leading-relaxed text-navy-600">Ces rappels s’appuient sur les informations de votre espace et préparent les échanges avec vos professionnels.</p>
             </div>
           </div>
-          <ul className="grid gap-3 md:grid-cols-2">
-            {situationPrompts.map((prompt) => (
+          <ul id="situation-prompts-list" className="grid gap-3 md:grid-cols-2">
+            {situationPrompts.slice(0, showAllSituationPrompts ? situationPrompts.length : 3).map((prompt) => (
               <li key={prompt.id} className="rounded-xl border border-amber-200/80 bg-white p-4">
                 <h3 className="text-sm font-semibold text-navy-800">{prompt.title}</h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-navy-600">{prompt.detail}</p>
@@ -462,6 +463,17 @@ export default function Dashboard() {
               </li>
             ))}
           </ul>
+          {situationPrompts.length > 3 && (
+            <button
+              type="button"
+              aria-controls="situation-prompts-list"
+              aria-expanded={showAllSituationPrompts}
+              onClick={() => setShowAllSituationPrompts((current) => !current)}
+              className="mt-4 inline-flex min-h-11 items-center rounded-lg border border-amber-300 bg-white px-3 text-sm font-semibold text-navy-800 hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
+            >
+              {showAllSituationPrompts ? 'Réduire la liste' : `Afficher les ${situationPrompts.length - 3} autres points`}
+            </button>
+          )}
         </section>
       )}
 
