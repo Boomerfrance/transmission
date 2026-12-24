@@ -15,6 +15,7 @@ import {
   File,
 } from 'lucide-react'
 import { documents as docsApi, type Document } from '../lib/api'
+import { useSearchParams } from 'react-router-dom'
 
 const CATEGORIES = [
   { value: 'identite', label: 'Identité', emoji: '🪪' },
@@ -56,6 +57,8 @@ const emptyForm: FormData = { name: '', category: 'identite', status: 'a_fournir
 const MAX_FILE_SIZE = 2 * 1024 * 1024 // 2MB
 
 export default function Documents() {
+  const [searchParams] = useSearchParams()
+  const requestedCategory = searchParams.get('category')
   const [docs, setDocs] = useState<Document[]>([])
   const [loading, setLoading] = useState(true)
   const [pageError, setPageError] = useState('')
@@ -69,7 +72,9 @@ export default function Documents() {
   const [addingSuggestion, setAddingSuggestion] = useState<string | null>(null)
   const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
-  const [filterCat, setFilterCat] = useState<string>('all')
+  const [filterCat, setFilterCat] = useState<string>(() =>
+    CATEGORIES.some((category) => category.value === requestedCategory) ? requestedCategory! : 'all'
+  )
   const [filterStatus, setFilterStatus] = useState<string>('all')
 
   useEffect(() => { loadDocs() }, [])

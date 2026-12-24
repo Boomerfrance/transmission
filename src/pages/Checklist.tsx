@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   CheckSquare,
   Square,
@@ -10,8 +11,10 @@ import {
   ChevronRight,
   Sparkles,
   Trophy,
+  FilePlus2,
+  AlertCircle,
 } from 'lucide-react'
-import { checklist as checklistApi, type ChecklistItem } from '../lib/api'
+import { checklist as checklistApi, documents as documentsApi, type ChecklistItem, type Document } from '../lib/api'
 
 const CATEGORY_META: Record<string, { label: string; emoji: string; color: string }> = {
   documents: { label: 'Documents à rassembler', emoji: '📄', color: 'border-l-amber-400' },
@@ -23,9 +26,26 @@ const CATEGORY_META: Record<string, { label: string; emoji: string; color: strin
 
 const CATEGORY_ORDER = ['documents', 'patrimoine', 'famille', 'juridique', 'fiscal']
 
+const DOCUMENT_TASKS: Record<number, { category: string; keywords: string[] }> = {
+  1: { category: 'identite', keywords: ['identite', 'cni', 'passeport', 'livret'] },
+  2: { category: 'identite', keywords: ['naissance'] },
+  3: { category: 'patrimoine', keywords: ['propriete', 'titre'] },
+  4: { category: 'patrimoine', keywords: ['releve', 'compte'] },
+  5: { category: 'patrimoine', keywords: ['assurance-vie', 'assurance vie'] },
+}
+
+function normalizeText(value: string): string {
+  return value.toLocaleLowerCase('fr-FR').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+}
+
 export default function Checklist() {
+  const navigate = useNavigate()
   const [items, setItems] = useState<ChecklistItem[]>([])
+  const [documents, setDocuments] = useState<Document[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [documentError, setDocumentError] = useState('')
+  const [formError, setFormError] = useState('')
   const [showAdd, setShowAdd] = useState(false)
   const [newTitle, setNewTitle] = useState('')
   const [newCategory, setNewCategory] = useState('documents')
@@ -37,26 +57,44 @@ export default function Checklist() {
   useEffect(() => { loadItems() }, [])
 
   async function loadItems() {
+    setLoading(true)
+    setError('')
     try {
       const data = await checklistApi.list()
       setItems(data)
-    } catch { /* ignore */ }
+    } catch {
+      setError('Impossible de charger la checklist. Réessayez dans quelques instants.')
+    }
+    try {
+      setDocuments(await documentsApi.list())
+      setDocumentError('')
+    } catch {
+      setDocumentError('Le suivi des pièces est momentanément indisponible.')
+    }
     setLoading(false)
   }
 
   async function handleToggle(item: ChecklistItem) {
     setToggling(item.id)
+    setError('')
     try {
       const updated = await checklistApi.toggle(item.id, !item.isCompleted)
       setItems((prev) => prev.map((i) => (i.id === item.id ? updated : i)))
-    } catch { /* ignore */ }
-    setToggling(null)
+    } catch {
+      setError(`Impossible de mettre à jour « ${item.title} ».`)
+    } finally {
+      setToggling(null)
+    }
   }
 
   async function handleAdd(e: React.FormEvent) {
     e.preventDefault()
-    if (!newTitle.trim()) return
+    if (!newTitle.trim()) {
+      setFormError('Indiquez un titre pour cette étape.')
+      return
+    }
     setSubmitting(true)
+    setFormError('')
     try {
       const created = await checklistApi.create({
         title: newTitle,
@@ -67,16 +105,22 @@ export default function Checklist() {
       setNewTitle('')
       setNewDesc('')
       setShowAdd(false)
-    } catch { /* ignore */ }
-    setSubmitting(false)
+    } catch {
+      setFormError('Impossible d’ajouter cette étape. Vérifiez votre connexion puis réessayez.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   async function handleDelete(id: string) {
     if (!confirm('Supprimer cet élément ?')) return
+    setError('')
     try {
       await checklistApi.delete(id)
       setItems((prev) => prev.filter((i) => i.id !== id))
-    } catch { /* ignore */ }
+    } catch {
+      setError('Impossible de supprimer cette étape. Réessayez.')
+    }
   }
 
   function toggleCategory(cat: string) {
@@ -92,6 +136,15 @@ export default function Checklist() {
   const total = items.length
   const progress = total > 0 ? Math.round((completed / total) * 100) : 0
   const allDone = total > 0 && completed === total
+
+  function linkedDocuments(item: ChecklistItem): Document[] {
+    const task = DOCUMENT_TASKS[item.sortOrder]
+    if (!task || item.category !== 'documents') return []
+    return documents.filter((doc) => {
+      const name = normalizeText(doc.name)
+      return doc.category === task.category && task.keywords.some((keyword) => name.includes(normalizeText(keyword)))
+    })
+  }
 
   // Group items by category
   const grouped = CATEGORY_ORDER.reduce((acc, cat) => {
@@ -119,7 +172,7 @@ export default function Checklist() {
   return (
     <div>
       {/* Header */}
-      <div className="flex items-start justify-between mb-6">
+      <div className="mb-6 flex items-start justify-between gap-3">
         <div>
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-navy-900 mb-1">
             Checklist de préparation ✅
@@ -130,12 +183,27 @@ export default function Checklist() {
         </div>
         <button
           onClick={() => setShowAdd(true)}
-          className="flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium bg-navy-800 text-white rounded-lg hover:bg-navy-700 transition-colors"
+          aria-label="Ajouter une étape"
+          className="flex min-h-11 flex-shrink-0 items-center justify-center gap-1.5 rounded-lg bg-navy-800 px-3 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-700 sm:px-4"
         >
           <Plus size={16} />
           <span className="hidden sm:inline">Ajouter</span>
         </button>
       </div>
+
+      {error && (
+        <div className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3" role="alert">
+          <AlertCircle size={16} className="mt-0.5 flex-shrink-0 text-red-500" />
+          <p className="text-sm text-red-700">{error}</p>
+          <button onClick={() => void loadItems()} className="ml-auto min-h-11 flex-shrink-0 rounded px-2 text-sm font-medium text-red-700 hover:bg-red-100">Recharger</button>
+        </div>
+      )}
+
+      {documentError && (
+        <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800" role="status">
+          {documentError} Les étapes de préparation restent disponibles.
+        </div>
+      )}
 
       {/* Progress card */}
       <div className={`rounded-2xl border shadow-sm p-6 mb-6 ${allDone ? 'bg-gradient-to-r from-green-50 to-emerald-50 border-green-200' : 'bg-white border-navy-100/60'}`}>
@@ -145,8 +213,8 @@ export default function Checklist() {
               <Trophy size={28} className="text-green-600" />
             </div>
             <div>
-              <h2 className="font-bold text-green-800 text-lg">Dossier complet ! 🎉</h2>
-              <p className="text-sm text-green-600">Toutes les étapes sont validées. Vous êtes prêt pour le notaire.</p>
+              <h2 className="font-bold text-green-800 text-lg">Toutes les étapes sont cochées 🎉</h2>
+              <p className="text-sm text-green-700">Votre liste de préparation est terminée. Faites confirmer les pièces et démarches requises avec votre notaire.</p>
             </div>
           </div>
         ) : (
@@ -158,7 +226,14 @@ export default function Checklist() {
               </div>
               <span className="text-lg font-bold text-navy-800">{completed} / {total}</span>
             </div>
-            <div className="w-full bg-navy-100 rounded-full h-3 mb-2">
+            <div
+              className="mb-2 h-3 w-full rounded-full bg-navy-100"
+              role="progressbar"
+              aria-label="Avancement de la checklist"
+              aria-valuemin={0}
+              aria-valuemax={total}
+              aria-valuenow={completed}
+            >
               <div
                 className="bg-gradient-to-r from-navy-600 to-navy-500 h-3 rounded-full transition-all duration-500"
                 style={{ width: `${progress}%` }}
@@ -171,27 +246,28 @@ export default function Checklist() {
 
       {/* Add form */}
       {showAdd && (
-        <div className="bg-white rounded-xl border border-navy-200 shadow-lg p-5 mb-6">
+        <div className="mb-6 rounded-xl border border-navy-200 bg-white p-4 shadow-lg sm:p-5">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-semibold text-navy-800 text-sm">Ajouter une étape personnalisée</h3>
-            <button onClick={() => setShowAdd(false)} className="p-1 text-navy-400 hover:text-navy-600">
+            <button onClick={() => { setShowAdd(false); setFormError('') }} aria-label="Fermer le formulaire" disabled={submitting} className="min-h-11 min-w-11 rounded-lg text-navy-400 hover:bg-navy-50 hover:text-navy-600 disabled:opacity-50">
               <X size={16} />
             </button>
           </div>
+          {formError && <p className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{formError}</p>}
           <form onSubmit={handleAdd} className="space-y-3">
             <input
               type="text"
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               placeholder="Titre de l'étape..."
-              className="w-full px-3 py-2.5 border border-navy-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-navy-500/20"
+              className="min-h-11 w-full rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-500/20"
               required
             />
-            <div className="flex gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row">
               <select
                 value={newCategory}
                 onChange={(e) => setNewCategory(e.target.value)}
-                className="flex-1 px-3 py-2.5 border border-navy-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-navy-500/20"
+                className="min-h-11 flex-1 rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-500/20"
               >
                 {CATEGORY_ORDER.map((c) => (
                   <option key={c} value={c}>{CATEGORY_META[c]?.emoji} {CATEGORY_META[c]?.label || c}</option>
@@ -203,16 +279,16 @@ export default function Checklist() {
               onChange={(e) => setNewDesc(e.target.value)}
               placeholder="Description (optionnel)..."
               rows={2}
-              className="w-full px-3 py-2.5 border border-navy-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-navy-500/20 resize-y"
+              className="min-h-20 w-full resize-y rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-500/20"
             />
-            <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setShowAdd(false)} className="px-4 py-2 text-sm text-navy-600">
+            <div className="flex justify-end gap-2 border-t border-navy-100 pt-3">
+              <button type="button" onClick={() => { setShowAdd(false); setFormError('') }} disabled={submitting} className="min-h-11 rounded-lg px-4 py-2 text-sm text-navy-600 hover:bg-navy-50 disabled:opacity-50">
                 Annuler
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium bg-navy-800 text-white rounded-lg hover:bg-navy-700 disabled:opacity-50"
+                className="flex min-h-11 items-center gap-1.5 rounded-lg bg-navy-800 px-4 py-2 text-sm font-medium text-white hover:bg-navy-700 disabled:opacity-50"
               >
                 {submitting ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
                 Ajouter
@@ -255,35 +331,62 @@ export default function Checklist() {
                   {catItems.map((item) => (
                     <div
                       key={item.id}
-                      className={`flex items-start gap-3 px-5 py-3.5 group transition-colors ${
+                      className={`group flex flex-col gap-2 px-4 py-3.5 transition-colors sm:flex-row sm:items-start sm:px-5 ${
                         item.isCompleted ? 'bg-green-50/30' : 'hover:bg-navy-50/20'
                       }`}
                     >
-                      <button
-                        onClick={() => handleToggle(item)}
-                        disabled={toggling === item.id}
-                        className="mt-0.5 flex-shrink-0"
-                      >
-                        {toggling === item.id ? (
-                          <Loader2 size={20} className="animate-spin text-navy-400" />
-                        ) : item.isCompleted ? (
-                          <CheckSquare size={20} className="text-green-500" />
-                        ) : (
-                          <Square size={20} className="text-navy-300 hover:text-navy-500" />
-                        )}
-                      </button>
-                      <div className="flex-1 min-w-0">
-                        <p className={`text-sm ${item.isCompleted ? 'text-navy-400 line-through' : 'text-navy-800'}`}>
-                          {item.title}
-                        </p>
-                        {item.description && (
-                          <p className="text-xs text-navy-400 mt-0.5">{item.description}</p>
-                        )}
+                      <div className="flex min-w-0 items-start gap-3">
+                        <button
+                          onClick={() => handleToggle(item)}
+                          disabled={toggling === item.id}
+                          aria-label={`${item.isCompleted ? 'Décocher' : 'Cocher'} : ${item.title}`}
+                          aria-pressed={item.isCompleted}
+                          className="mt-0.5 flex min-h-11 min-w-11 flex-shrink-0 items-center justify-center rounded-lg hover:bg-navy-100 disabled:opacity-50"
+                        >
+                          {toggling === item.id ? (
+                            <Loader2 size={20} className="animate-spin text-navy-400" />
+                          ) : item.isCompleted ? (
+                            <CheckSquare size={20} className="text-green-500" />
+                          ) : (
+                            <Square size={20} className="text-navy-300 hover:text-navy-500" />
+                          )}
+                        </button>
+                        <div className="min-w-0 flex-1 pt-1.5">
+                          <p className={`text-sm ${item.isCompleted ? 'text-navy-400 line-through' : 'text-navy-800'}`}>
+                            {item.title}
+                          </p>
+                          {item.description && (
+                            <p className="mt-0.5 text-xs text-navy-400">{item.description}</p>
+                          )}
+                          {item.category === 'documents' && DOCUMENT_TASKS[item.sortOrder] && (
+                            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                              {(() => {
+                                const linked = linkedDocuments(item)
+                                const obtained = linked.filter((doc) => doc.status === 'obtenu').length
+                                return (
+                                  <span className="text-xs text-navy-500">
+                                    {linked.length > 0
+                                      ? `${obtained} pièce${obtained > 1 ? 's' : ''} obtenue${obtained > 1 ? 's' : ''} sur ${linked.length} suivie${linked.length > 1 ? 's' : ''} dans Documents`
+                                      : 'Aucune pièce correspondante dans Documents'}
+                                  </span>
+                                )
+                              })()}
+                              <button
+                                onClick={() => navigate(`/documents?category=${DOCUMENT_TASKS[item.sortOrder].category}`)}
+                                className="inline-flex min-h-10 items-center gap-1 rounded-md px-2 text-xs font-medium text-navy-700 hover:bg-navy-100"
+                              >
+                                <FilePlus2 size={14} />
+                                Gérer les pièces
+                              </button>
+                            </div>
+                          )}
+                        </div>
                       </div>
                       {!item.isDefault && (
                         <button
                           onClick={() => handleDelete(item.id)}
-                          className="opacity-0 group-hover:opacity-100 p-1 text-navy-300 hover:text-red-500 transition-all flex-shrink-0"
+                          aria-label={`Supprimer l’étape ${item.title}`}
+                          className="min-h-10 min-w-10 self-end rounded-lg p-2 text-navy-300 transition-all hover:bg-red-50 hover:text-red-500 sm:self-auto sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
                         >
                           <Trash2 size={14} />
                         </button>
