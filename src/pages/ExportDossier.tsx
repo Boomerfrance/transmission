@@ -926,6 +926,7 @@ export default function ExportDossier() {
             </ul>
           )}
           <p className="mt-3 text-xs leading-relaxed text-navy-400">Ces statuts sont déclaratifs et ne vérifient pas l’avis de chaque proche.</p>
+          <Link to="/canvas-familial" className="mt-2 inline-flex min-h-10 items-center text-sm font-medium text-navy-700 underline underline-offset-2 hover:text-navy-950">Revoir les réponses du Canvas familial</Link>
         </section>
       )}
       {preview && (
