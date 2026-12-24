@@ -90,6 +90,7 @@ export default function ExportDossier() {
   const [scenarioName, setScenarioName] = useState('')
   const [scenarioError, setScenarioError] = useState('')
   const [scenarioListError, setScenarioListError] = useState('')
+  const [scenarioRestoredMessage, setScenarioRestoredMessage] = useState('')
 
   const dossierChildren = preview?.familyMembers.filter(m => dossierHeirType(m.relationship) === 'enfant') ?? []
   const dossierOtherHeirs = preview?.familyMembers.filter(m => {
@@ -209,6 +210,28 @@ export default function ExportDossier() {
     } finally {
       setSavingScenario(false)
     }
+  }
+
+  function restoreScenarioSettings(scenario: SavedDossierScenario) {
+    if (!preview) return
+    const savedMembers = [...scenario.snapshot.members].sort((a, b) => a.id.localeCompare(b.id))
+    const currentMembers = [...preview.familyMembers].sort((a, b) => a.id.localeCompare(b.id))
+    const sameFamilyComposition = savedMembers.length === currentMembers.length
+      && savedMembers.every((member, index) => member.id === currentMembers[index]?.id
+        && member.relationship === currentMembers[index]?.relationship)
+    if (!sameFamilyComposition) {
+      setScenarioRestoredMessage('La composition ou les liens familiaux ont changé depuis cet instantané. Ses réglages ne peuvent pas être repris sans risque de les appliquer aux mauvaises personnes.')
+      return
+    }
+
+    setDateReference(scenario.snapshot.dateReference)
+    setDonationsAnterieuresEnfants(scenario.snapshot.childHistoriesByMember)
+    setEnfantsHandicapes(scenario.snapshot.childDisabilityByMember)
+    setIncludedOtherHeirs(Object.fromEntries(scenario.snapshot.includedOtherHeirIds.map(id => [id, true])))
+    setOtherHeirHistories(scenario.snapshot.otherHeirHistoriesByMember)
+    setOtherHeirDisability(scenario.snapshot.otherHeirDisabilityByMember)
+    setOtherHeirExemption(scenario.snapshot.otherHeirExemptionByMember)
+    setScenarioRestoredMessage(`Réglages de « ${scenario.name} » repris. Le résultat ci-dessus est recalculé avec le patrimoine familial actuel (${fmtEUR(preview.patrimoine.total)}), qui peut différer de l’instantané (${fmtEUR(scenario.snapshot.patrimoineNet)}).`)
   }
 
   async function deleteScenario(scenario: SavedDossierScenario) {
@@ -919,6 +942,7 @@ export default function ExportDossier() {
 
           {scenarioListError && <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert"><span>{scenarioListError}</span><button type="button" onClick={() => void loadSavedScenarios()} className="min-h-10 rounded-md px-3 font-medium underline">Réessayer</button></div>}
           {scenarioError && <p className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{scenarioError}</p>}
+          {scenarioRestoredMessage && <p className="mt-3 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-900" role="status">{scenarioRestoredMessage}</p>}
           {scenariosLoading ? (
             <div className="mt-4 flex items-center gap-2 text-sm text-navy-500"><Loader2 size={15} className="animate-spin" /> Chargement des scénarios…</div>
           ) : scenarioListError ? null : savedScenarios.length === 0 ? (
@@ -926,6 +950,11 @@ export default function ExportDossier() {
           ) : (
             <div className="mt-4 space-y-3">
               {savedScenarios.map(scenario => {
+                const sameFamilyComposition = scenario.snapshot.members.length === preview.familyMembers.length
+                  && [...scenario.snapshot.members].sort((a, b) => a.id.localeCompare(b.id)).every((member, index) => {
+                    const current = [...preview.familyMembers].sort((a, b) => a.id.localeCompare(b.id))[index]
+                    return member.id === current?.id && member.relationship === current?.relationship
+                  })
                 const difference = successionEstimate && canSaveScenario
                   ? successionEstimate.totalDroits - scenario.snapshot.result.totalDroits
                   : null
@@ -965,6 +994,13 @@ export default function ExportDossier() {
                         Écart avec l’estimation actuelle affichée : {difference === 0 ? '0 €' : `${difference > 0 ? '+' : '−'}${fmtEUR(Math.abs(difference))}`}
                       </p>
                     )}
+                    <button
+                      type="button"
+                      onClick={() => restoreScenarioSettings(scenario)}
+                      disabled={!sameFamilyComposition}
+                      className="mt-3 min-h-10 rounded-lg border border-navy-200 px-3 py-2 text-xs font-medium text-navy-700 hover:bg-navy-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    >Reprendre la date et les réglages</button>
+                    {!sameFamilyComposition && <p className="mt-2 text-[11px] leading-relaxed text-amber-800">Réutilisation indisponible : la composition familiale ou les liens déclarés ont changé.</p>}
                     <details className="mt-3">
                       <summary className="min-h-10 cursor-pointer py-2 text-xs font-medium text-navy-700">Voir bénéficiaires et hypothèses conservées</summary>
                       <div className="space-y-3 border-t border-navy-100 pt-3 text-xs">
