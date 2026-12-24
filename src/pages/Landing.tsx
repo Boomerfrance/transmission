@@ -33,7 +33,7 @@ export default function Landing() {
             </div>
             <div className="flex items-center gap-3">
               <button
-                onClick={login}
+                onClick={() => void login()}
                 className="text-sm font-medium text-navy-600 hover:text-navy-800 transition-colors"
               >
                 Connexion

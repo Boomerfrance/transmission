@@ -58,6 +58,7 @@ Make Transmission a trustworthy, guided preparation workspace for French familie
 - **Public journey clarity:** the landing page describes the Canvas as a place to share entered answers and identify discussion points, rather than promising to align each relative's views. Its four-step overview now follows the in-app preparation order: family structure, assets, shared questions, then appointment preparation.
 - **Direct next steps:** dashboard prompts for prior donations and real estate now open and load the dossier at the matching donation-history or notary-question section. Professional-asset prompts open the Patrimoine document category, and new documents inherit that category. The donation section explains when no classifiable beneficiaries are present in the family tree.
 - **Authentication recovery:** failed Auth0 login and registration redirects now show a clear retry state. Landing-page signup calls the retryable registration route; reset-password routes use the same accessible error and recovery screen.
+- **Authentication continuity:** protected routes now preserve their path, query, and hash through sign-in so users return to the workspace or section they originally opened.
 
 ## Remaining release work
 
