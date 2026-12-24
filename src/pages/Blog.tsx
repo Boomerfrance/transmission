@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import {
   BookOpen,
@@ -23,14 +23,24 @@ const categoryConfig: Record<string, { label: string; icon: typeof BookOpen; col
 export default function Blog() {
   const [articles, setArticles] = useState<BlogArticle[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
 
-  useEffect(() => {
-    blog.list()
-      .then(setArticles)
-      .catch(console.error)
-      .finally(() => setLoading(false))
+  const loadArticles = useCallback(async () => {
+    setLoading(true)
+    setLoadError(false)
+    try {
+      setArticles(await blog.list())
+    } catch {
+      setLoadError(true)
+    } finally {
+      setLoading(false)
+    }
   }, [])
+
+  useEffect(() => {
+    void loadArticles()
+  }, [loadArticles])
 
   const categories = [...new Set(articles.map(a => a.category))]
   const filtered = activeCategory
@@ -126,12 +136,45 @@ export default function Blog() {
               </div>
             ))}
           </div>
+        ) : loadError ? (
+          <section className="mx-auto max-w-xl rounded-2xl border border-amber-200 bg-amber-50/70 p-6 text-center" role="alert">
+            <BookOpen size={36} className="mx-auto text-amber-700 mb-3" aria-hidden="true" />
+            <h2 className="font-serif text-xl font-semibold text-navy-900">Les guides ne sont pas disponibles</h2>
+            <p className="mt-2 text-sm leading-relaxed text-navy-600">Le contenu n’a pas pu être chargé. Réessayez dans un instant.</p>
+            <button
+              type="button"
+              onClick={() => void loadArticles()}
+              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg bg-navy-800 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-navy-700"
+            >
+              Réessayer <ArrowRight size={15} aria-hidden="true" />
+            </button>
+          </section>
+        ) : filtered.length === 0 && articles.length > 0 ? (
+          <section className="mx-auto max-w-xl py-12 text-center" role="status">
+            <BookOpen size={40} className="mx-auto text-navy-300 mb-3" aria-hidden="true" />
+            <h2 className="text-lg font-medium text-navy-700">Aucun guide dans cette catégorie</h2>
+            <button
+              type="button"
+              onClick={() => setActiveCategory(null)}
+              className="mt-4 inline-flex min-h-11 items-center rounded-lg border border-navy-200 px-4 py-2 text-sm font-medium text-navy-700 transition-colors hover:bg-navy-50"
+            >
+              Afficher tous les guides
+            </button>
+          </section>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-16">
-            <BookOpen size={48} className="mx-auto text-navy-300 mb-4" />
-            <h3 className="text-lg font-medium text-navy-700 mb-2">Aucun article pour le moment</h3>
-            <p className="text-navy-500">Les premiers guides arrivent bientôt !</p>
-          </div>
+          <section className="mx-auto max-w-2xl rounded-2xl border border-navy-100 bg-navy-50/40 px-6 py-10 text-center" role="status">
+            <BookOpen size={40} className="mx-auto text-navy-300 mb-3" aria-hidden="true" />
+            <h2 className="font-serif text-xl font-semibold text-navy-900">Aucun guide publié pour le moment</h2>
+            <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-navy-600">Vous pouvez déjà préparer une première estimation indicative ou créer un espace pour rassembler les informations de votre famille.</p>
+            <div className="mt-5 flex flex-wrap justify-center gap-3">
+              <Link to="/simulateur" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-navy-800 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-navy-700">
+                Ouvrir le simulateur <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+              <Link to="/inscription" className="inline-flex min-h-11 items-center rounded-lg border border-navy-200 bg-white px-4 py-2 text-sm font-medium text-navy-700 transition-colors hover:bg-navy-50">
+                Créer mon espace
+              </Link>
+            </div>
+          </section>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filtered.map(article => {
