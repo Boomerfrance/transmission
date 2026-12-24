@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import {
   FileDown,
   Loader2,
@@ -112,6 +113,8 @@ function buildNotaryQuestions(preview: DossierExport): string[] {
 }
 
 export default function ExportDossier() {
+  const location = useLocation()
+  const autoLoadRequested = useRef(false)
   const [loading, setLoading] = useState(false)
   const [preview, setPreview] = useState<DossierExport | null>(null)
   const [error, setError] = useState('')
@@ -187,7 +190,19 @@ export default function ExportDossier() {
     setOtherHeirHistories(current => ({ ...current, [memberId]: update(current[memberId] ?? []) }))
   }
 
-  async function loadPreview() {
+  const loadSavedScenarios = useCallback(async () => {
+    setScenariosLoading(true)
+    setScenarioListError('')
+    try {
+      setSavedScenarios(await exportApi.listScenarios())
+    } catch (err) {
+      setScenarioListError(err instanceof Error ? err.message : 'Impossible de charger les scénarios enregistrés.')
+    } finally {
+      setScenariosLoading(false)
+    }
+  }, [])
+
+  const loadPreview = useCallback(async () => {
     setLoading(true)
     setError('')
     try {
@@ -198,19 +213,25 @@ export default function ExportDossier() {
       setError(err instanceof Error ? err.message : 'Erreur de chargement.')
     }
     setLoading(false)
-  }
+  }, [loadSavedScenarios])
 
-  async function loadSavedScenarios() {
-    setScenariosLoading(true)
-    setScenarioListError('')
-    try {
-      setSavedScenarios(await exportApi.listScenarios())
-    } catch (err) {
-      setScenarioListError(err instanceof Error ? err.message : 'Impossible de charger les scénarios enregistrés.')
-    } finally {
-      setScenariosLoading(false)
+  useEffect(() => {
+    if (location.hash === '#prior-donations' && !preview && !loading && !error && !autoLoadRequested.current) {
+      autoLoadRequested.current = true
+      void loadPreview()
     }
-  }
+  }, [location.hash, preview, loading, error, loadPreview])
+
+  useEffect(() => {
+    if (location.hash !== '#prior-donations' || !preview) return
+    const target = document.getElementById('prior-donations')
+    if (!target) return
+    const frame = window.requestAnimationFrame(() => {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      target.focus({ preventScroll: true })
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [location.hash, preview])
 
   async function saveScenario() {
     if (!preview || !successionEstimate || !canSaveScenario) return
@@ -843,6 +864,15 @@ export default function ExportDossier() {
               <li key={question} className="rounded-lg border border-gold-100 bg-white px-3 py-2 text-sm text-navy-700">{question}</li>
             ))}
           </ul>
+        </section>
+      )}
+      {preview && (
+        <section id="prior-donations" tabIndex={-1} className="mb-6 scroll-mt-24 rounded-2xl border border-navy-100 bg-white p-5 shadow-sm focus:outline-none" aria-labelledby="prior-donations-heading">
+          <h2 id="prior-donations-heading" className="font-semibold text-navy-800">Donations antérieures</h2>
+          <p className="mt-1 text-sm leading-relaxed text-navy-500">Renseignez les dons par bénéficiaire dans les sections ci-dessous. Les dates, montants, régimes et droits payés sont déclaratifs.</p>
+          {dossierChildren.length === 0 && dossierOtherHeirs.length === 0 && (
+            <p className="mt-3 rounded-lg bg-navy-50 px-3 py-2 text-sm text-navy-600">Aucun bénéficiaire classé n’est enregistré dans l’arbre familial. Vérifiez la structure familiale avant d’ajouter ces historiques.</p>
+          )}
         </section>
       )}
       {preview && dossierChildren.length > 0 && (

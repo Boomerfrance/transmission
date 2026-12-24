@@ -172,7 +172,7 @@ export default function Dashboard() {
           id: 'prior-gifts',
           title: 'Donations antérieures à intégrer',
           detail: 'Vous avez signalé des donations antérieures ou un doute. Renseignez-les par bénéficiaire avant d’interpréter une estimation.',
-          route: '/dossier',
+          route: '/dossier#prior-donations',
           cta: 'Renseigner les donations',
         })
       }
