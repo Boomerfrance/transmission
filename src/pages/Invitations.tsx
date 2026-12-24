@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { UserPlus, Send, Check, X, Clock, Mail, Users, AlertCircle, Loader2 } from 'lucide-react'
 import { invitations as invApi, type Invitation } from '../lib/api'
+import { useAuth } from '../lib/AuthContext'
 
 function formatDate(dateStr: string) {
   return new Date(dateStr).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -14,6 +15,7 @@ const STATUS_LABELS: Record<string, { label: string; color: string; icon: typeof
 }
 
 export default function Invitations() {
+  const { refreshFamilyAccess } = useAuth()
   const [sent, setSent] = useState<Invitation[]>([])
   const [received, setReceived] = useState<Invitation[]>([])
   const [canInvite, setCanInvite] = useState(false)
@@ -68,6 +70,7 @@ export default function Invitations() {
     setError('')
     try {
       await invApi.accept(id)
+      await refreshFamilyAccess()
       setSuccess('Invitation acceptée ! Vous avez maintenant accès à l\'espace familial.')
       await load()
       setTimeout(() => setSuccess(''), 3000)

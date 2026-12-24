@@ -42,10 +42,11 @@ export interface AuthResponse {
   token: string
   user: { id: string; name: string; email: string; role: string; authProvider?: 'auth0' | 'password' }
   familyId: string | null
+  familyRole: 'owner' | 'editor' | 'member' | null
 }
 
 export const auth = {
-  me: () => request<{ user: AuthResponse['user']; family: { id: string; name: string } | null }>('/auth'),
+  me: () => request<{ user: AuthResponse['user']; family: { id: string; name: string } | null; familyRole: AuthResponse['familyRole'] }>('/auth'),
 
   deleteAccount: (data: { confirmationEmail: string; password?: string; idToken?: string }) =>
     request<{ success: boolean }>('/auth', { method: 'DELETE', body: JSON.stringify(data) }),

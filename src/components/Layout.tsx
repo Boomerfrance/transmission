@@ -44,7 +44,7 @@ const mobileNav = [
 
 export default function Layout() {
   const { pathname } = useLocation()
-  const { user, logout } = useAuth()
+  const { user, familyRole, logout } = useAuth()
   const navigate = useNavigate()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [unreadCount, setUnreadCount] = useState(0)
@@ -259,7 +259,9 @@ export default function Layout() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium text-navy-800 truncate">{user?.name || 'Utilisateur'}</div>
-                  <div className="text-xs text-navy-400">{user?.role === 'admin' ? 'Administrateur' : 'Membre'}</div>
+                  <div className="text-xs text-navy-400">
+                    {user?.role === 'admin' ? 'Administrateur' : familyRole === 'owner' ? 'Propriétaire' : familyRole === 'editor' ? 'Éditeur' : familyRole === 'member' ? 'Membre · lecture seule' : 'Compte personnel'}
+                  </div>
                 </div>
                 <button onClick={handleLogout} className="p-1.5 text-navy-400 hover:text-navy-600 transition-colors">
                   <LogOut size={16} />
@@ -344,6 +346,11 @@ export default function Layout() {
         {/* Main */}
         <main className="flex-1 min-h-screen lg:min-h-0">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 lg:py-8">
+            {familyRole === 'member' && (
+              <p className="mb-5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm leading-relaxed text-blue-900" role="status">
+                Accès en lecture seule : vous pouvez consulter les informations et documents partagés, sans les modifier ni inviter de proches.
+              </p>
+            )}
             <Outlet />
           </div>
         </main>

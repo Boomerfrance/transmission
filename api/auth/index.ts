@@ -15,7 +15,7 @@ import { db, schema } from '../_lib/db.js'
 import { signToken, getAuthUser, verifyAuth0Token } from '../_lib/auth.js'
 import { handleCors } from '../_lib/cors.js'
 import { sendPasswordResetEmail } from '../_lib/email.js'
-import { getUserFamilyId } from '../_lib/family.js'
+import { getUserFamilyId, getUserFamilyRole } from '../_lib/family.js'
 import { ensureSuccessionScenarioTable } from '../_lib/succession-scenarios.js'
 
 const JWT_SECRET = process.env.JWT_SECRET || 'transmission-dev-secret'
@@ -83,14 +83,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
       if (!user) return res.status(404).json({ error: 'Utilisateur introuvable.' })
 
-      const [family] = await db
-        .select({ id: schema.families.id, name: schema.families.name })
-        .from(schema.families)
-        .where(eq(schema.families.ownerId, user.id))
-        .limit(1)
+      const familyId = await getUserFamilyId(user.id)
+      const [family] = familyId
+        ? await db.select({ id: schema.families.id, name: schema.families.name })
+            .from(schema.families).where(eq(schema.families.id, familyId)).limit(1)
+        : []
+      const familyRole = await getUserFamilyRole(user.id, family?.id)
 
       const { passwordHash, ...publicUser } = user
-      return res.status(200).json({ user: { ...publicUser, authProvider: passwordHash.startsWith('AUTH0:') ? 'auth0' : 'password' }, family: family || null })
+      return res.status(200).json({ user: { ...publicUser, authProvider: passwordHash.startsWith('AUTH0:') ? 'auth0' : 'password' }, family: family || null, familyRole })
     } catch (err) {
       console.error('Me error:', err)
       return res.status(500).json({ error: 'Erreur serveur.' })
@@ -288,6 +289,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         token,
         user: { id: user.id, name: user.name, email: user.email, role: user.role },
         familyId: family.id,
+        familyRole: 'owner',
       })
     } catch (err) {
       console.error('Signup error:', err)
@@ -330,19 +332,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         })
       }
 
-      // Get family
-      const [family] = await db
-        .select({ id: schema.families.id })
-        .from(schema.families)
-        .where(eq(schema.families.ownerId, user.id))
-        .limit(1)
+      const familyId = await getUserFamilyId(user.id)
+      const familyRole = await getUserFamilyRole(user.id, familyId)
 
       const token = signToken({ userId: user.id, email: user.email, role: user.role })
 
       return res.status(200).json({
         token,
         user: { id: user.id, name: user.name, email: user.email, role: user.role },
-        familyId: family?.id || null,
+        familyId,
+        familyRole,
       })
     } catch (err) {
       console.error('Auth0 login error:', err)
@@ -456,18 +455,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(401).json({ error: 'Email ou mot de passe incorrect.' })
     }
 
-    const [family] = await db
-      .select({ id: schema.families.id })
-      .from(schema.families)
-      .where(eq(schema.families.ownerId, user.id))
-      .limit(1)
+    const familyId = await getUserFamilyId(user.id)
+    const familyRole = await getUserFamilyRole(user.id, familyId)
 
     const token = signToken({ userId: user.id, email: user.email, role: user.role })
 
     return res.status(200).json({
       token,
       user: { id: user.id, name: user.name, email: user.email, role: user.role },
-      familyId: family?.id || null,
+      familyId,
+      familyRole,
     })
   } catch (err) {
     console.error('Login error:', err)

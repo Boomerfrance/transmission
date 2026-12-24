@@ -13,6 +13,8 @@ interface User {
 interface AuthState {
   user: User | null
   familyId: string | null
+  familyRole: 'owner' | 'editor' | 'member' | null
+  refreshFamilyAccess: () => Promise<void>
   loading: boolean
   error: string | null
   login: (returnTo?: string) => Promise<void>
@@ -52,6 +54,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const [user, setUser] = useState<User | null>(null)
   const [familyId, setFamilyId] = useState<string | null>(null)
+  const [familyRole, setFamilyRole] = useState<AuthState['familyRole']>(null)
   const [ready, setReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const didInit = useRef(false)
@@ -70,6 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const data = await authApi.me()
           setUser(data.user)
           setFamilyId(data.family?.id || null)
+          setFamilyRole(data.familyRole)
           // Send returning users into the app instead of leaving them on a
           // public/landing page where it looks like they're still logged out.
           if (PUBLIC_PATHS.includes(location.pathname)) {
@@ -91,6 +95,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setToken(data.token)
             setUser(data.user)
             setFamilyId(data.familyId)
+            setFamilyRole(data.familyRole)
             // Redirect to dashboard from public pages
             if (PUBLIC_PATHS.includes(location.pathname)) {
               navigate('/tableau-de-bord', { replace: true })
@@ -127,13 +132,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     clearToken()
     setUser(null)
     setFamilyId(null)
+    setFamilyRole(null)
     setError(null)
     didInit.current = false
     auth0Logout({ logoutParams: { returnTo: window.location.origin } })
   }, [auth0Logout])
 
+  const refreshFamilyAccess = useCallback(async () => {
+    try {
+      const data = await authApi.me()
+      setFamilyId(data.family?.id || null)
+      setFamilyRole(data.familyRole)
+    } catch {
+      setFamilyId(null)
+      setFamilyRole(null)
+    }
+  }, [])
+
   return (
-    <AuthContext.Provider value={{ user, familyId, loading: auth0Loading || !ready, error, login, signup, logout }}>
+    <AuthContext.Provider value={{ user, familyId, familyRole, refreshFamilyAccess, loading: auth0Loading || !ready, error, login, signup, logout }}>
       {children}
     </AuthContext.Provider>
   )
