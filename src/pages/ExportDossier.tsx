@@ -480,43 +480,30 @@ export default function ExportDossier() {
         doc.setFont('helvetica', 'normal')
       }
 
-      // Pacte Dutreil check
-      if (preview.patrimoine.total > 500000) {
-        y += 5
-        doc.setFontSize(13)
-        doc.setFont('helvetica', 'bold')
-        doc.text("Pistes d'optimisation", margin, y)
-        y += 8
+      y += 5
+      checkSpace(18)
+      doc.setFontSize(13)
+      doc.setFont('helvetica', 'bold')
+      doc.text('Points à confirmer avec le notaire', margin, y)
+      y += 8
 
-        doc.setFontSize(10)
-        doc.setFont('helvetica', 'normal')
-        const tips = [
-          `Donation anticipée : l'abattement de ${fmtEUR(100000)} par enfant se renouvelle tous les 15 ans.`,
-          `Assurance-vie : abattement supplémentaire de ${fmtEUR(152500)} par bénéficiaire (primes avant 70 ans).`,
-          'Démembrement : donner la nue-propriété réduit la base taxable selon l\'âge du donateur.',
-        ]
-        tips.forEach(tip => {
-          checkSpace(12)
-          const lines = doc.splitTextToSize(`• ${tip}`, contentWidth - 8)
-          lines.forEach((line: string) => {
-            doc.text(line, margin + 4, y)
-            y += 5
-          })
-          y += 2
+      doc.setFontSize(10)
+      doc.setFont('helvetica', 'normal')
+      const reviewPoints = [
+        'La dévolution civile et les parts de chacun, au regard de la famille, du testament et du régime matrimonial.',
+        'Les donations antérieures, leurs bénéficiaires, leurs dates et leur traitement dans la succession.',
+        'Les contrats d’assurance-vie et les actifs professionnels, qui ne sont pas traités séparément dans cette estimation.',
+        'Les évaluations du patrimoine et les dettes à retenir dans l’inventaire.',
+      ]
+      reviewPoints.forEach(point => {
+        const lines = doc.splitTextToSize(`• ${point}`, contentWidth - 8)
+        checkSpace(lines.length * 5 + 2)
+        lines.forEach((line: string) => {
+          doc.text(line, margin + 4, y)
+          y += 5
         })
-
-        // Pacte Dutreil - simplified check
-        checkSpace(15)
-        doc.setFontSize(10)
-        doc.setFont('helvetica', 'bold')
-        doc.text('Pacte Dutreil (transmission d\'entreprise) :', margin + 4, y)
-        y += 6
-        doc.setFont('helvetica', 'normal')
-        doc.text('Exonération jusqu\'à 75% de la valeur des titres (art. 787 B CGI).', margin + 4, y)
-        y += 5
-        doc.text('Conditions : société opérationnelle, quota ≥ 20%, engagements de conservation 6 ans.', margin + 4, y)
-        y += 10
-      }
+        y += 2
+      })
     }
 
     // ── Canvas answers ──
@@ -810,7 +797,7 @@ export default function ExportDossier() {
                     ))}
                   </ul>
                   <p className="mt-2 text-[11px] leading-relaxed text-navy-500">
-                    Les parts reposent sur des hypothèses simplifiées. Le calcul ne détermine pas la dévolution civile; la part attribuée aux autres bénéficiaires est hypothétique. Testament, régime matrimonial et représentation ne sont pas modélisés.
+                    Les parts reposent sur des hypothèses simplifiées. Le calcul ne détermine pas la dévolution civile; la part attribuée aux autres bénéficiaires est hypothétique. Testament, régime matrimonial, représentation, assurance-vie et régimes particuliers des actifs professionnels ne sont pas modélisés séparément.
                   </p>
                 </div>
               ) : null}
@@ -828,7 +815,7 @@ export default function ExportDossier() {
             <p className="text-sm text-navy-500 mb-4">
               Le dossier comprend : inventaire du patrimoine, canvas familial, checklist de préparation et état des documents.
             </p>
-            {preview && <p className="mb-3 text-xs text-navy-400">Aperçu chargé le {new Date(preview.generatedAt).toLocaleString('fr-FR')}. Actualisez-le après toute modification dans le Canvas.</p>}
+            {preview && <p className="mb-3 text-xs text-navy-400">Aperçu chargé le {new Date(preview.generatedAt).toLocaleString('fr-FR')}. Actualisez-le après toute modification du patrimoine, de la famille, du Canvas, de la checklist ou des documents.</p>}
             <div className="flex flex-wrap gap-3">
               {!preview ? (
                 <button
