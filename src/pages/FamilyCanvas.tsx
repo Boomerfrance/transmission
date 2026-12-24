@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import {
   Users,
   Heart,
@@ -183,8 +183,16 @@ export default function FamilyCanvas() {
   const [canvasError, setCanvasError] = useState<string | null>(null)
   const [lastSaved, setLastSaved] = useState<Date | null>(null)
   const [saveQueue, setSaveQueue] = useState<{ sectionId: string; questionId: string; answer: string }[]>([])
+  const saveChainRef = useRef<Promise<void>>(Promise.resolve())
+  const pendingSaveBatchesRef = useRef(0)
+  const isMountedRef = useRef(true)
 
   const section = sections[currentSection]
+
+  useEffect(() => {
+    isMountedRef.current = true
+    return () => { isMountedRef.current = false }
+  }, [])
 
   const loadAnswers = useCallback(async () => {
     setLoading(true)
@@ -211,50 +219,59 @@ export default function FamilyCanvas() {
   // Flush save queue
   useEffect(() => {
     if (saveQueue.length === 0) return
-    let cancelled = false
-
-    async function flush() {
-      setSaving(true)
+    const timer = setTimeout(() => {
       const batch = [...saveQueue]
-      setSaveQueue([])
+      setSaveQueue((current) => current.filter((queued) => !batch.some((item) =>
+        item.sectionId === queued.sectionId && item.questionId === queued.questionId && item.answer === queued.answer)))
+      pendingSaveBatchesRef.current += 1
+      setSaving(true)
 
-      for (const item of batch) {
-        if (cancelled) break
-        try {
-          const saved = await canvasApi.save(item)
-          setAnswerRecords((prev) => {
-            const current = prev[item.questionId]
-            const answerChanged = Boolean(current && current.answer !== saved.answer)
-            return {
-              ...prev,
-              [item.questionId]: {
-                ...saved,
-                answerActorName: saved.answerActorName ?? current?.answerActorName ?? null,
-                agreementStatus: saved.agreementStatus ?? (answerChanged ? 'not_reviewed' : current?.agreementStatus ?? 'not_reviewed'),
-                agreementActorName: saved.agreementActorName ?? (answerChanged ? null : current?.agreementActorName ?? null),
-                agreementAt: saved.agreementAt ?? (answerChanged ? null : current?.agreementAt ?? null),
-              },
+      const saveBatch = async () => {
+        let batchSucceeded = true
+
+        for (const item of batch) {
+          try {
+            const saved = await canvasApi.save(item)
+            if (!isMountedRef.current) continue
+            setAnswerRecords((prev) => {
+              const current = prev[item.questionId]
+              const answerChanged = Boolean(current && current.answer !== saved.answer)
+              return {
+                ...prev,
+                [item.questionId]: {
+                  ...saved,
+                  answerActorName: saved.answerActorName ?? current?.answerActorName ?? null,
+                  agreementStatus: saved.agreementStatus ?? (answerChanged ? 'not_reviewed' : current?.agreementStatus ?? 'not_reviewed'),
+                  agreementActorName: saved.agreementActorName ?? (answerChanged ? null : current?.agreementActorName ?? null),
+                  agreementAt: saved.agreementAt ?? (answerChanged ? null : current?.agreementAt ?? null),
+                },
+              }
+            })
+          } catch (err) {
+            console.error('Save error:', err)
+            batchSucceeded = false
+            if (isMountedRef.current) {
+              setCanvasError('Une réponse n’a pas pu être enregistrée. Vérifiez votre connexion puis utilisez « Tout sauvegarder » pour réessayer.')
             }
-          })
-        } catch (err) {
-          console.error('Save error:', err)
-          setCanvasError('Une réponse n’a pas pu être enregistrée. Vérifiez votre connexion puis réessayez.')
+          }
+        }
+
+        pendingSaveBatchesRef.current -= 1
+        if (isMountedRef.current) {
+          setSaving(pendingSaveBatchesRef.current > 0)
+          setLastSaved(batchSucceeded ? new Date() : null)
         }
       }
 
-      if (!cancelled) {
-        setSaving(false)
-        setLastSaved(new Date())
-      }
-    }
-
-    const timer = setTimeout(flush, 800) // debounce 800ms
-    return () => { cancelled = true; clearTimeout(timer) }
+      saveChainRef.current = saveChainRef.current.then(saveBatch)
+    }, 800) // debounce 800ms
+    return () => clearTimeout(timer)
   }, [saveQueue])
 
   const updateAnswer = useCallback((qId: string, value: string) => {
     setAnswers((prev) => ({ ...prev, [qId]: value }))
     setCanvasError(null)
+    setLastSaved(null)
     // Find which section this question belongs to
     const sec = sections.find((s) => s.questions.some((q) => q.id === qId))
     if (sec) {
@@ -269,6 +286,7 @@ export default function FamilyCanvas() {
   const handleSaveAll = async () => {
     setSaving(true)
     setCanvasError(null)
+    setLastSaved(null)
     try {
       // Save all current answers
       for (const sec of sections) {
@@ -373,11 +391,11 @@ export default function FamilyCanvas() {
         </div>
         <button
           onClick={handleSaveAll}
-          disabled={saving}
+          disabled={saving || saveQueue.length > 0}
           className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-navy-200 px-4 py-2 text-sm font-medium text-navy-600 transition-colors hover:bg-navy-50 disabled:opacity-50 sm:w-auto"
         >
-          {saving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
-          {saving ? 'Sauvegarde...' : 'Tout sauvegarder'}
+          {saving || saveQueue.length > 0 ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
+          {saving || saveQueue.length > 0 ? 'Sauvegarde...' : 'Tout sauvegarder'}
         </button>
       </div>
 
@@ -393,12 +411,14 @@ export default function FamilyCanvas() {
             Section {currentSection + 1} / {sections.length}
           </span>
           <div className="flex items-center gap-3">
-            {lastSaved && (
+            {(saving || saveQueue.length > 0) ? (
+              <span className="text-xs text-navy-500" role="status" aria-live="polite">Enregistrement des réponses…</span>
+            ) : lastSaved && !canvasError ? (
               <span className="text-xs text-green-600 flex items-center gap-1">
                 <CheckCircle2 size={12} />
                 Sauvegardé
               </span>
-            )}
+            ) : null}
             <span className="text-right text-xs text-navy-400 sm:text-sm">
               {answeredCount}/{totalQuestions} réponses — {Math.round(progress)}%
               <span className="block text-[11px] sm:inline sm:ml-2">
