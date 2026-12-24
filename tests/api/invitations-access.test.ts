@@ -12,15 +12,15 @@ const state = vi.hoisted(() => ({
   corsMock: vi.fn(),
 }))
 
-vi.mock('../_lib/db.js', async () => ({
+vi.mock('../../api/_lib/db.js', async () => ({
   db: { select: state.selectMock, update: state.updateMock, insert: state.insertMock },
-  schema: await vi.importActual('../_lib/schema.js'),
+  schema: await vi.importActual('../../api/_lib/schema.js'),
 }))
-vi.mock('../_lib/auth.js', () => ({ getAuthUser: state.authMock }))
-vi.mock('../_lib/cors.js', () => ({ handleCors: state.corsMock }))
-vi.mock('../_lib/email.js', () => ({ sendInvitationEmail: vi.fn(), APP_URL: 'https://example.test' }))
+vi.mock('../../api/_lib/auth.js', () => ({ getAuthUser: state.authMock }))
+vi.mock('../../api/_lib/cors.js', () => ({ handleCors: state.corsMock }))
+vi.mock('../../api/_lib/email.js', () => ({ sendInvitationEmail: vi.fn(), APP_URL: 'https://example.test' }))
 
-import handler from '../family/index.js'
+import handler from '../../api/family/index.js'
 
 function response() {
   const result = { statusCode: 0, body: undefined as unknown, status(code: number) { this.statusCode = code; return this }, json(body: unknown) { this.body = body; return this } }

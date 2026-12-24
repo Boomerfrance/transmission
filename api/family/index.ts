@@ -15,11 +15,11 @@
  */
 
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { eq, and } from 'drizzle-orm'
+import { eq, and, desc } from 'drizzle-orm'
 import { db, schema } from '../_lib/db.js'
 import { getAuthUser } from '../_lib/auth.js'
 import { handleCors } from '../_lib/cors.js'
-import { canEditFamily } from '../_lib/family.js'
+import { canEditFamily, getUserFamilyId } from '../_lib/family.js'
 import { recordFamilyActivity } from '../_lib/activity.js'
 import { sendInvitationEmail, APP_URL } from '../_lib/email.js'
 import crypto from 'crypto'
@@ -47,7 +47,41 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return handleInvitations(req, res, auth)
   }
 
+  if (section === 'activity') {
+    return handleActivity(res, auth.userId)
+  }
+
   return handleMembers(req, res, auth)
+}
+
+async function handleActivity(res: VercelResponse, userId: string) {
+  try {
+    const familyId = await getUserFamilyId(userId)
+    if (!familyId) return res.status(404).json({ error: 'Famille introuvable.' })
+
+    const events = await db
+      .select({
+        id: schema.familyActivity.id,
+        action: schema.familyActivity.action,
+        entityType: schema.familyActivity.entityType,
+        entityId: schema.familyActivity.entityId,
+        createdAt: schema.familyActivity.createdAt,
+        actorName: schema.users.name,
+      })
+      .from(schema.familyActivity)
+      .leftJoin(schema.users, eq(schema.familyActivity.actorId, schema.users.id))
+      .where(eq(schema.familyActivity.familyId, familyId))
+      .orderBy(desc(schema.familyActivity.createdAt))
+      .limit(50)
+
+    return res.status(200).json(events.map((event) => ({
+      ...event,
+      actorName: event.actorName ?? 'Compte supprimé',
+    })))
+  } catch (error) {
+    console.error('Activity error:', error)
+    return res.status(500).json({ error: 'Erreur serveur.' })
+  }
 }
 
 async function getFamilyId(userId: string): Promise<string | null> {

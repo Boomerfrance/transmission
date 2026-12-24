@@ -10,16 +10,17 @@ const state = vi.hoisted(() => ({
   limit: vi.fn(),
 }))
 
-vi.mock('../_lib/db.js', async () => ({
+vi.mock('../../api/_lib/db.js', async () => ({
   db: { insert: state.insert, select: state.select },
-  schema: await vi.importActual('../_lib/schema.js'),
+  schema: await vi.importActual('../../api/_lib/schema.js'),
 }))
-vi.mock('../_lib/auth.js', () => ({ getAuthUser: state.auth }))
-vi.mock('../_lib/cors.js', () => ({ handleCors: state.cors }))
-vi.mock('../_lib/family.js', () => ({ getUserFamilyId: state.family }))
+vi.mock('../../api/_lib/auth.js', () => ({ getAuthUser: state.auth }))
+vi.mock('../../api/_lib/cors.js', () => ({ handleCors: state.cors }))
+vi.mock('../../api/_lib/family.js', () => ({ getUserFamilyId: state.family }))
+vi.mock('../../api/_lib/email.js', () => ({ sendInvitationEmail: vi.fn(), APP_URL: 'https://example.test' }))
 
-import handler from '../activity/index.js'
-import { recordFamilyActivity } from '../_lib/activity.js'
+import handler from '../../api/family/index.js'
+import { recordFamilyActivity } from '../../api/_lib/activity.js'
 
 function response() {
   return {
@@ -53,13 +54,13 @@ describe('family activity', () => {
   it('requires authentication and resolves events for the caller family', async () => {
     state.auth.mockReturnValueOnce(null)
     const unauthorized = response()
-    await handler({ method: 'GET' } as never, unauthorized as never)
+    await handler({ method: 'GET', query: { section: 'activity' } } as never, unauthorized as never)
     expect(unauthorized.statusCode).toBe(401)
     expect(state.family).not.toHaveBeenCalled()
 
     state.events = [{ id: 'event-1', action: 'updated', entityType: 'document', entityId: null, createdAt: new Date(), actorName: null }]
     const res = response()
-    await handler({ method: 'GET' } as never, res as never)
+    await handler({ method: 'GET', query: { section: 'activity' } } as never, res as never)
     expect(state.family).toHaveBeenCalledWith('user-a')
     expect(state.limit).toHaveBeenCalledWith(50)
     expect(res.statusCode).toBe(200)

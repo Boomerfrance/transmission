@@ -67,7 +67,7 @@ export interface FamilyActivityEvent {
 }
 
 export const activity = {
-  list: () => request<FamilyActivityEvent[]>('/activity'),
+  list: () => request<FamilyActivityEvent[]>('/family?section=activity'),
 }
 
 // ── Assets ────────────────────────────────────────────

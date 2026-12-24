@@ -11,14 +11,14 @@ const state = vi.hoisted(() => ({
   corsMock: vi.fn(),
 }))
 
-vi.mock('../_lib/db.js', async () => ({
+vi.mock('../../api/_lib/db.js', async () => ({
   db: { select: state.selectMock, update: state.updateMock },
-  schema: await vi.importActual('../_lib/schema.js'),
+  schema: await vi.importActual('../../api/_lib/schema.js'),
 }))
-vi.mock('../_lib/auth.js', () => ({ getAuthUser: state.authMock }))
-vi.mock('../_lib/cors.js', () => ({ handleCors: state.corsMock }))
+vi.mock('../../api/_lib/auth.js', () => ({ getAuthUser: state.authMock }))
+vi.mock('../../api/_lib/cors.js', () => ({ handleCors: state.corsMock }))
 
-import handler from '../assets/index.js'
+import handler from '../../api/assets/index.js'
 
 function response() {
   const result = { statusCode: 0, body: undefined as unknown, status(code: number) { this.statusCode = code; return this }, json(body: unknown) { this.body = body; return this } }

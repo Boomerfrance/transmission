@@ -5,7 +5,7 @@ const { selectMock, selectQueue } = vi.hoisted(() => ({
   selectQueue: [] as unknown[][],
 }))
 
-vi.mock('../_lib/db.js', () => ({
+vi.mock('../../api/_lib/db.js', () => ({
   db: { select: selectMock },
   schema: {
     families: { id: 'families.id', ownerId: 'families.ownerId' },
@@ -13,7 +13,7 @@ vi.mock('../_lib/db.js', () => ({
   },
 }))
 
-import { canEditFamily, getUserFamilyId } from '../_lib/family.js'
+import { canEditFamily, getUserFamilyId } from '../../api/_lib/family.js'
 
 function queueSelectResult(rows: unknown[]) {
   selectQueue.push(rows)

@@ -10,19 +10,19 @@ const state = vi.hoisted(() => ({
   compareMock: vi.fn(),
 }))
 
-vi.mock('../_lib/db.js', async () => ({
+vi.mock('../../api/_lib/db.js', async () => ({
   db: { select: state.selectMock, execute: state.executeMock },
-  schema: await vi.importActual('../_lib/schema.js'),
+  schema: await vi.importActual('../../api/_lib/schema.js'),
 }))
-vi.mock('../_lib/auth.js', () => ({
+vi.mock('../../api/_lib/auth.js', () => ({
   getAuthUser: state.authMock,
   signToken: vi.fn(),
   verifyAuth0Token: state.verifyAuth0Mock,
 }))
-vi.mock('../_lib/cors.js', () => ({ handleCors: state.corsMock }))
+vi.mock('../../api/_lib/cors.js', () => ({ handleCors: state.corsMock }))
 vi.mock('bcryptjs', () => ({ default: { compare: state.compareMock } }))
 
-import handler from '../auth/index.js'
+import handler from '../../api/auth/index.js'
 
 function response() {
   return {
