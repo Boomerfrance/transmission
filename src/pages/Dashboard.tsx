@@ -93,6 +93,8 @@ export default function Dashboard() {
   const [assetCount, setAssetCount] = useState(0)
   const [familyCount, setFamilyCount] = useState(0)
   const [canvasAnswered, setCanvasAnswered] = useState(0)
+  const [canvasNeedsDiscussion, setCanvasNeedsDiscussion] = useState(0)
+  const [canvasDiscussionLabels, setCanvasDiscussionLabels] = useState<string[]>([])
   const [docsObtained, setDocsObtained] = useState(0)
   const [docsTotal, setDocsTotal] = useState(0)
   const [checkDone, setCheckDone] = useState(0)
@@ -117,6 +119,10 @@ export default function Dashboard() {
       setAssetCount(assetList.length)
       setFamilyCount(familyList.length)
       setCanvasAnswered(answeredCanvas.length)
+      setCanvasNeedsDiscussion(canvasList.filter((answer) => answer.agreementStatus === 'needs_discussion').length)
+      setCanvasDiscussionLabels(canvasList
+        .filter((answer) => answer.agreementStatus === 'needs_discussion')
+        .map((answer) => canvasQuestionTitles[answer.questionId] || 'Réponse du Canvas'))
       setDocsObtained(docsList.filter((document) => document.status === 'obtenu').length)
       setDocsTotal(docsList.length)
       setCheckDone(checkList.filter((item) => item.isCompleted).length)
@@ -162,6 +168,8 @@ export default function Dashboard() {
     assetCount,
     canvasAnswered,
     canvasTotal: TOTAL_CANVAS_QUESTIONS,
+    canvasNeedsDiscussion,
+    canvasDiscussionLabels,
     docsObtained,
     docsTotal,
     checklistDone: checkDone,

@@ -41,9 +41,9 @@ Help a French family turn a complex transmission question into a clear, shared p
 - Show who contributed, what changed, and what still needs agreement.
 - Improve mobile navigation and long-form data entry for the main household flows.
 
-**Implemented slice:** the dashboard ranks five observable preparation milestones, presents one primary next step, keeps the simulator as an optional exploration link, and shows recent contributors against the current records they changed. It also shows pending collaborator invitations. Dossier readiness no longer counts as complete merely because inputs exist.
+**Implemented slice:** the dashboard ranks five observable preparation milestones, presents one primary next step, keeps the simulator as an optional exploration link, and shows recent contributors against the current records they changed. It also shows pending collaborator invitations. Canvas responses can be marked “à discuter” or “accord familial noté”; an explicitly open point keeps Canvas in the dashboard's next step. Dossier readiness no longer counts as complete merely because inputs exist.
 
-**Current boundary:** the Canvas stores one shared answer per question. Its activity history can show who last changed a response, but the app does not yet track each person's agreement. The dashboard says so instead of presenting shared answers as consensus.
+**Current boundary:** Canvas agreement markers are a family's self-reported shared state. They record who last changed the marker, but the app does not collect each person's separate vote or verify consensus. The interface says so and uses “accord familial noté,” not a legal validation claim.
 
 **Exit checks:** the dashboard has one primary action and a useful progress summary; collaborators can tell what they can edit and which items are unresolved; core flows work at mobile widths.
 
@@ -53,6 +53,8 @@ Help a French family turn a complex transmission question into a clear, shared p
 - Add scenario comparison and saved snapshots only where the underlying tax rules support them.
 - Keep professional review cases linked to calculations and display their validation state.
 - Make the PDF readable, navigable, and explicit about unsupported legal situations.
+
+**Implemented slice:** the dossier preview and PDF now carry Canvas discussion markers forward, with the self-reported nature of those markers stated beside them. The Canvas question labels in the PDF match the current questionnaire.
 
 **Exit checks:** a family can review the dossier before export; saved scenarios preserve their input date and assumptions; no unsupported case produces a confident-looking amount.
 

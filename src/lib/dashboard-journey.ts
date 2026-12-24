@@ -3,6 +3,8 @@ export interface DashboardJourneyInput {
   assetCount: number
   canvasAnswered: number
   canvasTotal: number
+  canvasNeedsDiscussion?: number
+  canvasDiscussionLabels?: string[]
   docsObtained: number
   docsTotal: number
   checklistDone: number
@@ -26,42 +28,62 @@ export interface DashboardNextAction {
   route: string
 }
 
+function getNextActionDetail(id: DashboardMilestoneId, input: DashboardJourneyInput): string {
+  if (id === 'canvas') {
+    if ((input.canvasNeedsDiscussion ?? 0) > 0) {
+      const labels = input.canvasDiscussionLabels?.slice(0, 2).join(' · ')
+      const more = (input.canvasNeedsDiscussion ?? 0) > 2 ? '…' : ''
+      return `${input.canvasNeedsDiscussion} point${input.canvasNeedsDiscussion === 1 ? '' : 's'} à discuter${labels ? ` : ${labels}${more}` : ' ensemble.'}`
+    }
+    return input.canvasTotal > 0
+      ? `${input.canvasAnswered} sur ${input.canvasTotal} réponses complétées.`
+      : 'Ouvrez le Canvas pour découvrir les questions de préparation.'
+  }
+
+  if (id === 'documents') {
+    return input.docsTotal > 0
+      ? `${input.docsObtained} sur ${input.docsTotal} documents rassemblés.`
+      : 'Ouvrez votre liste de documents et ajoutez les premières pièces utiles.'
+  }
+
+  if (id === 'checklist') {
+    return input.checklistTotal > 0
+      ? `${input.checklistDone} sur ${input.checklistTotal} étapes terminées.`
+      : 'Ouvrez la checklist pour afficher les étapes de préparation.'
+  }
+
+  return 'Cette étape prépare les informations nécessaires pour la suite.'
+}
+
+function getNextActionCta(id: DashboardMilestoneId, input: DashboardJourneyInput): string {
+  if (id === 'family') return 'Structurer ma famille'
+  if (id === 'patrimony') return 'Inventorier mes biens'
+  if (id === 'canvas') return (input.canvasNeedsDiscussion ?? 0) > 0 ? 'Revoir les points à discuter' : 'Continuer le Canvas'
+  if (id === 'documents') return 'Voir les documents'
+  return 'Continuer la checklist'
+}
+
 export function getDashboardJourney(input: DashboardJourneyInput) {
   const milestones: DashboardMilestone[] = [
     { id: 'family', title: 'Structure familiale', route: '/arbre-familial', complete: input.familyCount > 0 },
     { id: 'patrimony', title: 'Inventorier le patrimoine', route: '/patrimoine', complete: input.assetCount > 0 },
-    { id: 'canvas', title: 'Exprimer vos intentions', route: '/canvas-familial', complete: input.canvasTotal > 0 && input.canvasAnswered >= input.canvasTotal },
+    {
+      id: 'canvas',
+      title: 'Exprimer vos intentions',
+      route: '/canvas-familial',
+      complete: input.canvasTotal > 0 && input.canvasAnswered >= input.canvasTotal && (input.canvasNeedsDiscussion ?? 0) === 0,
+    },
     { id: 'documents', title: 'Rassembler les documents', route: '/documents', complete: input.docsTotal > 0 && input.docsObtained >= input.docsTotal },
     { id: 'checklist', title: 'Terminer la checklist', route: '/checklist', complete: input.checklistTotal > 0 && input.checklistDone >= input.checklistTotal },
   ]
-  const nextMilestone = milestones.find(milestone => !milestone.complete)
-  const completedCount = milestones.filter(milestone => milestone.complete).length
+  const nextMilestone = milestones.find((milestone) => !milestone.complete)
+  const completedCount = milestones.filter((milestone) => milestone.complete).length
   const nextAction: DashboardNextAction = nextMilestone
     ? {
         id: nextMilestone.id,
         title: nextMilestone.title,
-        detail: nextMilestone.id === 'canvas'
-          ? input.canvasTotal > 0
-            ? `${input.canvasAnswered} sur ${input.canvasTotal} réponses complétées.`
-            : 'Ouvrez le Canvas pour découvrir les questions de préparation.'
-          : nextMilestone.id === 'documents'
-            ? input.docsTotal > 0
-              ? `${input.docsObtained} sur ${input.docsTotal} documents rassemblés.`
-              : 'Ouvrez votre liste de documents et ajoutez les premières pièces utiles.'
-            : nextMilestone.id === 'checklist'
-              ? input.checklistTotal > 0
-                ? `${input.checklistDone} sur ${input.checklistTotal} étapes terminées.`
-                : 'Ouvrez la checklist pour afficher les étapes de préparation.'
-              : 'Cette étape prépare les informations nécessaires pour la suite.',
-        cta: nextMilestone.id === 'family'
-          ? 'Structurer ma famille'
-          : nextMilestone.id === 'patrimony'
-            ? 'Inventorier mes biens'
-            : nextMilestone.id === 'canvas'
-              ? 'Continuer le Canvas'
-              : nextMilestone.id === 'documents'
-                ? 'Voir les documents'
-                : 'Continuer la checklist',
+        detail: getNextActionDetail(nextMilestone.id, input),
+        cta: getNextActionCta(nextMilestone.id, input),
         route: nextMilestone.route,
       }
     : {

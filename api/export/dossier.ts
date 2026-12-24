@@ -9,6 +9,7 @@ import { db, schema } from '../_lib/db.js'
 import { getAuthUser } from '../_lib/auth.js'
 import { handleCors } from '../_lib/cors.js'
 import { getUserFamilyId } from '../_lib/family.js'
+import { addCanvasAgreementStatus } from '../_lib/canvas-agreement.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (handleCors(req, res)) return
@@ -60,6 +61,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const checklistTotal = checklistList.length
     const docsObtenu = documentsList.filter((d) => d.status === 'obtenu').length
     const docsTotal = documentsList.length
+    const canvasWithAgreements = await addCanvasAgreementStatus(family.id, canvasList)
 
     return res.status(200).json({
       user: { name: user.name, email: user.email },
@@ -71,7 +73,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         totalPassif,
       },
       familyMembers: membersList,
-      canvas: canvasList,
+      canvas: canvasWithAgreements,
       checklist: {
         items: checklistList,
         completed: checklistDone,

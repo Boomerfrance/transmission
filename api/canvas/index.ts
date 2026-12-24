@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { eq, and } from 'drizzle-orm'
+import { eq, and, sql } from 'drizzle-orm'
 import { db, schema } from '../_lib/db.js'
+import { addCanvasAgreementStatus } from '../_lib/canvas-agreement.js'
 import { getAuthUser } from '../_lib/auth.js'
 import { handleCors } from '../_lib/cors.js'
 import { canEditFamily, getUserFamilyId } from '../_lib/family.js'
@@ -20,7 +21,48 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // GET — list all answers for this family
     if (req.method === 'GET') {
       const answers = await db.select().from(schema.canvasAnswers).where(eq(schema.canvasAnswers.familyId, familyId))
-      return res.status(200).json(answers)
+      return res.status(200).json(await addCanvasAgreementStatus(familyId, answers))
+    }
+
+    // PATCH — record the family's current discussion marker for one answer.
+    if (req.method === 'PATCH') {
+      const { answerId, expectedUpdatedAt, status } = req.body || {}
+      if (!answerId || typeof expectedUpdatedAt !== 'string' || !['not_reviewed', 'needs_discussion', 'agreed'].includes(status)) {
+        return res.status(400).json({ error: 'Réponse et statut de discussion requis.' })
+      }
+
+      const expectedTimestamp = new Date(expectedUpdatedAt)
+      if (!Number.isFinite(expectedTimestamp.getTime())) {
+        return res.status(400).json({ error: 'Version de réponse invalide.' })
+      }
+
+      const [answer] = await db.select({ id: schema.canvasAnswers.id, updatedAt: schema.canvasAnswers.updatedAt }).from(schema.canvasAnswers)
+        .where(and(eq(schema.canvasAnswers.id, answerId), eq(schema.canvasAnswers.familyId, familyId))).limit(1)
+      if (!answer) return res.status(404).json({ error: 'Réponse introuvable.' })
+      if (answer.updatedAt.getTime() !== expectedTimestamp.getTime()) {
+        return res.status(409).json({ error: 'Cette réponse a changé depuis son affichage. Rechargez le Canvas avant de noter son statut.' })
+      }
+
+      const action = status === 'agreed'
+        ? 'agreement_confirmed'
+        : status === 'needs_discussion'
+          ? 'agreement_needs_discussion'
+          : 'agreement_reset'
+      const [event] = await db.insert(schema.familyActivity).values({
+        familyId,
+        actorId: auth.userId,
+        action,
+        entityType: 'canvas_answer',
+        entityId: answer.id,
+      }).returning({ createdAt: schema.familyActivity.createdAt })
+      const [actor] = await db.select({ name: schema.users.name }).from(schema.users)
+        .where(eq(schema.users.id, auth.userId)).limit(1)
+
+      return res.status(200).json({
+        status,
+        actorName: actor?.name ?? 'Compte supprimé',
+        createdAt: event.createdAt,
+      })
     }
 
     // POST — save/update an answer
@@ -40,7 +82,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       ).limit(1)
 
       if (existing) {
-        const [updated] = await db.update(schema.canvasAnswers).set({ answer, updatedAt: new Date() }).where(and(eq(schema.canvasAnswers.id, existing.id), eq(schema.canvasAnswers.familyId, familyId))).returning()
+        if (existing.answer === answer) return res.status(200).json(existing)
+        const [updated] = await db.update(schema.canvasAnswers).set({ answer, updatedAt: sql`now()` }).where(and(eq(schema.canvasAnswers.id, existing.id), eq(schema.canvasAnswers.familyId, familyId))).returning()
         await recordFamilyActivity(familyId, auth.userId, 'updated', 'canvas_answer', updated.id)
         return res.status(200).json(updated)
       }

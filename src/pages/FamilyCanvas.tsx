@@ -11,7 +11,7 @@ import {
   Save,
   Loader2,
 } from 'lucide-react'
-import { canvas as canvasApi, type CanvasAnswer } from '../lib/api'
+import { canvas as canvasApi, type CanvasAnswer, type CanvasAgreementStatus } from '../lib/api'
 
 interface Section {
   id: string
@@ -169,8 +169,11 @@ const sections: Section[] = [
 export default function FamilyCanvas() {
   const [currentSection, setCurrentSection] = useState(0)
   const [answers, setAnswers] = useState<Record<string, string>>({})
+  const [answerRecords, setAnswerRecords] = useState<Record<string, CanvasAnswer>>({})
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [agreementSavingId, setAgreementSavingId] = useState<string | null>(null)
+  const [canvasError, setCanvasError] = useState<string | null>(null)
   const [lastSaved, setLastSaved] = useState<Date | null>(null)
   const [saveQueue, setSaveQueue] = useState<{ sectionId: string; questionId: string; answer: string }[]>([])
 
@@ -186,6 +189,7 @@ export default function FamilyCanvas() {
           map[a.questionId] = a.answer
         })
         setAnswers(map)
+        setAnswerRecords(Object.fromEntries(saved.map((answer) => [answer.questionId, answer])))
       } catch {
         // Start fresh if API fails
       }
@@ -207,9 +211,23 @@ export default function FamilyCanvas() {
       for (const item of batch) {
         if (cancelled) break
         try {
-          await canvasApi.save(item)
+          const saved = await canvasApi.save(item)
+          setAnswerRecords((prev) => {
+            const current = prev[item.questionId]
+            const answerChanged = Boolean(current && current.answer !== saved.answer)
+            return {
+              ...prev,
+              [item.questionId]: {
+                ...saved,
+                agreementStatus: saved.agreementStatus ?? (answerChanged ? 'not_reviewed' : current?.agreementStatus ?? 'not_reviewed'),
+                agreementActorName: saved.agreementActorName ?? (answerChanged ? null : current?.agreementActorName ?? null),
+                agreementAt: saved.agreementAt ?? (answerChanged ? null : current?.agreementAt ?? null),
+              },
+            }
+          })
         } catch (err) {
           console.error('Save error:', err)
+          setCanvasError('Une réponse n’a pas pu être enregistrée. Vérifiez votre connexion puis réessayez.')
         }
       }
 
@@ -225,6 +243,7 @@ export default function FamilyCanvas() {
 
   const updateAnswer = useCallback((qId: string, value: string) => {
     setAnswers((prev) => ({ ...prev, [qId]: value }))
+    setCanvasError(null)
     // Find which section this question belongs to
     const sec = sections.find((s) => s.questions.some((q) => q.id === qId))
     if (sec) {
@@ -238,27 +257,71 @@ export default function FamilyCanvas() {
 
   const handleSaveAll = async () => {
     setSaving(true)
+    setCanvasError(null)
     try {
       // Save all current answers
       for (const sec of sections) {
         for (const q of sec.questions) {
           const val = answers[q.id]
           if (val && val.trim()) {
-            await canvasApi.save({ sectionId: sec.id, questionId: q.id, answer: val })
+            const saved = await canvasApi.save({ sectionId: sec.id, questionId: q.id, answer: val })
+            setAnswerRecords((prev) => {
+              const current = prev[q.id]
+              const answerChanged = Boolean(current && current.answer !== saved.answer)
+              return {
+                ...prev,
+                [q.id]: {
+                  ...saved,
+                  agreementStatus: saved.agreementStatus ?? (answerChanged ? 'not_reviewed' : current?.agreementStatus ?? 'not_reviewed'),
+                  agreementActorName: saved.agreementActorName ?? (answerChanged ? null : current?.agreementActorName ?? null),
+                  agreementAt: saved.agreementAt ?? (answerChanged ? null : current?.agreementAt ?? null),
+                },
+              }
+            })
           }
         }
       }
       setLastSaved(new Date())
     } catch (err) {
       console.error('Save all error:', err)
+      setCanvasError('Le Canvas n’a pas pu être entièrement enregistré. Réessayez.')
     }
     setSaving(false)
+  }
+
+  const setAgreementStatus = async (questionId: string, status: CanvasAgreementStatus) => {
+    const record = answerRecords[questionId]
+    if (!record || !answers[questionId]?.trim() || record.answer !== answers[questionId]) return
+
+    setAgreementSavingId(record.id)
+    setCanvasError(null)
+    try {
+      const result = await canvasApi.setAgreement(record.id, record.updatedAt, status)
+      setAnswerRecords((prev) => ({
+        ...prev,
+        [questionId]: {
+          ...prev[questionId],
+          agreementStatus: result.status,
+          agreementActorName: result.actorName,
+          agreementAt: result.createdAt,
+        },
+      }))
+    } catch (err) {
+      console.error('Agreement status save error:', err)
+      setCanvasError(err instanceof Error
+        ? err.message
+        : 'Le statut de discussion n’a pas pu être enregistré. Réessayez.')
+    } finally {
+      setAgreementSavingId(null)
+    }
   }
 
   // Count answered questions
   const answeredCount = Object.values(answers).filter((v) => v && v.trim().length > 0).length
   const totalQuestions = sections.reduce((n, s) => n + s.questions.length, 0)
   const progress = totalQuestions > 0 ? (answeredCount / totalQuestions) * 100 : 0
+  const agreedCount = Object.values(answerRecords).filter((record) => answers[record.questionId] === record.answer && record.agreementStatus === 'agreed').length
+  const discussionCount = Object.values(answerRecords).filter((record) => answers[record.questionId] === record.answer && record.agreementStatus === 'needs_discussion').length
 
   if (loading) {
     return (
@@ -280,6 +343,9 @@ export default function FamilyCanvas() {
           <p className="text-navy-500 text-sm">
             Répondez aux questions pour construire votre dossier de préparation à la transmission.
           </p>
+          <p className="mt-2 max-w-2xl text-xs leading-relaxed text-navy-400">
+            Pour chaque réponse, vous pouvez signaler un point à discuter ou noter un accord familial. Ces statuts sont déclaratifs : ils ne vérifient pas l’avis de chaque proche.
+          </p>
         </div>
         <button
           onClick={handleSaveAll}
@@ -293,6 +359,11 @@ export default function FamilyCanvas() {
 
       {/* Progress */}
       <div className="mb-8">
+        {canvasError && (
+          <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+            {canvasError}
+          </div>
+        )}
         <div className="flex items-center justify-between mb-2">
           <span className="text-sm font-medium text-navy-600">
             Section {currentSection + 1} / {sections.length}
@@ -304,7 +375,12 @@ export default function FamilyCanvas() {
                 Sauvegardé
               </span>
             )}
-            <span className="text-sm text-navy-400">{answeredCount}/{totalQuestions} réponses — {Math.round(progress)}%</span>
+            <span className="text-right text-xs text-navy-400 sm:text-sm">
+              {answeredCount}/{totalQuestions} réponses — {Math.round(progress)}%
+              <span className="block text-[11px] sm:inline sm:ml-2">
+                {agreedCount} accord{agreedCount === 1 ? '' : 's'} noté{agreedCount === 1 ? '' : 's'} · {discussionCount} point{discussionCount === 1 ? '' : 's'} à discuter
+              </span>
+            </span>
           </div>
         </div>
         <div className="w-full bg-navy-100 rounded-full h-2">
@@ -353,8 +429,16 @@ export default function FamilyCanvas() {
         </div>
 
         <div className="space-y-6">
-          {section.questions.map((q) => (
-            <div key={q.id}>
+          {section.questions.map((q) => {
+            const answerRecord = answerRecords[q.id]
+            const answerMatchesSaved = Boolean(answerRecord && answerRecord.answer === answers[q.id])
+            const agreementStatus = answerMatchesSaved ? answerRecord?.agreementStatus || 'not_reviewed' : 'not_reviewed'
+            const isAnswerPending = saving || saveQueue.some((item) => item.questionId === q.id)
+            const canReview = Boolean(answerRecord && answers[q.id]?.trim() && answerRecord.answer === answers[q.id] && !isAnswerPending)
+            const agreementSaving = agreementSavingId === answerRecord?.id
+
+            return (
+              <div key={q.id}>
               <label className="block text-sm font-medium text-navy-700 mb-2">{q.label}</label>
               {q.type === 'textarea' && (
                 <textarea
@@ -410,8 +494,58 @@ export default function FamilyCanvas() {
                   ))}
                 </div>
               )}
-            </div>
-          ))}
+
+              <div className="mt-3 rounded-lg border border-navy-100 bg-navy-50/50 p-3" role="group" aria-label={`Suivi de la discussion : ${q.label}`}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs text-navy-600">
+                    {agreementStatus === 'needs_discussion'
+                      ? <MessageSquare size={14} className="text-amber-600" aria-hidden="true" />
+                      : <CheckCircle2 size={14} className={agreementStatus === 'agreed' ? 'text-emerald-600' : 'text-navy-300'} aria-hidden="true" />}
+                    <span className="font-medium">
+                    {!answerMatchesSaved && answerRecord
+                      ? 'Réponse modifiée · statut à confirmer'
+                      : agreementStatus === 'needs_discussion'
+                        ? 'À discuter ensemble'
+                        : agreementStatus === 'agreed'
+                          ? 'Accord familial noté'
+                          : 'Discussion à confirmer'}
+                    </span>
+                    {answerRecord?.agreementActorName && agreementStatus !== 'not_reviewed' && (
+                      <span className="text-navy-400">
+                        · par {answerRecord.agreementActorName}
+                        {answerRecord.agreementAt && `, le ${new Date(answerRecord.agreementAt).toLocaleDateString('fr-FR')}`}
+                      </span>
+                    )}
+                  </div>
+                  {agreementSaving && <Loader2 size={14} className="animate-spin text-navy-400" aria-label="Enregistrement du statut" />}
+                </div>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    aria-pressed={agreementStatus === 'needs_discussion'}
+                    disabled={!canReview || agreementSaving}
+                    onClick={() => void setAgreementStatus(q.id, agreementStatus === 'needs_discussion' ? 'not_reviewed' : 'needs_discussion')}
+                    className={`min-h-9 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${agreementStatus === 'needs_discussion' ? 'border-amber-300 bg-amber-100 text-amber-900' : 'border-navy-200 bg-white text-navy-600 hover:bg-navy-100'}`}
+                  >
+                    {agreementStatus === 'needs_discussion' ? 'Retirer « à discuter »' : 'À discuter'}
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={agreementStatus === 'agreed'}
+                    disabled={!canReview || agreementSaving}
+                    onClick={() => void setAgreementStatus(q.id, agreementStatus === 'agreed' ? 'not_reviewed' : 'agreed')}
+                    className={`min-h-9 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${agreementStatus === 'agreed' ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-navy-200 bg-white text-navy-600 hover:bg-navy-100'}`}
+                  >
+                    {agreementStatus === 'agreed' ? 'Retirer l’accord noté' : 'Accord familial noté'}
+                  </button>
+                </div>
+                {(!answerRecord || !answerRecord.answer.trim()) && (
+                  <p className="mt-2 text-[11px] leading-relaxed text-navy-400">Enregistrez une réponse avant de suivre sa discussion.</p>
+                )}
+                </div>
+              </div>
+            )
+          })}
         </div>
       </div>
 

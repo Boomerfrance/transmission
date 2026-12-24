@@ -100,12 +100,24 @@ export interface CanvasAnswer {
   sectionId: string
   questionId: string
   answer: string
+  createdAt: string
+  updatedAt: string
+  agreementStatus?: CanvasAgreementStatus
+  agreementActorName?: string | null
+  agreementAt?: string | null
 }
+
+export type CanvasAgreementStatus = 'not_reviewed' | 'needs_discussion' | 'agreed'
 
 export const canvas = {
   list: () => request<CanvasAnswer[]>('/canvas'),
   save: (data: { sectionId: string; questionId: string; answer: string }) =>
     request<CanvasAnswer>('/canvas', { method: 'POST', body: JSON.stringify(data) }),
+  setAgreement: (answerId: string, expectedUpdatedAt: string, status: CanvasAgreementStatus) =>
+    request<{ status: CanvasAgreementStatus; actorName: string; createdAt: string }>('/canvas', {
+      method: 'PATCH',
+      body: JSON.stringify({ answerId, expectedUpdatedAt, status }),
+    }),
 }
 
 // ── Chat ──────────────────────────────────────────────

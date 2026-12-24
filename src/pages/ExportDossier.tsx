@@ -18,21 +18,21 @@ import {
 import { buildDossierSuccessionInput, dossierHeirType } from '../lib/dossier-succession'
 
 const CANVAS_QUESTIONS: Record<string, string> = {
-  'patrimoine-q1': 'Quels sont vos biens les plus importants ?',
-  'patrimoine-q2': 'Y a-t-il des biens auxquels vous êtes particulièrement attaché ?',
-  'patrimoine-q3': 'Avez-vous des dettes ou emprunts significatifs ?',
-  'famille-q1': 'Qui sont les membres de votre famille concernés ?',
-  'famille-q2': 'Y a-t-il des situations particulières (handicap, dépendance, conflit) ?',
-  'famille-q3': 'Des membres de la famille vivent-ils à l\'étranger ?',
-  'souhaits-q1': 'Comment souhaitez-vous répartir votre patrimoine ?',
-  'souhaits-q2': 'Avez-vous des souhaits spécifiques pour certains biens ?',
-  'souhaits-q3': 'Y a-t-il des conditions ou des délais que vous souhaitez fixer ?',
-  'protection-q1': 'Souhaitez-vous protéger votre conjoint en priorité ?',
-  'protection-q2': 'Avez-vous pensé à un mandat de protection future ?',
-  'protection-q3': 'Souhaitez-vous organiser la gestion en cas d\'incapacité ?',
-  'fiscal-q1': 'Avez-vous déjà fait des donations ?',
-  'fiscal-q2': 'Connaissez-vous les abattements dont vous pouvez bénéficier ?',
-  'fiscal-q3': 'Souhaitez-vous optimiser la fiscalité de la transmission ?',
+  'values-core_values': 'Quelles sont les valeurs les plus importantes de votre famille ?',
+  'values-transmission_goal': 'Quel est l’objectif principal de votre transmission ?',
+  'values-family_story': 'Y a-t-il une histoire familiale à préserver ?',
+  'family-family_situation': 'Quelle est votre situation matrimoniale ?',
+  'family-children_desc': 'Décrivez brièvement la situation de vos enfants.',
+  'family-special_situations': 'Y a-t-il des situations particulières à prendre en compte ?',
+  'housing-main_residence': 'Le conjoint doit-il pouvoir rester dans la résidence principale ?',
+  'housing-key_assets': 'Quels biens ont une importance particulière ?',
+  'housing-asset_wishes': 'Avez-vous des souhaits spécifiques pour certains biens ?',
+  'protection-protection_priority': 'Qui souhaitez-vous protéger en priorité ?',
+  'protection-existing_donations': 'Avez-vous déjà réalisé des donations ?',
+  'protection-concerns': 'Quelles sont vos principales inquiétudes ?',
+  'communication-family_discussion': 'Avez-vous déjà abordé la transmission en famille ?',
+  'communication-alignment_level': 'Quel est le niveau d’alignement déclaré dans la famille ?',
+  'communication-additional_notes': 'Commentaires ou précisions complémentaires',
 }
 
 const ASSET_CATEGORIES: Record<string, string> = {
@@ -101,6 +101,8 @@ export default function ExportDossier() {
     || parsedDateReference.toISOString().slice(0, 10) !== dateReference
     || dateReference > localDateInputValue()
   const hasHistoryAfterReference = allIncludedHistories.some(history => history.some(gift => gift.date && gift.date >= dateReference))
+  const canvasDiscussions = preview?.canvas.filter(answer => answer.agreementStatus === 'needs_discussion') ?? []
+  const canvasAgreements = preview?.canvas.filter(answer => answer.agreementStatus === 'agreed').length ?? 0
 
   function updateChildHistory(childIndex: number, update: (history: PriorDonation[]) => PriorDonation[]) {
     setDonationsAnterieuresEnfants(current => {
@@ -182,6 +184,8 @@ export default function ExportDossier() {
       `Patrimoine net : ${fmtEUR(preview.patrimoine.total)}${preview.patrimoine.totalPassif > 0 ? ` (actif ${fmtEUR(preview.patrimoine.totalActif)} − passif ${fmtEUR(preview.patrimoine.totalPassif)})` : ''}`,
       `Biens inventoriés : ${preview.patrimoine.assets.filter(a => a.category !== 'dette').length}${preview.patrimoine.assets.filter(a => a.category === 'dette').length > 0 ? ` + ${preview.patrimoine.assets.filter(a => a.category === 'dette').length} dette(s)` : ''}`,
       `Questions canvas complétées : ${preview.canvas.length}`,
+      `Points Canvas à discuter : ${preview.canvas.filter(answer => answer.agreementStatus === 'needs_discussion').length}`,
+      `Accords familiaux notés : ${preview.canvas.filter(answer => answer.agreementStatus === 'agreed').length}`,
       `Checklist : ${preview.checklist.completed} / ${preview.checklist.total} (${preview.checklist.progress}%)`,
       `Documents : ${preview.documents.obtained} / ${preview.documents.total} obtenus`,
     ]
@@ -502,6 +506,12 @@ export default function ExportDossier() {
     doc.setFont('helvetica', 'bold')
     doc.text('Canvas familial', margin, y)
     y += 10
+    doc.setFontSize(9)
+    doc.setFont('helvetica', 'italic')
+    doc.setTextColor(110, 110, 110)
+    doc.text('Les statuts de discussion sont déclaratifs; ils ne vérifient pas l’avis de chaque proche.', margin, y)
+    y += 8
+    doc.setTextColor(15, 23, 42)
 
     if (preview.canvas.length === 0) {
       doc.setFontSize(11)
@@ -527,6 +537,20 @@ export default function ExportDossier() {
           doc.text(line, margin + 4, y)
           y += 5
         })
+        if (ca.agreementStatus === 'needs_discussion' || ca.agreementStatus === 'agreed') {
+          checkSpace(7)
+          doc.setFont('helvetica', 'italic')
+          doc.setFontSize(9)
+          doc.setTextColor(ca.agreementStatus === 'needs_discussion' ? 146 : 21, ca.agreementStatus === 'needs_discussion' ? 64 : 94, ca.agreementStatus === 'needs_discussion' ? 14 : 61)
+          const marker = ca.agreementStatus === 'needs_discussion'
+            ? 'À discuter ensemble'
+            : `Accord familial noté${ca.agreementActorName ? ` par ${ca.agreementActorName}` : ''}`
+          doc.text(`Statut : ${marker}`, margin + 4, y)
+          y += 5
+          doc.setTextColor(15, 23, 42)
+          doc.setFont('helvetica', 'normal')
+          doc.setFontSize(10)
+        }
         y += 3
       })
     }
@@ -610,6 +634,29 @@ export default function ExportDossier() {
         <input id="dossier-date-reference" type="date" max={localDateInputValue()} value={dateReference} onChange={event => setDateReference(event.target.value)} className="mt-2 rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm" />
         <p className="mt-2 text-xs text-navy-500">Cette date détermine quelles donations sont dans la période de rappel fiscal de 15 ans.</p>
       </div>}
+      {preview && (
+        <section className="mb-6 rounded-2xl border border-navy-100 bg-white p-5 shadow-sm" aria-labelledby="canvas-review-heading">
+          <h2 id="canvas-review-heading" className="font-semibold text-navy-800">État des discussions familiales</h2>
+          <p className="mt-1 text-sm leading-relaxed text-navy-500">
+            {canvasDiscussions.length > 0
+              ? `${canvasDiscussions.length} point${canvasDiscussions.length === 1 ? '' : 's'} à discuter · ${canvasAgreements} accord${canvasAgreements === 1 ? '' : 's'} familial${canvasAgreements === 1 ? '' : 'aux'} noté${canvasAgreements === 1 ? '' : 's'}.`
+              : `Aucun point à discuter signalé · ${canvasAgreements} accord${canvasAgreements === 1 ? '' : 's'} familial${canvasAgreements === 1 ? '' : 'aux'} noté${canvasAgreements === 1 ? '' : 's'}.`}
+          </p>
+          {canvasDiscussions.length > 0 && (
+            <ul className="mt-3 space-y-2">
+              {canvasDiscussions.map((answer) => {
+                const question = CANVAS_QUESTIONS[`${answer.sectionId}-${answer.questionId}`] || answer.questionId
+                return (
+                  <li key={answer.id} className="rounded-lg border border-amber-100 bg-amber-50/70 px-3 py-2 text-sm text-amber-950">
+                    <span className="font-medium">À discuter :</span> {question}
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          <p className="mt-3 text-xs leading-relaxed text-navy-400">Ces statuts sont déclaratifs et ne vérifient pas l’avis de chaque proche.</p>
+        </section>
+      )}
       {preview && dossierChildren.length > 0 && (
           <div className="bg-white rounded-2xl border border-navy-100/60 shadow-sm p-5 mb-6">
             <div className="block text-sm font-medium text-navy-800 mb-2">Enfants remplissant les conditions de l’abattement handicap</div>
@@ -729,6 +776,7 @@ export default function ExportDossier() {
             <p className="text-sm text-navy-500 mb-4">
               Le dossier comprend : inventaire du patrimoine, canvas familial, checklist de préparation et état des documents.
             </p>
+            {preview && <p className="mb-3 text-xs text-navy-400">Aperçu chargé le {new Date(preview.generatedAt).toLocaleString('fr-FR')}. Actualisez-le après toute modification dans le Canvas.</p>}
             <div className="flex flex-wrap gap-3">
               {!preview ? (
                 <button
