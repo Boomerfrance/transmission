@@ -6,7 +6,7 @@ import { useAuth } from '../lib/AuthContext'
 import { auth as authApi, family as familyApi } from '../lib/api'
 
 export default function AccountSettings() {
-  const { user, logout } = useAuth()
+  const { user, logout, refreshFamilyAccess } = useAuth()
   const { getIdTokenClaims, loginWithRedirect } = useAuth0()
   const navigate = useNavigate()
   const [confirmationEmail, setConfirmationEmail] = useState('')
@@ -52,6 +52,7 @@ export default function AccountSettings() {
       }
       await authApi.transferOwnership({ targetUserId, password: transferPassword || undefined, idToken })
       setTransferSuccess('La propriété a été transférée. Votre accès éditeur est conservé.')
+      await refreshFamilyAccess()
       setAccessMembers([])
       setTransferPassword('')
     } catch (err) {
