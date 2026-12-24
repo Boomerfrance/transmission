@@ -160,6 +160,11 @@ export default function Invitations() {
                   <p className="mt-1 text-xs text-navy-400">
                     Rôle : {inv.role === 'editor' ? 'Éditeur' : 'Membre'} • Reçue le {formatDate(inv.createdAt)}
                   </p>
+                  <p className="mt-2 max-w-xl text-xs leading-relaxed text-navy-600">
+                    {inv.role === 'editor'
+                      ? 'Vous pourrez consulter et modifier les informations partagées, gérer les documents et inviter des proches.'
+                      : 'Vous pourrez consulter les informations et documents partagés, sans les modifier ni inviter de proches.'}
+                  </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <button
@@ -213,9 +218,14 @@ export default function Invitations() {
               onChange={e => setRole(e.target.value)}
               className="min-h-11 w-full rounded-xl border border-navy-200 px-4 py-2.5 text-sm text-navy-800 focus:ring-2 focus:ring-navy-300"
             >
-              <option value="member">Membre (lecture)</option>
-              <option value="editor">Éditeur (lecture + écriture)</option>
+              <option value="member">Membre</option>
+              <option value="editor">Éditeur</option>
             </select>
+            <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-navy-500" aria-live="polite">
+              {role === 'editor'
+                ? 'Peut modifier les informations partagées, gérer les documents et inviter des proches.'
+                : 'Peut consulter les informations et documents partagés, sans les modifier ni inviter de proches.'}
+            </p>
           </div>
           <button
             type="submit"
