@@ -7,6 +7,8 @@
 - Une masse successorale saisie par l’utilisateur, répartie de façon simplifiée entre conjoint marié, enfants et autres bénéficiaires.
 - Option du conjoint marié avec enfants communs : quart en pleine propriété ou usufruit. En présence d’enfants non communs, le code force le scénario du quart en pleine propriété.
 - Barèmes progressifs, abattements usuels, donations directes par catégorie et valorisation de nue-propriété/usufruit selon l’âge.
+- Les historiques de donations en succession et donation sont recueillis par bénéficiaire. Le rappel fiscal est calculé à partir de la date de référence; le dossier PDF permet de choisir des petits-enfants, frères/sœurs, neveux/nièces et autres personnes, mais leurs parts sont hypothétiques et leur qualité civile d’héritier n’est pas établie.
+- Pour une sœur ou un frère sans descendant ni conjoint, le calcul est bloqué si l’utilisateur n’a pas confirmé l’éligibilité à l’exonération.
 - Le partenaire PACS est présenté séparément, mais le legs/testament qui lui donnerait des droits n’est pas calculé.
 
 ## Cas reproductibles à valider
@@ -19,6 +21,8 @@
 | Conjoint marié, enfant commun, usufruit | 1 000 000 €, 1 enfant, âge du conjoint 65 ans | Barème d’âge utilisé : usufruit 40 %, nue-propriété 60 %; contrôler le traitement civil et fiscal de l’option |
 | Famille recomposée | 1 000 000 €, conjoint marié, au moins un enfant non commun | Code impose le quart en pleine propriété au conjoint et répartit 75 % aux enfants; vérifier l’exactitude selon le statut patrimonial et la situation réelle |
 | Petit-enfant et donation | Donation de 31 865 € au petit-enfant | Le simulateur applique l’abattement de droit commun de donation; vérifier séparément tout cumul avec le don familial de somme d’argent, soumis à ses propres conditions |
+| PDF, bénéficiaires autres que les enfants | 300 000 €, sans conjoint ni enfant, frère et neveu sélectionnés avec des historiques différents | Parts réparties à titre hypothétique; vérifier la visibilité des limites de parenté, de représentation et de dévolution civile |
+| Exonération frère/sœur | Succession sans conjoint ni descendant, sœur sélectionnée, conditions non confirmées | Aucun montant chiffré tant que l’éligibilité n’est pas déclarée; vérifier les conditions et le message d’abstention |
 
 ## Décisions à obtenir du professionnel
 

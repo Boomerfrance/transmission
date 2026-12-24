@@ -125,12 +125,12 @@ function applyBareme(
   for (const { seuil, taux } of bareme) {
     const tranche = Math.min(restant, seuil - prevSeuil)
     if (tranche <= 0) break
-    // The administration's worked examples round each rate slice to euros.
-    droits += Math.round(tranche * taux)
+    droits += tranche * taux
     restant -= tranche
     prevSeuil = seuil
   }
-  return droits
+  // Apply the tariff first, then round the resulting duty to the nearest euro.
+  return Math.round(droits)
 }
 
 export function getUsufruitRate(age: number): number {

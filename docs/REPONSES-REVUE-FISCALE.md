@@ -77,7 +77,7 @@ Sources complémentaires : [assurance-vie — impots.gouv.fr](https://www.impots
 ## 7. Arrondi, assiette et vocabulaire
 
 - Vérification du cas à 1 enfant : assiette de 100 000 € après abattement. Barème : 5 % jusqu'à 8 072 €, 10 % jusqu'à 12 109 €, 15 % jusqu'à 15 932 €, 20 % au-delà. Le calcul donne 18 194,35 €, soit 18 194 € après arrondi, ce qui confirme le résultat du simulateur.
-- Arrondi : le BOFiP précise l'arrondi à l'euro le plus proche des sommes ou valeurs servant de base aux droits; confirmer avec le professionnel les arrondis intermédiaires et l'arrondi final des droits pour les cas limites.
+- Arrondi : le calcul applique le barème à toutes les tranches puis arrondit le total des droits à l'euro le plus proche. L'article 675 du CGI prévoit l'arrondi des impositions au franc/euro le plus proche, avec les fractions de 0,50 arrondies à l'unité supérieure. Faire confirmer par le professionnel le traitement des cas limites et des autres valeurs arrondies en amont.
 - Termes affichés :
   - « Droits estimés » est acceptable, avec la mention que le calcul est indicatif.
   - « Part taxable » doit désigner la part après abattement.

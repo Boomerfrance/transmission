@@ -21,13 +21,15 @@ Nous souhaitons faire vérifier les règles actuellement codées, les cas où le
 - Pour un conjoint marié avec descendants, le simulateur propose le quart en pleine propriété ou, si tous les enfants sont communs, l’option en usufruit. Si au moins un enfant n’est pas commun, le scénario simplifié impose le quart en pleine propriété.
 - Pour l’usufruit, le simulateur utilise un barème par âge pour estimer usufruit et nue-propriété, puis calcule les droits des enfants sur la valeur retenue pour leur nue-propriété.
 - En l’absence de descendants, le simulateur n’affiche pas d’estimation chiffrée pour la part du conjoint : il ne recueille pas les informations nécessaires sur les ascendants survivants et la dévolution civile.
+- Les historiques de donations antérieures sont saisis séparément par enfant et par autre bénéficiaire simulé. Le rappel fiscal dépend de la date de référence choisie. Les règles de représentation et la qualité civile d’héritier ne sont pas déterminées par le logiciel.
+- Dans le dossier PDF, l’utilisateur choisit les autres bénéficiaires à inclure parmi les petits-enfants, frères ou sœurs, neveux ou nièces et autres personnes. Leurs parts sont réparties dans un scénario simplifié et hypothétique; les liens familiaux non reconnus ne sont pas chiffrés.
 
 ### Donation
 
 - Le simulateur prend en charge les catégories enfant, petit-enfant, arrière-petit-enfant, frère ou sœur, neveu ou nièce, conjoint et autre.
 - Il applique l’abattement ordinaire et le barème correspondant à la catégorie sélectionnée.
 - Il peut afficher séparément l’exonération du don familial de somme d’argent de l’article 790 G du CGI pour un enfant, petit-enfant ou arrière-petit-enfant. L’utilisateur confirme les conditions du dispositif et déclare l’utilisation antérieure de cette exonération.
-- Le modèle suppose un seul donateur et une utilisation antérieure identique pour chaque donataire saisi. Il ne reconstitue pas les donations ordinaires antérieures, les rappels fiscaux complets, ni les situations où l’historique diffère d’un donataire à l’autre.
+- Le modèle suppose un seul donateur, mais recueille les dons antérieurs séparément pour chaque donataire. Les donations ordinaires de moins de quinze ans sont rappelées et les droits déjà payés sont pris en compte. Les régimes 790 G et 790 A bis sont traités séparément; le calcul ne remplace pas la reconstitution notariale complète.
 
 ## Cas reproductibles à contrôler
 
@@ -41,6 +43,8 @@ Merci de confirmer les résultats, le raisonnement juridique et les hypothèses 
 | S4 | Même situation, option usufruit, conjoint âgé de 65 ans | Le logiciel retient 40 % d’usufruit et 60 % de nue-propriété. Confirmer l’articulation de l’option civile, la valorisation fiscale et la part taxable de l’enfant. |
 | S5 | Succession nette de 1 000 000 €, conjoint marié, au moins un enfant non commun | Le logiciel impose le scénario simplifié du quart en pleine propriété au conjoint et répartit les trois quarts restants aux enfants. Confirmer les conditions et limites. |
 | S6 | Conjoint survivant, aucun descendant déclaré | Le logiciel ne calcule aucun montant et signale que les ascendants survivants sont nécessaires. Confirmer que cette abstention est adaptée et préciser les données minimales à demander. |
+| S7 | Succession de 300 000 €, sans conjoint ni enfant, un frère et un neveu sélectionnés dans le PDF, historiques distincts | Le PDF répartit la masse de façon hypothétique entre les bénéficiaires sélectionnés et applique l’historique propre à chacun. Confirmer que le caractère hypothétique et les exclusions de liens non reconnus sont assez visibles. |
+| S8 | Succession sans descendant ni conjoint, une sœur sélectionnée sans confirmation de l’exonération | Le logiciel s’abstient de chiffrer tant que les conditions personnelles de l’exonération ne sont pas déclarées. Confirmer les trois conditions et le message d’abstention. |
 | D1 | Donation de 31 865 € à un petit-enfant, sans option 790 G | Le logiciel applique l’abattement ordinaire de donation de 31 865 €. Confirmer le montant, le délai de rappel et le calcul. |
 | D2 | Don d’argent de 63 730 € à un petit-enfant; conditions de l’article 790 G confirmées; aucune utilisation antérieure | Le logiciel cumule l’abattement ordinaire de 31 865 € et l’exonération 790 G de 31 865 €, donnant une assiette taxable nulle. Confirmer cumul, conditions, déclaration et affichage. |
 | D3 | Même don, avec 10 000 € d’exonération 790 G déjà utilisée pour ce couple donateur-donataire sur la période concernée | Le logiciel limite l’exonération restante à 21 865 €. Confirmer l’imputation et la façon de recueillir l’historique. |

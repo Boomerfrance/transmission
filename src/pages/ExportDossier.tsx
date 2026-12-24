@@ -12,11 +12,10 @@ import { jsPDF } from 'jspdf'
 import {
   computeSuccession,
   HEIR_LABELS,
-  type HeirType,
   type PriorDonation,
-  type SuccessionInput,
   fmtEUR,
 } from '../lib/tax-engine'
+import { buildDossierSuccessionInput, dossierHeirType } from '../lib/dossier-succession'
 
 const CANVAS_QUESTIONS: Record<string, string> = {
   'patrimoine-q1': 'Quels sont vos biens les plus importants ?',
@@ -45,18 +44,6 @@ const ASSET_CATEGORIES: Record<string, string> = {
 }
 
 const PRIOR_DONATION_REGIMES = ['ordinaire', '790G', '790Abis', 'inconnu'] as const
-
-function dossierHeirType(relationship: string): HeirType | null {
-  const normalized = relationship.toLocaleLowerCase('fr-FR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '')
-  if (['conjoint', 'conjointe'].includes(normalized)) return 'conjoint'
-  if (['fils', 'fille', 'enfant'].includes(normalized)) return 'enfant'
-  if (['petitfils', 'petitefille', 'petitenfant'].includes(normalized)) return 'petit_enfant'
-  if (['arrierepetitfils', 'arrierepetitefille', 'arrierepetitenfant'].includes(normalized)) return 'arriere_petit_enfant'
-  if (['frere', 'soeur', 'freresoeur'].includes(normalized)) return 'frere_soeur'
-  if (['neveu', 'niece', 'neveuniece'].includes(normalized)) return 'neveu_niece'
-  if (['autre', 'autrepersonne'].includes(normalized)) return 'autre'
-  return null
-}
 
 function emptyPriorDonation(): PriorDonation {
   return { regime: 'ordinaire', date: '', montant: 0, droitsPayes: null }
@@ -104,7 +91,6 @@ export default function ExportDossier() {
   const selectedOtherHeirs = dossierOtherHeirs.filter(member => includedOtherHeirs[member.id])
   const childHistories = dossierChildren.map((_, index) => donationsAnterieuresEnfants[index] ?? [])
   const childDisability = dossierChildren.map((_, index) => enfantsHandicapes[index] ?? false)
-  const nbEnfantsHandicapes = childDisability.filter(Boolean).length
   const allIncludedHistories = [
     ...childHistories,
     ...selectedOtherHeirs.map(member => otherHeirHistories[member.id] ?? []),
@@ -328,35 +314,18 @@ export default function ExportDossier() {
 
       // Use shared tax engine
       const members = preview.familyMembers
-      const hasConjoint = members.some(m => dossierHeirType(m.relationship) === 'conjoint')
       const enfants = dossierChildren
-      const nbEnfants = enfants.length
-      const otherHeirs: SuccessionInput['otherHeirs'] = selectedOtherHeirs.map(member => {
-        const type = dossierHeirType(member.relationship) as Exclude<HeirType, 'conjoint' | 'enfant'>
-        return {
-          type,
-          count: 1,
-          nbHandicapes: otherHeirDisability[member.id] ? 1 : 0,
-          donationsAnterieuresParPersonne: [otherHeirHistories[member.id] ?? []],
-          ...(type === 'frere_soeur' ? { frereSoeurExoneration: otherHeirExemption[member.id] ?? 'incertain' } : {}),
-        }
-      })
-
-      const input: SuccessionInput = {
+      const input = buildDossierSuccessionInput({
         montant: preview.patrimoine.total,
         dateReference,
-        hasConjoint,
-        nbEnfants,
-        nbEnfantsHandicapes,
-        enfantsHandicapes: childDisability,
-        donationsAnterieuresEnfants: enfants.map((_, index) => childHistories[index] ?? []),
-        // The member list does not record parentage for each child; use the
-        // conservative statutory scenario instead of assuming all are common.
-        allChildrenCommon: false,
-        conjointOption: 'pleine_propriete',
-        conjointAge: 65,
-        otherHeirs,
-      }
+        members,
+        childHistories,
+        childDisability,
+        includedOtherHeirs,
+        otherHeirHistories,
+        otherHeirDisability,
+        otherHeirExemption,
+      })
 
       const result = computeSuccession(input)
 
