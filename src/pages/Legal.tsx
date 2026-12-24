@@ -79,8 +79,7 @@ function MentionsLegales() {
       <Heading>Hébergement</Heading>
       <P>
         Ce site est hébergé par Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis.<br />
-        La base de données est hébergée par Neon Inc. (PostgreSQL managé).<br />
-        Les données sont stockées dans des centres de données situés dans l'Union européenne.
+        La base de données est hébergée par Neon Inc. (PostgreSQL managé). La région effectivement utilisée pour la base et les fonctions serveur dépend des paramètres des projets de déploiement; elle doit être confirmée dans les comptes des prestataires.
       </P>
 
       <Heading>Propriété intellectuelle</Heading>

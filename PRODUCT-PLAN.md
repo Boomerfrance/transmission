@@ -56,7 +56,7 @@ Make Transmission a trustworthy, guided preparation workspace for French familie
 
 ## Remaining release work
 
-- Provider retention pages were reviewed and summarized in `docs/PRIVACY.md`; account-specific settings, agreements, and provider regions still need verification because credentials/configuration are absent here.
+- Provider retention pages were reviewed and summarized in `docs/PRIVACY.md`; account-specific settings, agreements, and provider regions still need verification because local environment values do not confirm the deployed provider settings.
 - Professional review responses and implementation notes are in `docs/REPONSES-REVUE-FISCALE-FR.md`. Keep complex and unsupported cases clearly qualified. CGI 790 A bis only applies to gifts in its statutory 15 February 2025–31 December 2026 period; its calculator inputs and results must remain date-gated.
 - Database schema update for `family_activity` was applied by the user with `npm run db:push` before this continuation. No additional database connection was made from this workspace.
 - Approve product retention windows and deletion procedures after reviewing actual provider backup controls; the in-app account deletion operation does not control provider backup retention.
