@@ -57,6 +57,7 @@ Make Transmission a trustworthy, guided preparation workspace for French familie
 - **Invitation permissions:** the invitations API reports whether the signed-in user can invite; read-only collaborators now see an explanation instead of invitation and cancellation controls that the API would reject.
 - **Invitation consent:** invitees see a plain-language summary of member versus editor access before accepting; inviters see the same permission summary while choosing a role.
 - **Invitation data minimization:** the invitation list omits bearer tokens entirely and hides sent-invitation details from read-only members; they only receive invitations addressed to their own verified account email.
+- **Invitation deep link:** email links now open and focus the matching pending invitation after sign-in. The link uses its invitation ID; acceptance remains bound to the signed-in invitee email.
 - **Chat ownership guard:** conversation replies now return not found for conversations the signed-in user does not own, and the database update includes both conversation ID and owner ID.
 - **Family-tree relationship guard:** parent links are validated against the current family; self-links, cross-family parents, and ancestry cycles are rejected by the API.
 - **Role awareness:** authenticated responses now include the authoritative family role. The app shell labels owners, editors, and read-only members accurately, shows members a read-only banner, and refreshes access immediately after invitation acceptance or ownership transfer.

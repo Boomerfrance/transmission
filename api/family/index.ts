@@ -354,7 +354,15 @@ async function handleInvitations(req: VercelRequest, res: VercelResponse, auth: 
           role: role || 'member',
           token,
         })
-        .returning()
+        .returning({
+          id: schema.invitations.id,
+          familyId: schema.invitations.familyId,
+          invitedBy: schema.invitations.invitedBy,
+          inviteeEmail: schema.invitations.inviteeEmail,
+          role: schema.invitations.role,
+          status: schema.invitations.status,
+          createdAt: schema.invitations.createdAt,
+        })
       await recordFamilyActivity(familyId, auth.userId, 'created', 'invitation', invitation.id)
 
       // Create notification for the invitee if they have an account
@@ -377,7 +385,7 @@ async function handleInvitations(req: VercelRequest, res: VercelResponse, auth: 
       // Send invitation email
       const [inviter] = await db.select({ name: schema.users.name }).from(schema.users).where(eq(schema.users.id, auth.userId)).limit(1)
       const [familyInfo] = await db.select({ name: schema.families.name }).from(schema.families).where(eq(schema.families.id, familyId)).limit(1)
-      const acceptUrl = `${APP_URL}/invitations?token=${token}`
+      const acceptUrl = `${APP_URL}/invitations?invitation=${invitation.id}`
 
       await sendInvitationEmail({
         to: email,

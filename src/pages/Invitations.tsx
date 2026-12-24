@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { UserPlus, Send, Check, X, Clock, Mail, Users, AlertCircle, Loader2 } from 'lucide-react'
 import { invitations as invApi, type Invitation } from '../lib/api'
 import { useAuth } from '../lib/AuthContext'
+import { useSearchParams } from 'react-router-dom'
 
 function formatDate(dateStr: string) {
   return new Date(dateStr).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -16,6 +17,8 @@ const STATUS_LABELS: Record<string, { label: string; color: string; icon: typeof
 
 export default function Invitations() {
   const { refreshFamilyAccess } = useAuth()
+  const [searchParams] = useSearchParams()
+  const linkedInvitationId = searchParams.get('invitation')
   const [sent, setSent] = useState<Invitation[]>([])
   const [received, setReceived] = useState<Invitation[]>([])
   const [canInvite, setCanInvite] = useState(false)
@@ -44,6 +47,13 @@ export default function Invitations() {
   }, [])
 
   useEffect(() => { load() }, [load])
+
+  useEffect(() => {
+    if (loading || !linkedInvitationId) return
+    const invitationCard = document.getElementById(`invitation-${linkedInvitationId}`)
+    invitationCard?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    invitationCard?.focus({ preventScroll: true })
+  }, [loading, linkedInvitationId, received])
 
   const handleInvite = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -156,7 +166,14 @@ export default function Invitations() {
           </h2>
           <div className="space-y-3">
             {received.map(inv => (
-              <div key={inv.id} className="flex flex-col gap-4 rounded-xl border border-gold-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div
+                key={inv.id}
+                id={`invitation-${inv.id}`}
+                tabIndex={linkedInvitationId === inv.id ? -1 : undefined}
+                role={linkedInvitationId === inv.id ? 'group' : undefined}
+                aria-label={linkedInvitationId === inv.id ? `Invitation de ${inv.inviterName || 'un proche'} pour l’espace familial ${inv.familyName || 'Famille'}` : undefined}
+                className={`flex flex-col gap-4 rounded-xl border bg-white p-4 sm:flex-row sm:items-center sm:justify-between ${linkedInvitationId === inv.id ? 'border-gold-400 ring-2 ring-gold-300' : 'border-gold-200'}`}
+              >
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-navy-800">Espace familial : « {inv.familyName || 'Famille'} »</p>
                   <p className="mt-1 text-xs text-navy-500">Invitation de {inv.inviterName || 'un proche'}</p>
