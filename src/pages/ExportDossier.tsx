@@ -1167,7 +1167,10 @@ export default function ExportDossier() {
                       <div className="min-w-0">
                         <h3 className="font-medium text-navy-900">{scenario.name}</h3>
                         <p className="mt-1 text-xs leading-relaxed text-navy-500">
-                          Enregistré le {new Date(scenario.createdAt).toLocaleString('fr-FR')} par {scenario.createdByName ?? 'créateur non disponible'} · Date de référence {scenario.snapshot.dateReference}
+                          Enregistré le {new Date(scenario.createdAt).toLocaleString('fr-FR')} par {scenario.createdByName ?? 'créateur non disponible'}
+                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-navy-500">
+                          Date de référence {scenario.snapshot.dateReference} · Barème vérifié le {scenario.snapshot.taxRulesVerifiedAt ?? 'date non conservée'}
                         </p>
                       </div>
                       {canEditFamily && <button
@@ -1207,7 +1210,6 @@ export default function ExportDossier() {
                           </ul>
                         </div>
                         <p className="text-navy-600">Hypothèses : conjoint en pleine propriété, âge retenu 65 ans, enfants présumés non communs.</p>
-                        <p className="text-navy-600">Date de vérification du barème : {scenario.snapshot.taxRulesVerifiedAt ?? 'non conservée dans cet ancien instantané'}.</p>
                         <p className="text-navy-600">{giftCount} donation{giftCount === 1 ? '' : 's'} antérieure{giftCount === 1 ? '' : 's'} déclarée{giftCount === 1 ? '' : 's'} · {disabledCount} abattement{disabledCount === 1 ? '' : 's'} handicap déclaré{disabledCount === 1 ? '' : 's'}.</p>
                         <div>
                           <p className="font-medium text-navy-700">Résultats enregistrés</p>
