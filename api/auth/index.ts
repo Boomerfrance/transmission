@@ -16,6 +16,7 @@ import { signToken, getAuthUser, verifyAuth0Token } from '../_lib/auth.js'
 import { handleCors } from '../_lib/cors.js'
 import { sendPasswordResetEmail } from '../_lib/email.js'
 import { getUserFamilyId } from '../_lib/family.js'
+import { ensureSuccessionScenarioTable } from '../_lib/succession-scenarios.js'
 
 const JWT_SECRET = process.env.JWT_SECRET || 'transmission-dev-secret'
 const APP_URL = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:5173'
@@ -39,7 +40,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         const [family] = familyId
           ? await db.select().from(schema.families).where(eq(schema.families.id, familyId)).limit(1)
           : []
-        const [familyMembers, assets, canvasAnswers, documents, checklist, conversations, sentInvitations, receivedInvitations, notifications, activity] = familyId
+        if (familyId) await ensureSuccessionScenarioTable()
+        const [familyMembers, assets, canvasAnswers, documents, checklist, conversations, sentInvitations, receivedInvitations, notifications, activity, savedScenarios] = familyId
           ? await Promise.all([
               db.select().from(schema.familyMembers).where(eq(schema.familyMembers.familyId, familyId)),
               db.select().from(schema.assets).where(eq(schema.assets.familyId, familyId)),
@@ -51,8 +53,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
               db.select({ id: schema.invitations.id, familyId: schema.invitations.familyId, invitedBy: schema.invitations.invitedBy, inviteeEmail: schema.invitations.inviteeEmail, role: schema.invitations.role, status: schema.invitations.status, acceptedBy: schema.invitations.acceptedBy, createdAt: schema.invitations.createdAt, updatedAt: schema.invitations.updatedAt }).from(schema.invitations).where(eq(schema.invitations.inviteeEmail, user.email)),
               db.select().from(schema.notifications).where(eq(schema.notifications.userId, auth.userId)),
               db.select().from(schema.familyActivity).where(eq(schema.familyActivity.familyId, familyId)),
+              db.select({ id: schema.successionScenarios.id, familyId: schema.successionScenarios.familyId, createdBy: schema.successionScenarios.createdBy, name: schema.successionScenarios.name, snapshot: schema.successionScenarios.snapshot, createdAt: schema.successionScenarios.createdAt }).from(schema.successionScenarios).where(eq(schema.successionScenarios.familyId, familyId)),
             ])
-          : [[], [], [], [], [], [], [], [], [], []]
+          : [[], [], [], [], [], [], [], [], [], [], []]
 
         return res.status(200).json({
           exportedAt: new Date().toISOString(),
@@ -67,6 +70,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           invitations: { sent: sentInvitations, received: receivedInvitations },
           notifications,
           activity,
+          savedScenarios,
           note: 'Les métadonnées des documents sont exportées ici. Téléchargez les pièces jointes séparément depuis la page Documents.',
         })
       }

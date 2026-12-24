@@ -225,3 +225,14 @@ export const notifications = pgTable('notifications', {
   metadata: jsonb('metadata'), // extra data
   createdAt: timestamp('created_at').defaultNow().notNull(),
 })
+
+// ── Saved succession scenario snapshots ─────────────────
+
+export const successionScenarios = pgTable('succession_scenarios', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  familyId: uuid('family_id').references(() => families.id, { onDelete: 'cascade' }).notNull(),
+  createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+  name: varchar('name', { length: 100 }).notNull(),
+  snapshot: jsonb('snapshot').notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+})

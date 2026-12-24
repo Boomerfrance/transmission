@@ -6,8 +6,10 @@ import {
   CheckCircle2,
   AlertTriangle,
   Eye,
+  Save,
+  Trash2,
 } from 'lucide-react'
-import { exportApi, type DossierExport } from '../lib/api'
+import { exportApi, type DossierExport, type SavedDossierScenario, type SavedDossierScenarioSnapshot } from '../lib/api'
 import { jsPDF } from 'jspdf'
 import {
   computeSuccession,
@@ -81,6 +83,13 @@ export default function ExportDossier() {
   const [otherHeirDisability, setOtherHeirDisability] = useState<Record<string, boolean>>({})
   const [otherHeirExemption, setOtherHeirExemption] = useState<Record<string, 'oui' | 'non' | 'incertain'>>({})
   const [otherHeirHistories, setOtherHeirHistories] = useState<Record<string, PriorDonation[]>>({})
+  const [savedScenarios, setSavedScenarios] = useState<SavedDossierScenario[]>([])
+  const [scenariosLoading, setScenariosLoading] = useState(false)
+  const [savingScenario, setSavingScenario] = useState(false)
+  const [deletingScenarioId, setDeletingScenarioId] = useState<string | null>(null)
+  const [scenarioName, setScenarioName] = useState('')
+  const [scenarioError, setScenarioError] = useState('')
+  const [scenarioListError, setScenarioListError] = useState('')
 
   const dossierChildren = preview?.familyMembers.filter(m => dossierHeirType(m.relationship) === 'enfant') ?? []
   const dossierOtherHeirs = preview?.familyMembers.filter(m => {
@@ -123,6 +132,8 @@ export default function ExportDossier() {
       : hasIncompleteHistory
         ? 'Complétez ou supprimez les lignes de donation incomplètes avant de consulter le résultat.'
         : ''
+  const canSaveScenario = Boolean(preview && preview.patrimoine.total > 0 && !taxInputIssue
+    && successionEstimate && !successionEstimate.unsupportedReason && successionEstimate.heirs.length > 0)
 
   function updateChildHistory(childId: string, update: (history: PriorDonation[]) => PriorDonation[]) {
     setDonationsAnterieuresEnfants(current => ({
@@ -141,10 +152,77 @@ export default function ExportDossier() {
     try {
       const data = await exportApi.getDossier()
       setPreview(data)
+      void loadSavedScenarios()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erreur de chargement.')
     }
     setLoading(false)
+  }
+
+  async function loadSavedScenarios() {
+    setScenariosLoading(true)
+    setScenarioListError('')
+    try {
+      setSavedScenarios(await exportApi.listScenarios())
+    } catch (err) {
+      setScenarioListError(err instanceof Error ? err.message : 'Impossible de charger les scénarios enregistrés.')
+    } finally {
+      setScenariosLoading(false)
+    }
+  }
+
+  async function saveScenario() {
+    if (!preview || !successionEstimate || !canSaveScenario) return
+    setSavingScenario(true)
+    setScenarioError('')
+    const includedBeneficiaries = preview.familyMembers.filter(member => {
+      const type = dossierHeirType(member.relationship)
+      return type === 'conjoint' || type === 'enfant' || selectedOtherHeirs.some(other => other.id === member.id)
+    })
+    const snapshot: SavedDossierScenarioSnapshot = {
+      version: 1,
+      dateReference,
+      patrimoineNet: preview.patrimoine.total,
+      assumptions: { conjointOption: 'pleine_propriete', conjointAge: 65, allChildrenCommon: false },
+      members: preview.familyMembers.map(({ id, name, relationship }) => ({ id, name, relationship })),
+      beneficiaries: includedBeneficiaries.map(({ id, name, relationship }) => ({ id, name, relationship })),
+      childHistoriesByMember: Object.fromEntries(dossierChildren.map(child => [child.id, donationsAnterieuresEnfants[child.id] ?? []])),
+      childDisabilityByMember: Object.fromEntries(dossierChildren.map(child => [child.id, enfantsHandicapes[child.id] ?? false])),
+      includedOtherHeirIds: selectedOtherHeirs.map(member => member.id),
+      otherHeirHistoriesByMember: Object.fromEntries(selectedOtherHeirs.map(member => [member.id, otherHeirHistories[member.id] ?? []])),
+      otherHeirDisabilityByMember: Object.fromEntries(selectedOtherHeirs.map(member => [member.id, otherHeirDisability[member.id] ?? false])),
+      otherHeirExemptionByMember: Object.fromEntries(selectedOtherHeirs
+        .filter(member => dossierHeirType(member.relationship) === 'frere_soeur')
+        .map(member => [member.id, otherHeirExemption[member.id] ?? 'incertain'])),
+      result: {
+        totalDroits: successionEstimate.totalDroits,
+        heirs: successionEstimate.heirs.map(({ type, label, partBrute, droitsTotal }) => ({ type, label, partBrute, droitsTotal })),
+      },
+    }
+    const defaultName = `Scénario du ${new Date().toLocaleDateString('fr-FR')}`
+    try {
+      const saved = await exportApi.saveScenario({ name: scenarioName.trim() || defaultName, snapshot })
+      setSavedScenarios(current => [saved, ...current].slice(0, 20))
+      setScenarioName('')
+    } catch (err) {
+      setScenarioError(err instanceof Error ? err.message : 'Impossible d’enregistrer ce scénario.')
+    } finally {
+      setSavingScenario(false)
+    }
+  }
+
+  async function deleteScenario(scenario: SavedDossierScenario) {
+    if (!confirm(`Supprimer « ${scenario.name} » de l’espace familial ?`)) return
+    setDeletingScenarioId(scenario.id)
+    setScenarioError('')
+    try {
+      await exportApi.deleteScenario(scenario.id)
+      setSavedScenarios(current => current.filter(item => item.id !== scenario.id))
+    } catch (err) {
+      setScenarioError(err instanceof Error ? err.message : 'Impossible de supprimer ce scénario.')
+    } finally {
+      setDeletingScenarioId(null)
+    }
   }
 
   function generatePDF() {
@@ -799,10 +877,124 @@ export default function ExportDossier() {
                   <p className="mt-2 text-[11px] leading-relaxed text-navy-500">
                     Les parts reposent sur des hypothèses simplifiées. Le calcul ne détermine pas la dévolution civile; la part attribuée aux autres bénéficiaires est hypothétique. Testament, régime matrimonial, représentation, assurance-vie et régimes particuliers des actifs professionnels ne sont pas modélisés séparément.
                   </p>
+                  <div className="mt-4 border-t border-navy-100 pt-4">
+                    <label htmlFor="saved-scenario-name" className="block text-xs font-medium text-navy-700">Nommer cet instantané</label>
+                    <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                      <input
+                        id="saved-scenario-name"
+                        type="text"
+                        value={scenarioName}
+                        onChange={event => setScenarioName(event.target.value)}
+                        maxLength={100}
+                        placeholder={`Scénario du ${new Date().toLocaleDateString('fr-FR')}`}
+                        className="min-h-11 min-w-0 flex-1 rounded-lg border border-navy-200 px-3 py-2 text-sm focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => void saveScenario()}
+                        disabled={!canSaveScenario || savingScenario || savedScenarios.length >= 20}
+                        className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-navy-800 px-4 py-2 text-sm font-medium text-white hover:bg-navy-700 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {savingScenario ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
+                        Enregistrer
+                      </button>
+                    </div>
+                    <p className="mt-2 text-[11px] leading-relaxed text-navy-500">Instantané partagé dans l’espace familial avec les personnes qui y ont accès. Il conserve les hypothèses saisies et le résultat affiché à cette date.</p>
+                  </div>
                 </div>
               ) : null}
             </div>
           </div>
+        </section>
+      )}
+      {preview && (
+        <section className="mb-6 rounded-2xl border border-navy-100 bg-white p-5 shadow-sm" aria-labelledby="saved-scenarios-heading">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 id="saved-scenarios-heading" className="font-semibold text-navy-900">Scénarios enregistrés pour la famille</h2>
+              <p className="mt-1 text-xs text-navy-500">Chaque instantané garde ses propres hypothèses, bénéficiaires et estimation.</p>
+            </div>
+            <span className="rounded-full bg-navy-50 px-3 py-1 text-xs font-medium text-navy-600">{savedScenarios.length} / 20</span>
+          </div>
+
+          {scenarioListError && <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert"><span>{scenarioListError}</span><button type="button" onClick={() => void loadSavedScenarios()} className="min-h-10 rounded-md px-3 font-medium underline">Réessayer</button></div>}
+          {scenarioError && <p className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{scenarioError}</p>}
+          {scenariosLoading ? (
+            <div className="mt-4 flex items-center gap-2 text-sm text-navy-500"><Loader2 size={15} className="animate-spin" /> Chargement des scénarios…</div>
+          ) : scenarioListError ? null : savedScenarios.length === 0 ? (
+            <p className="mt-4 rounded-lg bg-navy-50 px-3 py-3 text-sm text-navy-600">Aucun scénario enregistré. Vous pourrez comparer plusieurs répartitions après avoir nommé et enregistré une estimation prise en charge.</p>
+          ) : (
+            <div className="mt-4 space-y-3">
+              {savedScenarios.map(scenario => {
+                const difference = successionEstimate && canSaveScenario
+                  ? successionEstimate.totalDroits - scenario.snapshot.result.totalDroits
+                  : null
+                const giftCount = [
+                  ...Object.values(scenario.snapshot.childHistoriesByMember),
+                  ...Object.values(scenario.snapshot.otherHeirHistoriesByMember),
+                ].reduce((count, history) => count + history.length, 0)
+                const disabledCount = [
+                  ...Object.values(scenario.snapshot.childDisabilityByMember),
+                  ...Object.values(scenario.snapshot.otherHeirDisabilityByMember),
+                ].filter(Boolean).length
+                return (
+                  <article key={scenario.id} className="rounded-xl border border-navy-100 p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h3 className="font-medium text-navy-900">{scenario.name}</h3>
+                        <p className="mt-1 text-xs leading-relaxed text-navy-500">
+                          Enregistré le {new Date(scenario.createdAt).toLocaleString('fr-FR')} · Date de référence {scenario.snapshot.dateReference}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void deleteScenario(scenario)}
+                        disabled={deletingScenarioId === scenario.id}
+                        aria-label={`Supprimer le scénario ${scenario.name}`}
+                        className="flex min-h-11 min-w-11 flex-shrink-0 items-center justify-center rounded-lg text-navy-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                      >
+                        {deletingScenarioId === scenario.id ? <Loader2 size={15} className="animate-spin" /> : <Trash2 size={15} />}
+                      </button>
+                    </div>
+                    <div className="mt-3 grid grid-cols-1 gap-2 rounded-lg bg-navy-50 px-3 py-3 text-sm sm:grid-cols-2">
+                      <p><span className="text-navy-500">Patrimoine net</span><br /><strong className="text-navy-900">{fmtEUR(scenario.snapshot.patrimoineNet)}</strong></p>
+                      <p><span className="text-navy-500">Droits estimés</span><br /><strong className="text-navy-900">{fmtEUR(scenario.snapshot.result.totalDroits)}</strong></p>
+                    </div>
+                    {difference !== null && (
+                      <p className="mt-2 text-xs text-navy-600">
+                        Écart avec l’estimation actuelle affichée : {difference === 0 ? '0 €' : `${difference > 0 ? '+' : '−'}${fmtEUR(Math.abs(difference))}`}
+                      </p>
+                    )}
+                    <details className="mt-3">
+                      <summary className="min-h-10 cursor-pointer py-2 text-xs font-medium text-navy-700">Voir bénéficiaires et hypothèses conservées</summary>
+                      <div className="space-y-3 border-t border-navy-100 pt-3 text-xs">
+                        <div>
+                          <p className="font-medium text-navy-700">Bénéficiaires inclus</p>
+                          <ul className="mt-1 list-inside list-disc text-navy-600">
+                            {scenario.snapshot.beneficiaries.map(member => <li key={member.id}>{member.name} — {member.relationship}</li>)}
+                          </ul>
+                        </div>
+                        <p className="text-navy-600">Hypothèses : conjoint en pleine propriété, âge retenu 65 ans, enfants présumés non communs.</p>
+                        <p className="text-navy-600">{giftCount} donation{giftCount === 1 ? '' : 's'} antérieure{giftCount === 1 ? '' : 's'} déclarée{giftCount === 1 ? '' : 's'} · {disabledCount} abattement{disabledCount === 1 ? '' : 's'} handicap déclaré{disabledCount === 1 ? '' : 's'}.</p>
+                        <div>
+                          <p className="font-medium text-navy-700">Résultats enregistrés</p>
+                          <ul className="mt-1 space-y-1 text-navy-600">
+                            {scenario.snapshot.result.heirs.map((heir, index) => (
+                              <li key={`${heir.type}-${index}`} className="flex flex-wrap justify-between gap-2">
+                                <span>{heir.label} · part indicative {fmtEUR(heir.partBrute)}</span>
+                                <span>Droits {fmtEUR(heir.droitsTotal)}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                        <p className="text-[11px] leading-relaxed text-navy-400">Instantané indicatif, non validé par un professionnel. Il ne se met pas à jour si les données familiales changent.</p>
+                      </div>
+                    </details>
+                  </article>
+                )
+              })}
+            </div>
+          )}
         </section>
       )}
       <div className="bg-white rounded-2xl border border-navy-100/60 shadow-sm p-6 mb-6">

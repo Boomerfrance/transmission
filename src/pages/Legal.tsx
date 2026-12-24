@@ -183,6 +183,7 @@ function RGPD() {
       <ul className="list-disc list-inside text-sm text-navy-600 mb-3 space-y-1 ml-2">
         <li><strong>Compte :</strong> nom, adresse email, rôle et empreinte du mot de passe pour les comptes concernés</li>
         <li><strong>Espace familial :</strong> noms, liens et années de naissance déclarés, biens, dettes, réponses au Canvas, checklist et activité de l’espace</li>
+        <li><strong>Scénarios de succession enregistrés :</strong> date de référence, patrimoine net, bénéficiaires sélectionnés, dons antérieurs déclarés, déclarations d’éligibilité à l’abattement handicap et résultat indicatif. Ils sont enregistrés dans l’espace familial.</li>
         <li><strong>Documents :</strong> nom, catégorie, notes et fichier téléversé</li>
         <li><strong>Assistant :</strong> messages et réponses des conversations</li>
         <li><strong>Services techniques :</strong> les services d’hébergement, d’authentification, d’email et d’IA peuvent traiter des données techniques selon leur configuration et leurs propres conditions</li>
@@ -215,7 +216,7 @@ function RGPD() {
       </ul>
       <P>
         Les membres de votre famille invités ont accès aux données partagées dans votre espace familial, selon les
-        permissions attribuées à leur compte. Les conversations de l’assistant sont également enregistrées dans la base de l’application.
+        permissions attribuées à leur compte. Les scénarios enregistrés dans l’espace familial sont visibles par les personnes qui y ont accès. Les conversations de l’assistant sont également enregistrées dans la base de l’application.
       </P>
 
       <Heading>6. Durée de conservation</Heading>

@@ -2,6 +2,8 @@
  * API client for Transmission backend.
  */
 
+import type { HeirType, PriorDonation } from './tax-engine'
+
 const API_BASE = import.meta.env.VITE_API_URL || '/api'
 
 function getToken(): string | null {
@@ -355,6 +357,41 @@ export interface DossierExport {
   generatedAt: string
 }
 
+export interface SavedDossierScenarioSnapshot {
+  version: 1
+  dateReference: string
+  patrimoineNet: number
+  assumptions: {
+    conjointOption: 'pleine_propriete'
+    conjointAge: 65
+    allChildrenCommon: false
+  }
+  members: { id: string; name: string; relationship: string }[]
+  beneficiaries: { id: string; name: string; relationship: string }[]
+  childHistoriesByMember: Record<string, PriorDonation[]>
+  childDisabilityByMember: Record<string, boolean>
+  includedOtherHeirIds: string[]
+  otherHeirHistoriesByMember: Record<string, PriorDonation[]>
+  otherHeirDisabilityByMember: Record<string, boolean>
+  otherHeirExemptionByMember: Record<string, 'oui' | 'non' | 'incertain'>
+  result: {
+    totalDroits: number
+    heirs: { type: HeirType; label: string; partBrute: number; droitsTotal: number }[]
+  }
+}
+
+export interface SavedDossierScenario {
+  id: string
+  name: string
+  snapshot: SavedDossierScenarioSnapshot
+  createdAt: string
+}
+
 export const exportApi = {
   getDossier: () => request<DossierExport>('/export/dossier'),
+  listScenarios: () => request<SavedDossierScenario[]>('/export/dossier?scenarios=1'),
+  saveScenario: (data: { name: string; snapshot: SavedDossierScenarioSnapshot }) =>
+    request<SavedDossierScenario>('/export/dossier?scenarios=1', { method: 'POST', body: JSON.stringify(data) }),
+  deleteScenario: (id: string) =>
+    request<{ success: boolean }>('/export/dossier?scenarios=1', { method: 'DELETE', body: JSON.stringify({ id }) }),
 }
