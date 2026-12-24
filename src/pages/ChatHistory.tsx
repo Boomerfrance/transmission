@@ -148,8 +148,11 @@ export default function ChatHistory() {
             Conversations
           </h2>
           <button
+            type="button"
             onClick={startNew}
-            className="p-2 bg-navy-800 text-white rounded-lg hover:bg-navy-700 transition-colors"
+            aria-label="Nouvelle conversation"
+            disabled={sending}
+            className="min-h-10 min-w-10 rounded-lg bg-navy-800 p-2 text-white transition-colors hover:bg-navy-700 disabled:cursor-not-allowed disabled:opacity-50"
             title="Nouvelle conversation"
           >
             <Plus size={18} />
@@ -181,7 +184,8 @@ export default function ChatHistory() {
                 <button
                   type="button"
                   onClick={() => void openConversation(conv.id)}
-                  className="min-w-0 flex-1 p-4 text-left"
+                  disabled={sending}
+                  className="min-w-0 flex-1 p-4 text-left disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-navy-800 truncate">{conv.title}</p>
@@ -192,7 +196,8 @@ export default function ChatHistory() {
                   type="button"
                   onClick={(e) => void deleteConversation(conv.id, e)}
                   aria-label={`Supprimer la conversation ${conv.title}`}
-                  className="m-3 flex min-h-10 min-w-10 items-center justify-center rounded-lg text-navy-300 hover:bg-red-50 hover:text-red-500"
+                  disabled={sending}
+                  className="m-3 flex min-h-10 min-w-10 items-center justify-center rounded-lg text-navy-300 hover:bg-red-50 hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Trash2 size={14} />
                 </button>
@@ -349,6 +354,7 @@ export default function ChatHistory() {
             />
             <button
               type="submit"
+              aria-label="Envoyer le message"
               disabled={!message.trim() || sending}
               className="p-3 bg-navy-800 text-white rounded-xl hover:bg-navy-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
