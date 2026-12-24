@@ -283,21 +283,13 @@ async function handleInvitations(req: VercelRequest, res: VercelResponse, auth: 
         .orderBy(schema.invitations.createdAt)
 
       const requestedInvitationId = typeof req.query.invitation === 'string' ? req.query.invitation : null
-      const requestedToken = typeof req.query.token === 'string' ? req.query.token : null
       const [linkedInvitation] = requestedInvitationId
         ? await db.select({ id: schema.invitations.id }).from(schema.invitations).where(and(
             eq(schema.invitations.id, requestedInvitationId),
             eq(schema.invitations.inviteeEmail, auth.email),
             eq(schema.invitations.status, 'pending'),
-            ...(requestedToken ? [eq(schema.invitations.token, requestedToken)] : []),
           )).limit(1)
-        : requestedToken
-          ? await db.select({ id: schema.invitations.id }).from(schema.invitations).where(and(
-              eq(schema.invitations.token, requestedToken),
-              eq(schema.invitations.inviteeEmail, auth.email),
-              eq(schema.invitations.status, 'pending'),
-            )).limit(1)
-          : []
+        : []
 
       return res.status(200).json({ sent, received, canInvite, linkedInvitationId: linkedInvitation?.id ?? null })
     } catch (err) {

@@ -21,7 +21,7 @@ export default function Invitations() {
   const { getIdTokenClaims } = useAuth0()
   const [searchParams, setSearchParams] = useSearchParams()
   const requestedInvitationId = searchParams.get('invitation') || undefined
-  const linkedInvitationToken = searchParams.get('token') || undefined
+  const [linkedInvitationToken, setLinkedInvitationToken] = useState<string | undefined>(() => searchParams.get('token') || undefined)
   const [linkedInvitationId, setLinkedInvitationId] = useState<string | null>(null)
   const [sent, setSent] = useState<Invitation[]>([])
   const [received, setReceived] = useState<Invitation[]>([])
@@ -39,7 +39,7 @@ export default function Invitations() {
     setLoading(true)
     setLoadError(false)
     try {
-      const data = await invApi.list({ invitationId: requestedInvitationId, token: linkedInvitationToken })
+      const data = await invApi.list({ invitationId: requestedInvitationId })
       setSent(data.sent)
       setReceived(data.received)
       setCanInvite(data.canInvite)
@@ -49,7 +49,15 @@ export default function Invitations() {
     } finally {
       setLoading(false)
     }
-  }, [linkedInvitationToken, requestedInvitationId])
+  }, [requestedInvitationId])
+
+  useEffect(() => {
+    if (!searchParams.has('token')) return
+    setSearchParams(current => {
+      current.delete('token')
+      return current
+    }, { replace: true })
+  }, [searchParams, setSearchParams])
 
   useEffect(() => { load() }, [load])
 
@@ -92,6 +100,7 @@ export default function Invitations() {
       await invApi.accept(id, { token: linkedInvitationToken, idToken })
       await refreshFamilyAccess()
       setSuccess('Invitation acceptée ! Vous avez maintenant accès à l\'espace familial.')
+      setLinkedInvitationToken(undefined)
       setSearchParams({}, { replace: true })
       await load()
       setTimeout(() => setSuccess(''), 3000)
@@ -112,6 +121,7 @@ export default function Invitations() {
         idToken = claims?.__raw
       }
       await invApi.decline(id, { token: linkedInvitationToken, idToken })
+      setLinkedInvitationToken(undefined)
       setSearchParams({}, { replace: true })
       await load()
     } catch (err: unknown) {

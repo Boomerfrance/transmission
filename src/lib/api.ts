@@ -220,10 +220,9 @@ export interface Invitation {
 }
 
 export const invitations = {
-  list: (params: { invitationId?: string; token?: string } = {}) => {
+  list: (params: { invitationId?: string } = {}) => {
     const query = new URLSearchParams({ section: 'invitations' })
     if (params.invitationId) query.set('invitation', params.invitationId)
-    if (params.token) query.set('token', params.token)
     return request<{ sent: Invitation[]; received: Invitation[]; canInvite: boolean; linkedInvitationId: string | null }>(`/family?${query}`)
   },
   create: (email: string, role?: string) =>
