@@ -29,6 +29,7 @@ import {
   fmtNum,
   parseMontant,
   HEIR_LABELS,
+  TAX_RULES_VERIFIED_AT,
 } from '../lib/tax-engine'
 
 /* ───────────── TYPES ───────────── */
@@ -1413,7 +1414,7 @@ export default function Simulator() {
             <p className="text-center text-[11px] text-navy-400 leading-relaxed mt-8 max-w-2xl mx-auto">
               Estimation brute simplifiée : les donations ordinaires antérieures saisies pour chaque bénéficiaire sont rappelées sur 15 ans à partir de la date de référence choisie pour la succession; les droits antérieurs payés sont déduits. Les dons 790 G et 790 A bis restent hors rappel ordinaire. Les montants, régimes et droits payés sont déclaratifs. Elle ne modélise pas la représentation, les dispositions testamentaires, la liquidation du régime matrimonial ni toutes les règles de partage entre héritiers. L’abattement handicap repose sur votre confirmation et les justificatifs ne sont pas vérifiés.
               Les parts affichées reposent sur les options saisies. Vérifiez votre situation avec un notaire.
-              Ce résultat ne constitue pas un conseil fiscal ou juridique. Barème vérifié le 24 décembre 2026 selon les informations publiées par{' '}
+              Ce résultat ne constitue pas un conseil fiscal ou juridique. Barème vérifié le {TAX_RULES_VERIFIED_AT} selon les informations publiées par{' '}
               <a className="underline" href="https://www.impots.gouv.fr/particulier/questions/comment-dois-je-calculer-les-droits-de-succession" target="_blank" rel="noreferrer">impots.gouv.fr</a> et{' '}
               <a className="underline" href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006431087" target="_blank" rel="noreferrer">l’article 757 du Code civil</a> pour le conjoint avec enfants.
             </p>

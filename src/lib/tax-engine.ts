@@ -6,6 +6,8 @@
  * allocation exceptions are simplified and depend on declared data.
  */
 
+export const TAX_RULES_VERIFIED_AT = '24 décembre 2026'
+
 export type HeirType =
   | 'conjoint'
   | 'enfant'

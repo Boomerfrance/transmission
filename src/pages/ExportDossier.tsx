@@ -16,6 +16,7 @@ import {
   HEIR_LABELS,
   type PriorDonation,
   fmtEUR,
+  TAX_RULES_VERIFIED_AT,
 } from '../lib/tax-engine'
 import { buildDossierSuccessionInput, dossierHeirType } from '../lib/dossier-succession'
 
@@ -418,6 +419,7 @@ export default function ExportDossier() {
       doc.setTextColor(120, 120, 120)
       const taxDisclaimers = [
         'Estimation brute simplifiée, non validée par un professionnel du droit fiscal. Ne constitue pas un conseil fiscal.',
+        `Barème vérifié le ${TAX_RULES_VERIFIED_AT} selon les informations publiées par impots.gouv.fr. Les références et règles applicables restent à confirmer pour votre situation.`,
         `Date de référence du décès : ${parsedDateReference?.toLocaleDateString('fr-FR') ?? 'invalide'}. Rappel fiscal sur les 15 ans précédant cette date.`,
         'Rappel des donations ordinaires déclarées pour chaque bénéficiaire retenu dans le scénario. Les montants, régimes et droits payés sont déclaratifs.',
         'Les régimes 790 G et 790 A bis sont listés séparément et restent hors du rappel ordinaire.',
