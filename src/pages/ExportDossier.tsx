@@ -103,6 +103,26 @@ export default function ExportDossier() {
   const hasHistoryAfterReference = allIncludedHistories.some(history => history.some(gift => gift.date && gift.date >= dateReference))
   const canvasDiscussions = preview?.canvas.filter(answer => answer.agreementStatus === 'needs_discussion') ?? []
   const canvasAgreements = preview?.canvas.filter(answer => answer.agreementStatus === 'agreed').length ?? 0
+  const successionEstimate = preview
+    ? computeSuccession(buildDossierSuccessionInput({
+        montant: preview.patrimoine.total,
+        dateReference,
+        members: preview.familyMembers,
+        childHistories,
+        childDisability,
+        includedOtherHeirs,
+        otherHeirHistories,
+        otherHeirDisability,
+        otherHeirExemption,
+      }))
+    : null
+  const taxInputIssue = hasInvalidDateReference
+    ? 'Choisissez une date de référence valide qui ne soit pas dans le futur.'
+    : hasHistoryAfterReference
+      ? 'Les dates de donation doivent précéder la date de référence du décès.'
+      : hasIncompleteHistory
+        ? 'Complétez ou supprimez les lignes de donation incomplètes avant de consulter le résultat.'
+        : ''
 
   function updateChildHistory(childIndex: number, update: (history: PriorDonation[]) => PriorDonation[]) {
     setDonationsAnterieuresEnfants(current => {
@@ -296,7 +316,7 @@ export default function ExportDossier() {
       doc.setFont('helvetica', 'italic')
       doc.setTextColor(120, 120, 120)
       const taxDisclaimers = [
-        'Estimation brute simplifiée; barème vérifié le 24 décembre 2026. Ne constitue pas un conseil fiscal.',
+        'Estimation brute simplifiée, non validée par un professionnel du droit fiscal. Ne constitue pas un conseil fiscal.',
         `Date de référence du décès : ${parsedDateReference?.toLocaleDateString('fr-FR') ?? 'invalide'}. Rappel fiscal sur les 15 ans précédant cette date.`,
         'Rappel des donations ordinaires déclarées pour chaque bénéficiaire retenu dans le scénario. Les montants, régimes et droits payés sont déclaratifs.',
         'Les régimes 790 G et 790 A bis sont listés séparément et restent hors du rappel ordinaire.',
@@ -763,6 +783,43 @@ export default function ExportDossier() {
                 </section>
               )
             })}
+          </div>
+        </section>
+      )}
+      {preview && (
+        <section className="mb-6 rounded-2xl border border-amber-200 bg-amber-50/60 p-5 shadow-sm" aria-labelledby="succession-estimate-heading">
+          <div className="flex items-start gap-3">
+            <AlertTriangle size={18} className="mt-0.5 flex-shrink-0 text-amber-700" />
+            <div className="min-w-0 flex-1">
+              <h2 id="succession-estimate-heading" className="font-semibold text-navy-900">Simulation fiscale indicative</h2>
+              <p className="mt-1 text-xs leading-relaxed text-amber-950">
+                Estimation simplifiée, non validée par un notaire ou un fiscaliste. Les bénéficiaires et leurs parts doivent être confirmés en droit civil avant toute décision.
+              </p>
+              {preview.patrimoine.total <= 0 ? (
+                <p className="mt-3 text-sm text-navy-700">Ajoutez un patrimoine net positif pour préparer une estimation.</p>
+              ) : taxInputIssue ? (
+                <p className="mt-3 rounded-lg border border-red-200 bg-white/80 px-3 py-2 text-sm text-red-800" role="status">Aucun montant affiché : {taxInputIssue}</p>
+              ) : successionEstimate?.unsupportedReason ? (
+                <p className="mt-3 rounded-lg border border-amber-300 bg-white/80 px-3 py-2 text-sm text-amber-950" role="status">
+                  Aucun montant calculé pour ce scénario : {successionEstimate.unsupportedReason}
+                </p>
+              ) : successionEstimate && successionEstimate.heirs.length > 0 ? (
+                <div className="mt-4 rounded-xl border border-amber-200/80 bg-white p-4">
+                  <p className="text-base font-bold text-navy-900">Droits estimés : {fmtEUR(successionEstimate.totalDroits)}</p>
+                  <ul className="mt-3 divide-y divide-navy-100">
+                    {successionEstimate.heirs.map((heir, index) => (
+                      <li key={`${heir.type}-${index}`} className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2 text-sm">
+                        <span className="text-navy-700">{heir.label}</span>
+                        <span className="font-medium text-navy-900">Part indicative {fmtEUR(heir.partBrute)} · droits {fmtEUR(heir.droitsTotal)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-2 text-[11px] leading-relaxed text-navy-500">
+                    Les parts reposent sur des hypothèses simplifiées. Le calcul ne détermine pas la dévolution civile; la part attribuée aux autres bénéficiaires est hypothétique. Testament, régime matrimonial et représentation ne sont pas modélisés.
+                  </p>
+                </div>
+              ) : null}
+            </div>
           </div>
         </section>
       )}
