@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { UserPlus, Send, Check, X, Clock, Mail, Users, AlertCircle } from 'lucide-react'
+import { UserPlus, Send, Check, X, Clock, Mail, Users, AlertCircle, Loader2 } from 'lucide-react'
 import { invitations as invApi, type Invitation } from '../lib/api'
 
 function formatDate(dateStr: string) {
@@ -21,6 +21,7 @@ export default function Invitations() {
   const [email, setEmail] = useState('')
   const [role, setRole] = useState('member')
   const [sending, setSending] = useState(false)
+  const [processingInvitationId, setProcessingInvitationId] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
@@ -61,6 +62,8 @@ export default function Invitations() {
   }
 
   const handleAccept = async (id: string) => {
+    setProcessingInvitationId(id)
+    setError('')
     try {
       await invApi.accept(id)
       setSuccess('Invitation acceptée ! Vous avez maintenant accès à l\'espace familial.')
@@ -68,24 +71,34 @@ export default function Invitations() {
       setTimeout(() => setSuccess(''), 3000)
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Erreur')
+    } finally {
+      setProcessingInvitationId(null)
     }
   }
 
   const handleDecline = async (id: string) => {
+    setProcessingInvitationId(id)
+    setError('')
     try {
       await invApi.decline(id)
       await load()
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Erreur')
+    } finally {
+      setProcessingInvitationId(null)
     }
   }
 
   const handleCancel = async (id: string) => {
+    setProcessingInvitationId(id)
+    setError('')
     try {
       await invApi.cancel(id)
       await load()
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Erreur')
+    } finally {
+      setProcessingInvitationId(null)
     }
   }
 
@@ -116,14 +129,14 @@ export default function Invitations() {
 
       {/* Alerts */}
       {error && (
-        <div className="flex items-center gap-2 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm">
+        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700" role="alert">
           <AlertCircle size={18} />
           {error}
           <button onClick={() => setError('')} className="ml-auto text-red-400 hover:text-red-600"><X size={16} /></button>
         </div>
       )}
       {success && (
-        <div className="flex items-center gap-2 p-4 bg-green-50 border border-green-200 rounded-xl text-green-700 text-sm">
+        <div className="flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700" role="status">
           <Check size={18} />
           {success}
         </div>
@@ -148,14 +161,19 @@ export default function Invitations() {
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <button
-                    onClick={() => handleAccept(inv.id)}
-                    className="flex items-center gap-1.5 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm font-medium"
+                    type="button"
+                    onClick={() => void handleAccept(inv.id)}
+                    disabled={processingInvitationId !== null}
+                    className="flex min-h-11 items-center gap-1.5 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-green-700 disabled:cursor-wait disabled:opacity-60"
                   >
-                    <Check size={16} /> Accepter
+                    {processingInvitationId === inv.id ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
+                    {processingInvitationId === inv.id ? 'Traitement…' : 'Accepter'}
                   </button>
                   <button
-                    onClick={() => handleDecline(inv.id)}
-                    className="flex items-center gap-1.5 px-4 py-2 border border-navy-200 text-navy-600 rounded-lg hover:bg-navy-50 transition-colors text-sm"
+                    type="button"
+                    onClick={() => void handleDecline(inv.id)}
+                    disabled={processingInvitationId !== null}
+                    className="flex min-h-11 items-center gap-1.5 rounded-lg border border-navy-200 px-4 py-2 text-sm text-navy-600 transition-colors hover:bg-navy-50 disabled:cursor-wait disabled:opacity-60"
                   >
                     <X size={16} /> Refuser
                   </button>
@@ -172,27 +190,35 @@ export default function Invitations() {
           <Send className="text-navy-500" size={20} />
           Inviter un proche
         </h2>
-        <form onSubmit={handleInvite} className="flex flex-col sm:flex-row gap-3">
-          <input
-            type="email"
-            value={email}
-            onChange={e => setEmail(e.target.value)}
-            required
-            placeholder="Email de la personne à inviter"
-            className="flex-1 px-4 py-2.5 border border-navy-200 rounded-xl focus:ring-2 focus:ring-navy-300 focus:border-navy-400 outline-none text-sm text-navy-800"
-          />
-          <select
-            value={role}
-            onChange={e => setRole(e.target.value)}
-            className="px-4 py-2.5 border border-navy-200 rounded-xl text-sm text-navy-800 focus:ring-2 focus:ring-navy-300"
-          >
-            <option value="member">Membre (lecture)</option>
-            <option value="editor">Éditeur (lecture + écriture)</option>
-          </select>
+        <form onSubmit={handleInvite} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-end">
+          <div>
+            <label htmlFor="invitation-email" className="mb-1.5 block text-sm font-medium text-navy-700">Adresse email</label>
+            <input
+              id="invitation-email"
+              type="email"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              required
+              placeholder="proche@exemple.fr"
+              className="min-h-11 w-full rounded-xl border border-navy-200 px-4 py-2.5 text-sm text-navy-800 outline-none focus:border-navy-400 focus:ring-2 focus:ring-navy-300"
+            />
+          </div>
+          <div>
+            <label htmlFor="invitation-role" className="mb-1.5 block text-sm font-medium text-navy-700">Accès</label>
+            <select
+              id="invitation-role"
+              value={role}
+              onChange={e => setRole(e.target.value)}
+              className="min-h-11 w-full rounded-xl border border-navy-200 px-4 py-2.5 text-sm text-navy-800 focus:ring-2 focus:ring-navy-300"
+            >
+              <option value="member">Membre (lecture)</option>
+              <option value="editor">Éditeur (lecture + écriture)</option>
+            </select>
+          </div>
           <button
             type="submit"
             disabled={sending}
-            className="flex items-center justify-center gap-2 px-6 py-2.5 bg-navy-800 text-white rounded-xl hover:bg-navy-700 transition-colors text-sm font-medium disabled:opacity-50"
+            className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-navy-800 px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-700 disabled:cursor-wait disabled:opacity-50"
           >
             <Send size={16} />
             {sending ? 'Envoi...' : 'Inviter'}
@@ -222,7 +248,7 @@ export default function Invitations() {
               const status = STATUS_LABELS[inv.status] || STATUS_LABELS.pending
               const StatusIcon = status.icon
               return (
-                <div key={inv.id} className="flex items-center justify-between p-3 border border-navy-100 rounded-xl hover:bg-navy-50/30">
+                <div key={inv.id} className="flex flex-col gap-3 rounded-xl border border-navy-100 p-3 hover:bg-navy-50/30 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-3">
                     <div className="w-9 h-9 rounded-full bg-navy-100 flex items-center justify-center">
                       <Mail size={16} className="text-navy-500" />
@@ -241,8 +267,11 @@ export default function Invitations() {
                     </span>
                     {inv.status === 'pending' && (
                       <button
-                        onClick={() => handleCancel(inv.id)}
-                        className="text-xs text-navy-400 hover:text-red-500 transition-colors"
+                        type="button"
+                        onClick={() => void handleCancel(inv.id)}
+                        aria-label={`Annuler l’invitation envoyée à ${inv.inviteeEmail}`}
+                        disabled={processingInvitationId !== null}
+                        className="flex min-h-10 min-w-10 items-center justify-center rounded-lg text-xs text-navy-400 transition-colors hover:bg-red-50 hover:text-red-500 disabled:cursor-wait disabled:opacity-50"
                         title="Annuler l'invitation"
                       >
                         <X size={16} />
