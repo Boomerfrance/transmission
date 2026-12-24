@@ -30,6 +30,7 @@ export default function ChatHistory() {
   const [conversationError, setConversationError] = useState('')
   const [actionError, setActionError] = useState('')
   const [sendError, setSendError] = useState('')
+  const [includeFamilyContext, setIncludeFamilyContext] = useState(false)
   const [showSidebar, setShowSidebar] = useState(true)
   const messagesEnd = useRef<HTMLDivElement>(null)
 
@@ -98,7 +99,7 @@ export default function ChatHistory() {
     }))
 
     try {
-      const response = await chatApi.send(userMsg, activeId || undefined)
+      const response = await chatApi.send(userMsg, activeId || undefined, includeFamilyContext)
       
       setActiveId(response.conversationId)
       setActiveConv(prev => prev ? {
@@ -235,11 +236,23 @@ export default function ChatHistory() {
           <div className="flex items-start gap-2">
             <ShieldAlert size={16} className="mt-0.5 shrink-0 text-amber-700" />
             <p>
-              Vos messages et l’historique sont transmis à OpenRouter. Le contexte peut inclure les membres de votre famille, les biens et les réponses du Canvas; la requête est envoyée au modèle choisi. Les conversations sont aussi enregistrées dans votre espace. Évitez les détails sensibles inutiles.{' '}
+              Votre message et l’historique de cette conversation sont transmis à OpenRouter et enregistrés dans votre compte. Le contexte familial n’est ajouté que si vous activez l’option ci-dessous. Évitez les détails sensibles inutiles.{' '}
               <Link to="/mentions-legales?tab=rgpd" className="font-semibold underline underline-offset-2">Détails</Link>
             </p>
           </div>
         </div>
+        <label className="mx-4 mt-2 flex cursor-pointer items-start gap-2 rounded-lg border border-navy-100 bg-white px-3 py-2.5 text-xs text-navy-700">
+          <input
+            type="checkbox"
+            checked={includeFamilyContext}
+            onChange={(event) => setIncludeFamilyContext(event.target.checked)}
+            className="mt-0.5 h-4 w-4 accent-navy-800"
+          />
+          <span>
+            <span className="font-semibold">Inclure le contexte familial dans les prochaines requêtes</span>
+            <span className="mt-0.5 block leading-relaxed text-navy-500">Votre nom et celui de l’espace, les noms et liens des membres, leurs années de naissance, les libellés et valeurs des biens, ainsi que les réponses du Canvas seront transmis au modèle choisi.</span>
+          </span>
+        </label>
 
         {/* Messages */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4">

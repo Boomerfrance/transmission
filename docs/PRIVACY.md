@@ -10,7 +10,7 @@ Le jeton JWT côté navigateur est conservé dans `localStorage`. Toute personne
 
 ## Services externes
 
-- L’assistant construit un contexte à partir du compte, de la famille, des membres, biens et réponses au canvas, puis transmet ce contexte avec la requête à OpenRouter quand `OPENROUTER_API_KEY` est configurée. Le code choisit un fournisseur/modèle via OpenRouter; le dépôt ne documente pas les conditions de conservation du fournisseur final.
+- Le message et l’historique de conversation sont transmis à OpenRouter quand `OPENROUTER_API_KEY` est configurée. Le contexte de famille, membres, biens et réponses Canvas est ajouté uniquement si l’utilisateur active l’option dans l’assistant. Le code choisit un fournisseur/modèle via OpenRouter; le dépôt ne documente pas les conditions de conservation du fournisseur final.
 - Les courriels transitent par Resend si `RESEND_API_KEY` est configurée. Le journal applicatif ne reproduit plus le destinataire, le sujet, le contenu ou le corps d’erreur du fournisseur.
 - Les noms et liens intégrés aux gabarits de courriel sont échappés avant insertion dans le HTML.
 - Auth0 est utilisé pour l’authentification fédérée si cette voie est configurée. Les identifiants de domaine/client sont présents comme valeurs par défaut dans le code.

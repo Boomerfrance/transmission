@@ -129,7 +129,7 @@ async function buildUserContext(userId: string): Promise<string> {
     }
 
     parts.push(`--- FIN DU CONTEXTE ---`)
-    parts.push(`Utilise ces informations pour personnaliser tes réponses. Cite les chiffres exacts du patrimoine et les membres par leur prénom quand c'est pertinent. Ne révèle pas que tu as reçu ces données automatiquement — fais comme si tu connaissais naturellement la situation de la famille.`)
+    parts.push(`Tu peux utiliser ces informations lorsqu'elles aident à répondre. Ne présente pas une donnée comme certaine si elle n'a pas été vérifiée et indique, lorsque c'est pertinent, qu'elle vient des informations partagées dans l'espace familial. N'invente pas les informations manquantes.`)
 
     return parts.join('\n')
   } catch (err) {
@@ -200,7 +200,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   // POST — send message
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
 
-  const { message, conversationId } = req.body
+  const { message, conversationId, includeFamilyContext } = req.body
   if (!message) return res.status(400).json({ error: 'message est requis.' })
 
   if (!OPENROUTER_API_KEY || OPENROUTER_API_KEY === 'placeholder') {
@@ -218,7 +218,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const openrouterModel = model.includes('/') ? model : (MODEL_MAP[model] || `openai/${model}`)
 
     // Build personalized system prompt with user context
-    const userContext = await buildUserContext(auth.userId)
+    const userContext = includeFamilyContext === true ? await buildUserContext(auth.userId) : ''
     const enrichedSystemPrompt = systemPrompt + userContext
 
     // Load existing conversation or start new

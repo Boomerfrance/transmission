@@ -144,10 +144,10 @@ export interface ChatResponse {
 export const chat = {
   list: () => request<Conversation[]>('/chat'),
   get: (id: string) => request<ConversationFull>(`/chat?id=${id}`),
-  send: (message: string, conversationId?: string) =>
+  send: (message: string, conversationId?: string, includeFamilyContext = false) =>
     request<ChatResponse>('/chat', {
       method: 'POST',
-      body: JSON.stringify({ message, conversationId }),
+      body: JSON.stringify({ message, conversationId, includeFamilyContext }),
     }),
   delete: (id: string) =>
     request<{ success: boolean }>('/chat', { method: 'DELETE', body: JSON.stringify({ id }) }),

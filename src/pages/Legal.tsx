@@ -210,7 +210,7 @@ function RGPD() {
         <li><strong>Vercel</strong> — hébergement de l’application et de ses fonctions serveur</li>
         <li><strong>Neon</strong> — base PostgreSQL utilisée pour les données applicatives</li>
         <li><strong>Auth0</strong> — authentification fédérée lorsque cette option est utilisée</li>
-        <li><strong>OpenRouter et le fournisseur du modèle choisi</strong> — lorsque l’assistant est activé, le message, l’historique de conversation et un contexte pouvant contenir le nom de la famille, les membres, les biens et les réponses du Canvas sont transmis pour produire la réponse. Ces données ne sont pas anonymisées par l’application.</li>
+        <li><strong>OpenRouter et le fournisseur du modèle choisi</strong> — lorsque l’assistant est utilisé, le message et l’historique de conversation sont transmis pour produire la réponse. Le contexte de l’espace familial (nom, membres, biens et réponses du Canvas) n’est transmis que si vous activez cette option dans l’assistant. Ces données ne sont pas anonymisées par l’application.</li>
         <li><strong>Resend</strong> — si le service d’email est configuré, l’adresse destinataire et le contenu du message transactionnel (par exemple une invitation ou un lien de réinitialisation)</li>
       </ul>
       <P>
