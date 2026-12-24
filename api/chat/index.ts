@@ -232,9 +232,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         .where(and(eq(schema.conversations.id, convId), eq(schema.conversations.userId, auth.userId)))
         .limit(1)
 
-      if (conv) {
-        existingMessages = (conv.messages as ChatMessage[]) || []
-      }
+      if (!conv) return res.status(404).json({ error: 'Conversation non trouvée.' })
+      existingMessages = (conv.messages as ChatMessage[]) || []
     }
 
     // Build messages array for OpenRouter
@@ -300,7 +299,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       await db
         .update(schema.conversations)
         .set({ messages: JSON.stringify(newMessages), updatedAt: new Date() })
-        .where(eq(schema.conversations.id, convId))
+        .where(and(eq(schema.conversations.id, convId), eq(schema.conversations.userId, auth.userId)))
     } else {
       const [newConv] = await db
         .insert(schema.conversations)
