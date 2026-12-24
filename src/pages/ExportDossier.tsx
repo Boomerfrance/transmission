@@ -707,15 +707,16 @@ export default function ExportDossier() {
       })
     }
 
-    // ── Footer on last page ──
-    doc.setFontSize(8)
-    doc.setTextColor(150, 150, 150)
-    doc.text(
-      'Lègue Facile — Plateforme de gouvernance familiale patrimoniale — transmission.fr',
-      pageWidth / 2,
-      290,
-      { align: 'center' }
-    )
+    // Keep printed or separated content pages identifiable. The cover has its own footer.
+    const totalPages = doc.getNumberOfPages()
+    for (let page = 2; page <= totalPages; page += 1) {
+      doc.setPage(page)
+      doc.setFont('helvetica', 'normal')
+      doc.setFontSize(8)
+      doc.setTextColor(120, 120, 120)
+      doc.text('Lègue Facile — Dossier de préparation patrimoniale', margin, 287)
+      doc.text(`Page ${page} / ${totalPages}`, pageWidth - margin, 287, { align: 'right' })
+    }
 
     // Download
     doc.save(`Dossier_LegueFacile_${preview.family.name.replace(/\s+/g, '_')}.pdf`)
