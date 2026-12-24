@@ -12,17 +12,19 @@ import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import { and, eq, ne, sql } from 'drizzle-orm'
 import { db, schema } from '../_lib/db.js'
-import { signToken, getAuthUser, verifyAuth0Token } from '../_lib/auth.js'
+import { signToken, getAuthUser, verifyAuth0Token, getJwtSecret, isJwtSecretConfigured } from '../_lib/auth.js'
 import { handleCors } from '../_lib/cors.js'
 import { sendPasswordResetEmail } from '../_lib/email.js'
 import { getUserFamilyId, getUserFamilyRole } from '../_lib/family.js'
 import { ensureSuccessionScenarioTable } from '../_lib/succession-scenarios.js'
 
-const JWT_SECRET = process.env.JWT_SECRET || 'transmission-dev-secret'
 const APP_URL = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:5173'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (handleCors(req, res)) return
+  if (!isJwtSecretConfigured()) {
+    return res.status(503).json({ error: 'Le service d’authentification est temporairement indisponible.' })
+  }
 
   // GET = me
   if (req.method === 'GET') {
@@ -369,7 +371,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       // Generate a short-lived reset token (1 hour)
       const resetToken = jwt.sign(
         { userId: user.id, email: user.email, purpose: 'password_reset' },
-        JWT_SECRET,
+        getJwtSecret(),
         { expiresIn: '1h' }
       )
 
@@ -403,7 +405,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     try {
-      const payload = jwt.verify(token, JWT_SECRET) as { userId: string; purpose: string }
+      const payload = jwt.verify(token, getJwtSecret()) as { userId: string; purpose: string }
       if (payload.purpose !== 'password_reset') {
         return res.status(400).json({ error: 'Token invalide.' })
       }

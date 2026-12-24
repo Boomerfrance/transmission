@@ -51,7 +51,7 @@ npm run dev
 Configurer les variables nécessaires dans `.env.local` (ne pas versionner de secrets) :
 
 - `DATABASE_URL` — connexion PostgreSQL Neon
-- `JWT_SECRET` — secret de signature des JWT applicatifs; définir une valeur forte en production
+- `JWT_SECRET` — secret aléatoire d’au moins 32 octets pour signer les JWT applicatifs; générer avec `openssl rand -base64 48`. L’API refuse l’authentification si cette variable manque ou est trop courte.
 - `OPENROUTER_API_KEY` — nécessaire aux réponses de l’assistant
 - `RESEND_API_KEY` — nécessaire à l’envoi réel des courriels
 - `FROM_EMAIL` — expéditeur Resend facultatif
@@ -59,7 +59,7 @@ Configurer les variables nécessaires dans `.env.local` (ne pas versionner de se
 - `VITE_API_URL` — URL de l’API facultative, `/api` par défaut
 - `VITE_AUTH0_DOMAIN` et `VITE_AUTH0_CLIENT_ID` — configuration Auth0 du frontend
 
-Il n’y a pas de fichier `.env.example` actuellement. Les schémas sont définis sous `api/_lib/schema.ts` et `src/lib/db/schema.ts`. Les commandes Drizzle sont `npm run db:generate`, `npm run db:migrate`, `npm run db:push` et `npm run db:studio`.
+Le fichier `.env.example` liste les variables d’environnement sans contenir de secrets. Les schémas sont définis sous `api/_lib/schema.ts` et `src/lib/db/schema.ts`. Les commandes Drizzle sont `npm run db:generate`, `npm run db:migrate`, `npm run db:push` et `npm run db:studio`.
 
 ```bash
 npm run build

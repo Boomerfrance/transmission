@@ -7,7 +7,20 @@ import jwt from 'jsonwebtoken'
 import crypto from 'crypto'
 import type { VercelRequest } from '@vercel/node'
 
-const JWT_SECRET = process.env.JWT_SECRET || 'transmission-dev-secret'
+const MIN_JWT_SECRET_BYTES = 32
+
+export function isJwtSecretConfigured(): boolean {
+  const secret = process.env.JWT_SECRET
+  return Boolean(secret && Buffer.byteLength(secret, 'utf8') >= MIN_JWT_SECRET_BYTES)
+}
+
+export function getJwtSecret(): string {
+  const secret = process.env.JWT_SECRET
+  if (!secret || Buffer.byteLength(secret, 'utf8') < MIN_JWT_SECRET_BYTES) {
+    throw new Error('JWT_SECRET must contain at least 32 bytes of randomly generated data')
+  }
+  return secret
+}
 // Auth0 domain and client ID are public identifiers (not secrets). We fall back
 // to the same values the frontend uses (see src/main.tsx) so token verification
 // works even when the AUTH0_* env vars are not set on the backend.
@@ -21,11 +34,11 @@ export interface JwtPayload {
 }
 
 export function signToken(payload: JwtPayload): string {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' })
+  return jwt.sign(payload, getJwtSecret(), { expiresIn: '7d' })
 }
 
 export function verifyToken(token: string): JwtPayload {
-  return jwt.verify(token, JWT_SECRET) as JwtPayload
+  return jwt.verify(token, getJwtSecret()) as JwtPayload
 }
 
 /**

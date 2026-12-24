@@ -8,6 +8,8 @@ Le schéma PostgreSQL prévoit des données de compte (nom, email, empreinte du 
 
 Le jeton JWT côté navigateur est conservé dans `localStorage`. Toute personne pouvant exécuter du JavaScript dans l’origine de l’application pourrait potentiellement lire ce jeton; il faut donc éviter les injections et limiter les dépendances/frontends compromis.
 
+Les JWT applicatifs et les liens de réinitialisation de mot de passe sont signés avec `JWT_SECRET`. L’API refuse les requêtes d’authentification quand le secret manque ou contient moins de 32 octets; aucun secret de développement fixe ne sert de repli.
+
 ## Services externes
 
 - Le message et l’historique de conversation sont transmis à OpenRouter quand `OPENROUTER_API_KEY` est configurée. Le contexte de famille, membres, biens et réponses Canvas est ajouté uniquement si l’utilisateur active l’option dans l’assistant. Le code choisit un fournisseur/modèle via OpenRouter; le dépôt ne documente pas les conditions de conservation du fournisseur final.
