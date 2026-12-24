@@ -15,7 +15,7 @@ interface AuthState {
   familyId: string | null
   loading: boolean
   error: string | null
-  login: () => void
+  login: () => Promise<void>
   signup: (returnTo?: string) => Promise<void>
   logout: () => void
 }
@@ -106,9 +106,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })()
   }, [auth0Loading]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const login = useCallback(() => {
+  const login = useCallback(async () => {
     setError(null)
-    loginWithRedirect()
+    try {
+      await loginWithRedirect()
+    } catch {
+      setError('La connexion n’a pas pu démarrer. Vérifiez votre connexion puis réessayez.')
+    }
   }, [loginWithRedirect])
 
   const signup = useCallback((returnTo = '/tableau-de-bord') => {
