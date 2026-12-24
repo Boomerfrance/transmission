@@ -181,7 +181,7 @@ export default function Dashboard() {
           id: 'property',
           title: 'Biens immobiliers repérés',
           detail: 'Faites confirmer la propriété, les quotes-parts et les valeurs à retenir dans l’inventaire.',
-          route: '/dossier',
+          route: '/dossier#notary-questions-heading',
           cta: 'Préparer les questions',
         })
       }

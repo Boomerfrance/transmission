@@ -216,15 +216,18 @@ export default function ExportDossier() {
   }, [loadSavedScenarios])
 
   useEffect(() => {
-    if (location.hash === '#prior-donations' && !preview && !loading && !error && !autoLoadRequested.current) {
+    const supportedDossierAnchors = ['#prior-donations', '#notary-questions-heading']
+    if (supportedDossierAnchors.includes(location.hash) && !preview && !loading && !error && !autoLoadRequested.current) {
       autoLoadRequested.current = true
       void loadPreview()
     }
   }, [location.hash, preview, loading, error, loadPreview])
 
   useEffect(() => {
-    if (location.hash !== '#prior-donations' || !preview) return
-    const target = document.getElementById('prior-donations')
+    if (!preview) return
+    const targetId = location.hash.slice(1)
+    if (!['prior-donations', 'notary-questions-heading'].includes(targetId)) return
+    const target = document.getElementById(targetId)
     if (!target) return
     const frame = window.requestAnimationFrame(() => {
       target.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -857,7 +860,7 @@ export default function ExportDossier() {
       )}
       {preview && (
         <section className="mb-6 rounded-2xl border border-gold-200 bg-gold-50/50 p-5 shadow-sm" aria-labelledby="notary-questions-heading">
-          <h2 id="notary-questions-heading" className="font-semibold text-navy-800">Questions à aborder avec le notaire</h2>
+          <h2 id="notary-questions-heading" tabIndex={-1} className="scroll-mt-24 font-semibold text-navy-800 focus:outline-none">Questions à aborder avec le notaire</h2>
           <p className="mt-1 text-sm leading-relaxed text-navy-500">Préparées à partir des informations de cet espace. Ce sont des points de discussion, pas des conclusions juridiques.</p>
           <ul className="mt-3 space-y-2">
             {notaryQuestions.map((question) => (

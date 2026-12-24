@@ -56,7 +56,7 @@ Make Transmission a trustworthy, guided preparation workspace for French familie
 - **Estimate transparency:** the result view keeps its dated qualification and now offers an expandable list of official tax and civil-law references, including BOFiP guidance for successive transfers and donation exemptions.
 - **Content discovery:** the public Blog & FAQ page distinguishes a failed content request from a genuinely empty library, offers retry for service failures, and lets visitors recover from an empty category filter or move on to the simulator and account setup.
 - **Public journey clarity:** the landing page describes the Canvas as a place to share entered answers and identify discussion points, rather than promising to align each relative's views. Its four-step overview now follows the in-app preparation order: family structure, assets, shared questions, then appointment preparation.
-- **Direct next steps:** the dashboard's prior-donation prompt now opens and loads the dossier at its donation-history section, with a clear empty-state explanation when no classifiable beneficiaries are present in the family tree.
+- **Direct next steps:** dashboard prompts for prior donations and real estate now open and load the dossier at the matching donation-history or notary-question section. The donation section explains when no classifiable beneficiaries are present in the family tree.
 
 ## Remaining release work
 
