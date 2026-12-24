@@ -11,9 +11,22 @@ Ces sessions servent à repérer les frictions et les incompréhensions. Un peti
 - Prévoir 4 à 6 personnes : au moins 2 personnes qui découvrent le produit et 2 personnes invitées dans un espace familial.
 - Inclure au moins 2 personnes utilisant principalement un téléphone.
 - Si le recrutement le permet, inclure une personne utilisant principalement le clavier, un lecteur d’écran ou une autre technologie d’assistance. Ne pas demander de diagnostic; noter uniquement le mode d’accès utilisé.
-- Durée : 30 minutes par personne ou binôme.
+- Durée : 45 minutes par personne ou binôme, dont environ 5 minutes d’introduction, 35 minutes de tâches et 5 minutes de retour final.
 - Utiliser un environnement de démonstration et des noms, montants et documents fictifs. Ne pas demander de données patrimoniales réelles.
 - Ne pas enregistrer l’écran ou la voix sans accord explicite. Noter les actions et les mots utiles sans conserver de données personnelles.
+
+## Préparation de l’environnement
+
+Avant chaque session, vérifier que les comptes et données de démonstration sont disponibles et réinitialisables :
+
+- un propriétaire, un éditeur invité et un membre invité en lecture seule;
+- un espace contenant un conjoint, deux enfants et un petit-enfant rattaché à l’un des enfants, avec des relations volontairement distinctes entre la personne connectée et les liens de parenté;
+- un patrimoine fictif comprenant un bien immobilier et une dette, plus un document à marquer « non concerné »;
+- des réponses Canvas signalant une donation antérieure et un point à discuter;
+- deux instantanés succession enregistrés par deux comptes distincts avec même famille, même barème et même patrimoine net, puis un instantané dont le patrimoine net diffère;
+- un second espace contenant 20 instantanés afin d’observer la limite sans perturber le premier scénario.
+
+Vérifier que le PDF d’un espace de démonstration contient des scénarios enregistrés, et que l’espace de démonstration ne contient aucun renseignement réel. Si une précondition manque, noter la tâche comme non testée plutôt que de la remplacer par une démonstration du facilitateur.
 
 ## Introduction à lire
 
@@ -43,9 +56,9 @@ Observer si la personne trouve les contrôles, repère l’auteur de la réponse
 
 ### 4. Revenir aux scénarios enregistrés
 
-Dans un espace de démonstration contenant deux instantanés enregistrés par des comptes différents : « Retrouvez les scénarios, dites-moi qui a enregistré chacun et à quelle date le barème a été vérifié, puis comparez-en un avec l’estimation actuelle. » Modifiez ensuite la structure familiale fictive et observez ce que l’outil permet encore de comparer ou de reprendre. Utilisez un autre espace contenant 20 instantanés pour vérifier que la limite et la façon de libérer une place sont comprises.
+Dans un espace de démonstration contenant des instantanés enregistrés par des comptes différents : « Retrouvez les scénarios, dites-moi qui a enregistré chacun et à quelle date le barème a été vérifié, puis comparez celui dont le patrimoine correspond à l’estimation actuelle. » Demandez ensuite de comparer l’instantané dont le patrimoine net diffère et de reprendre les réglages. Enfin, téléchargez le PDF et retrouvez les scénarios qu’il contient. Modifiez la structure familiale fictive et observez ce que l’outil permet encore de comparer ou de reprendre. Utilisez un autre espace contenant 20 instantanés pour vérifier que la limite et la façon de libérer une place sont comprises.
 
-Observer si la personne distingue un résultat enregistré d’un résultat recalculé, trouve l’auteur et la date de chaque scénario, comprend pourquoi une comparaison ou une reprise peut être désactivée après un changement familial ou de date du barème, puis sait supprimer un instantané pour libérer une place.
+Observer si la personne distingue un résultat enregistré d’un résultat recalculé, trouve l’auteur et les dates en français, comprend pourquoi la comparaison est masquée quand le patrimoine net, la composition familiale ou la date de vérification du barème diffère, repère les instantanés conservés dans le PDF et sait supprimer un scénario pour libérer une place.
 
 ### 5. Préparer le rendez-vous
 
@@ -69,10 +82,21 @@ Pour chaque tâche, noter :
 - toute confusion sur la confidentialité, l’accord familial ou la portée juridique de l’estimation;
 - toute différence perçue entre le graphique familial et la liste, et toute confusion entre lien de parenté et rattachement dans l’arbre;
 - toute confusion entre une pièce obtenue, en cours, à fournir ou non concernée;
-- appareil et taille d’écran utilisés.
+- appareil et taille d’écran utilisés;
 - mode de navigation utilisé (pointeur, clavier, lecteur d’écran ou combinaison), sans diagnostic ni détail médical.
 
 Ne pas corriger la personne pendant la tâche. Si elle reste bloquée, demander « Que vous attendiez-vous à trouver ici ? », puis noter la réponse avant d’aider.
+
+Pour chaque observation, attribuer un niveau d’impact :
+
+- **Bloquant :** la personne ne peut pas poursuivre ou risque de partager/modifier des données en croyant à tort que l’action a réussi.
+- **Majeur :** elle poursuit après une aide, ou comprend mal la portée fiscale, juridique, collaborative ou de confidentialité.
+- **Modéré :** hésitation ou détour répété sans aide.
+- **Mineur :** détail de libellé ou de présentation sans effet sur la tâche.
+
+Fiche minimale par tâche : code participant, tâche, issue (seul / relance neutre / aide / non terminée), temps approximatif jusqu’à la première action utile, niveau d’impact, comportement observé, phrase exacte utile, et suite proposée. Séparer explicitement ce qui a été observé de l’interprétation du facilitateur.
+
+À la fin, demander : « Qu’est-ce qui vous a semblé le plus utile ? », « Qu’est-ce qui vous a paru risqué ou peu clair ? » et « Quelle serait votre prochaine action après cette session ? » Ne pas demander de données familiales ou patrimoniales réelles.
 
 ## Revue après les sessions
 
@@ -80,8 +104,9 @@ Regrouper les observations par tâche et par gravité. Corriger d’abord les bl
 
 ## Critères de sortie
 
-- Les participants trouvent une première action utile sans explication préalable.
-- Les participants comprennent qu’un montant affiché reste indicatif et doit être vérifié par un professionnel.
-- Les participants distinguent une réponse partagée d’un accord confirmé par chaque proche.
-- Les participants peuvent identifier qui accède aux documents et ce qu’ils doivent encore préparer.
-- Aucun blocage critique de navigation clavier, de lecture d’état ou de formulaire n’est observé.
+- Au moins 4 participants sur 6 trouvent une première action utile sans aide; avec moins de 6 participants, au moins deux tiers doivent y parvenir.
+- Au moins 5 participants sur 6 comprennent qu’un montant affiché reste indicatif et doit être vérifié par un professionnel; avec 4 ou 5 participants, appliquer le seuil de 80 % arrondi au supérieur. Toute interprétation comme un conseil fiable est un problème majeur à corriger.
+- Au moins 5 participants sur 6 distinguent une réponse partagée d’un accord confirmé par chaque proche; avec 4 ou 5 participants, appliquer le seuil de 80 % arrondi au supérieur.
+- Au moins 5 participants sur 6 peuvent identifier qui accède aux documents et ce qu’ils doivent encore préparer; avec 4 ou 5 participants, appliquer le seuil de 80 % arrondi au supérieur.
+- Aucun blocage critique de navigation clavier, de lecture d’état ou de formulaire n’est observé chez les participants qui utilisent ces modes d’accès; si personne n’utilise une technologie d’assistance, noter cette couverture comme non vérifiée.
+- Tout problème bloquant ou toute confusion majeure sur les droits, la confidentialité ou le statut des estimations est corrigé puis rejoué avant de considérer le parcours validé.
