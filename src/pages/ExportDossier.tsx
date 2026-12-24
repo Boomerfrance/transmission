@@ -1148,7 +1148,7 @@ export default function ExportDossier() {
                     const current = [...preview.familyMembers].sort((a, b) => a.id.localeCompare(b.id))[index]
                     return member.id === current?.id && member.relationship === current?.relationship
                   })
-                const difference = successionEstimate && canSaveScenario
+                const difference = sameFamilyComposition && successionEstimate && canSaveScenario
                   ? successionEstimate.totalDroits - scenario.snapshot.result.totalDroits
                   : null
                 const giftCount = [
@@ -1193,7 +1193,7 @@ export default function ExportDossier() {
                       disabled={!sameFamilyComposition}
                       className="mt-3 min-h-10 rounded-lg border border-navy-200 px-3 py-2 text-xs font-medium text-navy-700 hover:bg-navy-50 disabled:cursor-not-allowed disabled:opacity-50"
                     >Reprendre la date et les réglages</button>
-                    {!sameFamilyComposition && <p className="mt-2 text-[11px] leading-relaxed text-amber-800">Réutilisation indisponible : la composition familiale ou les liens déclarés ont changé.</p>}
+                    {!sameFamilyComposition && <p className="mt-2 text-[11px] leading-relaxed text-amber-800">Comparaison et reprise indisponibles : la composition familiale ou les liens déclarés ont changé.</p>}
                     <details className="mt-3">
                       <summary className="min-h-10 cursor-pointer py-2 text-xs font-medium text-navy-700">Voir bénéficiaires et hypothèses conservées</summary>
                       <div className="space-y-3 border-t border-navy-100 pt-3 text-xs">
