@@ -733,6 +733,65 @@ export default function ExportDossier() {
       })
     }
 
+    if (savedScenarios.length > 0) {
+      addPage()
+      doc.setTextColor(15, 23, 42)
+      doc.setFontSize(18)
+      doc.setFont('helvetica', 'bold')
+      doc.text('Scénarios enregistrés dans l’espace familial', margin, y)
+      y += 9
+      doc.setFontSize(9)
+      doc.setFont('helvetica', 'italic')
+      doc.setTextColor(110, 110, 110)
+      const savedScenarioNote = 'Instantanés historiques partagés, reproduits tels qu’enregistrés et non recalculés. Leur patrimoine, leur composition familiale ou leur barème peuvent différer de la simulation indicative actuelle.'
+      doc.splitTextToSize(savedScenarioNote, contentWidth).forEach((line: string) => {
+        checkSpace(6)
+        doc.text(line, margin, y)
+        y += 5
+      })
+      y += 4
+      doc.setTextColor(15, 23, 42)
+
+      const includedScenarios = savedScenarios.slice(0, 5)
+      if (savedScenarios.length > includedScenarios.length) {
+        doc.setFontSize(9)
+        doc.setFont('helvetica', 'normal')
+        doc.text(`Les ${includedScenarios.length} plus récents sont inclus (${savedScenarios.length} au total dans l’application).`, margin, y)
+        y += 7
+      }
+
+      includedScenarios.forEach(scenario => {
+        checkSpace(26)
+        doc.setFontSize(11)
+        doc.setFont('helvetica', 'bold')
+        const headingLines = doc.splitTextToSize(scenario.name, contentWidth)
+        headingLines.forEach((line: string) => {
+          checkSpace(6)
+          doc.text(line, margin, y)
+          y += 5
+        })
+
+        doc.setFontSize(9)
+        doc.setFont('helvetica', 'normal')
+        const scenarioLines = [
+          `Enregistré le ${new Date(scenario.createdAt).toLocaleString('fr-FR')} par ${scenario.createdByName ?? 'créateur non disponible'}.`,
+          `Date de référence : ${scenario.snapshot.dateReference} · Barème vérifié le ${scenario.snapshot.taxRulesVerifiedAt ?? 'date non conservée'}.`,
+          `Patrimoine net enregistré : ${fmtEUR(scenario.snapshot.patrimoineNet)} · Droits estimés enregistrés : ${fmtEUR(scenario.snapshot.result.totalDroits)}.`,
+          `Bénéficiaires déclarés : ${scenario.snapshot.beneficiaries.map(member => `${member.name} (${member.relationship})`).join(', ') || 'aucun'}.`,
+          ...scenario.snapshot.result.heirs.map(heir => `${heir.label} : part indicative ${fmtEUR(heir.partBrute)} · droits ${fmtEUR(heir.droitsTotal)}.`),
+        ]
+        scenarioLines.forEach(line => {
+          const wrappedLines = doc.splitTextToSize(line, contentWidth - 4)
+          checkSpace(wrappedLines.length * 5 + 1)
+          wrappedLines.forEach((wrappedLine: string) => {
+            doc.text(wrappedLine, margin + 2, y)
+            y += 5
+          })
+        })
+        y += 4
+      })
+    }
+
     // ── Canvas answers ──
     checkSpace(30)
     doc.setFontSize(18)
@@ -1259,11 +1318,11 @@ export default function ExportDossier() {
                 <>
                   <button
                     onClick={() => void generatePDF()}
-                    disabled={generatingPdf || hasIncompleteHistory || hasInvalidDateReference || hasHistoryAfterReference}
+                    disabled={generatingPdf || scenariosLoading || hasIncompleteHistory || hasInvalidDateReference || hasHistoryAfterReference}
                     className="flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-navy-800 text-white rounded-lg hover:bg-navy-700 transition-colors"
                   >
-                    {generatingPdf ? <Loader2 size={16} className="animate-spin" /> : <FileDown size={16} />}
-                    {generatingPdf ? 'Préparation du PDF…' : 'Télécharger le PDF'}
+                    {generatingPdf || scenariosLoading ? <Loader2 size={16} className="animate-spin" /> : <FileDown size={16} />}
+                    {generatingPdf ? 'Préparation du PDF…' : scenariosLoading ? 'Chargement des scénarios…' : 'Télécharger le PDF'}
                   </button>
                   <button
                     onClick={loadPreview}
@@ -1279,6 +1338,7 @@ export default function ExportDossier() {
             {hasInvalidDateReference && <p role="alert" className="mt-3 text-xs text-red-700">Choisissez une date de référence valide qui ne soit pas dans le futur.</p>}
             {hasHistoryAfterReference && <p role="alert" className="mt-3 text-xs text-red-700">Les dates de donation doivent précéder la date de référence du décès.</p>}
             {hasIncompleteHistory && <p role="alert" className="mt-3 text-xs text-red-700">Complétez les dates, montants, régime et droits payés des donations ordinaires, ou supprimez les lignes incomplètes. Le régime « inconnu » doit être clarifié avant le calcul.</p>}
+            {scenarioListError && <p role="status" className="mt-3 text-xs text-amber-800">Le PDF peut être téléchargé, mais les scénarios enregistrés n’y figureront pas tant que leur liste ne sera pas disponible.</p>}
             {pdfError && <p role="alert" className="mt-3 text-xs text-red-700">{pdfError}</p>}
           </div>
         </div>
