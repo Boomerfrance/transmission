@@ -82,6 +82,7 @@ function buildNotaryQuestions(preview: DossierExport): string[] {
     && answer.answer.trim().length > 0 && answer.answer !== 'Non, aucune')
   const hasSpecialSituation = preview.canvas.some(answer => answer.questionId === 'special_situations' && answer.answer.trim().length > 0)
   const prioritizesMainResidence = preview.canvas.some(answer => answer.questionId === 'main_residence' && answer.answer.startsWith('Oui'))
+  const prioritizesOneChild = preview.canvas.some(answer => answer.questionId === 'protection_priority' && answer.answer === 'Un enfant en particulier')
   const hasRealEstate = preview.patrimoine.assets.some(asset => asset.category === 'immobilier')
   const hasLifeInsurance = preview.patrimoine.assets.some(asset => asset.category === 'financier' && /assurance[\s-]?vie/i.test(asset.label))
   const hasBusinessAssets = preview.patrimoine.assets.some(asset => asset.category === 'professionnel')
@@ -99,6 +100,9 @@ function buildNotaryQuestions(preview: DossierExport): string[] {
   }
   if (prioritizesMainResidence) {
     questions.push('Quelles options permettent de préparer le maintien du conjoint dans la résidence principale, compte tenu des titres de propriété et du régime matrimonial ?')
+  }
+  if (prioritizesOneChild) {
+    questions.push('Quelles options et quelles limites faut-il examiner pour répondre au souhait de protéger un enfant en particulier, en tenant compte des droits des autres proches ?')
   }
   if (hasRealEstate) {
     questions.push('Les titres de propriété, quotes-parts, dettes et valeurs des biens immobiliers sont-ils à jour ?')

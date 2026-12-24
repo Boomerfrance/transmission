@@ -209,6 +209,15 @@ export default function Dashboard() {
           cta: 'Préparer les questions',
         })
       }
+      if (canvasList?.some((answer) => answer.questionId === 'protection_priority' && answer.answer === 'Un enfant en particulier')) {
+        prompts.push({
+          id: 'unequal-protection-priority',
+          title: 'Souhait de protection à préciser',
+          detail: 'Vous avez indiqué vouloir protéger un enfant en particulier. Demandez au notaire quelles options et quelles limites s’appliquent à votre situation familiale.',
+          route: '/dossier#notary-questions-heading',
+          cta: 'Préparer les questions',
+        })
+      }
       if (canvasList?.some((answer) => answer.questionId === 'existing_donations'
         && answer.answer !== 'Non, aucune' && answer.answer.trim().length > 0)) {
         prompts.push({
