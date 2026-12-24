@@ -74,6 +74,43 @@ function localDateInputValue(date = new Date()): string {
   return `${year}-${month}-${day}`
 }
 
+function buildNotaryQuestions(preview: DossierExport): string[] {
+  const questions: string[] = []
+  const canvasDiscussions = preview.canvas.filter(answer => answer.agreementStatus === 'needs_discussion')
+  const hasPriorGifts = preview.canvas.some(answer => answer.questionId === 'existing_donations'
+    && answer.answer.trim().length > 0 && answer.answer !== 'Non, aucune')
+  const hasRealEstate = preview.patrimoine.assets.some(asset => asset.category === 'immobilier')
+  const hasBusinessAssets = preview.patrimoine.assets.some(asset => asset.category === 'professionnel')
+  const hasUnclassifiedFamily = preview.familyMembers.some(member => dossierHeirType(member.relationship) === null)
+  const pendingDocuments = preview.documents.items.filter(document => document.status !== 'obtenu')
+
+  if (canvasDiscussions.length > 0) {
+    questions.push(`Quels choix examiner pour les ${canvasDiscussions.length} point${canvasDiscussions.length === 1 ? '' : 's'} Canvas marqué${canvasDiscussions.length === 1 ? '' : 's'} « à discuter » ?`)
+  }
+  if (hasPriorGifts) {
+    questions.push('Les donations antérieures et leurs justificatifs ont-ils tous été pris en compte pour chaque bénéficiaire concerné ?')
+  }
+  if (hasRealEstate) {
+    questions.push('Les titres de propriété, quotes-parts, dettes et valeurs des biens immobiliers sont-ils à jour ?')
+  }
+  if (hasBusinessAssets) {
+    questions.push('Quels régimes, évaluations et justificatifs faut-il examiner pour les actifs professionnels ?')
+  }
+  if (hasUnclassifiedFamily) {
+    questions.push('Les liens familiaux et la qualité d’héritier des personnes non classées dans cet espace sont-ils correctement établis ?')
+  }
+  if (pendingDocuments.length > 0) {
+    const names = pendingDocuments.slice(0, 3).map(document => document.name).join(', ')
+    const more = pendingDocuments.length > 3 ? ` et ${pendingDocuments.length - 3} autre${pendingDocuments.length - 3 === 1 ? '' : 's'}` : ''
+    questions.push(`Quelles pièces manquantes apporter ou demander (${names}${more}) ?`)
+  }
+  if (questions.length === 0) {
+    questions.push('Les valeurs, dates et informations familiales de cette synthèse sont-elles suffisantes pour examiner les options de transmission ?')
+  }
+
+  return questions
+}
+
 export default function ExportDossier() {
   const [loading, setLoading] = useState(false)
   const [preview, setPreview] = useState<DossierExport | null>(null)
@@ -115,6 +152,7 @@ export default function ExportDossier() {
   const hasHistoryAfterReference = allIncludedHistories.some(history => history.some(gift => gift.date && gift.date >= dateReference))
   const canvasDiscussions = preview?.canvas.filter(answer => answer.agreementStatus === 'needs_discussion') ?? []
   const canvasAgreements = preview?.canvas.filter(answer => answer.agreementStatus === 'agreed').length ?? 0
+  const notaryQuestions = preview ? buildNotaryQuestions(preview) : []
   const successionEstimate = preview
     ? computeSuccession(buildDossierSuccessionInput({
         montant: preview.patrimoine.total,
@@ -315,6 +353,24 @@ export default function ExportDossier() {
     summaryLines.forEach((line) => {
       doc.text(line, margin, y)
       y += 8
+    })
+
+    checkSpace(20)
+    y += 4
+    doc.setFontSize(15)
+    doc.setFont('helvetica', 'bold')
+    doc.text('Questions à aborder avec le notaire', margin, y)
+    y += 8
+    doc.setFontSize(10)
+    doc.setFont('helvetica', 'normal')
+    buildNotaryQuestions(preview).forEach((question) => {
+      const lines = doc.splitTextToSize(`• ${question}`, contentWidth)
+      lines.forEach((line: string) => {
+        checkSpace(6)
+        doc.text(line, margin, y)
+        y += 5
+      })
+      y += 1
     })
 
     // ── Page 3: Patrimoine ──
@@ -768,6 +824,17 @@ export default function ExportDossier() {
           <p className="mt-3 text-xs leading-relaxed text-navy-400">Ces statuts sont déclaratifs et ne vérifient pas l’avis de chaque proche.</p>
         </section>
       )}
+      {preview && (
+        <section className="mb-6 rounded-2xl border border-gold-200 bg-gold-50/50 p-5 shadow-sm" aria-labelledby="notary-questions-heading">
+          <h2 id="notary-questions-heading" className="font-semibold text-navy-800">Questions à aborder avec le notaire</h2>
+          <p className="mt-1 text-sm leading-relaxed text-navy-500">Préparées à partir des informations de cet espace. Ce sont des points de discussion, pas des conclusions juridiques.</p>
+          <ul className="mt-3 space-y-2">
+            {notaryQuestions.map((question) => (
+              <li key={question} className="rounded-lg border border-gold-100 bg-white px-3 py-2 text-sm text-navy-700">{question}</li>
+            ))}
+          </ul>
+        </section>
+      )}
       {preview && dossierChildren.length > 0 && (
           <div className="bg-white rounded-2xl border border-navy-100/60 shadow-sm p-5 mb-6">
             <div className="block text-sm font-medium text-navy-800 mb-2">Enfants remplissant les conditions de l’abattement handicap</div>
@@ -1045,7 +1112,7 @@ export default function ExportDossier() {
           <div className="flex-1">
             <h2 className="font-semibold text-navy-800 mb-1">Générer votre dossier PDF</h2>
             <p className="text-sm text-navy-500 mb-4">
-              Le dossier comprend : inventaire du patrimoine, canvas familial, checklist de préparation et état des documents.
+              Le dossier comprend : inventaire du patrimoine, synthèse familiale, questions à aborder, checklist de préparation et état des documents.
             </p>
             {preview && <p className="mb-3 text-xs text-navy-400">Aperçu chargé le {new Date(preview.generatedAt).toLocaleString('fr-FR')}. Actualisez-le après toute modification du patrimoine, de la famille, du Canvas, de la checklist ou des documents.</p>}
             <div className="flex flex-wrap gap-3">
