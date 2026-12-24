@@ -75,8 +75,8 @@ export default function ExportDossier() {
   const [preview, setPreview] = useState<DossierExport | null>(null)
   const [error, setError] = useState('')
   const [dateReference, setDateReference] = useState(() => localDateInputValue())
-  const [enfantsHandicapes, setEnfantsHandicapes] = useState<boolean[]>([])
-  const [donationsAnterieuresEnfants, setDonationsAnterieuresEnfants] = useState<PriorDonation[][]>([])
+  const [enfantsHandicapes, setEnfantsHandicapes] = useState<Record<string, boolean>>({})
+  const [donationsAnterieuresEnfants, setDonationsAnterieuresEnfants] = useState<Record<string, PriorDonation[]>>({})
   const [includedOtherHeirs, setIncludedOtherHeirs] = useState<Record<string, boolean>>({})
   const [otherHeirDisability, setOtherHeirDisability] = useState<Record<string, boolean>>({})
   const [otherHeirExemption, setOtherHeirExemption] = useState<Record<string, 'oui' | 'non' | 'incertain'>>({})
@@ -89,8 +89,8 @@ export default function ExportDossier() {
   }) ?? []
   const unclassifiedMembers = preview?.familyMembers.filter(m => dossierHeirType(m.relationship) === null) ?? []
   const selectedOtherHeirs = dossierOtherHeirs.filter(member => includedOtherHeirs[member.id])
-  const childHistories = dossierChildren.map((_, index) => donationsAnterieuresEnfants[index] ?? [])
-  const childDisability = dossierChildren.map((_, index) => enfantsHandicapes[index] ?? false)
+  const childHistories = dossierChildren.map(child => donationsAnterieuresEnfants[child.id] ?? [])
+  const childDisability = dossierChildren.map(child => enfantsHandicapes[child.id] ?? false)
   const allIncludedHistories = [
     ...childHistories,
     ...selectedOtherHeirs.map(member => otherHeirHistories[member.id] ?? []),
@@ -124,12 +124,11 @@ export default function ExportDossier() {
         ? 'Complétez ou supprimez les lignes de donation incomplètes avant de consulter le résultat.'
         : ''
 
-  function updateChildHistory(childIndex: number, update: (history: PriorDonation[]) => PriorDonation[]) {
-    setDonationsAnterieuresEnfants(current => {
-      const next = dossierChildren.map((_, index) => current[index] ?? [])
-      next[childIndex] = update(next[childIndex] ?? [])
-      return next
-    })
+  function updateChildHistory(childId: string, update: (history: PriorDonation[]) => PriorDonation[]) {
+    setDonationsAnterieuresEnfants(current => ({
+      ...current,
+      [childId]: update(current[childId] ?? []),
+    }))
   }
 
   function updateOtherHeirHistory(memberId: string, update: (history: PriorDonation[]) => PriorDonation[]) {
@@ -686,11 +685,7 @@ export default function ExportDossier() {
                   <input
                     type="checkbox"
                     checked={childDisability[childIndex] ?? false}
-                    onChange={event => setEnfantsHandicapes(current => {
-                      const next = dossierChildren.map((_, index) => current[index] ?? false)
-                      next[childIndex] = event.target.checked
-                      return next
-                    })}
+                    onChange={event => setEnfantsHandicapes(current => ({ ...current, [child.id]: event.target.checked }))}
                     className="h-4 w-4 accent-navy-700"
                   />
                   {child.name}
@@ -709,7 +704,7 @@ export default function ExportDossier() {
                     key={child.id}
                     title={`${child.name}${childDisability[childIndex] ? ' — abattement handicap déclaré' : ''}`}
                     history={childHistories[childIndex] ?? []}
-                    onChange={update => updateChildHistory(childIndex, update)}
+                    onChange={update => updateChildHistory(child.id, update)}
                   />
                 ))}
               </div>
