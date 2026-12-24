@@ -9,8 +9,10 @@ import {
   ChevronUp,
   Lightbulb,
   Landmark,
+  Users,
+  Loader2,
 } from 'lucide-react'
-import { assets as assetsApi, type Asset } from '../lib/api'
+import { assets as assetsApi, family as familyApi, type Asset } from '../lib/api'
 import { useAuth } from '../lib/AuthContext'
 import { parseSimulatorDraft, type ConjointOption, type OtherHeir, type SimulatorDraft, type SimulatorMode } from '../lib/simulator-draft'
 import { markEstimateReviewed } from '../lib/estimate-review'
@@ -51,6 +53,12 @@ interface HeirResult {
   count: number
   droitsTotal: number
   unsupportedReason?: string
+}
+
+interface FamilyScenarioSuggestion {
+  spouseNames: string[]
+  childNames: string[]
+  otherMemberCount: number
 }
 
 const OTHER_HEIR_OPTIONS: { value: HeirType; label: string }[] = [
@@ -181,6 +189,10 @@ export default function Simulator() {
   const [conjointOption, setConjointOption] = useState<ConjointOption>('pleine_propriete')
   const [conjointAge, setConjointAge] = useState(65)
   const [otherHeirs, setOtherHeirs] = useState<OtherHeir[]>([])
+  const [familySuggestion, setFamilySuggestion] = useState<FamilyScenarioSuggestion | null>(null)
+  const [familySuggestionLoading, setFamilySuggestionLoading] = useState(false)
+  const [familySuggestionError, setFamilySuggestionError] = useState('')
+  const [familySuggestionMessage, setFamilySuggestionMessage] = useState('')
   const [showBaremes, setShowBaremes] = useState(false)
   const [computed, setComputed] = useState(false)
   // Donation-specific
@@ -291,6 +303,69 @@ export default function Simulator() {
     } finally {
       setLoadingPatrimoine(false)
     }
+  }
+
+  const inspectFamilyForScenario = async () => {
+    setFamilySuggestionLoading(true)
+    setFamilySuggestionError('')
+    setFamilySuggestionMessage('')
+    try {
+      const members = await familyApi.listMembers()
+      if (members.length === 0) {
+        setFamilySuggestion(null)
+        setFamilySuggestionError('Aucune personne n’est enregistrée dans l’arbre familial. Ajoutez les proches concernés avant de les importer.')
+        return
+      }
+
+      setFamilySuggestion({
+        spouseNames: members.filter(member => member.relationship === 'conjoint').map(member => member.name),
+        childNames: members.filter(member => ['fils', 'fille'].includes(member.relationship)).map(member => member.name),
+        otherMemberCount: members.filter(member => !['conjoint', 'fils', 'fille'].includes(member.relationship)).length,
+      })
+    } catch {
+      setFamilySuggestion(null)
+      setFamilySuggestionError('Impossible de charger l’arbre familial. Votre saisie manuelle reste disponible; réessayez plus tard.')
+    } finally {
+      setFamilySuggestionLoading(false)
+    }
+  }
+
+  const applyFamilySuggestion = () => {
+    if (!familySuggestion) return
+    const detectedChildCount = familySuggestion.childNames.length
+    const historiesWouldBeReplaced = detectedChildCount > 0
+      && detectedChildCount !== nbEnfants
+      && donationsAnterieuresEnfants.some(history => history.length > 0)
+    if (historiesWouldBeReplaced) {
+      setFamilySuggestionMessage('Le nombre d’enfants diffère, mais les historiques de donations saisis sont conservés. Ajustez manuellement ce nombre pour éviter de perdre ces lignes.')
+      return
+    }
+
+    const spouseCount = familySuggestion.spouseNames.length
+    if (spouseCount === 1) setHasConjoint(true)
+    if (detectedChildCount > 0) {
+      if (detectedChildCount !== nbEnfants) {
+        setNbEnfantsHandicapes(0)
+        setDonationsAnterieuresEnfants(Array.from({ length: detectedChildCount }, () => []))
+        setAllChildrenCommon(false)
+        setConjointOption('pleine_propriete')
+      }
+      setNbEnfants(detectedChildCount)
+    }
+    setComputed(false)
+
+    const spouseNote = spouseCount > 1
+      ? `${spouseCount} personnes sont marquées comme conjoint; choisissez manuellement le conjoint à simuler.`
+      : spouseCount === 1
+        ? '1 conjoint détecté.'
+        : 'Aucun conjoint à importer.'
+    const childrenNote = detectedChildCount > 0
+      ? `${detectedChildCount} enfant${detectedChildCount === 1 ? '' : 's'} détecté${detectedChildCount === 1 ? '' : 's'}.`
+      : 'Aucun enfant à importer; le nombre saisi reste inchangé.'
+    const otherNote = familySuggestion.otherMemberCount > 0
+      ? ` ${familySuggestion.otherMemberCount} autre${familySuggestion.otherMemberCount === 1 ? '' : 's'} membre${familySuggestion.otherMemberCount === 1 ? '' : 's'} reste${familySuggestion.otherMemberCount === 1 ? '' : 'nt'} à examiner manuellement.`
+      : ''
+    setFamilySuggestionMessage(`${spouseNote} ${childrenNote}${otherNote} Vérifiez les liens et les options avant de calculer.`)
   }
 
   function addOtherHeir() {
@@ -421,6 +496,12 @@ export default function Simulator() {
   const totalDroits = activeResults.reduce((s, r) => s + r.droitsTotal, 0)
   const netTransmis = montant - totalDroits
   const tauxEffectifGlobal = montant > 0 ? (totalDroits / montant) * 100 : 0
+  const familyImportWouldReplaceGiftHistory = Boolean(familySuggestion
+    && familySuggestion.childNames.length > 0
+    && familySuggestion.childNames.length !== nbEnfants
+    && donationsAnterieuresEnfants.some(history => history.length > 0))
+  const hasImportableFamilyMembers = Boolean(familySuggestion
+    && (familySuggestion.spouseNames.length === 1 || familySuggestion.childNames.length > 0))
   const hasAnyHeirs = mode === 'donation' ? donationCount > 0 : (hasConjoint || nbEnfants > 0 || otherHeirs.length > 0)
 
   const animatedDroits = useAnimatedNumber(computed ? totalDroits : 0)
@@ -611,6 +692,55 @@ export default function Simulator() {
             <h2 className="text-[11px] font-semibold text-navy-400 uppercase tracking-[0.1em] mb-8">
               {mode === 'succession' ? 'Héritiers' : 'Donataires'}
             </h2>
+
+            {user && mode === 'succession' && (
+              <section className="mb-5 rounded-xl border border-blue-100 bg-blue-50/50 p-4" aria-labelledby="family-simulator-import-title">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="max-w-xl">
+                    <h3 id="family-simulator-import-title" className="text-sm font-semibold text-navy-800">Préremplir depuis l’arbre familial</h3>
+                    <p className="mt-1 text-xs leading-relaxed text-navy-600">Vous choisissez les personnes à reprendre. Seuls le conjoint et les enfants déclarés sont proposés; les autres proches restent à examiner manuellement. Les champs sans personne détectée restent inchangés. Le lien enregistré ne confirme pas à lui seul la qualité d’héritier ni les parts légales.</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void inspectFamilyForScenario()}
+                    disabled={familySuggestionLoading}
+                    className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-medium text-navy-700 transition-colors hover:bg-blue-50 disabled:opacity-60"
+                  >
+                    {familySuggestionLoading ? <Loader2 size={14} className="animate-spin" /> : <Users size={14} />}
+                    {familySuggestionLoading ? 'Lecture de l’arbre…' : familySuggestion ? 'Actualiser les personnes' : 'Repérer les personnes'}
+                  </button>
+                </div>
+                {familySuggestionError && <p className="mt-3 rounded-lg border border-amber-200 bg-white px-3 py-2 text-xs text-amber-900" role="alert">{familySuggestionError}</p>}
+                {familySuggestion && (
+                  <div className="mt-3 rounded-lg border border-blue-100 bg-white p-3">
+                    <p className="text-xs font-medium text-navy-700">Vérifiez les membres détectés</p>
+                    <ul className="mt-2 space-y-1 text-xs leading-relaxed text-navy-600">
+                      <li>Conjoint : {familySuggestion.spouseNames.length > 0 ? familySuggestion.spouseNames.join(', ') : 'aucun enregistré'}</li>
+                      <li>Enfants : {familySuggestion.childNames.length > 0 ? familySuggestion.childNames.join(', ') : 'aucun enregistré'}</li>
+                      {familySuggestion.otherMemberCount > 0 && <li>{familySuggestion.otherMemberCount} autre{familySuggestion.otherMemberCount === 1 ? '' : 's'} membre{familySuggestion.otherMemberCount === 1 ? '' : 's'} à examiner manuellement</li>}
+                    </ul>
+                    {familyImportWouldReplaceGiftHistory && (
+                      <p className="mt-2 text-xs leading-relaxed text-amber-800" role="alert">Le nombre d’enfants détecté modifierait les historiques de donations déjà saisis. Ajustez manuellement le nombre pour les conserver.</p>
+                    )}
+                    {familySuggestion.spouseNames.length > 1 && (
+                      <p className="mt-2 text-xs leading-relaxed text-amber-800" role="status">Plusieurs personnes sont marquées comme conjoint. Choisissez manuellement le conjoint à simuler.</p>
+                    )}
+                    {!hasImportableFamilyMembers && (
+                      <p className="mt-2 text-xs leading-relaxed text-navy-600" role="status">Aucun conjoint unique ni enfant détecté à préremplir.</p>
+                    )}
+                    <button
+                      type="button"
+                      onClick={applyFamilySuggestion}
+                      disabled={familySuggestionLoading || familyImportWouldReplaceGiftHistory || !hasImportableFamilyMembers}
+                      className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-lg bg-navy-800 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-navy-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      Préremplir les champs compatibles
+                    </button>
+                  </div>
+                )}
+                {familySuggestionMessage && <p className="mt-3 text-xs leading-relaxed text-navy-700" role="status">{familySuggestionMessage}</p>}
+              </section>
+            )}
 
             {/* ── DONATION MODE ── */}
             {mode === 'donation' && (
