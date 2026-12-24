@@ -59,7 +59,7 @@ export default function Landing() {
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-gold-50 border border-gold-200/60 text-gold-700 text-xs font-medium mb-6">
               <Sparkles size={14} />
-              Plateforme de gouvernance familiale
+              Préparation familiale à la transmission
             </div>
 
             <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-navy-900 leading-[1.1] mb-6">
@@ -73,8 +73,8 @@ export default function Landing() {
             </h1>
 
             <p className="text-lg sm:text-xl text-navy-500 leading-relaxed mb-8 max-w-2xl">
-              Anticipez, organisez et alignez votre famille avant d'aller chez le notaire.
-              Lègue Facile vous guide pas à pas pour préparer sereinement l'avenir de votre patrimoine.
+              Organisez les informations utiles, mettez en commun les questions à discuter et préparez votre rendez-vous chez le notaire.
+              Lègue Facile vous guide pas à pas, avec des estimations clairement présentées comme indicatives.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3 mb-12">
@@ -142,7 +142,7 @@ export default function Landing() {
               Tout ce dont votre famille a besoin
             </h2>
             <p className="text-navy-500 text-lg max-w-2xl mx-auto">
-              Des outils pour organiser les informations, clarifier les questions familiales et préparer votre rendez-vous chez le notaire.
+              Des outils pour rassembler les informations familiales, faire ressortir les points à discuter et préparer votre rendez-vous chez le notaire.
             </p>
           </div>
 
@@ -156,8 +156,8 @@ export default function Landing() {
               },
               {
                 icon: Users,
-                title: 'Canvas familial',
-                desc: 'Alignez votre famille autour d\'un questionnaire structuré sur vos valeurs et souhaits.',
+                title: 'Questions familiales',
+                desc: 'Mettez en commun les réponses saisies et repérez les sujets à discuter avec vos proches.',
                 color: 'bg-emerald-50 text-emerald-600',
               },
               {
@@ -204,23 +204,23 @@ export default function Landing() {
             {[
               {
                 step: '01',
-                title: 'Simulez',
-                desc: 'Estimez gratuitement vos droits de succession avec notre simulateur fiscal.',
+                title: 'Structurez',
+                desc: 'Rassemblez les personnes concernées dans l’arbre familial et vérifiez les liens déclarés.',
               },
               {
                 step: '02',
-                title: 'Cartographiez',
-                desc: 'Inventoriez votre patrimoine : immobilier, financier, professionnel.',
+                title: 'Inventoriez',
+                desc: 'Ajoutez les biens et dettes utiles à votre préparation.',
               },
               {
                 step: '03',
-                title: 'Alignez',
-                desc: 'Complétez le Canvas Familial pour identifier les souhaits de chacun.',
+                title: 'Mettez en commun',
+                desc: 'Répondez aux questions de préparation et notez les points à discuter en famille.',
               },
               {
                 step: '04',
-                title: 'Préparez',
-                desc: 'Générez votre Dossier Notaire et arrivez préparé au rendez-vous.',
+                title: 'Préparez le rendez-vous',
+                desc: 'Rassemblez les documents, explorez une estimation indicative et relisez le dossier.',
               },
             ].map(({ step, title, desc }) => (
               <div key={step} className="relative">
