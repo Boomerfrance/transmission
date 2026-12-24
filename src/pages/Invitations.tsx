@@ -16,6 +16,7 @@ const STATUS_LABELS: Record<string, { label: string; color: string; icon: typeof
 export default function Invitations() {
   const [sent, setSent] = useState<Invitation[]>([])
   const [received, setReceived] = useState<Invitation[]>([])
+  const [canInvite, setCanInvite] = useState(false)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
   const [email, setEmail] = useState('')
@@ -32,6 +33,7 @@ export default function Invitations() {
       const data = await invApi.list()
       setSent(data.sent)
       setReceived(data.received)
+      setCanInvite(data.canInvite)
     } catch {
       setLoadError(true)
     } finally {
@@ -185,7 +187,7 @@ export default function Invitations() {
       )}
 
       {/* Send invitation */}
-      <div className="bg-white rounded-2xl border border-navy-100 p-6">
+      {canInvite ? <div className="bg-white rounded-2xl border border-navy-100 p-6">
         <h2 className="text-lg font-semibold text-navy-800 mb-4 flex items-center gap-2">
           <Send className="text-navy-500" size={20} />
           Inviter un proche
@@ -227,7 +229,10 @@ export default function Invitations() {
         <p className="text-xs text-navy-400 mt-3">
           💡 La personne invitée devra créer un compte (ou se connecter) avec cette adresse email pour accepter l'invitation.
         </p>
-      </div>
+      </div> : <section className="rounded-2xl border border-navy-100 bg-navy-50/60 p-5" aria-labelledby="invitation-access-heading">
+        <h2 id="invitation-access-heading" className="text-sm font-semibold text-navy-800">Accès en lecture seule</h2>
+        <p className="mt-1 text-sm leading-relaxed text-navy-600">Vous pouvez consulter les informations de cet espace familial. Seuls le propriétaire et les éditeurs peuvent inviter ou retirer des proches.</p>
+      </section>}
 
       {/* Sent invitations */}
       <div className="bg-white rounded-2xl border border-navy-100 p-6">
@@ -265,7 +270,7 @@ export default function Invitations() {
                       <StatusIcon size={12} />
                       {status.label}
                     </span>
-                    {inv.status === 'pending' && (
+                    {canInvite && inv.status === 'pending' && (
                       <button
                         type="button"
                         onClick={() => void handleCancel(inv.id)}

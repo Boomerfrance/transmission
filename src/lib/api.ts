@@ -220,7 +220,7 @@ export interface Invitation {
 }
 
 export const invitations = {
-  list: () => request<{ sent: Invitation[]; received: Invitation[] }>('/family?section=invitations'),
+  list: () => request<{ sent: Invitation[]; received: Invitation[]; canInvite: boolean }>('/family?section=invitations'),
   create: (email: string, role?: string) =>
     request<Invitation>('/family?section=invitations', { method: 'POST', body: JSON.stringify({ email, role }) }),
   accept: (invitationId: string) =>

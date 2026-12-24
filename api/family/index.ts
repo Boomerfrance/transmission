@@ -230,7 +230,8 @@ async function handleInvitations(req: VercelRequest, res: VercelResponse, auth: 
         .where(and(eq(schema.invitations.inviteeEmail, auth.email), eq(schema.invitations.status, 'pending')))
         .orderBy(schema.invitations.createdAt)
 
-      return res.status(200).json({ sent, received })
+      const canInvite = familyId ? await canEditFamily(auth.userId, familyId) : false
+      return res.status(200).json({ sent, received, canInvite })
     } catch (err) {
       console.error('Invitations GET error:', err)
       return res.status(500).json({ error: 'Erreur serveur.' })
