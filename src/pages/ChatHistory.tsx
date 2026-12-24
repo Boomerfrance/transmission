@@ -79,7 +79,7 @@ export default function ChatHistory() {
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!message.trim() || sending) return
+    if (!message.trim() || sending || conversationLoading || conversationError) return
 
     const userMsg = message.trim()
     setMessage('')
@@ -151,7 +151,7 @@ export default function ChatHistory() {
             type="button"
             onClick={startNew}
             aria-label="Nouvelle conversation"
-            disabled={sending}
+            disabled={sending || conversationLoading}
             className="min-h-10 min-w-10 rounded-lg bg-navy-800 p-2 text-white transition-colors hover:bg-navy-700 disabled:cursor-not-allowed disabled:opacity-50"
             title="Nouvelle conversation"
           >
@@ -184,7 +184,7 @@ export default function ChatHistory() {
                 <button
                   type="button"
                   onClick={() => void openConversation(conv.id)}
-                  disabled={sending}
+                  disabled={sending || conversationLoading}
                   className="min-w-0 flex-1 p-4 text-left disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <div className="min-w-0">
@@ -196,7 +196,7 @@ export default function ChatHistory() {
                   type="button"
                   onClick={(e) => void deleteConversation(conv.id, e)}
                   aria-label={`Supprimer la conversation ${conv.title}`}
-                  disabled={sending}
+                  disabled={sending || conversationLoading}
                   className="m-3 flex min-h-10 min-w-10 items-center justify-center rounded-lg text-navy-300 hover:bg-red-50 hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Trash2 size={14} />
@@ -347,15 +347,16 @@ export default function ChatHistory() {
             <input
               type="text"
               value={message}
-              onChange={e => setMessage(e.target.value)}
+              onChange={e => { setMessage(e.target.value); setSendError('') }}
               placeholder="Posez votre question..."
-              disabled={sending}
+              disabled={sending || conversationLoading || Boolean(conversationError)}
+              aria-label="Votre message"
               className="flex-1 px-4 py-3 border border-navy-200 rounded-xl focus:ring-2 focus:ring-navy-300 focus:border-navy-400 outline-none text-sm text-navy-800 disabled:opacity-50"
             />
             <button
               type="submit"
               aria-label="Envoyer le message"
-              disabled={!message.trim() || sending}
+              disabled={!message.trim() || sending || conversationLoading || Boolean(conversationError)}
               className="p-3 bg-navy-800 text-white rounded-xl hover:bg-navy-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Send size={18} />
