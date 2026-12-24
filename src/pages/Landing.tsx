@@ -83,7 +83,7 @@ export default function Landing() {
                 className="inline-flex items-center justify-center gap-2 bg-navy-800 text-white px-6 py-3.5 rounded-xl font-medium hover:bg-navy-700 transition-all shadow-lg shadow-navy-900/10 group"
               >
                 <Calculator size={18} />
-                Simuler mes droits de succession
+                Estimer mes droits à titre indicatif
                 <ArrowRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
               </Link>
               <button
@@ -114,21 +114,21 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Stats banner */}
+      {/* What families can do */}
       <section className="bg-navy-800 py-12">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-            <div>
-              <div className="font-serif text-3xl font-bold text-white mb-1">9 000 Md€</div>
-              <div className="text-navy-300 text-sm">de patrimoine à transmettre en France</div>
+          <div className="grid grid-cols-1 gap-8 text-center md:grid-cols-3">
+            <div className="mx-auto max-w-sm">
+              <div className="font-serif text-xl font-bold text-white mb-2">Commencer sans compte</div>
+              <div className="text-navy-300 text-sm leading-relaxed">Obtenez un premier repère avec le simulateur, puis explorez les limites du calcul.</div>
             </div>
-            <div>
-              <div className="font-serif text-3xl font-bold text-white mb-1">60%</div>
-              <div className="text-navy-300 text-sm">des familles ne préparent pas leur succession</div>
+            <div className="mx-auto max-w-sm">
+              <div className="font-serif text-xl font-bold text-white mb-2">Préparer à plusieurs</div>
+              <div className="text-navy-300 text-sm leading-relaxed">Rassemblez les informations et les points à discuter dans un espace familial partagé.</div>
             </div>
-            <div>
-              <div className="font-serif text-3xl font-bold text-white mb-1">45%</div>
-              <div className="text-navy-300 text-sm">de droits de succession au-delà de 1,8 M€</div>
+            <div className="mx-auto max-w-sm">
+              <div className="font-serif text-xl font-bold text-white mb-2">Arriver avec un dossier</div>
+              <div className="text-navy-300 text-sm leading-relaxed">Organisez les éléments utiles à votre rendez-vous et faites valider les questions par un notaire.</div>
             </div>
           </div>
         </div>
@@ -142,7 +142,7 @@ export default function Landing() {
               Tout ce dont votre famille a besoin
             </h2>
             <p className="text-navy-500 text-lg max-w-2xl mx-auto">
-              Des outils simples et puissants pour préparer votre transmission patrimoniale en toute sérénité.
+              Des outils pour organiser les informations, clarifier les questions familiales et préparer votre rendez-vous chez le notaire.
             </p>
           </div>
 
@@ -245,8 +245,8 @@ export default function Landing() {
                 Commencez dès aujourd'hui
               </h2>
               <p className="text-navy-300 text-lg max-w-xl mx-auto mb-8">
-                Rejoignez les familles qui anticipent leur avenir patrimonial.
-                Le simulateur est gratuit, sans engagement.
+                Commencez par une estimation indicative, puis préparez les informations à revoir avec un notaire.
+                Le simulateur est accessible sans compte.
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                 <Link
