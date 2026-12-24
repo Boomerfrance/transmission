@@ -13,6 +13,7 @@ import {
   Upload,
   Download,
   File,
+  ShieldAlert,
 } from 'lucide-react'
 import { documents as docsApi, type Document } from '../lib/api'
 import { useSearchParams } from 'react-router-dom'
@@ -266,6 +267,13 @@ export default function Documents() {
           <span className="hidden sm:inline">Ajouter</span>
         </button>
       </div>
+
+      <aside className="mb-6 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50/80 p-4" aria-label="Confidentialité des documents">
+        <ShieldAlert size={18} className="mt-0.5 shrink-0 text-amber-700" aria-hidden="true" />
+        <p className="text-xs leading-relaxed text-navy-700">
+          Les fichiers ajoutés sont visibles par les membres qui ont accès à cet espace familial. Ils ne sont pas chiffrés de bout en bout par l’application. Ajoutez uniquement les pièces utiles à votre préparation et évitez d’y déposer des documents particulièrement sensibles.
+        </p>
+      </aside>
 
       {pageError && (
         <div className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3" role="alert">
