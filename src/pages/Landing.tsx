@@ -39,10 +39,12 @@ export default function Landing() {
                 Connexion
               </button>
               <Link
-                to="/inscription"
+                to="/simulateur"
+                aria-label="Essayer le simulateur sans compte"
                 className="inline-flex min-h-11 items-center justify-center rounded-lg bg-navy-800 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700"
               >
-                Commencer
+                <span className="sm:hidden">Essayer</span>
+                <span className="hidden sm:inline">Essayer sans compte</span>
               </Link>
             </div>
           </div>

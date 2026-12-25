@@ -64,6 +64,8 @@ Guests are told that loading assets requires login and can still enter an amount
 
 The landing page's browser title and description now explain the preparation task in familiar terms. The final calls to action meet the same touch-target and visible-focus standard as the hero actions.
 
+The landing-page header now sends its primary action to the no-account simulator, with a short mobile label and a clear “Essayer sans compte” label on larger screens; signup remains available as the secondary family-workspace path.
+
 In the public simulator, the first amount field now says its pale example is a hint, and the labels and explanatory text use stronger contrast against the light cards.
 
 The succession amount field now uses a plain-language label and states beside the input that the estimate does not determine the deceased person's share under the matrimonial regime.
