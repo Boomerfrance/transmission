@@ -129,6 +129,8 @@ Account export, dossier, deletion, and ownership-transfer controls now use 44px 
 
 Invitation message dismissal is named for assistive technology, and resend/cancel controls now meet the 44px touch-target and visible-focus standard.
 
+Shared delete actions across the family tree, documents, checklist, and chat now use 44px targets and visible focus for the trigger, cancel, and confirm controls.
+
 ### Phase 6 — Make family collaboration represent each person's view (in progress)
 
 The Canvas keeps one shared answer per question and now stores each contributor's personal response separately. Its discussion and agreement markers remain shared, single-person signals; they do not prove that every relative agrees.
