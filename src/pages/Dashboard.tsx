@@ -103,6 +103,7 @@ export default function Dashboard() {
   const { user, canEditFamily } = useAuth()
   const [assetCount, setAssetCount] = useState(0)
   const [familyCount, setFamilyCount] = useState(0)
+  const [familyReferenceNeedsReview, setFamilyReferenceNeedsReview] = useState(false)
   const [canvasAnswered, setCanvasAnswered] = useState(0)
   const [canvasOpenQuestionCount, setCanvasOpenQuestionCount] = useState(0)
   const [canvasOpenQuestionLabels, setCanvasOpenQuestionLabels] = useState<string[]>([])
@@ -147,13 +148,14 @@ export default function Dashboard() {
     setLoadError(false)
     setPartialLoadError(false)
     try {
-      const [assetsResult, canvasResult, canvasResponsesResult, docsResult, checklistResult, familyResult] = await Promise.allSettled([
+      const [assetsResult, canvasResult, canvasResponsesResult, docsResult, checklistResult, familyResult, familyReferenceResult] = await Promise.allSettled([
         assetsApi.list(),
         canvasApi.list(),
         canvasApi.listResponses(),
         docsApi.list(),
         checklistApi.list(),
         familyApi.listMembers(),
+        familyApi.getReferencePerson(),
       ])
       const unavailable: DashboardMilestoneId[] = []
       const assetList = assetsResult.status === 'fulfilled' ? assetsResult.value : null
@@ -162,8 +164,9 @@ export default function Dashboard() {
       const docsList = docsResult.status === 'fulfilled' ? docsResult.value : null
       const checkList = checklistResult.status === 'fulfilled' ? checklistResult.value : null
       const familyList = familyResult.status === 'fulfilled' ? familyResult.value : null
+      const familyReference = familyReferenceResult.status === 'fulfilled' ? familyReferenceResult.value : null
 
-      if (!familyList) unavailable.push('family')
+      if (!familyList || !familyReference) unavailable.push('family')
       if (!assetList) unavailable.push('patrimony')
       if (!canvasList || !canvasResponsesList) unavailable.push('canvas')
       if (!docsList) unavailable.push('documents')
@@ -190,6 +193,7 @@ export default function Dashboard() {
       })
       setAssetCount(assetList?.length ?? 0)
       setFamilyCount(familyList?.length ?? 0)
+      setFamilyReferenceNeedsReview(familyReference?.needsReview ?? false)
       setCanvasAnswered(answeredCanvas.length)
       setCanvasOpenQuestionCount(canvasOpenQuestions.size)
       setCanvasOpenQuestionLabels([...canvasOpenQuestions.values()]
@@ -327,6 +331,7 @@ export default function Dashboard() {
 
   const journey = getDashboardJourney({
     familyCount,
+    familyReferenceNeedsReview,
     assetCount,
     canvasAnswered,
     canvasTotal: TOTAL_CANVAS_QUESTIONS,

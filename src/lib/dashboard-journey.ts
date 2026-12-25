@@ -2,6 +2,7 @@ export type DashboardMilestoneId = 'family' | 'patrimony' | 'canvas' | 'document
 
 export interface DashboardJourneyInput {
   familyCount: number
+  familyReferenceNeedsReview?: boolean
   assetCount: number
   canvasAnswered: number
   canvasTotal: number
@@ -35,6 +36,10 @@ export interface DashboardNextAction {
 }
 
 function getNextActionDetail(id: DashboardMilestoneId, input: DashboardJourneyInput): string {
+  if (id === 'family' && input.familyReferenceNeedsReview) {
+    return 'Relisez le nom de la personne de référence et les liens familiaux avant de reprendre ces informations dans une estimation.'
+  }
+
   if (id === 'canvas') {
     const openQuestionCount = input.canvasOpenQuestionCount ?? input.canvasNeedsDiscussion ?? 0
     if (openQuestionCount > 0) {
@@ -69,7 +74,7 @@ function getNextActionDetail(id: DashboardMilestoneId, input: DashboardJourneyIn
 }
 
 function getNextActionCta(id: DashboardMilestoneId, input: DashboardJourneyInput): string {
-  if (id === 'family') return 'Structurer ma famille'
+  if (id === 'family') return input.familyReferenceNeedsReview ? 'Relire les liens familiaux' : 'Structurer ma famille'
   if (id === 'patrimony') return 'Inventorier mes biens'
   if (id === 'canvas') {
     return (input.canvasOpenQuestionCount ?? input.canvasNeedsDiscussion ?? 0) > 0
@@ -87,8 +92,11 @@ export function getDashboardJourney(input: DashboardJourneyInput) {
   const unavailableMilestones = new Set(input.unavailableMilestones ?? [])
   const milestones: DashboardMilestone[] = [
     {
-      id: 'family', title: 'Structure familiale', route: '/arbre-familial', complete: input.familyCount > 0,
-      progressLabel: input.familyCount > 0 ? `${input.familyCount} personne${input.familyCount === 1 ? '' : 's'} enregistrée${input.familyCount === 1 ? '' : 's'}` : 'À commencer',
+      id: 'family', title: input.familyReferenceNeedsReview ? 'Relire les liens familiaux' : 'Structure familiale', route: '/arbre-familial',
+      complete: input.familyCount > 0 && !input.familyReferenceNeedsReview,
+      progressLabel: input.familyReferenceNeedsReview
+        ? 'Relecture requise avant une estimation'
+        : input.familyCount > 0 ? `${input.familyCount} personne${input.familyCount === 1 ? '' : 's'} enregistrée${input.familyCount === 1 ? '' : 's'}` : 'À commencer',
     },
     {
       id: 'patrimony', title: 'Inventorier le patrimoine', route: '/patrimoine', complete: input.assetCount > 0,
