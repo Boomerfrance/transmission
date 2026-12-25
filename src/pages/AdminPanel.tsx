@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import {
   Settings,
   Sparkles,
@@ -394,6 +394,7 @@ function UsersTab() {
   const [error, setError] = useState('')
   const [actionLoading, setActionLoading] = useState<string | null>(null)
   const [actionSuccess, setActionSuccess] = useState<string | null>(null)
+  const [actionError, setActionError] = useState('')
 
   useEffect(() => {
     loadUsers()
@@ -402,6 +403,7 @@ function UsersTab() {
   async function loadUsers() {
     setLoading(true)
     setError('')
+    setActionError('')
     try {
       const data = await adminApi.getUsers()
       setUsers(data)
@@ -411,42 +413,40 @@ function UsersTab() {
     setLoading(false)
   }
 
-  async function handleToggleRole(user: AdminUser) {
+  async function handleToggleRole(user: AdminUser): Promise<boolean> {
     const newRole = user.role === 'admin' ? 'user' : 'admin'
-    const confirmMsg = newRole === 'admin'
-      ? `Promouvoir ${user.name} en administrateur ?`
-      : `Retirer les droits admin de ${user.name} ?`
-    if (!confirm(confirmMsg)) return
-
     setActionLoading(user.id)
+    setActionError('')
     try {
       const updated = await adminApi.updateUser(user.id, { role: newRole })
       setUsers((prev) => prev.map((u) => (u.id === user.id ? { ...u, ...updated } : u)))
       setActionSuccess(user.id)
       setTimeout(() => setActionSuccess(null), 2000)
+      return true
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Erreur.')
+      setActionError(err instanceof Error ? err.message : 'La modification du rôle a échoué. Réessayez.')
+      return false
+    } finally {
+      setActionLoading(null)
     }
-    setActionLoading(null)
   }
 
-  async function handleToggleBlock(user: AdminUser) {
+  async function handleToggleBlock(user: AdminUser): Promise<boolean> {
     const newBlocked = !user.blocked
-    const confirmMsg = newBlocked
-      ? `Bloquer ${user.name} ? Il ne pourra plus se connecter.`
-      : `Débloquer ${user.name} ?`
-    if (!confirm(confirmMsg)) return
-
     setActionLoading(user.id)
+    setActionError('')
     try {
       const updated = await adminApi.updateUser(user.id, { blocked: newBlocked })
       setUsers((prev) => prev.map((u) => (u.id === user.id ? { ...u, ...updated } : u)))
       setActionSuccess(user.id)
       setTimeout(() => setActionSuccess(null), 2000)
+      return true
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Erreur.')
+      setActionError(err instanceof Error ? err.message : 'La modification de l’accès a échoué. Réessayez.')
+      return false
+    } finally {
+      setActionLoading(null)
     }
-    setActionLoading(null)
   }
 
   if (loading) {
@@ -470,6 +470,7 @@ function UsersTab() {
   const admins = users.filter((u) => u.role === 'admin')
   return (
     <div className="space-y-6">
+      {actionError && <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{actionError}</p>}
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white rounded-2xl border border-navy-100/60 shadow-sm p-5">
@@ -593,36 +594,13 @@ function UsersTab() {
                   </td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end gap-2">
-                      {actionLoading === user.id ? (
-                        <Loader2 size={16} className="animate-spin text-navy-500" />
-                      ) : actionSuccess === user.id ? (
-                        <CheckCircle2 size={16} className="text-green-500" />
-                      ) : (
-                        <>
-                          <button
-                            onClick={() => handleToggleRole(user)}
-                            title={user.role === 'admin' ? 'Retirer admin' : 'Promouvoir admin'}
-                            className={`p-2 rounded-lg border transition-all ${
-                              user.role === 'admin'
-                                ? 'border-amber-200 text-amber-600 hover:bg-amber-50'
-                                : 'border-navy-200 text-navy-500 hover:bg-navy-50'
-                            }`}
-                          >
-                            {user.role === 'admin' ? <ShieldOff size={15} /> : <Shield size={15} />}
-                          </button>
-                          <button
-                            onClick={() => handleToggleBlock(user)}
-                            title={user.blocked ? 'Débloquer' : 'Bloquer'}
-                            className={`p-2 rounded-lg border transition-all ${
-                              user.blocked
-                                ? 'border-green-200 text-green-600 hover:bg-green-50'
-                                : 'border-red-200 text-red-500 hover:bg-red-50'
-                            }`}
-                          >
-                            {user.blocked ? <CheckCircle size={15} /> : <Ban size={15} />}
-                          </button>
-                        </>
-                      )}
+                      <UserActionControls
+                        user={user}
+                        busy={actionLoading === user.id}
+                        succeeded={actionSuccess === user.id}
+                        onToggleRole={handleToggleRole}
+                        onToggleBlock={handleToggleBlock}
+                      />
                     </div>
                   </td>
                 </tr>
@@ -674,34 +652,13 @@ function UsersTab() {
                   })}
                 </span>
                 <div className="flex gap-2">
-                  {actionLoading === user.id ? (
-                    <Loader2 size={16} className="animate-spin text-navy-500" />
-                  ) : actionSuccess === user.id ? (
-                    <CheckCircle2 size={16} className="text-green-500" />
-                  ) : (
-                    <>
-                      <button
-                        onClick={() => handleToggleRole(user)}
-                        className={`p-2 rounded-lg border ${
-                          user.role === 'admin'
-                            ? 'border-amber-200 text-amber-600'
-                            : 'border-navy-200 text-navy-500'
-                        }`}
-                      >
-                        {user.role === 'admin' ? <ShieldOff size={14} /> : <Shield size={14} />}
-                      </button>
-                      <button
-                        onClick={() => handleToggleBlock(user)}
-                        className={`p-2 rounded-lg border ${
-                          user.blocked
-                            ? 'border-green-200 text-green-600'
-                            : 'border-red-200 text-red-500'
-                        }`}
-                      >
-                        {user.blocked ? <CheckCircle size={14} /> : <Ban size={14} />}
-                      </button>
-                    </>
-                  )}
+                  <UserActionControls
+                    user={user}
+                    busy={actionLoading === user.id}
+                    succeeded={actionSuccess === user.id}
+                    onToggleRole={handleToggleRole}
+                    onToggleBlock={handleToggleBlock}
+                  />
                 </div>
               </div>
             </div>
@@ -720,6 +677,101 @@ function UsersTab() {
           </div>
         </div>
       </div>
+    </div>
+  )
+}
+
+type UserAdminAction = 'role' | 'block'
+
+function UserActionControls({
+  user,
+  busy,
+  succeeded,
+  onToggleRole,
+  onToggleBlock,
+}: {
+  user: AdminUser
+  busy: boolean
+  succeeded: boolean
+  onToggleRole: (user: AdminUser) => Promise<boolean>
+  onToggleBlock: (user: AdminUser) => Promise<boolean>
+}) {
+  const [confirming, setConfirming] = useState<UserAdminAction | null>(null)
+  const cancelRef = useRef<HTMLButtonElement>(null)
+  const roleTriggerRef = useRef<HTMLButtonElement>(null)
+  const blockTriggerRef = useRef<HTMLButtonElement>(null)
+  const previousActionRef = useRef<UserAdminAction | null>(null)
+
+  useEffect(() => {
+    if (confirming) cancelRef.current?.focus()
+    else if (previousActionRef.current === 'role') roleTriggerRef.current?.focus()
+    else if (previousActionRef.current === 'block') blockTriggerRef.current?.focus()
+    previousActionRef.current = confirming
+  }, [confirming])
+
+  useEffect(() => {
+    if (!confirming) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !busy) setConfirming(null)
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [confirming, busy])
+
+  const confirmationText = confirming === 'role'
+    ? user.role === 'admin' ? `Retirer les droits admin de ${user.name} ?` : `Promouvoir ${user.name} en administrateur ?`
+    : user.blocked ? `Débloquer ${user.name} ?` : `Bloquer ${user.name} ?`
+
+  return (
+    <div className="flex flex-wrap items-center justify-end gap-2" role="group" aria-label={`Actions pour ${user.name}`}>
+      {succeeded && <span className="inline-flex items-center gap-1 text-xs font-medium text-green-700" role="status"><CheckCircle2 size={16} aria-hidden="true" /> Modifié</span>}
+      {busy && <Loader2 size={16} className="animate-spin text-navy-500" aria-label="Enregistrement" />}
+      <button
+        ref={roleTriggerRef}
+        type="button"
+        onClick={() => setConfirming('role')}
+        disabled={busy}
+        aria-label={`${user.role === 'admin' ? 'Retirer les droits admin de' : 'Promouvoir comme admin'} ${user.name}`}
+        title={user.role === 'admin' ? 'Retirer admin' : 'Promouvoir admin'}
+        className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 disabled:opacity-50 ${user.role === 'admin' ? 'border-amber-200 text-amber-700 hover:bg-amber-50' : 'border-navy-200 text-navy-600 hover:bg-navy-50'}`}
+      >
+        {user.role === 'admin' ? <ShieldOff size={15} aria-hidden="true" /> : <Shield size={15} aria-hidden="true" />}
+      </button>
+      <button
+        ref={blockTriggerRef}
+        type="button"
+        onClick={() => setConfirming('block')}
+        disabled={busy}
+        aria-label={`${user.blocked ? 'Débloquer' : 'Bloquer'} ${user.name}`}
+        title={user.blocked ? 'Débloquer' : 'Bloquer'}
+        className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 disabled:opacity-50 ${user.blocked ? 'border-green-200 text-green-700 hover:bg-green-50' : 'border-red-200 text-red-600 hover:bg-red-50'}`}
+      >
+        {user.blocked ? <CheckCircle size={15} aria-hidden="true" /> : <Ban size={15} aria-hidden="true" />}
+      </button>
+      {confirming && (
+        <div className="basis-full rounded-lg border border-amber-200 bg-amber-50 p-3 text-left" role="group" aria-label={`Confirmation : ${confirmationText}`}>
+          <p className="text-xs font-semibold text-navy-900">{confirmationText}</p>
+          {confirming === 'block' && !user.blocked && <p className="mt-1 text-xs leading-relaxed text-navy-700">Cette personne ne pourra plus se connecter. Ses données seront conservées.</p>}
+          <div className="mt-2 flex justify-end gap-2">
+            <button
+              ref={cancelRef}
+              type="button"
+              onClick={() => setConfirming(null)}
+              disabled={busy}
+              className="min-h-10 rounded-lg border border-navy-200 bg-white px-3 text-xs font-semibold text-navy-700 hover:bg-navy-50 disabled:opacity-50"
+            >Annuler</button>
+            <button
+              type="button"
+              onClick={async () => {
+                const succeeded = confirming === 'role' ? await onToggleRole(user) : await onToggleBlock(user)
+                if (succeeded) setConfirming(null)
+              }}
+              disabled={busy}
+              className="min-h-10 rounded-lg bg-navy-800 px-3 text-xs font-semibold text-white hover:bg-navy-700 disabled:opacity-50"
+            >{busy ? 'Enregistrement…' : 'Confirmer'}</button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
