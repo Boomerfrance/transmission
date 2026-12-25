@@ -130,10 +130,10 @@ export default function AccountSettings() {
               communes, dont vos points de vue Canvas personnels, restent dans l’espace familial sans attribution à votre compte. Le JSON comprend les réponses personnelles du Canvas.
             </p>
             <div className="flex flex-wrap gap-3 mt-4">
-              <button type="button" onClick={handleExport} disabled={exporting} className="inline-flex items-center gap-2 rounded-lg border border-navy-200 px-3 py-2 text-sm font-medium text-navy-700 hover:bg-navy-50 disabled:opacity-50">
+              <button type="button" onClick={handleExport} disabled={exporting} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-navy-200 px-3 py-2 text-sm font-medium text-navy-700 hover:bg-navy-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 disabled:opacity-50">
                 <Download size={15} /> {exporting ? 'Préparation…' : 'Télécharger mes données JSON'}
               </button>
-              <Link to="/dossier" className="inline-flex items-center gap-2 rounded-lg border border-navy-200 px-3 py-2 text-sm font-medium text-navy-700 hover:bg-navy-50">
+              <Link to="/dossier" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-navy-200 px-3 py-2 text-sm font-medium text-navy-700 hover:bg-navy-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700">
                 Ouvrir le dossier PDF
               </Link>
             </div>
@@ -164,7 +164,7 @@ export default function AccountSettings() {
               onChange={(event) => setConfirmationEmail(event.target.value)}
               autoComplete="email"
               required
-              className="mt-1.5 w-full rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-200"
+              className="mt-1.5 min-h-11 w-full rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-red-700"
             />
           </label>
           {authProvider === 'password' && (
@@ -176,7 +176,7 @@ export default function AccountSettings() {
                 onChange={(event) => setPassword(event.target.value)}
                 autoComplete="current-password"
                 required
-                className="mt-1.5 w-full rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-200"
+                className="mt-1.5 min-h-11 w-full rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-red-700"
               />
             </label>
           )}
@@ -185,7 +185,7 @@ export default function AccountSettings() {
           <button
             type="submit"
             disabled={submitting || authProvider === null || !user || confirmationEmail !== user.email}
-            className="rounded-lg bg-red-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50"
+            className="min-h-11 rounded-lg bg-red-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {submitting ? 'Suppression…' : 'Supprimer mon compte'}
           </button>
@@ -199,7 +199,7 @@ export default function AccountSettings() {
           <form onSubmit={handleTransfer} className="space-y-4 mt-4">
             <label className="block text-sm font-medium text-navy-700">
               Nouveau propriétaire
-              <select value={targetUserId} onChange={(event) => setTargetUserId(event.target.value)} required className="mt-1.5 w-full rounded-lg border border-navy-200 px-3 py-2.5 text-sm">
+              <select value={targetUserId} onChange={(event) => setTargetUserId(event.target.value)} required className="mt-1.5 min-h-11 w-full rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-navy-700">
                 <option value="">Sélectionner un membre…</option>
                 {accessMembers.map((member) => <option key={member.userId} value={member.userId}>{member.name} — {member.email}</option>)}
               </select>
@@ -207,12 +207,12 @@ export default function AccountSettings() {
             {authProvider === 'password' && (
               <label className="block text-sm font-medium text-navy-700">
                 Mot de passe actuel
-                <input type="password" value={transferPassword} onChange={(event) => setTransferPassword(event.target.value)} autoComplete="current-password" required className="mt-1.5 w-full rounded-lg border border-navy-200 px-3 py-2.5 text-sm" />
+                <input type="password" value={transferPassword} onChange={(event) => setTransferPassword(event.target.value)} autoComplete="current-password" required className="mt-1.5 min-h-11 w-full rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-navy-700" />
               </label>
             )}
             {authProvider === 'auth0' && <p className="text-xs text-navy-500">Une nouvelle vérification Auth0 sera demandée si nécessaire.</p>}
             {transferError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{transferError}</p>}
-            <button type="submit" disabled={transferring || !targetUserId || authProvider === null} className="rounded-lg bg-navy-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-navy-900 disabled:cursor-not-allowed disabled:opacity-50">
+            <button type="submit" disabled={transferring || !targetUserId || authProvider === null} className="min-h-11 rounded-lg bg-navy-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-navy-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 disabled:cursor-not-allowed disabled:opacity-50">
               {transferring ? 'Transfert…' : 'Transférer la propriété'}
             </button>
           </form>

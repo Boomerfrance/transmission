@@ -95,6 +95,8 @@ In the public simulator, the first amount field now says its pale example is a h
 
 Secondary text across the app now uses the darker navy text color on light surfaces. The selected color measures at least 4.7:1 against the white and pale neutral surfaces used by the interface; it does not replace keyboard, screen-reader, or real-device contrast sessions.
 
+Account export, dossier, deletion, and ownership-transfer controls now use 44px minimum touch targets and visible keyboard focus, matching the rest of the mobile workspace.
+
 ### Phase 6 — Make family collaboration represent each person's view (in progress)
 
 The Canvas keeps one shared answer per question and now stores each contributor's personal response separately. Its discussion and agreement markers remain shared, single-person signals; they do not prove that every relative agrees.
