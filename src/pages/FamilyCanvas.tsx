@@ -575,21 +575,33 @@ export default function FamilyCanvas() {
           </div>
         </div>
         {canSharePersonalPerspective && (
-          <div className="mb-3 flex flex-col gap-2 rounded-xl border border-gold-200/70 bg-gold-50/50 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs leading-relaxed text-navy-600">
-              Votre point de vue : {myResponseCount} réponse{myResponseCount === 1 ? '' : 's'} sur {totalQuestions} · chaque réponse est facultative
-            </p>
-            {personalPerspectiveTarget && (
-              <button
-                type="button"
-                onClick={openPersonalPerspective}
-                aria-label={`${myResponseCount === 0 ? 'Commencer' : personalPerspectiveProgress.isComplete ? 'Relire' : 'Continuer'} votre point de vue : ${personalPerspectiveTarget.question.label}`}
-                className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-navy-200 bg-white px-3 text-xs font-semibold text-navy-800 transition-colors hover:border-navy-300 hover:bg-navy-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700"
-              >
-                {myResponseCount === 0 ? 'Commencer mon point de vue' : personalPerspectiveProgress.isComplete ? 'Relire mon point de vue' : 'Continuer mon point de vue'}
-              </button>
-            )}
-          </div>
+          <section aria-label="Votre point de vue personnel" className="mb-3 rounded-xl border border-gold-200 bg-gradient-to-br from-gold-50 to-white p-3 sm:p-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-wide text-navy-700">Votre point de vue · facultatif</p>
+                <p className="mt-1 text-xs leading-relaxed text-navy-600">
+                  {myResponseCount} réponse{myResponseCount === 1 ? '' : 's'} sur {totalQuestions} · elles restent distinctes des réponses partagées
+                </p>
+                {personalPerspectiveTarget && (
+                  <p className="mt-1.5 text-xs leading-relaxed text-navy-700">
+                    {personalPerspectiveProgress.isComplete ? 'À relire :' : 'Prochaine question :'}{' '}
+                    <span className="font-medium">{personalPerspectiveTarget.question.label}</span>
+                  </p>
+                )}
+              </div>
+              {personalPerspectiveTarget && (
+                <button
+                  type="button"
+                  onClick={openPersonalPerspective}
+                  aria-label={`${myResponseCount === 0 ? 'Commencer' : personalPerspectiveProgress.isComplete ? 'Relire' : 'Continuer'} votre point de vue : ${personalPerspectiveTarget.question.label}`}
+                  className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-navy-800 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700"
+                >
+                  <MessageSquare size={15} aria-hidden="true" />
+                  {myResponseCount === 0 ? 'Commencer' : personalPerspectiveProgress.isComplete ? 'Relire' : 'Continuer'}
+                </button>
+              )}
+            </div>
+          </section>
         )}
         <div className="w-full bg-navy-100 rounded-full h-2">
           <div
