@@ -22,7 +22,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // GET — list all answers for this family
     if (req.method === 'GET') {
       const answers = await db.select({
-        ...schema.canvasAnswers,
+        id: schema.canvasAnswers.id,
+        familyId: schema.canvasAnswers.familyId,
+        sectionId: schema.canvasAnswers.sectionId,
+        questionId: schema.canvasAnswers.questionId,
+        answer: schema.canvasAnswers.answer,
+        answeredBy: schema.canvasAnswers.answeredBy,
+        createdAt: schema.canvasAnswers.createdAt,
+        updatedAt: schema.canvasAnswers.updatedAt,
         answerActorName: schema.users.name,
       }).from(schema.canvasAnswers)
         .leftJoin(schema.users, eq(schema.canvasAnswers.answeredBy, schema.users.id))
