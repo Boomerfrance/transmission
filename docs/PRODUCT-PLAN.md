@@ -33,6 +33,8 @@ Patrimoine now keeps a failed asset request out of the empty-inventory state and
 
 Documents now keeps a failed document request out of its zero-progress and empty-list states, with a retry before the tracking summary is shown.
 
+Checklist now keeps a failed task request out of its zero-progress and empty-list states, with a retry before task counts or edit controls are shown. Document-tracking availability remains a separate state.
+
 Received invitations now identify the family space and inviter, and their decision controls wrap on narrow screens so the user can make an informed choice on mobile.
 
 The invitation form now has associated field labels and screen-reader status announcements. Accept, decline, and cancel actions show pending state and cannot be submitted twice while processing.
