@@ -19,6 +19,7 @@ import {
   TAX_RULES_VERIFIED_AT,
 } from '../lib/tax-engine'
 import { buildDossierSuccessionInput, dossierHeirType } from '../lib/dossier-succession'
+import { getDifferingCanvasQuestions } from '../lib/canvas-responses'
 import { useAuth } from '../lib/AuthContext'
 
 const CANVAS_QUESTIONS: Record<string, string> = {
@@ -81,24 +82,6 @@ function formatFrenchDateOnly(value: string): string {
   return parsed.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 }
 
-function getDifferingPersonalViewCount(
-  sharedAnswers: DossierExport['canvas'],
-  responses: DossierExport['canvasResponses'],
-): number {
-  const answersByQuestion = new Map<string, Set<string>>()
-  sharedAnswers.forEach((answer) => {
-    const key = `${answer.sectionId}-${answer.questionId}`
-    const normalized = answer.answer.trim().toLocaleLowerCase('fr-FR')
-    if (normalized) answersByQuestion.set(key, (answersByQuestion.get(key) ?? new Set()).add(normalized))
-  })
-  responses.forEach((response) => {
-    const key = `${response.sectionId}-${response.questionId}`
-    const normalized = response.answer.trim().toLocaleLowerCase('fr-FR')
-    if (normalized) answersByQuestion.set(key, (answersByQuestion.get(key) ?? new Set()).add(normalized))
-  })
-  return [...answersByQuestion.values()].filter((answers) => answers.size > 1).length
-}
-
 function buildNotaryQuestions(preview: DossierExport): string[] {
   const questions: string[] = []
   const canvasDiscussions = preview.canvas.filter(answer => answer.agreementStatus === 'needs_discussion')
@@ -116,7 +99,7 @@ function buildNotaryQuestions(preview: DossierExport): string[] {
   if (canvasDiscussions.length > 0) {
     questions.push(`Quels choix examiner pour les ${canvasDiscussions.length} point${canvasDiscussions.length === 1 ? '' : 's'} Canvas marqué${canvasDiscussions.length === 1 ? '' : 's'} « à discuter » ?`)
   }
-  const differingQuestionCount = getDifferingPersonalViewCount(preview.canvas, preview.canvasResponses)
+  const differingQuestionCount = getDifferingCanvasQuestions(preview.canvas, preview.canvasResponses).length
   if (differingQuestionCount > 0) {
     questions.push(`Comment clarifier les points de vue différents déclarés pour ${differingQuestionCount} question${differingQuestionCount === 1 ? '' : 's'} du Canvas ?`)
   }
@@ -204,7 +187,7 @@ export default function ExportDossier() {
   const hasHistoryAfterReference = allIncludedHistories.some(history => history.some(gift => gift.date && gift.date >= dateReference))
   const canvasDiscussions = preview?.canvas.filter(answer => answer.agreementStatus === 'needs_discussion') ?? []
   const canvasAgreements = preview?.canvas.filter(answer => answer.agreementStatus === 'agreed').length ?? 0
-  const differingCanvasQuestionCount = preview ? getDifferingPersonalViewCount(preview.canvas, preview.canvasResponses) : 0
+  const differingCanvasQuestionCount = preview ? getDifferingCanvasQuestions(preview.canvas, preview.canvasResponses).length : 0
   const documentsNotApplicable = preview?.documents.items.filter(document => document.status === 'non_concerne').length ?? 0
   const notaryQuestions = preview ? buildNotaryQuestions(preview) : []
   const successionEstimate = preview

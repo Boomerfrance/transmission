@@ -7,6 +7,8 @@ export interface DashboardJourneyInput {
   canvasTotal: number
   canvasNeedsDiscussion?: number
   canvasDiscussionLabels?: string[]
+  canvasOpenQuestionCount?: number
+  canvasOpenQuestionLabels?: string[]
   docsObtained: number
   docsNotApplicable?: number
   docsTotal: number
@@ -34,10 +36,12 @@ export interface DashboardNextAction {
 
 function getNextActionDetail(id: DashboardMilestoneId, input: DashboardJourneyInput): string {
   if (id === 'canvas') {
-    if ((input.canvasNeedsDiscussion ?? 0) > 0) {
-      const labels = input.canvasDiscussionLabels?.slice(0, 2).join(' · ')
-      const more = (input.canvasNeedsDiscussion ?? 0) > 2 ? '…' : ''
-      return `${input.canvasNeedsDiscussion} point${input.canvasNeedsDiscussion === 1 ? '' : 's'} à discuter${labels ? ` : ${labels}${more}` : ' ensemble.'}`
+    const openQuestionCount = input.canvasOpenQuestionCount ?? input.canvasNeedsDiscussion ?? 0
+    if (openQuestionCount > 0) {
+      const questionLabels = input.canvasOpenQuestionLabels ?? input.canvasDiscussionLabels ?? []
+      const labels = questionLabels.slice(0, 2).join(' · ')
+      const more = openQuestionCount > 2 ? '…' : ''
+      return `${openQuestionCount} sujet${openQuestionCount === 1 ? '' : 's'} à clarifier${labels ? ` : ${labels}${more}` : '.'}`
     }
     return input.canvasTotal > 0
       ? `${input.canvasAnswered} sur ${input.canvasTotal} réponses complétées.`
@@ -67,7 +71,11 @@ function getNextActionDetail(id: DashboardMilestoneId, input: DashboardJourneyIn
 function getNextActionCta(id: DashboardMilestoneId, input: DashboardJourneyInput): string {
   if (id === 'family') return 'Structurer ma famille'
   if (id === 'patrimony') return 'Inventorier mes biens'
-  if (id === 'canvas') return (input.canvasNeedsDiscussion ?? 0) > 0 ? 'Revoir les points à discuter' : 'Continuer le Canvas'
+  if (id === 'canvas') {
+    return (input.canvasOpenQuestionCount ?? input.canvasNeedsDiscussion ?? 0) > 0
+      ? 'Revoir les points à clarifier'
+      : 'Continuer le Canvas'
+  }
   if (id === 'documents') return 'Voir les documents'
   if (id === 'checklist') return 'Continuer la checklist'
   return 'Explorer une estimation'
@@ -75,6 +83,7 @@ function getNextActionCta(id: DashboardMilestoneId, input: DashboardJourneyInput
 
 export function getDashboardJourney(input: DashboardJourneyInput) {
   const canvasNeedsDiscussion = input.canvasNeedsDiscussion ?? 0
+  const canvasOpenQuestionCount = input.canvasOpenQuestionCount ?? canvasNeedsDiscussion
   const unavailableMilestones = new Set(input.unavailableMilestones ?? [])
   const milestones: DashboardMilestone[] = [
     {
@@ -89,8 +98,8 @@ export function getDashboardJourney(input: DashboardJourneyInput) {
       id: 'canvas',
       title: 'Exprimer vos intentions',
       route: '/canvas-familial',
-      complete: input.canvasTotal > 0 && input.canvasAnswered >= input.canvasTotal && (input.canvasNeedsDiscussion ?? 0) === 0,
-      progressLabel: `${input.canvasAnswered} / ${input.canvasTotal} réponses partagées${canvasNeedsDiscussion > 0 ? ` · ${canvasNeedsDiscussion} à discuter` : ''}`,
+      complete: input.canvasTotal > 0 && input.canvasAnswered >= input.canvasTotal && canvasOpenQuestionCount === 0,
+      progressLabel: `${input.canvasAnswered} / ${input.canvasTotal} réponses partagées${canvasOpenQuestionCount > 0 ? ` · ${canvasOpenQuestionCount} à clarifier` : ''}`,
     },
     {
       id: 'documents', title: 'Rassembler les documents', route: '/documents',

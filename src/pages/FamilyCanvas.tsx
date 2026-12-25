@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { canvas as canvasApi, type CanvasAnswer, type CanvasResponse, type CanvasAgreementStatus, type CanvasParticipant } from '../lib/api'
 import { useAuth } from '../lib/AuthContext'
+import { getDifferingCanvasQuestions } from '../lib/canvas-responses'
 
 interface Section {
   id: string
@@ -409,6 +410,8 @@ export default function FamilyCanvas() {
   const progress = totalQuestions > 0 ? (answeredCount / totalQuestions) * 100 : 0
   const agreedCount = Object.values(answerRecords).filter((record) => answers[record.questionId] === record.answer && record.agreementStatus === 'agreed').length
   const discussionCount = Object.values(answerRecords).filter((record) => answers[record.questionId] === record.answer && record.agreementStatus === 'needs_discussion').length
+  const differingQuestionKeys = new Set(getDifferingCanvasQuestions(Object.values(answerRecords), canvasResponses)
+    .map((question) => `${question.sectionId}-${question.questionId}`))
   const responsesByParticipant = new Map<string, number>()
   canvasResponses.forEach((response) => {
     if (response.respondentUserId) {
@@ -572,9 +575,7 @@ export default function FamilyCanvas() {
             const answerRecord = answerRecords[q.id]
             const individualResponses = canvasResponses.filter((response) => response.questionId === q.id)
             const myResponse = individualResponses.find((response) => response.respondentUserId === user?.id)
-            const comparedAnswers = individualResponses.map((response) => response.answer.trim().toLocaleLowerCase('fr-FR'))
-            if (answerRecord?.answer.trim()) comparedAnswers.push(answerRecord.answer.trim().toLocaleLowerCase('fr-FR'))
-            const responseAnswersDiffer = new Set(comparedAnswers).size > 1
+            const responseAnswersDiffer = differingQuestionKeys.has(`${section.id}-${q.id}`)
             const answerMatchesSaved = Boolean(answerRecord && answerRecord.answer === answers[q.id])
             const agreementStatus = answerMatchesSaved ? answerRecord?.agreementStatus || 'not_reviewed' : 'not_reviewed'
             const isAnswerPending = saving || saveQueue.some((item) => item.questionId === q.id)

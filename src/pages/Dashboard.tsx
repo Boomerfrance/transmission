@@ -16,6 +16,7 @@ import { assets as assetsApi, canvas as canvasApi, documents as docsApi, checkli
 import { getDashboardJourney, type DashboardMilestoneId } from '../lib/dashboard-journey'
 import { getDashboardActivityPresentation } from '../lib/dashboard-activity'
 import { hasReviewedEstimate } from '../lib/estimate-review'
+import { getDifferingCanvasQuestions } from '../lib/canvas-responses'
 
 const tools = [
   {
@@ -103,8 +104,8 @@ export default function Dashboard() {
   const [assetCount, setAssetCount] = useState(0)
   const [familyCount, setFamilyCount] = useState(0)
   const [canvasAnswered, setCanvasAnswered] = useState(0)
-  const [canvasNeedsDiscussion, setCanvasNeedsDiscussion] = useState(0)
-  const [canvasDiscussionLabels, setCanvasDiscussionLabels] = useState<string[]>([])
+  const [canvasOpenQuestionCount, setCanvasOpenQuestionCount] = useState(0)
+  const [canvasOpenQuestionLabels, setCanvasOpenQuestionLabels] = useState<string[]>([])
   const [docsObtained, setDocsObtained] = useState(0)
   const [docsNotApplicable, setDocsNotApplicable] = useState(0)
   const [docsTotal, setDocsTotal] = useState(0)
@@ -146,9 +147,10 @@ export default function Dashboard() {
     setLoadError(false)
     setPartialLoadError(false)
     try {
-      const [assetsResult, canvasResult, docsResult, checklistResult, familyResult] = await Promise.allSettled([
+      const [assetsResult, canvasResult, canvasResponsesResult, docsResult, checklistResult, familyResult] = await Promise.allSettled([
         assetsApi.list(),
         canvasApi.list(),
+        canvasApi.listResponses(),
         docsApi.list(),
         checklistApi.list(),
         familyApi.listMembers(),
@@ -156,13 +158,14 @@ export default function Dashboard() {
       const unavailable: DashboardMilestoneId[] = []
       const assetList = assetsResult.status === 'fulfilled' ? assetsResult.value : null
       const canvasList = canvasResult.status === 'fulfilled' ? canvasResult.value : null
+      const canvasResponsesList = canvasResponsesResult.status === 'fulfilled' ? canvasResponsesResult.value : null
       const docsList = docsResult.status === 'fulfilled' ? docsResult.value : null
       const checkList = checklistResult.status === 'fulfilled' ? checklistResult.value : null
       const familyList = familyResult.status === 'fulfilled' ? familyResult.value : null
 
       if (!familyList) unavailable.push('family')
       if (!assetList) unavailable.push('patrimony')
-      if (!canvasList) unavailable.push('canvas')
+      if (!canvasList || !canvasResponsesList) unavailable.push('canvas')
       if (!docsList) unavailable.push('documents')
       if (!checkList) unavailable.push('checklist')
       setUnavailableMilestones(unavailable)
@@ -175,12 +178,22 @@ export default function Dashboard() {
       }
 
       const answeredCanvas = canvasList?.filter((answer) => answer.answer.trim().length > 0) ?? []
+      const canvasOpenQuestions = new Map<string, { sectionId: string; questionId: string }>()
+      canvasList?.filter((answer) => answer.agreementStatus === 'needs_discussion').forEach((answer) => {
+        canvasOpenQuestions.set(`${answer.sectionId}-${answer.questionId}`, {
+          sectionId: answer.sectionId,
+          questionId: answer.questionId,
+        })
+      })
+      getDifferingCanvasQuestions(canvasList ?? [], canvasResponsesList ?? []).forEach((question) => {
+        canvasOpenQuestions.set(`${question.sectionId}-${question.questionId}`, question)
+      })
       setAssetCount(assetList?.length ?? 0)
       setFamilyCount(familyList?.length ?? 0)
       setCanvasAnswered(answeredCanvas.length)
-      setCanvasNeedsDiscussion(canvasList?.filter((answer) => answer.agreementStatus === 'needs_discussion').length ?? 0)
-      setCanvasDiscussionLabels(canvasList?.filter((answer) => answer.agreementStatus === 'needs_discussion')
-        .map((answer) => canvasQuestionTitles[answer.questionId] || 'Réponse du Canvas') ?? [])
+      setCanvasOpenQuestionCount(canvasOpenQuestions.size)
+      setCanvasOpenQuestionLabels([...canvasOpenQuestions.values()]
+        .map((question) => canvasQuestionTitles[question.questionId] || 'Réponse du Canvas'))
       const prompts: SituationPrompt[] = []
       const otherUnionAnswer = canvasList?.find((answer) => answer.questionId === 'children_other_union')?.answer
       if (otherUnionAnswer === 'Non' || otherUnionAnswer === 'Je ne sais pas') {
@@ -317,8 +330,8 @@ export default function Dashboard() {
     assetCount,
     canvasAnswered,
     canvasTotal: TOTAL_CANVAS_QUESTIONS,
-    canvasNeedsDiscussion,
-    canvasDiscussionLabels,
+    canvasOpenQuestionCount,
+    canvasOpenQuestionLabels,
     docsObtained,
     docsNotApplicable,
     docsTotal,
