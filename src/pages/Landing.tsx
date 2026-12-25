@@ -167,7 +167,7 @@ export default function Landing() {
               {
                 icon: Users,
                 title: 'Questions familiales',
-                desc: 'Les éditeurs de l’espace peuvent noter leur point de vue séparément et repérer les sujets à discuter avec leurs proches.',
+                desc: 'Chaque membre de l’espace peut noter son point de vue séparément et repérer les sujets à discuter avec ses proches.',
                 color: 'bg-emerald-50 text-emerald-600',
               },
               {
