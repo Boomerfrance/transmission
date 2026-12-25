@@ -148,11 +148,12 @@ export default function Dashboard() {
       if (!canvasList || !canvasResponsesList) unavailable.push('canvas')
       if (!docsList) unavailable.push('documents')
       if (!checkList) unavailable.push('checklist')
+      const allMilestonesUnavailable = unavailable.length === 6
       setUnavailableMilestones(unavailable)
-      setPartialLoadError(unavailable.length > 0 && unavailable.length < 5)
-      setLoadError(unavailable.length === 5)
+      setPartialLoadError(unavailable.length > 0 && !allMilestonesUnavailable)
+      setLoadError(allMilestonesUnavailable)
 
-      if (unavailable.length === 5) {
+      if (allMilestonesUnavailable) {
         setActivity(null)
         return
       }

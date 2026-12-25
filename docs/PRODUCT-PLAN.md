@@ -25,6 +25,8 @@ Help a French family turn a complex transmission question into a clear, shared p
 
 **Reliability refinement:** the recent-contributions panel now distinguishes an unavailable activity request from a genuinely empty history and offers a retry.
 
+Dashboard loading now treats all six preparation groups as a full outage only when every group is unavailable. If one through five groups fail, the dashboard keeps loaded information visible, marks the affected steps unavailable, and offers a full reload.
+
 Canvas now also blocks its editable blank state when saved answers cannot be loaded, preventing users from mistaking a load failure for an empty Canvas before making changes.
 
 Family Tree and Invitations now use explicit load-failure states with retry instead of showing empty family or invitation lists. Family member deletion failures are reported in the page.
