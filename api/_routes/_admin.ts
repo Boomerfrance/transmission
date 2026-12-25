@@ -42,7 +42,7 @@ async function handleLlmConfig(req: VercelRequest, res: VercelResponse) {
     try {
       const [config] = await db.select().from(schema.llmConfig).where(eq(schema.llmConfig.isActive, true)).limit(1)
       if (!config) {
-        return res.status(200).json({ model: 'gpt-4o', temperature: 0.3, systemPrompt: DEFAULT_SYSTEM_PROMPT })
+        return res.status(200).json({ model: 'nemotron', temperature: 0.3, systemPrompt: DEFAULT_SYSTEM_PROMPT })
       }
       return res.status(200).json({
         model: config.model,
@@ -51,7 +51,7 @@ async function handleLlmConfig(req: VercelRequest, res: VercelResponse) {
       })
     } catch (err) {
       console.error('LLM config GET error:', err)
-      return res.status(200).json({ model: 'gpt-4o', temperature: 0.3, systemPrompt: DEFAULT_SYSTEM_PROMPT })
+      return res.status(200).json({ model: 'nemotron', temperature: 0.3, systemPrompt: DEFAULT_SYSTEM_PROMPT })
     }
   }
 
@@ -67,7 +67,7 @@ async function handleLlmConfig(req: VercelRequest, res: VercelResponse) {
       await db.update(schema.llmConfig).set({ isActive: false }).where(eq(schema.llmConfig.isActive, true))
 
       const [config] = await db.insert(schema.llmConfig).values({
-        model: model || 'gpt-4o',
+        model: model || 'nemotron',
         temperature: temperature ?? 0.3,
         systemPrompt: systemPrompt || DEFAULT_SYSTEM_PROMPT,
         isActive: true,

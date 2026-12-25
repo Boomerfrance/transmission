@@ -105,7 +105,7 @@ export const canvasResponses = pgTable('canvas_responses', {
 
 export const llmConfig = pgTable('llm_config', {
   id: uuid('id').defaultRandom().primaryKey(),
-  model: varchar('model', { length: 100 }).notNull().default('gpt-4o'),
+  model: varchar('model', { length: 100 }).notNull().default('nemotron'),
   temperature: real('temperature').notNull().default(0.3),
   systemPrompt: text('system_prompt').notNull(),
   isActive: boolean('is_active').notNull().default(true),
