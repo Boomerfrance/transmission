@@ -404,6 +404,7 @@ function UsersTab() {
     setLoading(true)
     setError('')
     setActionError('')
+    setActionSuccess(null)
     try {
       const data = await adminApi.getUsers()
       setUsers(data)
@@ -416,12 +417,12 @@ function UsersTab() {
   async function handleToggleRole(user: AdminUser): Promise<boolean> {
     const newRole = user.role === 'admin' ? 'user' : 'admin'
     setActionLoading(user.id)
+    setActionSuccess(null)
     setActionError('')
     try {
       const updated = await adminApi.updateUser(user.id, { role: newRole })
       setUsers((prev) => prev.map((u) => (u.id === user.id ? { ...u, ...updated } : u)))
       setActionSuccess(user.id)
-      setTimeout(() => setActionSuccess(null), 2000)
       return true
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'La modification du rôle a échoué. Réessayez.')
@@ -434,12 +435,12 @@ function UsersTab() {
   async function handleToggleBlock(user: AdminUser): Promise<boolean> {
     const newBlocked = !user.blocked
     setActionLoading(user.id)
+    setActionSuccess(null)
     setActionError('')
     try {
       const updated = await adminApi.updateUser(user.id, { blocked: newBlocked })
       setUsers((prev) => prev.map((u) => (u.id === user.id ? { ...u, ...updated } : u)))
       setActionSuccess(user.id)
-      setTimeout(() => setActionSuccess(null), 2000)
       return true
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'La modification de l’accès a échoué. Réessayez.')
@@ -725,7 +726,7 @@ function UserActionControls({
   return (
     <div className="flex flex-wrap items-center justify-end gap-2" role="group" aria-label={`Actions pour ${user.name}`}>
       {succeeded && <span className="inline-flex items-center gap-1 text-xs font-medium text-green-700" role="status"><CheckCircle2 size={16} aria-hidden="true" /> Modifié</span>}
-      {busy && <Loader2 size={16} className="animate-spin text-navy-500" aria-label="Enregistrement" />}
+      {busy && <span className="inline-flex items-center gap-1 text-xs text-navy-600" role="status"><Loader2 size={14} className="animate-spin" aria-hidden="true" /> Enregistrement…</span>}
       <button
         ref={roleTriggerRef}
         type="button"
