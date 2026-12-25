@@ -347,7 +347,7 @@ export default function Documents() {
         <div className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3" role="alert">
           <AlertCircle size={16} className="mt-0.5 flex-shrink-0 text-red-500" />
           <p className="text-sm text-red-700">{pageError}</p>
-          <button onClick={() => void loadDocs()} className="ml-auto min-h-11 flex-shrink-0 rounded px-2 text-sm font-medium text-red-700 hover:bg-red-100">
+          <button type="button" onClick={() => void loadDocs()} className="ml-auto inline-flex min-h-11 flex-shrink-0 items-center rounded px-2 text-sm font-medium text-red-700 hover:bg-red-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700">
             Recharger
           </button>
         </div>
@@ -404,7 +404,7 @@ export default function Documents() {
                 key={sug.name}
                 onClick={() => addSuggested(sug)}
                 disabled={addingSuggestion !== null}
-                className="min-h-10 rounded-full border border-navy-200 px-3 py-2 text-left text-xs text-navy-600 transition-colors hover:border-navy-300 hover:bg-white disabled:opacity-60"
+                className="min-h-11 rounded-full border border-navy-200 px-3 py-2 text-left text-xs text-navy-600 transition-colors hover:border-navy-300 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 disabled:opacity-60"
               >
                 {addingSuggestion === sug.name ? 'Ajout…' : `+ ${sug.name}`}
               </button>
@@ -421,7 +421,7 @@ export default function Documents() {
             aria-label="Filtrer par catégorie"
             value={filterCat}
             onChange={(e) => setFilterCat(e.target.value)}
-            className="text-xs px-2 py-1.5 border border-navy-200 rounded-lg bg-white text-navy-600"
+            className="min-h-11 rounded-lg border border-navy-200 bg-white px-3 py-2 text-xs text-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700"
           >
             <option value="all">Toutes catégories</option>
             {CATEGORIES.map((c) => (
@@ -432,7 +432,7 @@ export default function Documents() {
             aria-label="Filtrer par statut"
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="text-xs px-2 py-1.5 border border-navy-200 rounded-lg bg-white text-navy-600"
+            className="min-h-11 rounded-lg border border-navy-200 bg-white px-3 py-2 text-xs text-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700"
           >
             <option value="all">Tous statuts</option>
             {STATUS_OPTIONS.map((s) => (
@@ -534,8 +534,8 @@ export default function Documents() {
                     if (statusPrefilledByFile) setForm(current => ({ ...current, status: 'a_fournir' }))
                     setStatusPrefilledByFile(false)
                     if (fileInputRef.current) fileInputRef.current.value = ''
-                  }} aria-label="Retirer le fichier sélectionné" className="min-h-10 min-w-10 rounded text-emerald-400 hover:bg-emerald-100 hover:text-red-500">
-                    <X size={14} />
+                  }} aria-label="Retirer le fichier sélectionné" className="min-h-11 min-w-11 rounded-lg text-emerald-700 hover:bg-emerald-100 hover:text-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
+                    <X size={14} aria-hidden="true" />
                   </button>
                 </div>
               ) : (
@@ -581,7 +581,7 @@ export default function Documents() {
           </p>
           {canEditFamily && <button
             onClick={(event) => startAdd(event.currentTarget, filterCat === 'all' ? 'identite' : filterCat)}
-            className="text-sm font-medium text-navy-600 hover:text-navy-800"
+            className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-navy-700 underline underline-offset-2 hover:bg-navy-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700"
           >
             + Ajouter un document
           </button>}
@@ -639,7 +639,7 @@ export default function Documents() {
                         onChange={(e) => handleStatusChange(doc, e.target.value)}
                         aria-label={`Statut de ${doc.name}`}
                         disabled={updatingStatusId === doc.id || deletingId === doc.id}
-                        className={`min-h-10 rounded-full border px-3 py-2 text-xs font-medium ${statusCfg.bg} ${statusCfg.color} cursor-pointer disabled:opacity-60`}
+                        className={`min-h-11 rounded-full border px-3 py-2 text-xs font-medium ${statusCfg.bg} ${statusCfg.color} cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 disabled:opacity-60`}
                       >
                         {STATUS_OPTIONS.map((s) => (
                           <option key={s.value} value={s.value}>{s.label}</option>
@@ -647,12 +647,12 @@ export default function Documents() {
                       </select>
                     ) : <span className={`rounded-full border px-3 py-2 text-xs font-medium ${statusCfg.bg} ${statusCfg.color}`}>{statusCfg.label}</span>}
                     {doc.fileName && (
-                      <button onClick={() => handleDownload(doc)} aria-label={`Télécharger ${doc.fileName}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-500 hover:bg-emerald-50 hover:text-emerald-600">
-                        <Download size={14} />
+                      <button type="button" onClick={() => handleDownload(doc)} aria-label={`Télécharger ${doc.fileName}`} className="min-h-11 min-w-11 rounded-lg p-2 text-navy-500 hover:bg-emerald-50 hover:text-emerald-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
+                        <Download size={14} aria-hidden="true" />
                       </button>
                     )}
-                    {canEditFamily && <button onClick={(event) => startEdit(doc, event.currentTarget)} disabled={deletingId === doc.id} aria-label={`Modifier ${doc.name}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-500 hover:bg-navy-50 hover:text-navy-600 disabled:opacity-50">
-                      <Pencil size={14} />
+                    {canEditFamily && <button type="button" onClick={(event) => startEdit(doc, event.currentTarget)} disabled={deletingId === doc.id} aria-label={`Modifier ${doc.name}`} className="min-h-11 min-w-11 rounded-lg p-2 text-navy-500 hover:bg-navy-50 hover:text-navy-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 disabled:opacity-50">
+                      <Pencil size={14} aria-hidden="true" />
                     </button>}
                     {canEditFamily && <ConfirmDeleteAction
                       itemName={doc.name}
