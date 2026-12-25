@@ -54,6 +54,8 @@ Guests are told that loading assets requires login and can still enter an amount
 
 The landing page's browser title and description now explain the preparation task in familiar terms. The final calls to action meet the same touch-target and visible-focus standard as the hero actions.
 
+In the public simulator, the first amount field now says its pale example is a hint, and the labels and explanatory text use stronger contrast against the light cards.
+
 **Exit checks:** a new visitor can reach a first estimate without creating an account; after signup, the estimate can be resumed or saved without re-entry; unsupported scenarios explain what information is missing.
 
 ### Phase 3 — Turn the workspace into a guided family workbench (in progress)

@@ -39,7 +39,7 @@ Vérifier que le PDF d’un espace de démonstration contient des scénarios enr
 
 « Vous souhaitez commencer à préparer une transmission. Montrez-moi par où vous commenceriez. »
 
-Observer si la personne trouve le simulateur sans créer de compte et comprend qu’il produit une estimation indicative.
+Observer si la personne trouve le simulateur sans créer de compte, comprend que « Ex. 500 000 » est un exemple de saisie et non une valeur déjà renseignée, et comprend qu’il produit une estimation indicative.
 
 ### 2. Continuer dans un espace familial
 

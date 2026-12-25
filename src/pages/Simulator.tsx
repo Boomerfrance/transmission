@@ -88,7 +88,7 @@ function PriorDonationsEditor({ title, history, onChange, dateDon }: {
     <section className="rounded-xl border border-navy-200/70 bg-navy-50/50 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-[12px] font-semibold text-navy-700">{title} <span className="font-normal text-navy-400">(optionnel)</span></h3>
+          <h3 className="text-[12px] font-semibold text-navy-700">{title} <span className="font-normal text-navy-500">(optionnel)</span></h3>
           {history.length > 0 && <p className="mt-1 text-[11px] text-navy-500">{history.length} don{history.length > 1 ? 's' : ''} saisi{history.length > 1 ? 's' : ''}</p>}
         </div>
         <button
@@ -124,12 +124,12 @@ function PriorDonationsEditor({ title, history, onChange, dateDon }: {
           <label className="text-[11px] text-navy-500">Droits déjà payés (€)
             <input type="number" min="0" step="1" value={donation.droitsPayes ?? ''} onChange={event => onChange(history.map((item, i) => i === index ? { ...item, droitsPayes: event.target.value === '' ? null : Number(event.target.value) } : item))} className="mt-1 w-full rounded-md border border-navy-200 px-2 py-1.5 text-xs" />
           </label>
-          <button type="button" aria-label={`Supprimer le don antérieur ${index + 1}`} onClick={() => onChange(history.filter((_, i) => i !== index))} className="self-end rounded-md p-2 text-navy-400 hover:bg-red-50 hover:text-red-600"><Trash2 size={15} /></button>
+          <button type="button" aria-label={`Supprimer le don antérieur ${index + 1}`} onClick={() => onChange(history.filter((_, i) => i !== index))} className="self-end rounded-md p-2 text-navy-500 hover:bg-red-50 hover:text-red-600"><Trash2 size={15} /></button>
         </div>)}
         <button type="button" onClick={() => onChange([...history, { regime: 'ordinaire', date: '', montant: 0, droitsPayes: null }])} className="flex min-h-10 items-center gap-1.5 rounded-lg border border-navy-200 bg-white px-3 py-2 text-[11px] font-medium text-navy-700 hover:bg-navy-100">
           <Plus size={13} /> Ajouter un don antérieur
         </button>
-        <p className="text-[11px] leading-relaxed text-navy-400">Les dons ordinaires de plus de 15 ans sont ignorés; les lignes 790 G et 790 A bis restent hors rappel ordinaire. Les droits payés sont requis pour chaque don ordinaire saisi.</p>
+        <p className="text-[11px] leading-relaxed text-navy-500">Les dons ordinaires de plus de 15 ans sont ignorés; les lignes 790 G et 790 A bis restent hors rappel ordinaire. Les droits payés sont requis pour chaque don ordinaire saisi.</p>
       </div>
     </section>
   )
@@ -580,7 +580,7 @@ export default function Simulator() {
             </Link>
             <Link
               to="/"
-              className="text-[13px] text-navy-400 hover:text-navy-700 transition-colors duration-200 flex items-center gap-1.5"
+              className="text-[13px] text-navy-500 hover:text-navy-700 transition-colors duration-200 flex items-center gap-1.5"
             >
               <ArrowLeft size={14} />
               Accueil
@@ -595,7 +595,7 @@ export default function Simulator() {
           <h1 className="font-serif text-[2.5rem] sm:text-[3.25rem] text-navy-900 tracking-[-0.03em] leading-[1.08] mb-4">
             {mode === 'succession' ? 'Simulateur de succession' : 'Simulateur de donation'}
           </h1>
-          <p className="text-[15px] text-navy-400 leading-relaxed max-w-md mx-auto">
+          <p className="text-[15px] text-navy-500 leading-relaxed max-w-md mx-auto">
             {mode === 'succession'
               ? 'Estimez les droits de succession selon votre situation familiale.'
               : 'Calculez les droits de donation pour anticiper votre transmission.'}
@@ -622,7 +622,7 @@ export default function Simulator() {
             aria-pressed={mode === 'succession'}
             onClick={() => { setMode('succession'); setComputed(false) }}
             className={`relative z-10 flex-1 py-2.5 text-[13px] font-medium rounded-[9px] transition-colors duration-200 ${
-              mode === 'succession' ? 'text-navy-900' : 'text-navy-400'
+              mode === 'succession' ? 'text-navy-900' : 'text-navy-500'
             }`}
           >
             Succession
@@ -632,7 +632,7 @@ export default function Simulator() {
             aria-pressed={mode === 'donation'}
             onClick={() => { setMode('donation'); setComputed(false) }}
             className={`relative z-10 flex-1 py-2.5 text-[13px] font-medium rounded-[9px] transition-colors duration-200 ${
-              mode === 'donation' ? 'text-navy-900' : 'text-navy-400'
+              mode === 'donation' ? 'text-navy-900' : 'text-navy-500'
             }`}
           >
             Donation
@@ -642,7 +642,7 @@ export default function Simulator() {
         <form onSubmit={handleSubmit}>
           {/* ── Patrimoine ── */}
           <section className="mb-12">
-            <label htmlFor="simulator-amount" className="block text-[11px] font-medium text-navy-400 uppercase tracking-[0.1em] mb-3">
+            <label htmlFor="simulator-amount" className="block text-[11px] font-medium text-navy-500 uppercase tracking-[0.1em] mb-3">
               {mode === 'succession' ? 'Patrimoine net taxable' : 'Montant du don envisagé'}
             </label>
             <div className="relative">
@@ -660,13 +660,13 @@ export default function Simulator() {
                   setComputed(false)
                 }}
                 onBlur={handlePatrimoineBlur}
-                placeholder="500 000"
-                className="w-full h-16 pl-6 pr-14 bg-navy-50/60 rounded-2xl text-[1.5rem] font-medium text-navy-900 placeholder:text-navy-300/50 border border-navy-200/60 focus:border-navy-400/80 focus:bg-white focus:shadow-[0_0_0_4px_rgba(24,27,37,0.04)] outline-none transition-all duration-300"
+                placeholder="Ex. 500 000"
+                className="w-full h-16 pl-6 pr-14 bg-navy-50/60 rounded-2xl text-[1.5rem] font-medium text-navy-900 placeholder:text-navy-500 border border-navy-200/60 focus:border-navy-400/80 focus:bg-white focus:shadow-[0_0_0_4px_rgba(24,27,37,0.04)] outline-none transition-all duration-300"
               />
-              <span className="absolute right-6 top-1/2 -translate-y-1/2 text-navy-300 text-base font-medium">€</span>
+                <span className="absolute right-6 top-1/2 -translate-y-1/2 text-navy-600 text-base font-medium">€</span>
             </div>
             <div className="flex items-center gap-3 mt-2.5">
-              <p className="text-[12px] text-navy-300 flex-1">
+              <p className="text-[12px] text-navy-600 flex-1">
                 {mode === 'succession'
                   ? 'Valeur nette de l\'ensemble du patrimoine après déduction des dettes'
                   : 'Montant total que vous souhaitez donner'}
@@ -683,14 +683,14 @@ export default function Simulator() {
                 </button>
               )}
             </div>
-            {!user && <p className="mt-2 text-[11px] leading-relaxed text-navy-400">Le chargement des biens de l’espace est disponible après connexion. Vous pouvez saisir le montant manuellement.</p>}
+            {!user && <p className="mt-2 text-[11px] leading-relaxed text-navy-500">Le chargement des biens de l’espace est disponible après connexion. Vous pouvez saisir le montant manuellement.</p>}
             {mode === 'donation' && <p className="mt-2 text-[11px] leading-relaxed text-navy-500">Saisissez le montant que vous envisagez de donner. Le patrimoine total de l’espace n’est pas repris pour une donation.</p>}
             {patrimoineMessage && mode === 'succession' && <p className={`mt-2 text-[11px] leading-relaxed ${patrimoineLoaded ? 'text-emerald-700' : 'text-amber-800'}`} role="status">{patrimoineMessage}</p>}
           </section>
 
           {/* ── Héritiers / Donataires ── */}
           <section className="bg-white rounded-3xl border border-navy-200/50 shadow-[0_1px_2px_rgba(0,0,0,0.03),0_4px_16px_rgba(0,0,0,0.04)] p-7 sm:p-9 mb-10">
-            <h2 className="text-[11px] font-semibold text-navy-400 uppercase tracking-[0.1em] mb-8">
+            <h2 className="text-[11px] font-semibold text-navy-500 uppercase tracking-[0.1em] mb-8">
               {mode === 'succession' ? 'Héritiers' : 'Donataires'}
             </h2>
 
@@ -766,19 +766,19 @@ export default function Simulator() {
                 <div className="flex items-center justify-between py-4">
                   <div>
                     <div className="text-[15px] font-medium text-navy-900">Nombre de donataires</div>
-                    <div className="text-[12px] text-navy-300 mt-1">
+                    <div className="text-[12px] text-navy-600 mt-1">
                       Abattement : {fmtNum(ABATTEMENTS_DONATION[donationType])} € par personne
                       {(donationType === 'enfant' || donationType === 'petit_enfant' || donationType === 'arriere_petit_enfant') && ' (par donateur et donataire, rappel fiscal de 15 ans)'}
                     </div>
                   </div>
                   <div role="group" aria-label="Nombre de donataires" className="flex items-center gap-3">
                     <button type="button" aria-label="Retirer un donataire" onClick={() => { const next = Math.max(1, donationCount - 1); setDonationCount(next); setDonationsAnterieuresParDonataire(items => items.slice(0, next)); setComputed(false) }} disabled={donationCount <= 1}
-                      className="w-9 h-9 rounded-full flex items-center justify-center text-navy-400 border border-navy-200/80 hover:border-navy-300 active:scale-[0.92] transition-all duration-150 disabled:opacity-25 disabled:pointer-events-none">
+                      className="w-9 h-9 rounded-full flex items-center justify-center text-navy-500 border border-navy-200/80 hover:border-navy-300 active:scale-[0.92] transition-all duration-150 disabled:opacity-25 disabled:pointer-events-none">
                       <span className="text-lg leading-none">−</span>
                     </button>
                     <span aria-live="polite" className="w-6 text-center text-[17px] font-semibold text-navy-900 tabular-nums select-none">{donationCount}</span>
                     <button type="button" aria-label="Ajouter un donataire" onClick={() => { setDonationCount(donationCount + 1); setDonationsAnterieuresParDonataire(items => [...items, []]); setComputed(false) }}
-                      className="w-9 h-9 rounded-full flex items-center justify-center text-navy-400 border border-navy-200/80 hover:border-navy-300 active:scale-[0.92] transition-all duration-150">
+                      className="w-9 h-9 rounded-full flex items-center justify-center text-navy-500 border border-navy-200/80 hover:border-navy-300 active:scale-[0.92] transition-all duration-150">
                       <span className="text-lg leading-none">+</span>
                     </button>
                   </div>
@@ -817,7 +817,7 @@ export default function Simulator() {
                       onChange={(event) => { setDonataireAbattementHandicapDejaUtilise(Math.max(0, Math.min(159_325, Number(event.target.value) || 0))); setComputed(false) }}
                       className="mt-1.5 w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm tabular-nums"
                     />
-                    <span className="block mt-1 text-[11px] text-navy-400">Même montant supposé pour chaque donataire; simulez-les séparément si leur historique diffère.</span>
+                    <span className="block mt-1 text-[11px] text-navy-500">Même montant supposé pour chaque donataire; simulez-les séparément si leur historique diffère.</span>
                   </label>
                 )}
                 {(donationType === 'enfant' || donationType === 'petit_enfant' || donationType === 'arriere_petit_enfant' || donationType === 'neveu_niece') && (
@@ -895,7 +895,7 @@ export default function Simulator() {
                             onChange={(event) => { setDonFamilialDejaUtilise(Math.max(0, Math.min(31_865, Number(event.target.value) || 0))); setComputed(false) }}
                             className="mt-1.5 w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm tabular-nums"
                           />
-                          <span className="block mt-1 text-[11px] text-navy-400">Plafond légal : 31 865 € par couple donateur-donataire sur 15 ans.</span>
+                          <span className="block mt-1 text-[11px] text-navy-500">Plafond légal : 31 865 € par couple donateur-donataire sur 15 ans.</span>
                         </label>
                         {donFamilialDonateurAge >= 80 && <p className="text-[12px] text-red-700">Le donateur doit avoir moins de 80 ans : l’exonération 790 G n’est pas appliquée.</p>}
                         {donFamilialAgePlusJeuneDonataire < 18 && !donFamilialMineursEmancipes && <p className="text-[12px] text-red-700">Chaque donataire doit être majeur ou émancipé pour appliquer l’exonération 790 G.</p>}
@@ -1052,7 +1052,7 @@ export default function Simulator() {
               </button>
             </div>
 
-            <p className="mt-3 text-xs leading-relaxed text-navy-400">
+            <p className="mt-3 text-xs leading-relaxed text-navy-500">
               Un partenaire PACS n’hérite pas automatiquement. Cette simulation ne calcule pas les legs prévus par testament.
             </p>
 
@@ -1093,7 +1093,7 @@ export default function Simulator() {
                     aria-pressed={conjointOption === 'pleine_propriete'}
                     onClick={() => { setConjointOption('pleine_propriete'); setComputed(false) }}
                     className={`relative z-10 flex-1 py-2.5 text-[13px] font-medium rounded-[9px] transition-colors duration-200 ${
-                      conjointOption === 'pleine_propriete' ? 'text-navy-900' : 'text-navy-400'
+                      conjointOption === 'pleine_propriete' ? 'text-navy-900' : 'text-navy-500'
                     }`}
                   >
                     ¼ pleine propriété
@@ -1104,14 +1104,14 @@ export default function Simulator() {
                     onClick={() => { setConjointOption('usufruit'); setComputed(false) }}
                     disabled={!allChildrenCommon}
                     className={`relative z-10 flex-1 py-2.5 text-[13px] font-medium rounded-[9px] transition-colors duration-200 disabled:opacity-40 disabled:cursor-not-allowed ${
-                      conjointOption === 'usufruit' ? 'text-navy-900' : 'text-navy-400'
+                      conjointOption === 'usufruit' ? 'text-navy-900' : 'text-navy-500'
                     }`}
                   >
                     100% usufruit
                   </button>
                 </div>
                 {conjointOption === 'pleine_propriete' ? (
-                  <p className="mt-3 text-[12px] text-navy-300 leading-relaxed">
+                  <p className="mt-3 text-[12px] text-navy-600 leading-relaxed">
                     Le conjoint reçoit 25% en pleine propriété, les enfants se partagent 75%.
                   </p>
                 ) : (
@@ -1132,10 +1132,10 @@ export default function Simulator() {
                       className="w-full h-[3px] bg-navy-200/80 rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-[18px] [&::-webkit-slider-thumb]:h-[18px] [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_1px_4px_rgba(0,0,0,0.12)] [&::-webkit-slider-thumb]:transition-shadow [&::-webkit-slider-thumb]:hover:shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_2px_6px_rgba(0,0,0,0.16)]"
                     />
                     <div className="flex justify-between mt-2">
-                      <span className="text-[11px] text-navy-300">
+                      <span className="text-[11px] text-navy-600">
                         Usufruit : {(getUsufruitRate(conjointAge) * 100).toFixed(0)}%
                       </span>
-                      <span className="text-[11px] text-navy-300">
+                      <span className="text-[11px] text-navy-600">
                         Nue-propriété : {((1 - getUsufruitRate(conjointAge)) * 100).toFixed(0)}%
                       </span>
                     </div>
@@ -1152,7 +1152,7 @@ export default function Simulator() {
               <div>
                 <div className="text-[15px] font-medium text-navy-900">Enfants</div>
                 {nbEnfants > 0 && (
-                  <div className="text-[12px] text-navy-300 mt-1">
+                  <div className="text-[12px] text-navy-600 mt-1">
                     Abattement {fmtNum(100_000)} € par enfant
                   </div>
                 )}
@@ -1163,7 +1163,7 @@ export default function Simulator() {
                   aria-label="Retirer un enfant"
                   onClick={() => { const nextCount = Math.max(0, nbEnfants - 1); setNbEnfants(nextCount); setNbEnfantsHandicapes(Math.min(nbEnfantsHandicapes, nextCount)); setDonationsAnterieuresEnfants(items => items.slice(0, nextCount)); setComputed(false) }}
                   disabled={nbEnfants === 0}
-                  className="w-9 h-9 rounded-full flex items-center justify-center text-navy-400 border border-navy-200/80 hover:border-navy-300 active:scale-[0.92] transition-all duration-150 disabled:opacity-25 disabled:pointer-events-none"
+                  className="w-9 h-9 rounded-full flex items-center justify-center text-navy-500 border border-navy-200/80 hover:border-navy-300 active:scale-[0.92] transition-all duration-150 disabled:opacity-25 disabled:pointer-events-none"
                 >
                   <span className="text-lg leading-none">−</span>
                 </button>
@@ -1174,7 +1174,7 @@ export default function Simulator() {
                   type="button"
                   aria-label="Ajouter un enfant"
                   onClick={() => { setNbEnfants(nbEnfants + 1); setDonationsAnterieuresEnfants(items => [...items, []]); setComputed(false) }}
-                  className="w-9 h-9 rounded-full flex items-center justify-center text-navy-400 border border-navy-200/80 hover:border-navy-300 active:scale-[0.92] transition-all duration-150"
+                  className="w-9 h-9 rounded-full flex items-center justify-center text-navy-500 border border-navy-200/80 hover:border-navy-300 active:scale-[0.92] transition-all duration-150"
                 >
                   <span className="text-lg leading-none">+</span>
                 </button>
@@ -1210,7 +1210,7 @@ export default function Simulator() {
             <div className="pt-5">
               <div className="text-[15px] font-medium text-navy-900 mb-1.5">Autres héritiers</div>
               {nbEnfants > 0 && otherHeirs.length === 0 && (
-                <p className="text-[12px] text-navy-300 leading-relaxed mb-3">
+                <p className="text-[12px] text-navy-600 leading-relaxed mb-3">
                   Dans ce scénario simplifié, seuls le conjoint et les enfants sont répartis. Les legs testamentaires ne sont pas simulés.
                 </p>
               )}
@@ -1241,7 +1241,7 @@ export default function Simulator() {
                     <button
                       type="button"
                       onClick={() => { resizeOtherHeirGroup(heir.id, Math.max(1, heir.count - 1)); setComputed(false) }}
-                      className="w-7 h-7 rounded-full flex items-center justify-center text-navy-400 border border-navy-200/80 hover:border-navy-300 active:scale-[0.90] transition-all duration-150 disabled:opacity-25"
+                      className="w-7 h-7 rounded-full flex items-center justify-center text-navy-500 border border-navy-200/80 hover:border-navy-300 active:scale-[0.90] transition-all duration-150 disabled:opacity-25"
                       disabled={heir.count <= 1}
                     >
                       <span className="text-sm">−</span>
@@ -1250,7 +1250,7 @@ export default function Simulator() {
                     <button
                       type="button"
                       onClick={() => { resizeOtherHeirGroup(heir.id, heir.count + 1); setComputed(false) }}
-                      className="w-7 h-7 rounded-full flex items-center justify-center text-navy-400 border border-navy-200/80 hover:border-navy-300 active:scale-[0.90] transition-all duration-150"
+                      className="w-7 h-7 rounded-full flex items-center justify-center text-navy-500 border border-navy-200/80 hover:border-navy-300 active:scale-[0.90] transition-all duration-150"
                     >
                       <span className="text-sm">+</span>
                     </button>
@@ -1258,7 +1258,7 @@ export default function Simulator() {
                   <button
                     type="button"
                     onClick={() => { removeOtherHeir(heir.id); setComputed(false) }}
-                    className="w-7 h-7 rounded-full flex items-center justify-center text-navy-300 hover:text-red-500 hover:bg-red-50 active:scale-[0.90] transition-all duration-150"
+                    className="w-7 h-7 rounded-full flex items-center justify-center text-navy-600 hover:text-red-500 hover:bg-red-50 active:scale-[0.90] transition-all duration-150"
                   >
                     <Trash2 size={14} />
                   </button>
@@ -1308,7 +1308,7 @@ export default function Simulator() {
               <button
                 type="button"
                 onClick={addOtherHeir}
-                className="mt-4 flex items-center gap-1.5 text-[13px] text-navy-400 hover:text-navy-600 active:scale-[0.97] transition-all duration-150"
+                className="mt-4 flex items-center gap-1.5 text-[13px] text-navy-500 hover:text-navy-600 active:scale-[0.97] transition-all duration-150"
               >
                 <Plus size={14} />
                 Ajouter un héritier
@@ -1348,21 +1348,21 @@ export default function Simulator() {
           <div ref={resultsRef} className="mt-16">
             {/* Hero numbers */}
             <div className="text-center mb-12">
-              <div className="text-[11px] font-medium text-navy-400 uppercase tracking-[0.1em] mb-3">
+              <div className="text-[11px] font-medium text-navy-500 uppercase tracking-[0.1em] mb-3">
                 {mode === 'succession' ? 'Total des droits de succession' : 'Total des droits de donation'}
               </div>
               <div className="font-serif text-[3rem] sm:text-[4rem] text-navy-900 tracking-[-0.03em] leading-none tabular-nums">
                 {hasUnsupportedResult ? 'À vérifier' : fmtNum(animatedDroits)}
-                {!hasUnsupportedResult && <span className="text-[1.75rem] sm:text-[2.25rem] text-navy-300 ml-1.5">€</span>}
+                {!hasUnsupportedResult && <span className="text-[1.75rem] sm:text-[2.25rem] text-navy-500 ml-1.5">€</span>}
               </div>
               <div className="flex items-center justify-center gap-8 mt-5 text-[13px]">
                 <div>
-                  <span className="text-navy-400">Net transmis </span>
+                  <span className="text-navy-500">Net transmis </span>
                   <span className="font-semibold text-navy-700 tabular-nums">{hasUnsupportedResult ? '—' : `${fmtNum(animatedNet)} €`}</span>
                 </div>
                 <div className="w-px h-4 bg-navy-200" />
                 <div>
-                  <span className="text-navy-400">Taux effectif </span>
+                  <span className="text-navy-500">Taux effectif </span>
                   <span className="font-semibold text-navy-700 tabular-nums">{hasUnsupportedResult ? '—' : fmtPct(tauxEffectifGlobal)}</span>
                 </div>
               </div>
@@ -1370,7 +1370,7 @@ export default function Simulator() {
 
             {/* Distribution bar */}
             <div className="bg-white rounded-2xl border border-navy-200/40 shadow-[0_1px_2px_rgba(0,0,0,0.03),0_4px_16px_rgba(0,0,0,0.04)] p-6 sm:p-8 mb-3">
-              <div className="text-[11px] font-medium text-navy-400 uppercase tracking-[0.1em] mb-4">
+              <div className="text-[11px] font-medium text-navy-500 uppercase tracking-[0.1em] mb-4">
                 Répartition
               </div>
               <div className="flex rounded-lg overflow-hidden h-2.5 bg-navy-100">
@@ -1426,7 +1426,7 @@ export default function Simulator() {
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-y-3 gap-x-6 ml-5">
                   <div>
-                    <div className="text-[11px] text-navy-300 mb-1">Abattement</div>
+                    <div className="text-[11px] text-navy-600 mb-1">Abattement</div>
                         <div className="text-[13px] font-medium tabular-nums">
                           {r.type === 'conjoint' ? (
                             <span className="text-emerald-600">Exonéré</span>
@@ -1448,7 +1448,7 @@ export default function Simulator() {
                     </div>
                   )}
                   <div>
-                    <div className="text-[11px] text-navy-300 mb-1">Assiette taxable</div>
+                    <div className="text-[11px] text-navy-600 mb-1">Assiette taxable</div>
                     <div className="text-[13px] font-medium text-navy-600 tabular-nums">{fmtEUR(r.assietteTaxable)}</div>
                   </div>
                   {(r.abattementHandicap || 0) > 0 && (
@@ -1457,19 +1457,19 @@ export default function Simulator() {
                     </div>
                   )}
                   <div>
-                    <div className="text-[11px] text-navy-300 mb-1">
+                    <div className="text-[11px] text-navy-600 mb-1">
                       Droits{r.count > 1 ? ' (unitaire)' : ''}
                     </div>
                     <div className="text-[13px] font-medium text-red-600 tabular-nums">{fmtEUR(r.droits)}</div>
                   </div>
                   {r.count > 1 ? (
                     <div>
-                      <div className="text-[11px] text-navy-300 mb-1">Total ×{r.count}</div>
+                      <div className="text-[11px] text-navy-600 mb-1">Total ×{r.count}</div>
                       <div className="text-[13px] font-semibold text-red-600 tabular-nums">{fmtEUR(r.droitsTotal)}</div>
                     </div>
                   ) : (
                     <div>
-                      <div className="text-[11px] text-navy-300 mb-1">Taux effectif</div>
+                      <div className="text-[11px] text-navy-600 mb-1">Taux effectif</div>
                       <div className="text-[13px] font-medium text-navy-600 tabular-nums">{fmtPct(r.tauxEffectif)}</div>
                     </div>
                   )}
@@ -1490,7 +1490,7 @@ export default function Simulator() {
             {showBaremes && (
               <div className="bg-white rounded-2xl border border-navy-200/40 shadow-[0_1px_2px_rgba(0,0,0,0.03),0_4px_16px_rgba(0,0,0,0.04)] p-6 sm:p-8 mb-3 space-y-8">
                 <div>
-                  <div className="text-[11px] font-medium text-navy-400 uppercase tracking-[0.1em] mb-4">
+                  <div className="text-[11px] font-medium text-navy-500 uppercase tracking-[0.1em] mb-4">
                     Abattements
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -1502,7 +1502,7 @@ export default function Simulator() {
                       ['Autre', fmtNum(1_594) + ' €'],
                     ] as [string, string][]).map(([label, val]) => (
                       <div key={label} className="bg-navy-50/80 rounded-xl p-3.5">
-                        <div className="text-[12px] text-navy-400 mb-0.5">{label}</div>
+                        <div className="text-[12px] text-navy-500 mb-0.5">{label}</div>
                         <div className={`text-[14px] font-semibold ${val === 'Exonéré' ? 'text-emerald-600' : 'text-navy-800'}`}>
                           {val}
                         </div>
@@ -1511,7 +1511,7 @@ export default function Simulator() {
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] font-medium text-navy-400 uppercase tracking-[0.1em] mb-4">
+                  <div className="text-[11px] font-medium text-navy-500 uppercase tracking-[0.1em] mb-4">
                     Ligne directe (enfants)
                   </div>
                   <div className="space-y-0 text-[13px]">
@@ -1532,7 +1532,7 @@ export default function Simulator() {
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] font-medium text-navy-400 uppercase tracking-[0.1em] mb-4">
+                  <div className="text-[11px] font-medium text-navy-500 uppercase tracking-[0.1em] mb-4">
                     Autres héritiers
                   </div>
                   <div className="space-y-0 text-[13px]">
@@ -1577,7 +1577,7 @@ export default function Simulator() {
             </div>
 
             {/* Disclaimer */}
-            <p className="text-center text-[11px] text-navy-400 leading-relaxed mt-8 max-w-2xl mx-auto">
+            <p className="text-center text-[11px] text-navy-500 leading-relaxed mt-8 max-w-2xl mx-auto">
               Estimation brute simplifiée : les donations ordinaires antérieures saisies pour chaque bénéficiaire sont rappelées sur 15 ans à partir de la date de référence choisie pour la succession; les droits antérieurs payés sont déduits. Les dons 790 G et 790 A bis restent hors rappel ordinaire. Les montants, régimes et droits payés sont déclaratifs. Elle ne modélise pas la représentation, les dispositions testamentaires, la liquidation du régime matrimonial ni toutes les règles de partage entre héritiers. L’abattement handicap repose sur votre confirmation et les justificatifs ne sont pas vérifiés.
               Les parts affichées reposent sur les options saisies. Vérifiez votre situation avec un notaire.
               Ce résultat ne constitue pas un conseil fiscal ou juridique. Barème vérifié le {TAX_RULES_VERIFIED_AT} selon les informations publiées par{' '}
