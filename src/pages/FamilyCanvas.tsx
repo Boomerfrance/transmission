@@ -398,7 +398,7 @@ export default function FamilyCanvas() {
               <p className="text-xs leading-relaxed text-navy-600">
                 Invitez un proche à ajouter son point de vue sans remplacer la réponse partagée. Sa participation reste facultative.
               </p>
-              <Link to="/invitations" className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-navy-200 bg-white px-3 text-xs font-semibold text-navy-800 transition-colors hover:border-navy-300 hover:bg-navy-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-600">
+              <Link to="/invitations" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-navy-200 bg-white px-3 text-xs font-semibold text-navy-800 transition-colors hover:border-navy-300 hover:bg-navy-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-600">
                 <UserPlus size={14} aria-hidden="true" />
                 Inviter un proche
               </Link>
@@ -486,29 +486,33 @@ export default function FamilyCanvas() {
         </div>
 
         {/* Section tabs */}
-        <div className="flex gap-1 mt-4 overflow-x-auto pb-1">
-          {sections.map((s, i) => {
-            const Icon = sectionIcons[s.icon]
-            const active = i === currentSection
-            const sectionAnswered = s.questions.every((q) => answers[q.id]?.trim())
-            return (
-              <button
-                key={s.id}
-                onClick={() => setCurrentSection(i)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
-                  active
-                    ? 'bg-navy-800 text-white'
-                    : sectionAnswered
-                    ? 'bg-green-50 text-green-700'
-                    : 'bg-navy-50 text-navy-500 hover:bg-navy-100'
-                }`}
-              >
-                {sectionAnswered ? <CheckCircle2 size={13} /> : <Icon size={13} />}
-                {s.title}
-              </button>
-            )
-          })}
-        </div>
+        <nav className="-mx-1 mt-4 overflow-x-auto pb-1" aria-label="Sections du Canvas">
+          <div className="flex gap-1 px-1">
+            {sections.map((s, i) => {
+              const Icon = sectionIcons[s.icon]
+              const active = i === currentSection
+              const sectionAnswered = s.questions.every((q) => answers[q.id]?.trim())
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  aria-current={active ? 'step' : undefined}
+                  onClick={() => setCurrentSection(i)}
+                  className={`flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-medium whitespace-nowrap transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 ${
+                    active
+                      ? 'bg-navy-800 text-white'
+                      : sectionAnswered
+                      ? 'bg-green-50 text-green-700'
+                      : 'bg-navy-50 text-navy-600 hover:bg-navy-100'
+                  }`}
+                >
+                  {sectionAnswered ? <CheckCircle2 size={13} aria-hidden="true" /> : <Icon size={13} aria-hidden="true" />}
+                  {s.title}
+                </button>
+              )
+            })}
+          </div>
+        </nav>
       </div>
 
       {/* Section content */}
@@ -547,7 +551,7 @@ export default function FamilyCanvas() {
                 className="group mb-3 rounded-xl border border-gold-200/80 bg-gold-50/40 p-4"
                 aria-label={`Points de vue personnels : ${q.label}`}
               >
-                <summary className="flex min-h-9 cursor-pointer list-none flex-wrap items-center justify-between gap-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 text-sm font-semibold text-navy-800">
+                <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 text-sm font-semibold text-navy-800">
                   <span>{individualResponses.length > 0 ? `Points de vue personnels · ${individualResponses.length}` : canSharePersonalPerspective ? 'Ajouter votre point de vue' : 'Aucun point de vue personnel'}</span>
                   <span className="flex items-center gap-2">
                     {responseAnswersDiffer && <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-medium text-amber-900">Les réponses diffèrent</span>}
@@ -578,19 +582,19 @@ export default function FamilyCanvas() {
                         type="button"
                         disabled={!responseDrafts[q.id]?.trim() || responseDrafts[q.id] === myResponse?.answer || responseSavingId !== null}
                         onClick={() => void saveIndividualResponse(section.id, q.id)}
-                        className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-navy-800 px-3 py-2 text-xs font-semibold text-white hover:bg-navy-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-navy-800 px-3 py-2 text-xs font-semibold text-white hover:bg-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {responseSavingId === q.id ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
                         {responseSavingId === q.id ? 'Enregistrement…' : myResponse ? 'Mettre à jour mon point de vue' : 'Enregistrer mon point de vue'}
                       </button>
                       {myResponse && responseDeleteConfirmId !== q.id && (
-                        <button type="button" disabled={responseSavingId !== null} onClick={() => setResponseDeleteConfirmId(q.id)} className="min-h-10 rounded-lg px-3 text-xs font-medium text-navy-500 underline underline-offset-2 hover:text-red-700 disabled:opacity-50">Supprimer ma réponse</button>
+                        <button type="button" disabled={responseSavingId !== null} onClick={() => setResponseDeleteConfirmId(q.id)} className="min-h-11 rounded-lg px-3 text-xs font-medium text-navy-600 underline underline-offset-2 hover:text-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 disabled:opacity-50">Supprimer ma réponse</button>
                       )}
                       {responseDeleteConfirmId === q.id && (
                         <span className="flex flex-wrap items-center gap-2 text-xs text-navy-600">
                           Confirmer la suppression ?
-                          <button type="button" disabled={responseSavingId !== null} onClick={() => { setResponseDeleteConfirmId(null); void deleteIndividualResponse(q.id) }} className="min-h-10 rounded-lg bg-red-700 px-3 font-semibold text-white hover:bg-red-800 disabled:opacity-50">Supprimer</button>
-                          <button type="button" onClick={() => setResponseDeleteConfirmId(null)} className="min-h-10 rounded-lg px-2 font-medium underline underline-offset-2">Annuler</button>
+                          <button type="button" disabled={responseSavingId !== null} onClick={() => { setResponseDeleteConfirmId(null); void deleteIndividualResponse(q.id) }} className="min-h-11 rounded-lg bg-red-700 px-3 font-semibold text-white hover:bg-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 disabled:opacity-50">Supprimer</button>
+                          <button type="button" onClick={() => setResponseDeleteConfirmId(null)} className="min-h-11 rounded-lg px-2 font-medium underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700">Annuler</button>
                         </span>
                       )}
                     </div>
