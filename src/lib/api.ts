@@ -218,6 +218,8 @@ export interface FamilyMember {
 
 export const family = {
   listMembers: () => request<FamilyMember[]>('/family'),
+  getReferencePerson: () => request<{ name: string; needsReview: boolean }>('/family?section=reference-person'),
+  confirmReferenceReview: () => request<{ success: boolean }>('/family?section=reference-person', { method: 'PATCH', body: JSON.stringify({ action: 'confirm-review' }) }),
   listAccessMembers: () => request<{ userId: string; name: string; email: string; role: string }[]>('/family?section=access'),
   addMember: (data: { name: string; relationship: string; birthYear?: number; notes?: string; parentId?: string }) =>
     request<FamilyMember>('/family', { method: 'POST', body: JSON.stringify(data) }),
@@ -383,7 +385,7 @@ export const blog = {
 
 export interface DossierExport {
   user: { name: string; email: string }
-  family: { id: string; name: string }
+  family: { id: string; name: string; referencePersonName: string; referencePersonNeedsReview: boolean }
   patrimoine: { assets: Asset[]; total: number; totalActif: number; totalPassif: number }
   familyMembers: { id: string; name: string; relationship: string; birthYear: number | null }[]
   canvas: CanvasAnswer[]
@@ -396,6 +398,8 @@ export interface DossierExport {
 export interface SavedDossierScenarioSnapshot {
   version: 1
   dateReference: string
+  referencePersonName?: string
+  referencePersonNeedsReview?: boolean
   taxRulesVerifiedAt?: string
   patrimoineNet: number
   assumptions: {

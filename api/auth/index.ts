@@ -302,7 +302,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
       const [family] = await db
         .insert(schema.families)
-        .values({ name: `Famille ${name.split(' ').pop() || name}`, ownerId: user.id })
+        .values({ name: `Famille ${name.split(' ').pop() || name}`, ownerId: user.id, referencePersonName: name })
         .returning({ id: schema.families.id })
 
       const token = signToken({ userId: user.id, email: user.email, role: user.role })
@@ -351,6 +351,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         await db.insert(schema.families).values({
           name: `Famille ${auth0User.name.split(' ').pop() || auth0User.name}`,
           ownerId: user.id,
+          referencePersonName: auth0User.name,
         })
       }
 

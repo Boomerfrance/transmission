@@ -96,6 +96,9 @@ function buildNotaryQuestions(preview: DossierExport): string[] {
   const hasUnclassifiedFamily = preview.familyMembers.some(member => dossierHeirType(member.relationship) === null)
   const pendingDocuments = preview.documents.items.filter(document => !['obtenu', 'non_concerne'].includes(document.status))
 
+  if (preview.family.referencePersonNeedsReview) {
+    questions.push(`La personne de référence de l’arbre (${preview.family.referencePersonName}) et les liens de parenté enregistrés correspondent-ils toujours à la situation déclarée ?`)
+  }
   if (canvasDiscussions.length > 0) {
     questions.push(`Quels choix examiner pour les ${canvasDiscussions.length} point${canvasDiscussions.length === 1 ? '' : 's'} Canvas marqué${canvasDiscussions.length === 1 ? '' : 's'} « à discuter » ?`)
   }
@@ -211,6 +214,7 @@ export default function ExportDossier() {
         ? 'Complétez ou supprimez les lignes de donation incomplètes avant de consulter le résultat.'
         : ''
   const canSaveScenario = Boolean(preview && preview.patrimoine.total > 0 && !taxInputIssue
+    && !preview.family.referencePersonNeedsReview
     && successionEstimate && !successionEstimate.unsupportedReason && successionEstimate.heirs.length > 0)
 
   function updateChildHistory(childId: string, update: (history: PriorDonation[]) => PriorDonation[]) {
@@ -283,6 +287,8 @@ export default function ExportDossier() {
     const snapshot: SavedDossierScenarioSnapshot = {
       version: 1,
       dateReference,
+      referencePersonName: preview.family.referencePersonName,
+      referencePersonNeedsReview: preview.family.referencePersonNeedsReview,
       taxRulesVerifiedAt: TAX_RULES_VERIFIED_AT,
       patrimoineNet: preview.patrimoine.total,
       assumptions: { conjointOption: 'pleine_propriete', conjointAge: 65, allChildrenCommon: false },
@@ -318,11 +324,14 @@ export default function ExportDossier() {
     if (!preview) return
     const savedMembers = [...scenario.snapshot.members].sort((a, b) => a.id.localeCompare(b.id))
     const currentMembers = [...preview.familyMembers].sort((a, b) => a.id.localeCompare(b.id))
-    const sameFamilyComposition = savedMembers.length === currentMembers.length
+    const sameFamilyComposition = !preview.family.referencePersonNeedsReview
+      && scenario.snapshot.referencePersonNeedsReview !== true
+      && scenario.snapshot.referencePersonName === preview.family.referencePersonName
+      && savedMembers.length === currentMembers.length
       && savedMembers.every((member, index) => member.id === currentMembers[index]?.id
         && member.relationship === currentMembers[index]?.relationship)
     if (!sameFamilyComposition) {
-      setScenarioRestoredMessage('La composition ou les liens familiaux ont changé depuis cet instantané. Ses réglages ne peuvent pas être repris sans risque de les appliquer aux mauvaises personnes.')
+      setScenarioRestoredMessage('La composition familiale, la personne de référence ou les liens déclarés ont changé depuis cet instantané. Ses réglages ne peuvent pas être repris sans risque de les appliquer aux mauvaises personnes.')
       return
     }
 
@@ -427,6 +436,7 @@ export default function ExportDossier() {
       `Accords signalés : ${preview.canvas.filter(answer => answer.agreementStatus === 'agreed').length}`,
       `Checklist : ${preview.checklist.completed} / ${preview.checklist.total} (${preview.checklist.progress}%)`,
       `Documents : ${preview.documents.obtained} obtenus · ${documentsNotApplicable} non concernés / ${preview.documents.total} suivis`,
+      ...(preview.family.referencePersonNeedsReview ? ['Simulation successorale non incluse : les relations familiales doivent être relues.'] : []),
     ]
 
     summaryLines.forEach((line) => {
@@ -532,6 +542,19 @@ export default function ExportDossier() {
       doc.text('Informations saisies dans l’espace familial; à vérifier avec les actes d’état civil.', margin, y)
       y += 9
       doc.setTextColor(15, 23, 42)
+      doc.setFont('helvetica', 'normal')
+      const referencePersonLines = doc.splitTextToSize(`Liens de parenté déclarés par rapport à ${preview.family.referencePersonName}.`, contentWidth)
+      checkSpace(referencePersonLines.length * 5 + 2)
+      doc.text(referencePersonLines, margin, y)
+      y += referencePersonLines.length * 5 + 3
+      if (preview.family.referencePersonNeedsReview) {
+        doc.setFont('helvetica', 'bold')
+        const reviewLines = doc.splitTextToSize('À relire : l’historique signale un transfert ou une modification de l’arbre avant l’enregistrement de cette personne de référence. Vérifiez les liens avec les actes d’état civil.', contentWidth)
+        checkSpace(reviewLines.length * 5 + 2)
+        doc.text(reviewLines, margin, y)
+        y += reviewLines.length * 5 + 3
+      }
+      doc.setTextColor(15, 23, 42)
       for (const member of preview.familyMembers) {
         checkSpace(8)
         const birthYear = member.birthYear ? ` — né(e) en ${member.birthYear}` : ''
@@ -542,7 +565,7 @@ export default function ExportDossier() {
     }
 
     // ── Simulation fiscale ──
-    if (preview.patrimoine.total > 0 && preview.familyMembers && preview.familyMembers.length > 0) {
+    if (preview.patrimoine.total > 0 && preview.familyMembers && preview.familyMembers.length > 0 && !preview.family.referencePersonNeedsReview) {
       addPage()
       doc.setFontSize(18)
       doc.setFont('helvetica', 'bold')
@@ -790,6 +813,10 @@ export default function ExportDossier() {
         const scenarioLines = [
           `Enregistré le ${new Date(scenario.createdAt).toLocaleString('fr-FR')} par ${scenario.createdByName ?? 'créateur non disponible'}.`,
           `Date de référence : ${formatFrenchDateOnly(scenario.snapshot.dateReference)} · Barème vérifié le ${scenario.snapshot.taxRulesVerifiedAt ?? 'date non conservée'}.`,
+          `Personne de référence de l’arbre : ${scenario.snapshot.referencePersonName ?? 'non conservée dans cet instantané'}.`,
+          ...(scenario.snapshot.referencePersonNeedsReview || !scenario.snapshot.referencePersonName || scenario.snapshot.referencePersonName !== preview.family.referencePersonName
+            ? ['À vérifier : la personne de référence de cet instantané n’est pas confirmée comme identique à celle de l’espace actuel.']
+            : []),
           `Patrimoine net enregistré : ${fmtEUR(scenario.snapshot.patrimoineNet)} · Droits estimés enregistrés : ${fmtEUR(scenario.snapshot.result.totalDroits)}.`,
           `Bénéficiaires déclarés : ${scenario.snapshot.beneficiaries.map(member => `${member.name} (${member.relationship})`).join(', ') || 'aucun'}.`,
           ...scenario.snapshot.result.heirs.map(heir => `${heir.label} : part indicative ${fmtEUR(heir.partBrute)} · droits ${fmtEUR(heir.droitsTotal)}.`),
@@ -1197,6 +1224,11 @@ export default function ExportDossier() {
               </p>
               {preview.patrimoine.total <= 0 ? (
                 <p className="mt-3 text-sm text-navy-700">Ajoutez un patrimoine net positif pour préparer une estimation.</p>
+              ) : preview.family.referencePersonNeedsReview ? (
+                <p className="mt-3 rounded-lg border border-amber-300 bg-white/80 px-3 py-2 text-sm text-amber-950" role="alert">
+                  Aucun montant affiché : relisez la personne de référence et les liens de parenté avant d’utiliser l’arbre pour une estimation.{' '}
+                  <Link to="/arbre-familial" className="font-semibold underline underline-offset-2">Ouvrir l’arbre familial</Link>
+                </p>
               ) : taxInputIssue ? (
                 <p className="mt-3 rounded-lg border border-red-200 bg-white/80 px-3 py-2 text-sm text-red-800" role="status">Aucun montant affiché : {taxInputIssue}</p>
               ) : successionEstimate?.unsupportedReason ? (
@@ -1270,7 +1302,10 @@ export default function ExportDossier() {
           ) : (
             <div className="mt-4 space-y-3">
               {savedScenarios.map(scenario => {
-                const sameFamilyComposition = scenario.snapshot.members.length === preview.familyMembers.length
+                const sameFamilyComposition = !preview.family.referencePersonNeedsReview
+                  && scenario.snapshot.referencePersonNeedsReview !== true
+                  && scenario.snapshot.referencePersonName === preview.family.referencePersonName
+                  && scenario.snapshot.members.length === preview.familyMembers.length
                   && [...scenario.snapshot.members].sort((a, b) => a.id.localeCompare(b.id)).every((member, index) => {
                     const current = [...preview.familyMembers].sort((a, b) => a.id.localeCompare(b.id))[index]
                     return member.id === current?.id && member.relationship === current?.relationship
@@ -1299,6 +1334,7 @@ export default function ExportDossier() {
                         <p className="mt-1 text-xs leading-relaxed text-navy-500">
                           Date de référence {formatFrenchDateOnly(scenario.snapshot.dateReference)} · Barème vérifié le {scenario.snapshot.taxRulesVerifiedAt ?? 'date non conservée'}
                         </p>
+                        <p className="mt-1 text-xs leading-relaxed text-navy-500">Personne de référence de l’arbre : {scenario.snapshot.referencePersonName ?? 'non conservée dans cet instantané'}{scenario.snapshot.referencePersonNeedsReview ? ' · liens à relire' : ''}</p>
                       </div>
                       {canEditFamily && <button
                         type="button"
@@ -1338,7 +1374,7 @@ export default function ExportDossier() {
                       disabled={!sameFamilyComposition}
                       className="mt-3 min-h-10 rounded-lg border border-navy-200 px-3 py-2 text-xs font-medium text-navy-700 hover:bg-navy-50 disabled:cursor-not-allowed disabled:opacity-50"
                     >Reprendre la date et les réglages</button>
-                    {!sameFamilyComposition && <p className="mt-2 text-[11px] leading-relaxed text-amber-800">Comparaison et reprise indisponibles : la composition familiale ou les liens déclarés ont changé.</p>}
+                    {!sameFamilyComposition && <p className="mt-2 text-[11px] leading-relaxed text-amber-800">Comparaison et reprise indisponibles : la composition familiale, la personne de référence ou les liens déclarés ont changé.</p>}
                     <details className="mt-3">
                       <summary className="min-h-10 cursor-pointer py-2 text-xs font-medium text-navy-700">Voir bénéficiaires et hypothèses conservées</summary>
                       <div className="space-y-3 border-t border-navy-100 pt-3 text-xs">
@@ -1382,6 +1418,7 @@ export default function ExportDossier() {
               Le dossier comprend l’inventaire du patrimoine, la synthèse familiale, les questions à aborder, la checklist et l’état des documents. Il ajoute jusqu’à cinq scénarios de succession enregistrés, conservés tels qu’ils ont été calculés et non recalculés.
             </p>
             {preview && <p className="mb-3 text-xs text-navy-500">Aperçu chargé le {new Date(preview.generatedAt).toLocaleString('fr-FR')}. Actualisez-le après toute modification du patrimoine, de la famille, du Canvas, de la checklist ou des documents.</p>}
+            {preview?.family.referencePersonNeedsReview && <p className="mb-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950" role="alert">La personne de référence de l’arbre et les liens associés restent à vérifier. Le PDF inclura ce point comme élément à revoir avec le notaire.</p>}
             <div className="flex flex-wrap gap-3">
               {!preview ? (
                 <button

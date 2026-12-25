@@ -42,7 +42,12 @@ async function buildUserContext(userId: string): Promise<string> {
     // Get user's family
     const familyId = await getUserFamilyId(userId)
     const [family] = familyId ? await db
-      .select({ id: schema.families.id, name: schema.families.name })
+      .select({
+        id: schema.families.id,
+        name: schema.families.name,
+        referencePersonName: schema.families.referencePersonName,
+        referencePersonNeedsReview: schema.families.referencePersonNeedsReview,
+      })
       .from(schema.families)
       .where(eq(schema.families.id, familyId))
       .limit(1)
@@ -83,7 +88,7 @@ async function buildUserContext(userId: string): Promise<string> {
     // Build context string
     const parts: string[] = []
     parts.push(`\n\n--- CONTEXTE UTILISATEUR (données confidentielles de la famille) ---`)
-    parts.push(`Utilisateur : ${user?.name || 'Inconnu'} (famille « ${family.name} »)`)
+    parts.push(`Utilisateur : ${user?.name || 'Inconnu'} (famille « ${family.name} »; personne de référence de l’arbre : ${family.referencePersonName || 'à vérifier'}${family.referencePersonNeedsReview ? ' — liens de parenté à relire' : ''})`)
 
     // Family composition
     if (members.length > 0) {

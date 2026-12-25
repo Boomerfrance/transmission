@@ -194,6 +194,9 @@ function FamilyGraphBranch({ node, canEdit, onEdit, onDelete, onAddChild }: {
 export default function FamilyTree() {
   const { canEditFamily } = useAuth()
   const [members, setMembers] = useState<FamilyMember[]>([])
+  const [referencePersonName, setReferencePersonName] = useState('')
+  const [referencePersonNeedsReview, setReferencePersonNeedsReview] = useState(false)
+  const [confirmingReferenceReview, setConfirmingReferenceReview] = useState(false)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
   const [showForm, setShowForm] = useState(false)
@@ -211,8 +214,13 @@ export default function FamilyTree() {
     setLoading(true)
     setLoadError(false)
     try {
-      const data = await familyApi.listMembers()
+      const [data, referencePerson] = await Promise.all([
+        familyApi.listMembers(),
+        familyApi.getReferencePerson(),
+      ])
       setMembers(data)
+      setReferencePersonName(referencePerson.name)
+      setReferencePersonNeedsReview(referencePerson.needsReview)
     } catch {
       setLoadError(true)
     } finally {
@@ -221,6 +229,21 @@ export default function FamilyTree() {
   }, [])
 
   useEffect(() => { load() }, [load])
+
+  const confirmReferenceReview = async () => {
+    setConfirmingReferenceReview(true)
+    setActionError('')
+    setActionStatus('')
+    try {
+      await familyApi.confirmReferenceReview()
+      setReferencePersonNeedsReview(false)
+      setActionStatus('La personne de référence et les liens familiaux ont été confirmés après relecture.')
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Impossible d’enregistrer la relecture. Réessayez.')
+    } finally {
+      setConfirmingReferenceReview(false)
+    }
+  }
 
   useEffect(() => {
     if (!showForm) return
@@ -374,6 +397,22 @@ export default function FamilyTree() {
 
       {actionError && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{actionError}</p>}
       {actionStatus && <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800" role="status">{actionStatus}</p>}
+      {referencePersonNeedsReview && (
+        <section className="rounded-xl border border-amber-300 bg-amber-50 p-4" aria-labelledby="reference-review-heading">
+          <h2 id="reference-review-heading" className="text-sm font-semibold text-amber-950">Liens familiaux à relire</h2>
+          <p className="mt-1 text-sm leading-relaxed text-amber-900">L’historique signale un transfert ou une modification de l’arbre avant l’enregistrement de cette personne de référence. Relisez son nom et les liens de parenté pour vérifier que les catégories décrivent toujours la même situation.</p>
+          {canEditFamily && (
+            <button
+              type="button"
+              onClick={() => void confirmReferenceReview()}
+              disabled={confirmingReferenceReview}
+              className="mt-3 min-h-11 rounded-lg border border-amber-400 bg-white px-3 text-sm font-semibold text-amber-950 hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800 disabled:opacity-60"
+            >
+              {confirmingReferenceReview ? 'Enregistrement…' : 'Confirmer après relecture'}
+            </button>
+          )}
+        </section>
+      )}
 
       {/* View toggle */}
       {members.length > 0 && (
@@ -419,7 +458,7 @@ export default function FamilyTree() {
 
       {members.length > 0 && (
         <p className="text-sm leading-relaxed text-navy-600">
-          Les badges indiquent le lien déclaré avec le titulaire de l’espace. Le champ « Rattaché à » organise les personnes dans l’arbre.
+          Les badges indiquent le lien déclaré avec {referencePersonName}. Le champ « Rattaché à » organise les personnes dans l’arbre.
         </p>
       )}
 
@@ -444,8 +483,9 @@ export default function FamilyTree() {
             <p className="mt-1 text-sm leading-relaxed text-navy-500">Les traits représentent les rattachements déclarés entre les personnes.</p>
           </div>
           <div className="flex min-w-max flex-col items-center">
-            <div className="flex min-h-12 min-w-32 items-center justify-center rounded-xl bg-navy-800 px-3 py-2 text-center text-xs font-semibold leading-tight text-white">
-              Titulaire de l’espace
+            <div className="flex min-h-12 min-w-32 flex-col items-center justify-center rounded-xl bg-navy-800 px-3 py-2 text-center leading-tight text-white">
+              <span className="text-[10px] font-medium text-navy-200">Personne de référence</span>
+              <span className="text-xs font-semibold">{referencePersonName}</span>
             </div>
             {tree.length > 0 && <div className="h-5 w-px bg-navy-300" aria-hidden="true" />}
           </div>
@@ -506,7 +546,7 @@ export default function FamilyTree() {
                 />
               </div>
               <div>
-                <label htmlFor="family-member-relationship" className="block text-sm font-medium text-navy-700 mb-1">Lien de parenté avec le titulaire de l’espace *</label>
+                <label htmlFor="family-member-relationship" className="block text-sm font-medium text-navy-700 mb-1">Lien avec {referencePersonName} *</label>
                 <select
                   id="family-member-relationship"
                   value={form.relationship}
@@ -519,7 +559,7 @@ export default function FamilyTree() {
                     <option key={r.value} value={r.value}>{r.label}</option>
                   ))}
                 </select>
-                <p className="mt-1 text-xs leading-relaxed text-navy-500">Le lien est défini par rapport au titulaire de l’espace, même si vous êtes éditeur ou membre. « Rattaché à » décrit son parent dans l’arbre.</p>
+                <p className="mt-1 text-xs leading-relaxed text-navy-500">Cette personne de référence reste la même si la propriété de l’espace est transférée. « Rattaché à » décrit le parent représenté dans l’arbre.</p>
               </div>
               <div>
                 <label htmlFor="family-member-birth-year" className="block text-sm font-medium text-navy-700 mb-1">Année de naissance</label>

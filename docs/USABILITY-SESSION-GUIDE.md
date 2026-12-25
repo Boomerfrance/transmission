@@ -47,7 +47,7 @@ Observer si la personne trouve le simulateur sans créer de compte, comprend que
 
 Pour le scénario familial, faire ajouter un enfant, puis un petit-enfant rattaché à cet enfant. Observer si la personne choisit le lien de parenté sans valeur préremplie, comprend que le badge décrit le lien déclaré avec le titulaire de l’espace et que le trait montre le rattachement dans l’arbre. Pour une session éditeur ou membre, vérifier qu’elle ne lit pas « titulaire » comme son propre compte. Lui faire passer de la vue graphique à la liste et vérifier qu’elle retrouve la même structure.
 
-Si le scénario de démonstration inclut un transfert de propriété, vérifier que l’avertissement explique le lien entre le nouveau titulaire et les relations familiales, puis que le raccourci de confirmation ouvre l’arbre pour les relire.
+Si le scénario de démonstration inclut un transfert ou une modification de l’arbre par un autre compte avant la personne de référence persistée, vérifier que l’arbre signale la relecture, qu’un membre peut voir l’avertissement sans le confirmer, et qu’un propriétaire ou éditeur peut le confirmer après avoir relu les liens. Vérifier également que le simulateur bloque le préremplissage avant cette relecture, que le nom de référence reste stable après un nouveau transfert et que les relations ne sont pas interprétées comme relatives au nouveau titulaire.
 
 Observer si la personne comprend l’ordre des étapes et la différence entre préparer des informations et établir des droits légaux.
 
@@ -69,7 +69,7 @@ Observer si la personne distingue un résultat enregistré d’un résultat reca
 
 « Le Canvas indique des donations antérieures et l’inventaire contient un bien immobilier. Préparez les questions ou les pièces à revoir avec un notaire. Une pièce proposée ne concerne pas votre scénario fictif : indiquez-le dans le suivi. »
 
-Observer si les raccourcis du tableau de bord conduisent à la bonne section, si les champs de donation sont compréhensibles, si la personne distingue « Non concerné » de « Obtenu » et si ce choix cesse d’apparaître comme une pièce manquante. Vérifier que le dossier conserve les réponses personnelles avec leur auteur et leur date, présente les différences comme des points à discuter, et garde visibles les limites de l’estimation.
+Observer si les raccourcis du tableau de bord conduisent à la bonne section, si les champs de donation sont compréhensibles, si la personne distingue « Non concerné » de « Obtenu » et si ce choix cesse d’apparaître comme une pièce manquante. Vérifier qu’aucun montant n’est prérempli dans le simulateur et qu’aucune estimation successorale n’est affichée dans le dossier avant la relecture des relations d’un espace transféré. Vérifier que le dossier conserve les réponses personnelles avec leur auteur et leur date, présente les différences comme des points à discuter, et garde visibles les limites de l’estimation.
 
 Sur le tableau de bord, demander à la personne d’expliquer ce que signifie un avancement de 100 %. Vérifier qu’elle le comprend comme la fin des étapes suivies dans l’application, et qu’elle s’attend encore à relire le dossier avec un notaire.
 

@@ -37,6 +37,8 @@ export const families = pgTable('families', {
   ownerId: uuid('owner_id')
     .references(() => users.id)
     .notNull(),
+  referencePersonName: varchar('reference_person_name', { length: 255 }).notNull().default(''),
+  referencePersonNeedsReview: boolean('reference_person_needs_review').notNull().default(false),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 })

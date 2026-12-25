@@ -56,6 +56,7 @@ interface HeirResult {
 }
 
 interface FamilyScenarioSuggestion {
+  referencePersonName: string
   spouseNames: string[]
   childNames: string[]
   otherMemberCount: number
@@ -193,6 +194,7 @@ export default function Simulator() {
   const [familySuggestion, setFamilySuggestion] = useState<FamilyScenarioSuggestion | null>(null)
   const [familySuggestionLoading, setFamilySuggestionLoading] = useState(false)
   const [familySuggestionError, setFamilySuggestionError] = useState('')
+  const [familyReferenceNeedsReview, setFamilyReferenceNeedsReview] = useState(false)
   const [familySuggestionMessage, setFamilySuggestionMessage] = useState('')
   const [showBaremes, setShowBaremes] = useState(false)
   const [computed, setComputed] = useState(false)
@@ -309,9 +311,19 @@ export default function Simulator() {
   const inspectFamilyForScenario = async () => {
     setFamilySuggestionLoading(true)
     setFamilySuggestionError('')
+    setFamilyReferenceNeedsReview(false)
     setFamilySuggestionMessage('')
     try {
-      const members = await familyApi.listMembers()
+      const [members, referencePerson] = await Promise.all([
+        familyApi.listMembers(),
+        familyApi.getReferencePerson(),
+      ])
+      if (referencePerson.needsReview) {
+        setFamilyReferenceNeedsReview(true)
+        setFamilySuggestionError('La personne de référence ou certains liens familiaux doivent être relus avant de reprendre les membres dans une estimation.')
+        setFamilySuggestion(null)
+        return
+      }
       if (members.length === 0) {
         setFamilySuggestion(null)
         setFamilySuggestionError('Aucune personne n’est enregistrée dans l’arbre familial. Ajoutez les proches concernés avant de les importer.')
@@ -319,6 +331,7 @@ export default function Simulator() {
       }
 
       setFamilySuggestion({
+        referencePersonName: referencePerson.name,
         spouseNames: members.filter(member => member.relationship === 'conjoint').map(member => member.name),
         childNames: members.filter(member => ['fils', 'fille'].includes(member.relationship)).map(member => member.name),
         otherMemberCount: members.filter(member => !['conjoint', 'fils', 'fille'].includes(member.relationship)).length,
@@ -711,10 +724,16 @@ export default function Simulator() {
                     {familySuggestionLoading ? 'Lecture de l’arbre…' : familySuggestion ? 'Actualiser les personnes' : 'Repérer les personnes'}
                   </button>
                 </div>
-                {familySuggestionError && <p className="mt-3 rounded-lg border border-amber-200 bg-white px-3 py-2 text-xs text-amber-900" role="alert">{familySuggestionError}</p>}
+                {familySuggestionError && (
+                  <div className="mt-3 rounded-lg border border-amber-200 bg-white px-3 py-2 text-xs text-amber-900" role="alert">
+                    <p>{familySuggestionError}</p>
+                    {familyReferenceNeedsReview && <Link to="/arbre-familial" className="mt-2 inline-flex min-h-9 items-center font-semibold underline underline-offset-2">Relire l’arbre familial</Link>}
+                  </div>
+                )}
                 {familySuggestion && (
                   <div className="mt-3 rounded-lg border border-blue-100 bg-white p-3">
                     <p className="text-xs font-medium text-navy-700">Vérifiez les membres détectés</p>
+                    <p className="mt-1 text-xs leading-relaxed text-navy-600">Les liens affichés dans l’arbre sont relatifs à {familySuggestion.referencePersonName}.</p>
                     <ul className="mt-2 space-y-1 text-xs leading-relaxed text-navy-600">
                       <li>Conjoint : {familySuggestion.spouseNames.length > 0 ? familySuggestion.spouseNames.join(', ') : 'aucun enregistré'}</li>
                       <li>Enfants : {familySuggestion.childNames.length > 0 ? familySuggestion.childNames.join(', ') : 'aucun enregistré'}</li>

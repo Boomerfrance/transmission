@@ -48,6 +48,10 @@ function isScenarioSnapshot(value: unknown): boolean {
         && typeof row.droitsTotal === 'number' && Number.isFinite(row.droitsTotal) && row.droitsTotal >= 0
     }))
   return snapshot.version === 1
+    && typeof snapshot.referencePersonName === 'string'
+    && snapshot.referencePersonName.trim().length > 0
+    && snapshot.referencePersonName.length <= 255
+    && snapshot.referencePersonNeedsReview === false
     && (snapshot.taxRulesVerifiedAt === undefined || (typeof snapshot.taxRulesVerifiedAt === 'string' && snapshot.taxRulesVerifiedAt.length <= 100))
     && assumptions !== undefined
     && assumptions.conjointOption === 'pleine_propriete'
@@ -191,6 +195,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!family) {
       return res.status(400).json({ error: 'Aucune famille trouvée.' })
     }
+    if (!family.referencePersonName.trim()) {
+      return res.status(409).json({ error: 'La personne de référence de l’arbre familial doit être configurée avant l’export.' })
+    }
 
     // Fetch all data in parallel
     const [assetsList, canvasList, canvasResponsesList, checklistList, documentsList, membersList] = await Promise.all([
@@ -241,7 +248,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     return res.status(200).json({
       user: { name: user.name, email: user.email },
-      family: { id: family.id, name: family.name },
+      family: {
+        id: family.id,
+        name: family.name,
+        referencePersonName: family.referencePersonName,
+        referencePersonNeedsReview: family.referencePersonNeedsReview,
+      },
       patrimoine: {
         assets: assetsList,
         total: totalPatrimoine,

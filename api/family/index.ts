@@ -44,6 +44,24 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).json(members)
   }
 
+  if (section === 'reference-person') {
+    const familyId = await getUserFamilyId(auth.userId)
+    if (!familyId) return res.status(404).json({ error: 'Famille introuvable.' })
+    const [family] = await db.select({ id: schema.families.id, referencePersonName: schema.families.referencePersonName, needsReview: schema.families.referencePersonNeedsReview })
+      .from(schema.families).where(eq(schema.families.id, familyId)).limit(1)
+    if (!family) return res.status(404).json({ error: 'Famille introuvable.' })
+    if (!family.referencePersonName.trim()) {
+      return res.status(409).json({ error: 'La personne de référence de l’arbre familial doit être vérifiée.' })
+    }
+    if (req.method === 'GET') return res.status(200).json({ name: family.referencePersonName, needsReview: family.needsReview })
+    if (req.method !== 'PATCH') return res.status(405).json({ error: 'Method not allowed' })
+    if (!(await canEditFamily(auth.userId, familyId))) return res.status(403).json({ error: 'Accès en lecture seule.' })
+    if (req.body?.action !== 'confirm-review') return res.status(400).json({ error: 'Action de vérification invalide.' })
+    await db.update(schema.families).set({ referencePersonNeedsReview: false, updatedAt: new Date() })
+      .where(eq(schema.families.id, familyId))
+    return res.status(200).json({ success: true })
+  }
+
   if (section === 'canvas-participants') {
     if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' })
     try {

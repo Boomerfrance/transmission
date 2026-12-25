@@ -59,7 +59,7 @@ Configurer les variables nécessaires dans `.env.local` (ne pas versionner de se
 - `VITE_API_URL` — URL de l’API facultative, `/api` par défaut
 - `VITE_AUTH0_DOMAIN` et `VITE_AUTH0_CLIENT_ID` — configuration Auth0 du frontend
 
-Le fichier `.env.example` liste les variables d’environnement sans contenir de secrets. Les schémas sont définis sous `api/_lib/schema.ts` et `src/lib/db/schema.ts`. Les commandes Drizzle sont `npm run db:generate`, `npm run db:migrate`, `npm run db:push` et `npm run db:studio`.
+Le fichier `.env.example` liste les variables d’environnement sans contenir de secrets. Les schémas sont définis sous `api/_lib/schema.ts` et `src/lib/db/schema.ts`. Les commandes Drizzle sont `npm run db:generate`, `npm run db:migrate`, `npm run db:push` et `npm run db:studio`. Avant d’utiliser le nouvel ancrage nominatif de l’arbre, appliquer le script additif `drizzle/0001_family_reference_person.sql` à la base cible vérifiée; il conserve le premier titulaire enregistré dans l’historique de transfert lorsque son compte existe encore et signale les familles dont l’historique enregistré rend l’ancien ancrage incertain.
 
 ```bash
 npm run build
