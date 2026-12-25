@@ -68,7 +68,7 @@ npm run lint
 
 ## Données et confidentialité
 
-Les comptes, familles, membres, biens, réponses au questionnaire, documents, conversations et notifications sont stockés dans PostgreSQL. Le jeton de session est conservé dans `localStorage` sous la clé `transmission_token`. Les fichiers déposés sont encodés en base64 dans la table des documents; l’API limite leur taille à environ 2 Mo. Les conversations de l’assistant sont enregistrées en base.
+Les comptes, familles, membres, biens, réponses partagées et réponses personnelles au Canvas, documents, conversations et notifications sont stockés dans PostgreSQL. Les réponses personnelles sont visibles par les membres de la famille et restent dans l’espace si leur auteur le quitte; la suppression du compte anonymise l’auteur. Elles sont incluses dans l’export JSON et exclues du contexte envoyé à l’assistant. Le jeton de session est conservé dans `localStorage` sous la clé `transmission_token`. Les fichiers déposés sont encodés en base64 dans la table des documents; l’API limite leur taille à environ 2 Mo. Les conversations de l’assistant sont enregistrées en base.
 
 Pour répondre à une question, le backend de l’assistant ajoute au contexte des informations de compte et de famille, des membres, des biens et certaines réponses du questionnaire. Quand l’assistant est activé, ce contexte et le message sont transmis au fournisseur configuré via OpenRouter. Ne saisissez pas de données sensibles dont le partage avec ce fournisseur ne serait pas souhaité.
 
@@ -80,7 +80,7 @@ La suppression d’un compte membre retire son accès à la famille, supprime se
 
 ## Déploiement
 
-Le dépôt contient `vercel.json` et les routes API sont prévues pour les fonctions serverless Vercel. Le déploiement dépend d’une configuration de projet Vercel, des variables d’environnement et d’une base PostgreSQL accessibles dans l’environnement cible.
+Le dépôt contient `vercel.json` et les routes API sont prévues pour les fonctions serverless Vercel. Le déploiement dépend d’une configuration de projet Vercel, des variables d’environnement et d’une base PostgreSQL accessibles dans l’environnement cible. Avant de déployer le Canvas avec les réponses personnelles, appliquer le schéma Drizzle au bon environnement avec `npm run db:push` afin de créer `canvas_responses`; vérifier la base cible avant cette commande.
 
 ## Limites de l’estimation fiscale
 

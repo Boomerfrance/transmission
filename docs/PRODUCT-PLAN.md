@@ -89,6 +89,27 @@ Guests are told that loading assets requires login and can still enter an amount
 
 **Accessibility slice:** connected visible names to document form fields, checklist entry fields, and the simulator's first-use amount and beneficiary inputs. The simulator now announces mode, spouse options, beneficiary counts, and count controls; checklist categories expose expanded state to assistive technology. This is a focused code review improvement; it does not replace keyboard and screen-reader sessions with users.
 
+### Phase 6 — Make family collaboration represent each person's view (in progress)
+
+The Canvas keeps one shared answer per question and now stores each contributor's personal response separately. Its discussion and agreement markers remain shared, single-person signals; they do not prove that every relative agrees.
+
+- Let each authorized family member record their own response to a Canvas question without replacing another member's response.
+- Keep a clearly identified shared family note separate from individual responses; never infer agreement from a single response or a missing response.
+- Show which invited members have contributed, which questions have differing answers, and who last changed a shared status.
+- Preserve existing owner, editor, and read-only permissions. Let members understand who in the family space can see their response before they submit it.
+- Carry attributed responses and unresolved differences into the dossier as family-declared information and questions for the notary, not as verified facts or legal conclusions.
+- Define retention, export, and account-deletion behavior for individual responses before rollout.
+
+**Exit checks:** two or more members can answer the same question independently; neither answer overwrites the other; read-only members cannot edit; differences and missing responses remain distinct from agreement; the dossier attributes responses and preserves unresolved questions; deletion and export behavior match the privacy notice.
+
+**First slice — data and permission model:** keep `canvas_answers` as the existing family-shared answer/note and add a separate `canvas_responses` record keyed by `(family_id, question_id, respondent_user_id)`. Each response carries its own answer and timestamps. Owners and editors can create or update their own response; all current family members can read responses, matching the existing Canvas visibility; read-only members remain unable to write. A submitted response must not overwrite the shared answer or another member's response. Display the shared answer, the signed-in person's response, and other attributed responses as distinct content. Do not derive an “agreed” state by counting answers or treating silence as assent. Keep the existing shared discussion marker separate and label it as a family-entered marker, not verified consensus.
+
+Response text remains part of the shared family record when its author leaves. Account deletion anonymizes the author while retaining the response for the family, matching existing Canvas answer behavior; deleting the family removes its responses. Include a member's responses in their JSON account export. Explain family-wide visibility and retention beside the response form before submission. Keep individual responses out of assistant context, even when shared Canvas context is enabled, until a separate per-response consent control exists. Use an additive schema change; rollback after real responses exist requires a deliberate data-retention decision and must not silently drop submitted content.
+
+**Implemented slice:** added separate family-scoped responses with owner/editor write checks and read-only visibility; the Canvas lets a contributor enter their own point of view before expanding other members' responses and labels differing answers. The shared answer and its discussion marker remain separate. Individual responses are included in the dossier and account JSON export, retained with family data after account deletion with author attribution anonymized, and excluded from assistant context. The interface states visibility and retention beside the feature. The schema was applied to the database configured in the local `.env`; confirmation against the deployment database and task-based validation remain pending.
+
+**Next:** confirm the deployment database has the additive schema, then test the workflow with owner, editor, and read-only accounts. Reuse Phase 5 participant sessions to check whether people distinguish their own answer, the shared note, and the state of agreement.
+
 ## First implementation slice
 
 The dashboard previously caught each API failure and substituted an empty list, which could show zero counts and launch the new-user guide while the user's data was merely unavailable. Phase 1 made dashboard loading atomic and recoverable, detected existing contributions across all loaded sections, and added a focused retry state. Phase 2 now preserves public simulator input through signup. Phase 3 is replacing generic completion labels with an explicit, data-backed next step and preparation progress.

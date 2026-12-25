@@ -20,6 +20,7 @@ export interface DashboardActivityPresentation {
 const entityConfig: Record<string, { noun: string; route: string; names: keyof DashboardActivityContext }> = {
   asset: { noun: 'un bien', route: '/patrimoine', names: 'assets' },
   canvas_answer: { noun: 'une réponse du Canvas', route: '/canvas-familial', names: 'canvas' },
+  canvas_response: { noun: 'une réponse personnelle au Canvas', route: '/canvas-familial', names: 'canvas' },
   checklist_item: { noun: 'une étape de checklist', route: '/checklist', names: 'checklist' },
   document: { noun: 'un document', route: '/documents', names: 'documents' },
   family_member: { noun: 'un membre familial', route: '/arbre-familial', names: 'familyMembers' },

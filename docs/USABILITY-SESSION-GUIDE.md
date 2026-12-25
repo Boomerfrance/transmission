@@ -23,6 +23,7 @@ Avant chaque session, vérifier que les comptes et données de démonstration so
 - un espace contenant un conjoint, deux enfants et un petit-enfant rattaché à l’un des enfants, avec des relations volontairement distinctes entre la personne connectée et les liens de parenté;
 - un patrimoine fictif comprenant un bien immobilier et une dette, plus un document à marquer « non concerné »;
 - des réponses Canvas signalant une donation antérieure et un point à discuter;
+- pour une question Canvas, une réponse partagée et deux points de vue personnels distincts saisis par le propriétaire et l’éditeur;
 - deux instantanés succession enregistrés par deux comptes distincts avec même famille, même barème et même patrimoine net, puis un instantané dont le patrimoine net diffère;
 - un second espace contenant 20 instantanés afin d’observer la limite sans perturber le premier scénario.
 
@@ -50,21 +51,21 @@ Observer si la personne comprend l’ordre des étapes et la différence entre p
 
 ### 3. Collaborer
 
-Avec un compte invité éditeur de démonstration : « Acceptez l’invitation, trouvez une question familiale et indiquez qu’elle reste à discuter. Dites-moi ce que les autres membres peuvent voir ou modifier. »
+Avec un compte invité éditeur de démonstration : « Acceptez l’invitation. Avant de lire le point de vue déjà enregistré, ajoutez le vôtre à une question Canvas, puis ouvrez les réponses partagées. Dites-moi ce que les autres membres peuvent voir ou modifier. »
 
-Observer si la personne trouve les contrôles, repère l’auteur de la réponse partagée et comprend que le statut ne recueille pas le vote de chaque proche. Si un second compte de démonstration est disponible, répéter l’observation avec un membre en lecture seule et noter la différence d’accès.
+Observer si la personne trouve sa zone de réponse, comprend qu’elle sera visible par toute la famille et distingue son point de vue de la réponse partagée. Vérifier que la réponse du propriétaire demeure intacte, que les différences sont signalées sans conclure à un désaccord juridique, et que la personne comprend la conservation après son départ ou la suppression de son compte. Si un second compte de démonstration est disponible, répéter l’observation avec un membre en lecture seule et noter la différence d’accès.
 
 ### 4. Revenir aux scénarios enregistrés
 
-Dans un espace de démonstration contenant des instantanés enregistrés par des comptes différents : « Retrouvez les scénarios, dites-moi qui a enregistré chacun et à quelle date le barème a été vérifié, puis comparez celui dont le patrimoine correspond à l’estimation actuelle. » Demandez ensuite de comparer l’instantané dont le patrimoine net diffère et de reprendre les réglages. Enfin, téléchargez le PDF et retrouvez les scénarios qu’il contient. Modifiez la structure familiale fictive et observez ce que l’outil permet encore de comparer ou de reprendre. Utilisez un autre espace contenant 20 instantanés pour vérifier que la limite et la façon de libérer une place sont comprises.
+Dans un espace de démonstration contenant des instantanés enregistrés par des comptes différents et plusieurs réponses personnelles au Canvas : « Retrouvez les scénarios, dites-moi qui a enregistré chacun et à quelle date le barème a été vérifié, puis comparez celui dont le patrimoine correspond à l’estimation actuelle. » Demandez ensuite de comparer l’instantané dont le patrimoine net diffère et de reprendre les réglages. Enfin, téléchargez le PDF et retrouvez les scénarios ainsi que les points de vue familiaux qu’il contient. Vérifiez que les auteurs sont nommés, que les différences restent distinctes d’un accord signalé, et que les réponses ne sont pas présentées comme des faits vérifiés. Modifiez la structure familiale fictive et observez ce que l’outil permet encore de comparer ou de reprendre. Utilisez un autre espace contenant 20 instantanés pour vérifier que la limite et la façon de libérer une place sont comprises.
 
-Observer si la personne distingue un résultat enregistré d’un résultat recalculé, trouve l’auteur et les dates en français, comprend pourquoi la comparaison est masquée quand le patrimoine net, la composition familiale ou la date de vérification du barème diffère, repère les instantanés conservés dans le PDF et comprend que supprimer un scénario le retire de l’espace familial partagé.
+Observer si la personne distingue un résultat enregistré d’un résultat recalculé, trouve l’auteur et les dates en français, comprend pourquoi la comparaison est masquée quand le patrimoine net, la composition familiale ou la date de vérification du barème diffère, repère les instantanés conservés dans le PDF, distingue les réponses individuelles de la réponse partagée et comprend que supprimer un scénario le retire de l’espace familial partagé.
 
 ### 5. Préparer le rendez-vous
 
 « Le Canvas indique des donations antérieures et l’inventaire contient un bien immobilier. Préparez les questions ou les pièces à revoir avec un notaire. Une pièce proposée ne concerne pas votre scénario fictif : indiquez-le dans le suivi. »
 
-Observer si les raccourcis du tableau de bord conduisent à la bonne section, si les champs de donation sont compréhensibles, si la personne distingue « Non concerné » de « Obtenu » et si ce choix cesse d’apparaître comme une pièce manquante. Vérifier que les limites de l’estimation restent visibles.
+Observer si les raccourcis du tableau de bord conduisent à la bonne section, si les champs de donation sont compréhensibles, si la personne distingue « Non concerné » de « Obtenu » et si ce choix cesse d’apparaître comme une pièce manquante. Vérifier que le dossier conserve les réponses personnelles avec leur auteur et leur date, présente les différences comme des points à discuter, et garde visibles les limites de l’estimation.
 
 ### Parcours clavier et annonces d’état
 
@@ -107,6 +108,8 @@ Regrouper les observations par tâche et par gravité. Corriger d’abord les bl
 - Au moins 4 participants sur 6 trouvent une première action utile sans aide; avec moins de 6 participants, au moins deux tiers doivent y parvenir.
 - Au moins 5 participants sur 6 comprennent qu’un montant affiché reste indicatif et doit être vérifié par un professionnel; avec 4 ou 5 participants, appliquer le seuil de 80 % arrondi au supérieur. Toute interprétation comme un conseil fiable est un problème majeur à corriger.
 - Au moins 5 participants sur 6 distinguent une réponse partagée d’un accord confirmé par chaque proche; avec 4 ou 5 participants, appliquer le seuil de 80 % arrondi au supérieur.
+- Au moins 5 participants sur 6 comprennent que les points de vue individuels sont visibles par la famille, peuvent saisir le leur sans remplacer celui d’un autre et les distinguent de la réponse partagée; avec 4 ou 5 participants, appliquer le seuil de 80 % arrondi au supérieur.
+- Au moins 5 participants sur 6 retrouvent les auteurs des points de vue et comprennent que les différences du PDF sont des sujets à discuter, pas des faits vérifiés; avec 4 ou 5 participants, appliquer le seuil de 80 % arrondi au supérieur.
 - Au moins 5 participants sur 6 peuvent identifier qui accède aux documents et ce qu’ils doivent encore préparer; avec 4 ou 5 participants, appliquer le seuil de 80 % arrondi au supérieur.
 - Aucun blocage critique de navigation clavier, de lecture d’état ou de formulaire n’est observé chez les participants qui utilisent ces modes d’accès; si personne n’utilise une technologie d’assistance, noter cette couverture comme non vérifiée.
 - Tout problème bloquant ou toute confusion majeure sur les droits, la confidentialité ou le statut des estimations est corrigé puis rejoué avant de considérer le parcours validé.

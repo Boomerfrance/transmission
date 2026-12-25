@@ -127,7 +127,7 @@ export default function AccountSettings() {
               Téléchargez une copie JSON de vos données de compte et de l’espace familial auquel vous avez accès, ou le dossier PDF de préparation.
               Les pièces jointes restent téléchargeables séparément depuis Documents.
               La suppression de votre compte efface vos conversations et notifications personnelles. Si vous êtes membre invité, vos contributions
-              communes restent dans l’espace familial, sans attribution à votre compte.
+              communes, dont vos points de vue Canvas personnels, restent dans l’espace familial sans attribution à votre compte. Le JSON comprend les réponses personnelles du Canvas.
             </p>
             <div className="flex flex-wrap gap-3 mt-4">
               <button type="button" onClick={handleExport} disabled={exporting} className="inline-flex items-center gap-2 rounded-lg border border-navy-200 px-3 py-2 text-sm font-medium text-navy-700 hover:bg-navy-50 disabled:opacity-50">

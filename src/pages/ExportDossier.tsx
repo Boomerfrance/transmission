@@ -84,6 +84,12 @@ function formatFrenchDateOnly(value: string): string {
 function buildNotaryQuestions(preview: DossierExport): string[] {
   const questions: string[] = []
   const canvasDiscussions = preview.canvas.filter(answer => answer.agreementStatus === 'needs_discussion')
+  const differingPersonalViews = new Map<string, Set<string>>()
+  preview.canvasResponses.forEach((response) => {
+    const key = `${response.sectionId}-${response.questionId}`
+    const normalized = response.answer.trim().toLocaleLowerCase('fr-FR')
+    differingPersonalViews.set(key, (differingPersonalViews.get(key) ?? new Set()).add(normalized))
+  })
   const hasPriorGifts = preview.canvas.some(answer => answer.questionId === 'existing_donations'
     && answer.answer.trim().length > 0 && answer.answer !== 'Non, aucune')
   const hasSpecialSituation = preview.canvas.some(answer => answer.questionId === 'special_situations' && answer.answer.trim().length > 0)
@@ -97,6 +103,10 @@ function buildNotaryQuestions(preview: DossierExport): string[] {
 
   if (canvasDiscussions.length > 0) {
     questions.push(`Quels choix examiner pour les ${canvasDiscussions.length} point${canvasDiscussions.length === 1 ? '' : 's'} Canvas marqué${canvasDiscussions.length === 1 ? '' : 's'} « à discuter » ?`)
+  }
+  const differingQuestionCount = [...differingPersonalViews.values()].filter((answers) => answers.size > 1).length
+  if (differingQuestionCount > 0) {
+    questions.push(`Comment clarifier les points de vue différents déclarés pour ${differingQuestionCount} question${differingQuestionCount === 1 ? '' : 's'} du Canvas ?`)
   }
   if (hasPriorGifts) {
     questions.push('Les donations antérieures et leurs justificatifs ont-ils tous été pris en compte pour chaque bénéficiaire concerné ?')
@@ -865,6 +875,42 @@ export default function ExportDossier() {
       })
     }
 
+    if (preview.canvasResponses.length > 0) {
+      checkSpace(28)
+      doc.setFontSize(15)
+      doc.setFont('helvetica', 'bold')
+      doc.text('Points de vue personnels', margin, y)
+      y += 8
+      doc.setFontSize(8)
+      doc.setFont('helvetica', 'italic')
+      doc.setTextColor(110, 110, 110)
+      doc.text('Ces réponses sont déclarées par les membres de la famille; elles ne constituent ni un accord vérifié ni des faits contrôlés.', margin, y)
+      y += 7
+      doc.setTextColor(15, 23, 42)
+      preview.canvasResponses.forEach((response) => {
+        const qKey = `${response.sectionId}-${response.questionId}`
+        const question = CANVAS_QUESTIONS[qKey] || qKey
+        checkSpace(18)
+        doc.setFontSize(9)
+        doc.setFont('helvetica', 'bold')
+        doc.text(question, margin, y)
+        y += 5
+        doc.setFont('helvetica', 'normal')
+        const lines = doc.splitTextToSize(`${response.respondentName} : ${response.answer}`, contentWidth)
+        lines.forEach((line: string) => {
+          checkSpace(5)
+          doc.text(line, margin + 4, y)
+          y += 5
+        })
+        doc.setFontSize(8)
+        doc.setFont('helvetica', 'italic')
+        doc.setTextColor(110, 110, 110)
+        doc.text(`Mis à jour le ${new Date(response.updatedAt).toLocaleDateString('fr-FR')}`, margin + 4, y)
+        y += 6
+        doc.setTextColor(15, 23, 42)
+      })
+    }
+
     // ── Checklist ──
     checkSpace(30)
     doc.setFontSize(18)
@@ -999,6 +1045,21 @@ export default function ExportDossier() {
                 )
               })}
             </ul>
+          )}
+          {preview.canvasResponses.length > 0 && (
+            <div className="mt-4 border-t border-navy-100 pt-4">
+              <h3 className="text-sm font-semibold text-navy-800">Points de vue saisis séparément</h3>
+              <p className="mt-1 text-xs leading-relaxed text-navy-500">Ces réponses sont déclarées par les membres. Elles ne vérifient pas un accord ni des faits.</p>
+              <ul className="mt-3 space-y-2">
+                {preview.canvasResponses.map((response) => (
+                  <li key={response.id} className="rounded-lg border border-gold-100 bg-gold-50/40 px-3 py-2 text-sm text-navy-700">
+                    <span className="font-medium">{CANVAS_QUESTIONS[`${response.sectionId}-${response.questionId}`] || response.questionId}</span>
+                    <span className="mt-1 block text-xs text-navy-500">{response.respondentName} · {new Date(response.updatedAt).toLocaleDateString('fr-FR')}</span>
+                    <span className="mt-1 block whitespace-pre-wrap">{response.answer}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
           <p className="mt-3 text-xs leading-relaxed text-navy-400">Ces statuts sont déclaratifs et ne vérifient pas l’avis de chaque proche.</p>
           <Link to="/canvas-familial" className="mt-2 inline-flex min-h-10 items-center text-sm font-medium text-navy-700 underline underline-offset-2 hover:text-navy-950">Revoir les réponses du Canvas familial</Link>

@@ -33,7 +33,7 @@ const tools = [
   {
     icon: Sparkles,
     title: 'Canvas familial',
-    desc: 'Posez vos intentions et ouvrez la discussion.',
+    desc: 'Ajoutez votre point de vue séparément et repérez les sujets à discuter.',
     to: '/canvas-familial',
   },
   {
@@ -498,7 +498,12 @@ export default function Dashboard() {
           <span className="hidden text-xs text-navy-400 sm:inline">Le simulateur reste exploratoire</span>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {tools.map(({ icon: Icon, title, desc, to }) => (
+          {tools.map(({ icon: Icon, title, desc, to }) => {
+            const toolDescription = to === '/canvas-familial' && !canEditFamily
+              ? 'Consultez les réponses partagées et les points de vue personnels de votre famille.'
+              : desc
+
+            return (
             <Link key={to} to={to} className="group rounded-xl border border-navy-100 bg-white p-4 transition-all hover:border-navy-200 hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-500">
               <div className="mb-3 flex items-center justify-between">
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-navy-50 text-navy-700 transition-colors group-hover:bg-gold-50 group-hover:text-gold-700">
@@ -507,9 +512,10 @@ export default function Dashboard() {
                 <ArrowRight size={15} className="text-navy-300 transition-transform group-hover:translate-x-0.5 group-hover:text-navy-700" aria-hidden="true" />
               </div>
               <h3 className="text-sm font-semibold text-navy-800">{title}</h3>
-              <p className="mt-1 text-xs leading-relaxed text-navy-500">{desc}</p>
+              <p className="mt-1 text-xs leading-relaxed text-navy-500">{toolDescription}</p>
             </Link>
-          ))}
+            )
+          })}
         </div>
       </section>
 

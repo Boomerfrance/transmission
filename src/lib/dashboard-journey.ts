@@ -90,7 +90,7 @@ export function getDashboardJourney(input: DashboardJourneyInput) {
       title: 'Exprimer vos intentions',
       route: '/canvas-familial',
       complete: input.canvasTotal > 0 && input.canvasAnswered >= input.canvasTotal && (input.canvasNeedsDiscussion ?? 0) === 0,
-      progressLabel: `${input.canvasAnswered} / ${input.canvasTotal} réponses${canvasNeedsDiscussion > 0 ? ` · ${canvasNeedsDiscussion} à discuter` : ''}`,
+      progressLabel: `${input.canvasAnswered} / ${input.canvasTotal} réponses partagées${canvasNeedsDiscussion > 0 ? ` · ${canvasNeedsDiscussion} à discuter` : ''}`,
     },
     {
       id: 'documents', title: 'Rassembler les documents', route: '/documents',

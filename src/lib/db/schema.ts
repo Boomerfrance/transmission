@@ -13,6 +13,7 @@ import {
   timestamp,
   jsonb,
   real,
+  uniqueIndex,
 } from 'drizzle-orm/pg-core'
 
 // ── Users ──────────────────────────────────────────────
@@ -83,6 +84,21 @@ export const canvasAnswers = pgTable('canvas_answers', {
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 })
 
+export const canvasResponses = pgTable('canvas_responses', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  familyId: uuid('family_id')
+    .references(() => families.id)
+    .notNull(),
+  sectionId: varchar('section_id', { length: 100 }).notNull(),
+  questionId: varchar('question_id', { length: 100 }).notNull(),
+  answer: text('answer').notNull(),
+  respondentUserId: uuid('respondent_user_id').references(() => users.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+}, (table) => [
+  uniqueIndex('canvas_responses_family_question_user_unique').on(table.familyId, table.questionId, table.respondentUserId),
+])
+
 // ── LLM Configuration (Admin-managed) ─────────────────
 
 export const llmConfig = pgTable('llm_config', {
@@ -110,6 +126,7 @@ export const documents = pgTable('documents', {
   fileName: varchar('file_name', { length: 255 }),
   fileType: varchar('file_type', { length: 100 }),
   fileSize: integer('file_size'),
+  fileData: text('file_data'), // base64-encoded file content (max ~2MB)
   uploadedBy: uuid('uploaded_by').references(() => users.id),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),

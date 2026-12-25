@@ -43,11 +43,25 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           ? await db.select().from(schema.families).where(eq(schema.families.id, familyId)).limit(1)
           : []
         if (familyId) await ensureSuccessionScenarioTable()
-        const [familyMembers, assets, canvasAnswers, documents, checklist, conversations, sentInvitations, receivedInvitations, notifications, activity, savedScenarios] = familyId
+        const [familyMembers, assets, canvasAnswers, canvasResponses, documents, checklist, conversations, sentInvitations, receivedInvitations, notifications, activity, savedScenarios] = familyId
           ? await Promise.all([
               db.select().from(schema.familyMembers).where(eq(schema.familyMembers.familyId, familyId)),
               db.select().from(schema.assets).where(eq(schema.assets.familyId, familyId)),
               db.select().from(schema.canvasAnswers).where(eq(schema.canvasAnswers.familyId, familyId)),
+              db.select({
+                id: schema.canvasResponses.id,
+                familyId: schema.canvasResponses.familyId,
+                sectionId: schema.canvasResponses.sectionId,
+                questionId: schema.canvasResponses.questionId,
+                answer: schema.canvasResponses.answer,
+                respondentUserId: schema.canvasResponses.respondentUserId,
+                respondentName: schema.users.name,
+                createdAt: schema.canvasResponses.createdAt,
+                updatedAt: schema.canvasResponses.updatedAt,
+              })
+                .from(schema.canvasResponses)
+                .leftJoin(schema.users, eq(schema.canvasResponses.respondentUserId, schema.users.id))
+                .where(eq(schema.canvasResponses.familyId, familyId)),
               db.select({ id: schema.documents.id, familyId: schema.documents.familyId, name: schema.documents.name, category: schema.documents.category, status: schema.documents.status, notes: schema.documents.notes, fileName: schema.documents.fileName, fileType: schema.documents.fileType, fileSize: schema.documents.fileSize, uploadedBy: schema.documents.uploadedBy, createdAt: schema.documents.createdAt, updatedAt: schema.documents.updatedAt }).from(schema.documents).where(eq(schema.documents.familyId, familyId)),
               db.select().from(schema.checklistItems).where(eq(schema.checklistItems.familyId, familyId)),
               db.select().from(schema.conversations).where(eq(schema.conversations.userId, auth.userId)),
@@ -57,7 +71,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
               db.select().from(schema.familyActivity).where(eq(schema.familyActivity.familyId, familyId)),
               db.select({ id: schema.successionScenarios.id, familyId: schema.successionScenarios.familyId, createdBy: schema.successionScenarios.createdBy, name: schema.successionScenarios.name, snapshot: schema.successionScenarios.snapshot, createdAt: schema.successionScenarios.createdAt }).from(schema.successionScenarios).where(eq(schema.successionScenarios.familyId, familyId)),
             ])
-          : [[], [], [], [], [], [], [], [], [], [], []]
+          : [[], [], [], [], [], [], [], [], [], [], [], []]
 
         return res.status(200).json({
           exportedAt: new Date().toISOString(),
@@ -66,6 +80,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           familyMembers,
           assets,
           canvasAnswers,
+          canvasResponses: canvasResponses.map((response) => ({
+            ...response,
+            respondentName: response.respondentName ?? 'Compte supprimé',
+          })),
           documents,
           checklist,
           conversations,
@@ -159,6 +177,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           RAISE EXCEPTION 'shared_family_has_members' USING ERRCODE = 'P0001';
         END IF;
         UPDATE canvas_answers SET answered_by = NULL WHERE answered_by = '${user.id}'::uuid;
+        UPDATE canvas_responses SET respondent_user_id = NULL WHERE respondent_user_id = '${user.id}'::uuid;
         UPDATE documents SET uploaded_by = NULL WHERE uploaded_by = '${user.id}'::uuid;
         UPDATE checklist_items SET completed_by = NULL WHERE completed_by = '${user.id}'::uuid;
         UPDATE llm_config SET updated_by = NULL WHERE updated_by = '${user.id}'::uuid;
@@ -170,6 +189,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         DELETE FROM family_access WHERE user_id = '${user.id}'::uuid;
         DELETE FROM assets WHERE family_id = '${ownerFamilyId || '00000000-0000-4000-8000-000000000000'}'::uuid;
         DELETE FROM canvas_answers WHERE family_id = '${ownerFamilyId || '00000000-0000-4000-8000-000000000000'}'::uuid;
+        DELETE FROM canvas_responses WHERE family_id = '${ownerFamilyId || '00000000-0000-4000-8000-000000000000'}'::uuid;
         DELETE FROM documents WHERE family_id = '${ownerFamilyId || '00000000-0000-4000-8000-000000000000'}'::uuid;
         DELETE FROM checklist_items WHERE family_id = '${ownerFamilyId || '00000000-0000-4000-8000-000000000000'}'::uuid;
         DELETE FROM conversations WHERE family_id = '${ownerFamilyId || '00000000-0000-4000-8000-000000000000'}'::uuid;

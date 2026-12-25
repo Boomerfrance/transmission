@@ -111,6 +111,17 @@ export interface CanvasAnswer {
   agreementAt?: string | null
 }
 
+export interface CanvasResponse {
+  id: string
+  sectionId: string
+  questionId: string
+  answer: string
+  respondentUserId: string | null
+  respondentName: string
+  createdAt: string
+  updatedAt: string
+}
+
 export type CanvasAgreementStatus = 'not_reviewed' | 'needs_discussion' | 'agreed'
 
 export const canvas = {
@@ -122,6 +133,11 @@ export const canvas = {
       method: 'PATCH',
       body: JSON.stringify({ answerId, expectedUpdatedAt, status }),
     }),
+  listResponses: () => request<CanvasResponse[]>('/canvas/responses'),
+  saveResponse: (data: { sectionId: string; questionId: string; answer: string }) =>
+    request<CanvasResponse>('/canvas/responses', { method: 'POST', body: JSON.stringify(data) }),
+  deleteResponse: (questionId: string) =>
+    request<{ success: boolean }>('/canvas/responses', { method: 'DELETE', body: JSON.stringify({ questionId }) }),
 }
 
 // ── Chat ──────────────────────────────────────────────
@@ -359,6 +375,7 @@ export interface DossierExport {
   patrimoine: { assets: Asset[]; total: number; totalActif: number; totalPassif: number }
   familyMembers: { id: string; name: string; relationship: string; birthYear: number | null }[]
   canvas: CanvasAnswer[]
+  canvasResponses: CanvasResponse[]
   checklist: { items: ChecklistItem[]; completed: number; total: number; progress: number }
   documents: { items: Document[]; obtained: number; total: number }
   generatedAt: string

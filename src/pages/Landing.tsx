@@ -166,7 +166,7 @@ export default function Landing() {
               {
                 icon: Users,
                 title: 'Questions familiales',
-                desc: 'Mettez en commun les réponses saisies et repérez les sujets à discuter avec vos proches.',
+                desc: 'Les éditeurs de l’espace peuvent noter leur point de vue séparément et repérer les sujets à discuter avec leurs proches.',
                 color: 'bg-emerald-50 text-emerald-600',
               },
               {

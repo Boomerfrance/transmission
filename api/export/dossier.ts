@@ -38,7 +38,7 @@ function isScenarioSnapshot(value: unknown): boolean {
     && /^\d{4}-\d{2}-\d{2}$/.test(snapshot.dateReference)
     && !Number.isNaN(new Date(`${snapshot.dateReference}T00:00:00.000Z`).getTime())
     && new Date(`${snapshot.dateReference}T00:00:00.000Z`).toISOString().slice(0, 10) === snapshot.dateReference
-  const validHeirs = result && Array.isArray(result.heirs) && result.heirs.length > 0 && result.heirs.length <= 100
+  const validHeirs = Boolean(result && Array.isArray(result.heirs) && result.heirs.length > 0 && result.heirs.length <= 100
     && result.heirs.every(heir => {
       if (!heir || typeof heir !== 'object') return false
       const row = heir as Record<string, unknown>
@@ -46,7 +46,7 @@ function isScenarioSnapshot(value: unknown): boolean {
         && typeof row.label === 'string'
         && typeof row.partBrute === 'number' && Number.isFinite(row.partBrute) && row.partBrute >= 0
         && typeof row.droitsTotal === 'number' && Number.isFinite(row.droitsTotal) && row.droitsTotal >= 0
-    })
+    }))
   return snapshot.version === 1
     && (snapshot.taxRulesVerifiedAt === undefined || (typeof snapshot.taxRulesVerifiedAt === 'string' && snapshot.taxRulesVerifiedAt.length <= 100))
     && assumptions !== undefined
@@ -193,12 +193,35 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     // Fetch all data in parallel
-    const [assetsList, canvasList, checklistList, documentsList, membersList] = await Promise.all([
+    const [assetsList, canvasList, canvasResponsesList, checklistList, documentsList, membersList] = await Promise.all([
       db.select().from(schema.assets).where(eq(schema.assets.familyId, family.id)).orderBy(schema.assets.category),
-      db.select({ ...schema.canvasAnswers, answerActorName: schema.users.name })
+      db.select({
+        id: schema.canvasAnswers.id,
+        familyId: schema.canvasAnswers.familyId,
+        sectionId: schema.canvasAnswers.sectionId,
+        questionId: schema.canvasAnswers.questionId,
+        answer: schema.canvasAnswers.answer,
+        answeredBy: schema.canvasAnswers.answeredBy,
+        answerActorName: schema.users.name,
+        createdAt: schema.canvasAnswers.createdAt,
+        updatedAt: schema.canvasAnswers.updatedAt,
+      })
         .from(schema.canvasAnswers)
         .leftJoin(schema.users, eq(schema.canvasAnswers.answeredBy, schema.users.id))
         .where(eq(schema.canvasAnswers.familyId, family.id)),
+      db.select({
+        id: schema.canvasResponses.id,
+        sectionId: schema.canvasResponses.sectionId,
+        questionId: schema.canvasResponses.questionId,
+        answer: schema.canvasResponses.answer,
+        respondentUserId: schema.canvasResponses.respondentUserId,
+        respondentName: schema.users.name,
+        createdAt: schema.canvasResponses.createdAt,
+        updatedAt: schema.canvasResponses.updatedAt,
+      })
+        .from(schema.canvasResponses)
+        .leftJoin(schema.users, eq(schema.canvasResponses.respondentUserId, schema.users.id))
+        .where(eq(schema.canvasResponses.familyId, family.id)),
       db.select().from(schema.checklistItems).where(eq(schema.checklistItems.familyId, family.id)).orderBy(schema.checklistItems.sortOrder),
       db.select().from(schema.documents).where(eq(schema.documents.familyId, family.id)).orderBy(schema.documents.category),
       db.select().from(schema.familyMembers).where(eq(schema.familyMembers.familyId, family.id)),
@@ -227,6 +250,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       },
       familyMembers: membersList,
       canvas: canvasWithAgreements,
+      canvasResponses: canvasResponsesList.map((response) => ({
+        ...response,
+        respondentName: response.respondentName ?? 'Compte supprimé',
+      })),
       checklist: {
         items: checklistList,
         completed: checklistDone,

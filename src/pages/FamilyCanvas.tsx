@@ -11,7 +11,7 @@ import {
   Save,
   Loader2,
 } from 'lucide-react'
-import { canvas as canvasApi, type CanvasAnswer, type CanvasAgreementStatus } from '../lib/api'
+import { canvas as canvasApi, type CanvasAnswer, type CanvasResponse, type CanvasAgreementStatus } from '../lib/api'
 import { useAuth } from '../lib/AuthContext'
 
 interface Section {
@@ -174,10 +174,16 @@ const sections: Section[] = [
 ]
 
 export default function FamilyCanvas() {
-  const { canEditFamily } = useAuth()
+  const { canEditFamily, user } = useAuth()
   const [currentSection, setCurrentSection] = useState(0)
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [answerRecords, setAnswerRecords] = useState<Record<string, CanvasAnswer>>({})
+  const [canvasResponses, setCanvasResponses] = useState<CanvasResponse[]>([])
+  const [responseDrafts, setResponseDrafts] = useState<Record<string, string>>({})
+  const [responseSavingId, setResponseSavingId] = useState<string | null>(null)
+  const [responseError, setResponseError] = useState<string | null>(null)
+  const [responseStatus, setResponseStatus] = useState('')
+  const [responseDeleteConfirmId, setResponseDeleteConfirmId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -200,19 +206,23 @@ export default function FamilyCanvas() {
     setLoading(true)
     setLoadError(false)
     try {
-      const saved = await canvasApi.list()
+      const [saved, savedResponses] = await Promise.all([canvasApi.list(), canvasApi.listResponses()])
       const map: Record<string, string> = {}
       saved.forEach((a: CanvasAnswer) => {
         map[a.questionId] = a.answer
       })
       setAnswers(map)
       setAnswerRecords(Object.fromEntries(saved.map((answer) => [answer.questionId, answer])))
+      setCanvasResponses(savedResponses)
+      setResponseDrafts(Object.fromEntries(savedResponses
+        .filter((response) => response.respondentUserId === user?.id)
+        .map((response) => [response.questionId, response.answer])))
     } catch {
       setLoadError(true)
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [user?.id])
 
   useEffect(() => {
     void loadAnswers()
@@ -348,6 +358,45 @@ export default function FamilyCanvas() {
     }
   }
 
+  const saveIndividualResponse = async (sectionId: string, questionId: string) => {
+    const answer = responseDrafts[questionId]?.trim() ?? ''
+    if (!answer || responseSavingId) return
+
+    setResponseSavingId(questionId)
+    setResponseError(null)
+    setResponseStatus('')
+    try {
+      const saved = await canvasApi.saveResponse({ sectionId, questionId, answer })
+      setCanvasResponses((current) => [
+        ...current.filter((response) => response.id !== saved.id && !(response.questionId === questionId && response.respondentUserId === user?.id)),
+        saved,
+      ])
+      setResponseDrafts((current) => ({ ...current, [questionId]: saved.answer }))
+      setResponseStatus('Votre point de vue a été enregistré et partagé avec les membres de la famille.')
+    } catch (error) {
+      setResponseError(error instanceof Error ? error.message : 'Votre réponse personnelle n’a pas pu être enregistrée. Réessayez.')
+    } finally {
+      setResponseSavingId(null)
+    }
+  }
+
+  const deleteIndividualResponse = async (questionId: string) => {
+    if (responseSavingId) return
+    setResponseSavingId(questionId)
+    setResponseError(null)
+    setResponseStatus('')
+    try {
+      await canvasApi.deleteResponse(questionId)
+      setCanvasResponses((current) => current.filter((response) => !(response.questionId === questionId && response.respondentUserId === user?.id)))
+      setResponseDrafts((current) => ({ ...current, [questionId]: '' }))
+      setResponseStatus('Votre point de vue a été supprimé.')
+    } catch (error) {
+      setResponseError(error instanceof Error ? error.message : 'Votre réponse personnelle n’a pas pu être supprimée. Réessayez.')
+    } finally {
+      setResponseSavingId(null)
+    }
+  }
+
   // Count answered questions
   const answeredCount = Object.values(answers).filter((v) => v && v.trim().length > 0).length
   const totalQuestions = sections.reduce((n, s) => n + s.questions.length, 0)
@@ -368,7 +417,7 @@ export default function FamilyCanvas() {
     return (
       <section className="mx-auto mt-8 max-w-2xl rounded-2xl border border-amber-200 bg-white p-6 shadow-sm sm:p-8" role="alert">
         <h1 className="mb-2 font-serif text-2xl font-bold text-navy-900">Canvas indisponible</h1>
-        <p className="mb-5 text-sm leading-relaxed text-navy-600">Les réponses enregistrées n’ont pas pu être chargées. Réessayez avant de modifier le Canvas; nous ne pouvons pas confirmer l’état de vos réponses pour le moment.</p>
+        <p className="mb-5 text-sm leading-relaxed text-navy-600">Les réponses partagées et personnelles n’ont pas pu être chargées. Réessayez avant de modifier le Canvas; nous ne pouvons pas confirmer l’état des réponses de votre famille pour le moment.</p>
         <button type="button" onClick={() => void loadAnswers()} disabled={loading} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-navy-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-navy-700 disabled:opacity-50">
           Réessayer
         </button>
@@ -385,10 +434,13 @@ export default function FamilyCanvas() {
             Canvas Familial
           </h1>
           <p className="text-navy-500 text-sm">
-            {canEditFamily ? 'Répondez aux questions pour construire votre dossier de préparation à la transmission.' : 'Consultez les réponses partagées et les points de discussion de votre famille.'}
+            {canEditFamily ? 'Consultez les réponses de la famille et ajoutez votre point de vue sans remplacer celui des autres.' : 'Consultez les réponses partagées, les points de vue personnels et les points de discussion de votre famille.'}
           </p>
           <p className="mt-2 max-w-2xl text-xs leading-relaxed text-navy-400">
-            Pour chaque réponse, vous pouvez signaler un point à discuter ou indiquer qu’un accord a été trouvé. Le nom de la personne qui signale l’accord est affiché; l’application ne recueille pas l’avis de chaque proche.
+            Le statut de discussion reste un signalement familial saisi par une personne; il ne vérifie pas l’avis de chaque proche. Les points de vue personnels ci-dessous sont enregistrés séparément et attribués à leur auteur.
+          </p>
+          <p className="mt-2 max-w-2xl text-xs leading-relaxed text-navy-500">
+            Vous pouvez aussi enregistrer votre propre point de vue. Les réponses personnelles sont visibles par les membres de cet espace familial et restent dans l’espace si vous le quittez. La suppression du compte anonymise votre nom, sans effacer cette contribution. Elles ne sont pas transmises à l’assistant IA.
           </p>
         </div>
         {canEditFamily && <button
@@ -408,6 +460,12 @@ export default function FamilyCanvas() {
             {canvasError}
           </div>
         )}
+        {responseError && (
+          <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+            {responseError}
+          </div>
+        )}
+        {responseStatus && <p className="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800" role="status">{responseStatus}</p>}
         <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <span className="text-sm font-medium text-navy-600">
             Section {currentSection + 1} / {sections.length}
@@ -422,7 +480,7 @@ export default function FamilyCanvas() {
               </span>
             ) : null}
             <span className="text-right text-xs text-navy-400 sm:text-sm">
-              {answeredCount}/{totalQuestions} réponses — {Math.round(progress)}%
+              {answeredCount}/{totalQuestions} réponses partagées — {Math.round(progress)}%
               <span className="block text-[11px] sm:inline sm:ml-2">
                 {agreedCount} accord{agreedCount === 1 ? '' : 's'} noté{agreedCount === 1 ? '' : 's'} · {discussionCount} point{discussionCount === 1 ? '' : 's'} à discuter
               </span>
@@ -477,6 +535,9 @@ export default function FamilyCanvas() {
         <div className="space-y-6">
           {section.questions.map((q) => {
             const answerRecord = answerRecords[q.id]
+            const individualResponses = canvasResponses.filter((response) => response.questionId === q.id)
+            const myResponse = individualResponses.find((response) => response.respondentUserId === user?.id)
+            const responseAnswersDiffer = new Set(individualResponses.map((response) => response.answer.trim().toLocaleLowerCase('fr-FR'))).size > 1
             const answerMatchesSaved = Boolean(answerRecord && answerRecord.answer === answers[q.id])
             const agreementStatus = answerMatchesSaved ? answerRecord?.agreementStatus || 'not_reviewed' : 'not_reviewed'
             const isAnswerPending = saving || saveQueue.some((item) => item.questionId === q.id)
@@ -485,9 +546,75 @@ export default function FamilyCanvas() {
 
             return (
               <div key={q.id}>
-              <label className="block text-sm font-medium text-navy-700 mb-2">{q.label}</label>
+              <p className="mb-2 text-sm font-medium text-navy-700">{q.label}</p>
+              <details className="group mb-3 rounded-xl border border-gold-200/80 bg-gold-50/40 p-4" aria-label={`Points de vue personnels : ${q.label}`}>
+                <summary className="flex min-h-9 cursor-pointer list-none flex-wrap items-center justify-between gap-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 text-sm font-semibold text-navy-800">
+                  <span>{individualResponses.length > 0 ? `Points de vue personnels · ${individualResponses.length}` : canEditFamily ? 'Ajouter votre point de vue' : 'Aucun point de vue personnel'}</span>
+                  <span className="flex items-center gap-2">
+                    {responseAnswersDiffer && <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-medium text-amber-900">Les réponses diffèrent</span>}
+                    <ChevronRight size={15} className="transition-transform group-open:rotate-90" aria-hidden="true" />
+                  </span>
+                </summary>
+                {canEditFamily && (
+                  <div className="mt-3">
+                    <label htmlFor={`personal-response-${q.id}`} className="mb-1.5 block text-xs font-medium text-navy-700">Votre point de vue</label>
+                    <textarea
+                      id={`personal-response-${q.id}`}
+                      value={responseDrafts[q.id] ?? ''}
+                      maxLength={10000}
+                      onChange={(event) => {
+                        setResponseStatus('')
+                        setResponseDrafts((current) => ({ ...current, [q.id]: event.target.value }))
+                      }}
+                      placeholder="Ajoutez votre réponse sans remplacer celle d’un autre membre…"
+                      rows={3}
+                      className="w-full resize-y rounded-lg border border-navy-200 bg-white px-3 py-2.5 text-sm focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
+                    />
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={!responseDrafts[q.id]?.trim() || responseDrafts[q.id] === myResponse?.answer || responseSavingId !== null}
+                        onClick={() => void saveIndividualResponse(section.id, q.id)}
+                        className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-navy-800 px-3 py-2 text-xs font-semibold text-white hover:bg-navy-700 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {responseSavingId === q.id ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
+                        {responseSavingId === q.id ? 'Enregistrement…' : myResponse ? 'Mettre à jour mon point de vue' : 'Enregistrer mon point de vue'}
+                      </button>
+                      {myResponse && responseDeleteConfirmId !== q.id && (
+                        <button type="button" disabled={responseSavingId !== null} onClick={() => setResponseDeleteConfirmId(q.id)} className="min-h-10 rounded-lg px-3 text-xs font-medium text-navy-500 underline underline-offset-2 hover:text-red-700 disabled:opacity-50">Supprimer ma réponse</button>
+                      )}
+                      {responseDeleteConfirmId === q.id && (
+                        <span className="flex flex-wrap items-center gap-2 text-xs text-navy-600">
+                          Confirmer la suppression ?
+                          <button type="button" disabled={responseSavingId !== null} onClick={() => { setResponseDeleteConfirmId(null); void deleteIndividualResponse(q.id) }} className="min-h-10 rounded-lg bg-red-700 px-3 font-semibold text-white hover:bg-red-800 disabled:opacity-50">Supprimer</button>
+                          <button type="button" onClick={() => setResponseDeleteConfirmId(null)} className="min-h-10 rounded-lg px-2 font-medium underline underline-offset-2">Annuler</button>
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
+                <div className={`${canEditFamily ? 'mt-4 border-t border-gold-200/60 pt-3' : 'mt-3'}`}>
+                  <p className="text-xs font-medium text-navy-600">Réponses déjà partagées</p>
+                  {individualResponses.length > 0 ? (
+                    <ul className="mt-2 space-y-2">
+                      {individualResponses.map((response) => (
+                        <li key={response.id} className="rounded-lg border border-gold-100 bg-white px-3 py-2.5">
+                          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                            <span className="text-xs font-semibold text-navy-700">{response.respondentUserId === user?.id ? 'Votre réponse' : response.respondentName}</span>
+                            <span className="text-[11px] text-navy-400">Modifiée le {new Date(response.updatedAt).toLocaleDateString('fr-FR')}</span>
+                          </div>
+                          <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-navy-700">{response.answer}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : <p className="mt-1 text-xs leading-relaxed text-navy-500">Aucun point de vue personnel n’a encore été partagé pour cette question.</p>}
+                </div>
+              </details>
+              <p id={`shared-answer-label-${q.id}`} className="mb-2 text-sm font-medium text-navy-700">Réponse partagée</p>
               {q.type === 'textarea' && (
                 <textarea
+                  id={`shared-answer-${q.id}`}
+                  aria-labelledby={`shared-answer-label-${q.id}`}
                   value={answers[q.id] || ''}
                   readOnly={!canEditFamily}
                   onChange={(e) => updateAnswer(q.id, e.target.value)}
@@ -498,6 +625,8 @@ export default function FamilyCanvas() {
               )}
               {q.type === 'text' && (
                 <input
+                  id={`shared-answer-${q.id}`}
+                  aria-labelledby={`shared-answer-label-${q.id}`}
                   type="text"
                   value={answers[q.id] || ''}
                   readOnly={!canEditFamily}
@@ -507,7 +636,7 @@ export default function FamilyCanvas() {
                 />
               )}
               {q.type === 'select' && q.options && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div role="group" aria-labelledby={`shared-answer-label-${q.id}`} className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {q.options.map((opt) => (
                     <button
                       key={opt}
@@ -526,7 +655,7 @@ export default function FamilyCanvas() {
                 </div>
               )}
               {q.type === 'scale' && (
-                <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">
+                <div role="group" aria-labelledby={`shared-answer-label-${q.id}`} className="grid grid-cols-5 gap-2 sm:grid-cols-10">
                   {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
                     <button
                       key={n}
