@@ -1558,6 +1558,36 @@ export default function Simulator() {
               </div>
             ))}
 
+            {user && !hasUnsupportedResult && activeResults.length > 0 && (
+              <section className="mx-auto mt-6 max-w-2xl rounded-2xl border border-navy-200 bg-navy-50/70 p-5 sm:p-6" aria-labelledby="continue-dossier-title">
+                <h2 id="continue-dossier-title" className="font-serif text-xl font-semibold text-navy-900">Poursuivre avec le dossier de préparation</h2>
+                <p className="mt-2 text-sm leading-relaxed text-navy-600">
+                  Le dossier rassemble les éléments de famille, de patrimoine, du Canvas et des documents enregistrés dans votre espace. Il utilise ses propres hypothèses; cette simulation n’y est pas reprise automatiquement.
+                </p>
+                <Link to="/dossier" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg bg-navy-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-900">
+                  Continuer vers mon dossier <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              </section>
+            )}
+
+            {!user && !hasUnsupportedResult && activeResults.length > 0 && (
+              <section className="mt-6 rounded-2xl border border-navy-200 bg-navy-50/70 p-5 sm:p-6" aria-labelledby="resume-account-title">
+                <h2 id="resume-account-title" className="font-serif text-xl font-semibold text-navy-900">Gardez cette simulation en avançant</h2>
+                <p className="mt-2 max-w-xl text-sm leading-relaxed text-navy-600">
+                  Créez votre espace famille pour reprendre ces réglages après l’inscription. Ils restent temporairement dans cet onglet pendant la redirection.
+                </p>
+                <button
+                  type="button"
+                  onClick={continueWithAccount}
+                  className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-navy-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-900"
+                >
+                  Créer mon espace et reprendre
+                  <ArrowRight size={15} aria-hidden="true" />
+                </button>
+                {draftSaveError && <p className="mt-3 text-sm text-red-700" role="alert">{draftSaveError}</p>}
+              </section>
+            )}
+
             {/* Barèmes toggle */}
             <button
               type="button"
@@ -1680,35 +1710,6 @@ export default function Simulator() {
               </ul>
             </details>
 
-            {user && !hasUnsupportedResult && activeResults.length > 0 && (
-              <section className="mx-auto mt-6 max-w-2xl rounded-2xl border border-navy-200 bg-navy-50/70 p-5 sm:p-6" aria-labelledby="continue-dossier-title">
-                <h2 id="continue-dossier-title" className="font-serif text-xl font-semibold text-navy-900">Poursuivre avec le dossier de préparation</h2>
-                <p className="mt-2 text-sm leading-relaxed text-navy-600">
-                  Le dossier rassemble les éléments de famille, de patrimoine, du Canvas et des documents enregistrés dans votre espace. Il utilise ses propres hypothèses; cette simulation n’y est pas reprise automatiquement.
-                </p>
-                <Link to="/dossier" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg bg-navy-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-900">
-                  Continuer vers mon dossier <ArrowRight size={15} aria-hidden="true" />
-                </Link>
-              </section>
-            )}
-
-            {!user && !hasUnsupportedResult && activeResults.length > 0 && (
-              <section className="mt-8 rounded-2xl border border-navy-200 bg-navy-50/70 p-5 sm:p-6" aria-labelledby="resume-account-title">
-                <h2 id="resume-account-title" className="font-serif text-xl font-semibold text-navy-900">Gardez cette simulation en avançant</h2>
-                <p className="mt-2 max-w-xl text-sm leading-relaxed text-navy-600">
-                  Créez votre espace famille pour reprendre ces réglages après l’inscription. Ils restent temporairement dans cet onglet pendant la redirection.
-                </p>
-                <button
-                  type="button"
-                  onClick={continueWithAccount}
-                  className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-navy-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-800"
-                >
-                  Créer mon espace et reprendre
-                  <ArrowRight size={15} />
-                </button>
-                {draftSaveError && <p className="mt-3 text-sm text-red-700" role="alert">{draftSaveError}</p>}
-              </section>
-            )}
           </div>
         )}
       </div>

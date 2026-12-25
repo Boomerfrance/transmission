@@ -62,6 +62,8 @@ Chat History now distinguishes unavailable history and conversations from empty 
 
 **Implemented slice:** an unauthenticated user can keep the full succession or donation form in the current browser tab, complete Auth0 signup, and return to the simulator with the inputs restored. Scenario details are not placed in the URL or sent with the signup request. Optional prior-gift histories now stay collapsed until requested, and open automatically when a resumed scenario already contains history.
 
+After the beneficiary breakdown, guests now see the account-and-resume action and signed-in users see the dossier action before the optional tax tables, notary questions, and source notes. This puts the next step beside the result while preserving the explicit boundary that the dossier uses its own assumptions and does not import the simulator automatically.
+
 Guests are told that loading assets requires login and can still enter an amount manually. Signed-in users get a clear empty, nonpositive, or failed-load message when they try to reuse their saved assets.
 
 The landing page's browser title and description now explain the preparation task in familiar terms. The final calls to action meet the same touch-target and visible-focus standard as the hero actions.
