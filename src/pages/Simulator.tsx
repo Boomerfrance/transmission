@@ -519,6 +519,10 @@ export default function Simulator() {
 
   const activeResults = mode === 'succession' ? results : donationResults
   const hasUnsupportedResult = activeResults.some(result => result.unsupportedReason)
+  const hasDonationDetails = donationsAnterieuresParDonataire.some((history) => history.length > 0)
+    || donataireHandicape
+    || donFamilialEligible
+    || donA790BisEligible
   const totalDroits = activeResults.reduce((s, r) => s + r.droitsTotal, 0)
   const netTransmis = montant - totalDroits
   const tauxEffectifGlobal = montant > 0 ? (totalDroits / montant) * 100 : 0
@@ -821,10 +825,13 @@ export default function Simulator() {
                 >
                   <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg text-sm font-semibold text-navy-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700">
                     <span>
-                      Préciser l’estimation <span className="font-normal text-navy-500">(facultatif)</span>
+                      Préciser l’estimation
                       <span className="mt-1 block text-xs font-normal leading-relaxed text-navy-500">Dons antérieurs, abattement handicap et exonérations spécifiques</span>
                     </span>
-                    <ChevronDown size={16} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+                    <span className="inline-flex shrink-0 items-center gap-2 text-xs font-medium text-navy-600">
+                      {hasDonationDetails ? 'Détails saisis' : 'Facultatif'}
+                      <ChevronDown size={16} className="transition-transform group-open:rotate-180" aria-hidden="true" />
+                    </span>
                   </summary>
                   <div className="mt-4 space-y-5">
                 {Array.from({ length: donationCount }, (_, index) => <PriorDonationsEditor
