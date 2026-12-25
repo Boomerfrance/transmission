@@ -180,7 +180,7 @@ export default function Invitations() {
         <h1 className="mb-2 font-serif text-2xl font-bold text-navy-900">Invitations indisponibles</h1>
         <p className="mb-5 text-sm leading-relaxed text-navy-600">L’état des invitations n’a pas pu être chargé. Réessayez avant d’en envoyer une ou de répondre à une invitation.</p>
         {loading && <p className="mb-4 text-sm text-navy-600" role="status">Nouvelle tentative en cours…</p>}
-        <button type="button" onClick={() => void load()} disabled={loading} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-navy-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-navy-700 disabled:opacity-50">Réessayer</button>
+        <button type="button" onClick={() => { if (!loading) void load() }} aria-disabled={loading} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-navy-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-navy-700 aria-disabled:cursor-wait aria-disabled:opacity-50">{loading ? 'Nouvelle tentative…' : 'Réessayer'}</button>
       </section>
     )
   }

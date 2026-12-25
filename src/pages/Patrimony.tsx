@@ -229,9 +229,9 @@ export default function Patrimony() {
         {loading && <p className="mb-4 text-sm text-navy-600" role="status">Nouvelle tentative en cours…</p>}
         <button
           type="button"
-          onClick={() => void loadAssets()}
-          disabled={loading}
-          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-navy-800 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-800 disabled:cursor-wait disabled:opacity-70"
+          onClick={() => { if (!loading) void loadAssets() }}
+          aria-disabled={loading}
+          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-navy-800 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-800 aria-disabled:cursor-wait aria-disabled:opacity-70"
         >
           {loading ? 'Nouvelle tentative…' : 'Réessayer'}
         </button>

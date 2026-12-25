@@ -144,10 +144,11 @@ export default function Blog() {
             {loading && <p className="mt-2 text-sm text-navy-600" role="status">Nouvelle tentative en cours…</p>}
             <button
               type="button"
-              onClick={() => void loadArticles()}
-              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg bg-navy-800 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-navy-700"
+              onClick={() => { if (!loading) void loadArticles() }}
+              aria-disabled={loading}
+              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg bg-navy-800 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-navy-700 aria-disabled:cursor-wait aria-disabled:opacity-60"
             >
-              Réessayer <ArrowRight size={15} aria-hidden="true" />
+              {loading ? 'Nouvelle tentative…' : 'Réessayer'} <ArrowRight size={15} aria-hidden="true" />
             </button>
           </section>
         ) : filtered.length === 0 && articles.length > 0 ? (

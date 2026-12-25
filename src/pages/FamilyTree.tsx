@@ -406,7 +406,7 @@ export default function FamilyTree() {
         <h1 className="mb-2 font-serif text-2xl font-bold text-navy-900">Arbre familial indisponible</h1>
         <p className="mb-5 text-sm leading-relaxed text-navy-600">Les membres enregistrés n’ont pas pu être chargés. Réessayez avant de modifier l’arbre; nous ne pouvons pas confirmer son état pour le moment.</p>
         {loading && <p className="mb-4 text-sm text-navy-600" role="status">Nouvelle tentative en cours…</p>}
-        <button type="button" onClick={() => void load()} disabled={loading} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-navy-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-navy-700 disabled:opacity-50">Réessayer</button>
+        <button type="button" onClick={() => { if (!loading) void load() }} aria-disabled={loading} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-navy-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-navy-700 aria-disabled:cursor-wait aria-disabled:opacity-50">{loading ? 'Nouvelle tentative…' : 'Réessayer'}</button>
       </section>
     )
   }

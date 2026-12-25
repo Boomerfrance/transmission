@@ -170,7 +170,7 @@ export default function ChatHistory() {
             <div className="px-4 py-8 text-center" role="alert" aria-busy={loading}>
               <p className="text-sm text-navy-600">L’historique n’a pas pu être chargé.</p>
               {loading && <p className="mt-2 text-sm text-navy-600" role="status">Nouvelle tentative en cours…</p>}
-              <button type="button" onClick={() => void loadConversations()} className="mt-3 min-h-10 rounded-md px-3 text-sm font-medium text-navy-800 underline">Réessayer</button>
+              <button type="button" onClick={() => { if (!loading) void loadConversations() }} aria-disabled={loading} className="mt-3 min-h-10 rounded-md px-3 text-sm font-medium text-navy-800 underline aria-disabled:cursor-wait aria-disabled:opacity-60">{loading ? 'Nouvelle tentative…' : 'Réessayer'}</button>
             </div>
           ) : conversations.length === 0 ? (
             <div className="text-center py-8 px-4">
