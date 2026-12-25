@@ -47,6 +47,8 @@ Observer si la personne trouve le simulateur sans créer de compte, comprend que
 
 Pour le scénario familial, faire ajouter un enfant, puis un petit-enfant rattaché à cet enfant. Observer si la personne choisit le lien de parenté sans valeur préremplie, comprend que le badge décrit le lien déclaré avec le titulaire de l’espace et que le trait montre le rattachement dans l’arbre. Pour une session éditeur ou membre, vérifier qu’elle ne lit pas « titulaire » comme son propre compte. Lui faire passer de la vue graphique à la liste et vérifier qu’elle retrouve la même structure.
 
+Si le scénario de démonstration inclut un transfert de propriété, vérifier que l’avertissement explique le lien entre le nouveau titulaire et les relations familiales, puis que le raccourci de confirmation ouvre l’arbre pour les relire.
+
 Observer si la personne comprend l’ordre des étapes et la différence entre préparer des informations et établir des droits légaux.
 
 ### 3. Collaborer

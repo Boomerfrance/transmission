@@ -195,7 +195,7 @@ export default function AccountSettings() {
       {accessMembers.length > 0 && (
         <section className="rounded-2xl border border-navy-100 bg-white p-6 mt-6">
           <h2 className="font-semibold text-navy-800">Transférer la propriété</h2>
-          <p className="text-sm text-navy-600 mt-1">Le nouveau propriétaire prendra le contrôle de l’espace. Votre accès sera conservé avec le rôle éditeur.</p>
+        <p className="text-sm text-navy-600 mt-1">Le nouveau propriétaire prendra le contrôle de l’espace. Votre accès sera conservé avec le rôle éditeur. Après le transfert, vérifiez que les liens de parenté de l’arbre correspondent toujours à la personne de référence.</p>
           <form onSubmit={handleTransfer} className="space-y-4 mt-4">
             <label className="block text-sm font-medium text-navy-700">
               Nouveau propriétaire
@@ -218,7 +218,14 @@ export default function AccountSettings() {
           </form>
         </section>
       )}
-      {transferSuccess && <p role="status" className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800 mt-4">{transferSuccess}</p>}
+      {transferSuccess && (
+        <p role="status" className="mt-4 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">
+          {transferSuccess}{' '}
+          <Link to="/arbre-familial" className="font-semibold underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-800">
+            Vérifier les liens de parenté dans l’arbre familial.
+          </Link>
+        </p>
+      )}
     </div>
   )
 }
