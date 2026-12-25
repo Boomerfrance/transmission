@@ -37,10 +37,10 @@ export default function ChatHistory() {
 
   const loadConversations = useCallback(async () => {
     setLoading(true)
-    setLoadError(false)
     try {
       const data = await chatApi.list()
       setConversations(data)
+      setLoadError(false)
     } catch {
       setLoadError(true)
     } finally {
@@ -164,11 +164,12 @@ export default function ChatHistory() {
         {actionError && <p className="mx-3 mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700" role="alert">{actionError}</p>}
 
         <div className="flex-1 overflow-y-auto">
-          {loading ? (
+          {loading && !loadError ? (
             <div className="text-center py-8 text-navy-500">Chargement...</div>
           ) : loadError ? (
-            <div className="px-4 py-8 text-center" role="alert">
+            <div className="px-4 py-8 text-center" role="alert" aria-busy={loading}>
               <p className="text-sm text-navy-600">L’historique n’a pas pu être chargé.</p>
+              {loading && <p className="mt-2 text-sm text-navy-600" role="status">Nouvelle tentative en cours…</p>}
               <button type="button" onClick={() => void loadConversations()} className="mt-3 min-h-10 rounded-md px-3 text-sm font-medium text-navy-800 underline">Réessayer</button>
             </div>
           ) : conversations.length === 0 ? (

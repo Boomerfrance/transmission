@@ -28,9 +28,9 @@ export default function Blog() {
 
   const loadArticles = useCallback(async () => {
     setLoading(true)
-    setLoadError(false)
     try {
       setArticles(await blog.list())
+      setLoadError(false)
     } catch {
       setLoadError(true)
     } finally {
@@ -125,7 +125,7 @@ export default function Blog() {
 
       {/* Articles grid */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
-        {loading ? (
+        {loading && !loadError ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[1, 2, 3].map(i => (
               <div key={i} className="rounded-2xl border border-navy-100 p-6 animate-pulse">
@@ -137,10 +137,11 @@ export default function Blog() {
             ))}
           </div>
         ) : loadError ? (
-          <section className="mx-auto max-w-xl rounded-2xl border border-amber-200 bg-amber-50/70 p-6 text-center" role="alert">
+          <section className="mx-auto max-w-xl rounded-2xl border border-amber-200 bg-amber-50/70 p-6 text-center" role="alert" aria-busy={loading}>
             <BookOpen size={36} className="mx-auto text-amber-700 mb-3" aria-hidden="true" />
             <h2 className="font-serif text-xl font-semibold text-navy-900">Les guides ne sont pas disponibles</h2>
             <p className="mt-2 text-sm leading-relaxed text-navy-600">Le contenu n’a pas pu être chargé. Réessayez dans un instant.</p>
+            {loading && <p className="mt-2 text-sm text-navy-600" role="status">Nouvelle tentative en cours…</p>}
             <button
               type="button"
               onClick={() => void loadArticles()}

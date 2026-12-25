@@ -29,6 +29,8 @@ Canvas now also blocks its editable blank state when saved answers cannot be loa
 
 Family Tree and Invitations now use explicit load-failure states with retry instead of showing empty family or invitation lists. Family member deletion failures are reported in the page.
 
+On the dashboard, family tree, invitations, chat history, and Blog & FAQ, a retry keeps the failure context visible and announces when the request is pending instead of replacing the focused control with a separate loading screen.
+
 Patrimoine now keeps a failed asset request out of the empty-inventory state and offers a retry before users can edit the list. The retry stays in context and announces its pending state.
 
 Documents now keeps a failed document request out of its zero-progress and empty-list states, with a retry before the tracking summary is shown. The retry stays in context and announces its pending state.

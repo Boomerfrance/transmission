@@ -124,8 +124,6 @@ export default function Dashboard() {
 
   const loadDashboard = useCallback(async () => {
     setLoading(true)
-    setLoadError(false)
-    setPartialLoadError(false)
     try {
       const [assetsResult, canvasResult, canvasResponsesResult, docsResult, checklistResult, familyResult, familyReferenceResult] = await Promise.allSettled([
         assetsApi.list(),
@@ -329,7 +327,7 @@ export default function Dashboard() {
 
   if (loadError) {
     return (
-      <section className="mx-auto mt-8 max-w-2xl rounded-2xl border border-amber-200 bg-white p-6 shadow-sm sm:p-8" role="alert">
+      <section className="mx-auto mt-8 max-w-2xl rounded-2xl border border-amber-200 bg-white p-6 shadow-sm sm:p-8" role="alert" aria-busy={loading}>
         <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
           <AlertCircle size={22} />
         </div>
@@ -338,6 +336,7 @@ export default function Dashboard() {
         <p className="mb-6 max-w-xl text-sm leading-relaxed text-navy-600">
           Le service n’a pas répondu à toutes les demandes. Nous ne pouvons pas confirmer l’état de votre espace pour le moment.
         </p>
+        {loading && <p className="mb-4 text-sm text-navy-600" role="status">Nouvelle tentative en cours…</p>}
         <button
           type="button"
           onClick={() => void loadDashboard()}
