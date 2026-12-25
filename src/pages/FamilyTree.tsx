@@ -212,7 +212,7 @@ export default function FamilyTree() {
   const [loadError, setLoadError] = useState(false)
   const [showForm, setShowForm] = useState(false)
   const [editing, setEditing] = useState<FamilyMember | null>(null)
-  const [form, setForm] = useState({ name: '', relationship: 'fils', birthYear: '', notes: '', parentId: '' })
+  const [form, setForm] = useState({ name: '', relationship: '', birthYear: '', notes: '', parentId: '' })
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const [actionError, setActionError] = useState('')
@@ -276,7 +276,7 @@ export default function FamilyTree() {
     setActionError('')
     setActionStatus('')
     setEditing(null)
-    setForm({ name: '', relationship: parentId ? 'autre' : 'fils', birthYear: '', notes: '', parentId: parentId || '' })
+    setForm({ name: '', relationship: '', birthYear: '', notes: '', parentId: parentId || '' })
     setShowForm(true)
   }
 
@@ -515,8 +515,10 @@ export default function FamilyTree() {
                 <select
                   value={form.relationship}
                   onChange={e => setForm({ ...form, relationship: e.target.value })}
+                  required
                   className="min-h-11 w-full rounded-xl border border-navy-200 px-4 py-2.5 text-navy-800 outline-none focus:border-navy-400 focus:ring-2 focus:ring-navy-300"
                 >
+                  <option value="" disabled>Choisir un lien de parenté</option>
                   {RELATIONSHIPS.map(r => (
                     <option key={r.value} value={r.value}>{r.label}</option>
                   ))}
