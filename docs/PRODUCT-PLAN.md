@@ -68,6 +68,8 @@ The succession amount field now uses a plain-language label and states beside th
 
 In donation mode, the first estimate path keeps the recipient and gift amount visible while grouping prior gifts, disability declarations, and special exemptions in an optional disclosure. Resumed scenarios reopen that section when it contains saved details, and the collapsed summary identifies when details remain active.
 
+In succession mode, the basic path keeps the estate amount, spouse choice, and child count visible. The reference date, disability allowance, and child prior-gift histories are grouped under “Préciser l’estimation”; resumed scenarios reopen the section when those details contain saved values.
+
 **Exit checks:** a new visitor can reach a first estimate without creating an account; after signup, the estimate can be resumed or saved without re-entry; unsupported scenarios explain what information is missing.
 
 ### Phase 3 — Turn the workspace into a guided family workbench (in progress)

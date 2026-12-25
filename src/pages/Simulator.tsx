@@ -217,6 +217,7 @@ export default function Simulator() {
   const [donA790BisMontantAffecte, setDonA790BisMontantAffecte] = useState(0)
   const [donA790BisDejaUtiliseAvecDonateur, setDonA790BisDejaUtiliseAvecDonateur] = useState(0)
   const [donA790BisDejaUtilisePourDonataire, setDonA790BisDejaUtilisePourDonataire] = useState(0)
+  const [successionDetailsOpen, setSuccessionDetailsOpen] = useState(false)
   const [resumedDraft, setResumedDraft] = useState(false)
   const [draftSaveError, setDraftSaveError] = useState('')
   // Patrimoine link
@@ -275,6 +276,12 @@ export default function Simulator() {
         || draft.donA790BisMontantAffecte > 0
         || draft.donA790BisDejaUtiliseAvecDonateur > 0
         || draft.donA790BisDejaUtilisePourDonataire > 0,
+      )
+      setSuccessionDetailsOpen(
+        draft.dateReferenceSuccession !== localDateInputValue()
+        || draft.donationsAnterieuresEnfants.some((history) => history.length > 0)
+        || draft.otherHeirs.some((heir) => heir.nbHandicapes > 0 || (heir.donationsAnterieuresParPersonne ?? []).some((history) => history.length > 0))
+        || draft.nbEnfantsHandicapes > 0,
       )
       setComputed(true)
       setResumedDraft(true)
@@ -1071,12 +1078,6 @@ export default function Simulator() {
 
             {/* ── SUCCESSION MODE ── */}
             {mode === 'succession' && (<>
-            <label className="mb-4 block rounded-xl border border-blue-200/70 bg-blue-50/60 p-4 text-[12px] text-navy-700">
-              Date de référence du décès pour le rappel fiscal
-              <input type="date" max={localDateInputValue()} value={dateReferenceSuccession} onChange={event => { setDateReferenceSuccession(event.target.value); setComputed(false) }} className="mt-1.5 w-full rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm" />
-              <span className="mt-1.5 block text-[11px] leading-relaxed text-navy-500">Les donations ordinaires faites dans les 15 ans précédant cette date sont rappelées. Pour une succession hypothétique, modifiez la date selon votre scénario.</span>
-            </label>
-
             {/* Conjoint */}
             <div className="flex items-center justify-between py-5 border-b border-navy-100">
               <div>
@@ -1233,6 +1234,26 @@ export default function Simulator() {
                 </button>
               </div>
             </div>
+            <details
+              open={successionDetailsOpen}
+              onToggle={(event) => setSuccessionDetailsOpen(event.currentTarget.open)}
+              className="group mt-5 rounded-xl border border-navy-200/70 bg-navy-50/40 p-4"
+            >
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg text-sm font-semibold text-navy-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700">
+                <span>
+                  Préciser l’estimation <span className="mt-1 block text-xs font-normal leading-relaxed text-navy-500">Date de référence, dons antérieurs et abattement handicap</span>
+                </span>
+                <span className="inline-flex shrink-0 items-center gap-2 text-xs font-medium text-navy-600">
+                  {successionDetailsOpen ? 'Détails' : 'Facultatif'}
+                  <ChevronDown size={16} className="transition-transform group-open:rotate-180" aria-hidden="true" />
+                </span>
+              </summary>
+              <div className="mt-4 space-y-4">
+                <label className="block rounded-xl border border-blue-200/70 bg-blue-50/60 p-4 text-[12px] text-navy-700">
+                  Date de référence du décès pour le rappel fiscal
+                  <input type="date" max={localDateInputValue()} value={dateReferenceSuccession} onChange={event => { setDateReferenceSuccession(event.target.value); setComputed(false) }} className="mt-1.5 w-full rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm" />
+                  <span className="mt-1.5 block text-[11px] leading-relaxed text-navy-500">Les donations ordinaires faites dans les 15 ans précédant cette date sont rappelées. Pour une succession hypothétique, modifiez la date selon votre scénario.</span>
+                </label>
             {nbEnfants > 0 && (
               <label className="block mb-4 rounded-xl border border-amber-200/70 bg-amber-50/60 p-4 text-[12px] text-amber-950">
                 Nombre d’enfants remplissant les conditions de l’abattement handicap
@@ -1258,6 +1279,8 @@ export default function Simulator() {
                 setComputed(false)
               }}
             />)}
+              </div>
+            </details>
 
             {/* Other heirs */}
             <div className="pt-5">
