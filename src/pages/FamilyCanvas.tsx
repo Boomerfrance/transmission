@@ -572,7 +572,9 @@ export default function FamilyCanvas() {
             const answerRecord = answerRecords[q.id]
             const individualResponses = canvasResponses.filter((response) => response.questionId === q.id)
             const myResponse = individualResponses.find((response) => response.respondentUserId === user?.id)
-            const responseAnswersDiffer = new Set(individualResponses.map((response) => response.answer.trim().toLocaleLowerCase('fr-FR'))).size > 1
+            const comparedAnswers = individualResponses.map((response) => response.answer.trim().toLocaleLowerCase('fr-FR'))
+            if (answerRecord?.answer.trim()) comparedAnswers.push(answerRecord.answer.trim().toLocaleLowerCase('fr-FR'))
+            const responseAnswersDiffer = new Set(comparedAnswers).size > 1
             const answerMatchesSaved = Boolean(answerRecord && answerRecord.answer === answers[q.id])
             const agreementStatus = answerMatchesSaved ? answerRecord?.agreementStatus || 'not_reviewed' : 'not_reviewed'
             const isAnswerPending = saving || saveQueue.some((item) => item.questionId === q.id)

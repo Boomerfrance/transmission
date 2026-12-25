@@ -23,7 +23,7 @@ Avant chaque session, vérifier que les comptes et données de démonstration so
 - un espace contenant un conjoint, deux enfants et un petit-enfant rattaché à l’un des enfants, avec des relations volontairement distinctes entre la personne connectée et les liens de parenté;
 - un patrimoine fictif comprenant un bien immobilier et une dette, plus un document à marquer « non concerné »;
 - des réponses Canvas signalant une donation antérieure et un point à discuter;
-- pour une question Canvas, une réponse partagée et deux points de vue personnels distincts saisis par le propriétaire et l’éditeur;
+- pour une question Canvas, une réponse partagée, un point de vue du propriétaire qui lui correspond et un point de vue de l’éditeur qui en diffère;
 - deux instantanés succession enregistrés par deux comptes distincts avec même famille, même barème et même patrimoine net, puis un instantané dont le patrimoine net diffère;
 - un second espace contenant 20 instantanés afin d’observer la limite sans perturber le premier scénario.
 
