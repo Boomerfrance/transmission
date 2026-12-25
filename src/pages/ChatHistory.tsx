@@ -34,6 +34,9 @@ export default function ChatHistory() {
   const [includeFamilyContext, setIncludeFamilyContext] = useState(false)
   const [showSidebar, setShowSidebar] = useState(true)
   const messagesEnd = useRef<HTMLDivElement>(null)
+  const conversationsHeading = useRef<HTMLHeadingElement>(null)
+  const chatHeading = useRef<HTMLHeadingElement>(null)
+  const previousSidebarState = useRef(showSidebar)
 
   const loadConversations = useCallback(async () => {
     setLoading(true)
@@ -53,6 +56,13 @@ export default function ChatHistory() {
   useEffect(() => {
     messagesEnd.current?.scrollIntoView({ behavior: 'smooth' })
   }, [activeConv?.messages])
+
+  useEffect(() => {
+    if (previousSidebarState.current === showSidebar) return
+    previousSidebarState.current = showSidebar
+    const destination = showSidebar ? conversationsHeading : chatHeading
+    destination.current?.focus()
+  }, [showSidebar])
 
   const openConversation = async (id: string) => {
     setActiveId(id)
@@ -140,12 +150,21 @@ export default function ChatHistory() {
   return (
     <div className="flex h-[calc(100vh-8rem)] -mx-4 sm:-mx-6 lg:-mx-8 -my-6 lg:-my-8">
       {/* Sidebar */}
-      <div className={`
+      <aside
+        id="chat-conversations-sidebar"
+        aria-labelledby="chat-conversations-heading"
+        className={`
         ${showSidebar ? 'flex' : 'hidden lg:flex'}
         flex-col w-full lg:w-80 border-r border-navy-100 bg-white
-      `}>
+      `}
+      >
         <div className="flex items-center justify-between p-4 border-b border-navy-100">
-          <h2 className="font-semibold text-navy-800 flex items-center gap-2">
+          <h2
+            id="chat-conversations-heading"
+            ref={conversationsHeading}
+            tabIndex={-1}
+            className="rounded-sm font-semibold text-navy-800 flex items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700"
+          >
             <MessageSquare size={20} className="text-gold-500" />
             Conversations
           </h2>
@@ -188,6 +207,7 @@ export default function ChatHistory() {
                   type="button"
                   onClick={() => void openConversation(conv.id)}
                   disabled={sending || conversationLoading}
+                  aria-pressed={activeId === conv.id}
                   className="min-w-0 flex-1 p-4 text-left disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <div className="min-w-0">
@@ -206,7 +226,7 @@ export default function ChatHistory() {
             ))
           )}
         </div>
-      </div>
+      </aside>
 
       {/* Chat area */}
       <div className={`
@@ -216,16 +236,23 @@ export default function ChatHistory() {
         {/* Chat header */}
         <div className="flex items-center gap-3 p-4 bg-white border-b border-navy-100">
           <button
+            type="button"
             onClick={() => setShowSidebar(true)}
-            className="lg:hidden p-1.5 text-navy-500 hover:text-navy-600"
+            aria-label="Retour aux conversations"
+            aria-controls="chat-conversations-sidebar"
+            className="lg:hidden inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-navy-600 hover:bg-navy-50 hover:text-navy-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700"
           >
-            <ArrowLeft size={20} />
+            <ArrowLeft size={20} aria-hidden="true" />
           </button>
           <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center">
             <Bot size={18} className="text-white" />
           </div>
           <div>
-            <h3 className="font-semibold text-navy-800 text-sm">
+            <h3
+              ref={chatHeading}
+              tabIndex={-1}
+              className="rounded-sm font-semibold text-navy-800 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700"
+            >
               {activeConv?.title || 'Nouvelle conversation'}
             </h3>
             <p className="text-xs text-navy-500">Assistant IA Lègue Facile</p>
