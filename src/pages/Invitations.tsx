@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { UserPlus, Send, Check, X, Clock, Mail, Users, AlertCircle, Loader2, ArrowRight, Sparkles } from 'lucide-react'
+import { UserPlus, Send, Check, X, Clock, Mail, Users, AlertCircle, Loader2, ArrowRight, Sparkles, RotateCw } from 'lucide-react'
 import { invitations as invApi, type Invitation } from '../lib/api'
 import { useAuth } from '../lib/AuthContext'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -31,9 +31,11 @@ export default function Invitations() {
   const [email, setEmail] = useState('')
   const [role, setRole] = useState('member')
   const [sending, setSending] = useState(false)
+  const [resendingId, setResendingId] = useState<string | null>(null)
   const [processingInvitationId, setProcessingInvitationId] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [emailNotice, setEmailNotice] = useState('')
   const [acceptedFamilyName, setAcceptedFamilyName] = useState<string | null>(null)
 
   const load = useCallback(async () => {
@@ -74,18 +76,39 @@ export default function Invitations() {
     if (!email.trim()) return
     setError('')
     setSuccess('')
+    setEmailNotice('')
     setSending(true)
 
     try {
-      await invApi.create(email.trim(), role)
+      const invitation = await invApi.create(email.trim(), role)
       setEmail('')
-      setSuccess('Invitation envoyée avec succès !')
+      if (invitation.emailSent) {
+        setSuccess('Invitation créée et courriel pris en charge par le service d’envoi.')
+      } else {
+        setEmailNotice('Invitation créée, mais le courriel n’a pas pu être envoyé. Elle reste en attente; vous pourrez réessayer depuis la liste ci-dessous.')
+      }
       await load()
-      setTimeout(() => setSuccess(''), 3000)
+      if (invitation.emailSent) setTimeout(() => setSuccess(''), 3000)
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Erreur lors de l\'envoi')
     } finally {
       setSending(false)
+    }
+  }
+
+  const handleResend = async (id: string) => {
+    setResendingId(id)
+    setError('')
+    setSuccess('')
+    setEmailNotice('')
+    try {
+      await invApi.resend(id)
+      setSuccess('Le courriel d’invitation a été pris en charge par le service d’envoi.')
+      setTimeout(() => setSuccess(''), 3000)
+    } catch (err: unknown) {
+      setEmailNotice(err instanceof Error ? err.message : 'Le courriel n’a pas pu être envoyé. Réessayez plus tard.')
+    } finally {
+      setResendingId(null)
     }
   }
 
@@ -184,6 +207,11 @@ export default function Invitations() {
         <div className="flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700" role="status">
           <Check size={18} />
           {success}
+        </div>
+      )}
+      {emailNotice && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-900" role="status">
+          {emailNotice}
         </div>
       )}
 
@@ -342,7 +370,7 @@ export default function Invitations() {
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center justify-end gap-2">
                     <span className={`flex items-center gap-1 text-xs px-2.5 py-1 rounded-full border font-medium ${status.color}`}>
                       <StatusIcon size={12} />
                       {status.label}
@@ -350,9 +378,20 @@ export default function Invitations() {
                     {canInvite && inv.status === 'pending' && (
                       <button
                         type="button"
+                        onClick={() => void handleResend(inv.id)}
+                        disabled={resendingId !== null || sending || processingInvitationId !== null}
+                        className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-navy-200 bg-white px-3 text-xs font-semibold text-navy-700 hover:bg-navy-50 disabled:cursor-wait disabled:opacity-60"
+                      >
+                        {resendingId === inv.id ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : <RotateCw size={13} aria-hidden="true" />}
+                        {resendingId === inv.id ? 'Envoi…' : 'Renvoyer le courriel'}
+                      </button>
+                    )}
+                    {canInvite && inv.status === 'pending' && (
+                      <button
+                        type="button"
                         onClick={() => void handleCancel(inv.id)}
                         aria-label={`Annuler l’invitation envoyée à ${inv.inviteeEmail}`}
-                        disabled={processingInvitationId !== null}
+                        disabled={processingInvitationId !== null || resendingId !== null || sending}
                         className="flex min-h-10 min-w-10 items-center justify-center rounded-lg text-xs text-navy-500 transition-colors hover:bg-red-50 hover:text-red-500 disabled:cursor-wait disabled:opacity-50"
                         title="Annuler l'invitation"
                       >

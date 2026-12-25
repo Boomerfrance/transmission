@@ -241,6 +241,10 @@ export interface Invitation {
   inviterName?: string | null
 }
 
+export interface CreatedInvitation extends Invitation {
+  emailSent: boolean
+}
+
 export const invitations = {
   list: (params: { invitationId?: string } = {}) => {
     const query = new URLSearchParams({ section: 'invitations' })
@@ -248,7 +252,9 @@ export const invitations = {
     return request<{ sent: Invitation[]; received: Invitation[]; canInvite: boolean; linkedInvitationId: string | null }>(`/family?${query}`)
   },
   create: (email: string, role?: string) =>
-    request<Invitation>('/family?section=invitations', { method: 'POST', body: JSON.stringify({ email, role }) }),
+    request<CreatedInvitation>('/family?section=invitations', { method: 'POST', body: JSON.stringify({ email, role }) }),
+  resend: (invitationId: string) =>
+    request<{ success: boolean }>('/family?section=invitations&action=resend', { method: 'POST', body: JSON.stringify({ invitationId }) }),
   accept: (invitationId: string, proof: { token?: string; idToken?: string } = {}) =>
     request<{ success: boolean }>('/family?section=invitations&action=accept', {
       method: 'POST',

@@ -388,6 +388,57 @@ async function handleInvitations(req: VercelRequest, res: VercelResponse, auth: 
       }
     }
 
+    if (action === 'resend') {
+      const { invitationId } = req.body || {}
+      if (!invitationId) return res.status(400).json({ error: 'invitationId requis.' })
+
+      try {
+        const familyId = await getFamilyId(auth.userId)
+        if (!familyId) return res.status(404).json({ error: 'Aucune famille trouvée.' })
+        if (!(await canEditFamily(auth.userId, familyId))) {
+          return res.status(403).json({ error: 'Seuls le propriétaire et les éditeurs peuvent renvoyer une invitation.' })
+        }
+
+        const [invitation] = await db.select({
+          id: schema.invitations.id,
+          token: schema.invitations.token,
+          inviteeEmail: schema.invitations.inviteeEmail,
+          role: schema.invitations.role,
+          familyName: schema.families.name,
+        }).from(schema.invitations)
+          .innerJoin(schema.families, eq(schema.families.id, schema.invitations.familyId))
+          .where(and(
+            eq(schema.invitations.id, invitationId),
+            eq(schema.invitations.familyId, familyId),
+            eq(schema.invitations.status, 'pending'),
+          ))
+          .limit(1)
+
+        if (!invitation) return res.status(404).json({ error: 'Invitation en attente introuvable.' })
+
+        const [inviter] = await db.select({ name: schema.users.name })
+          .from(schema.users)
+          .where(eq(schema.users.id, auth.userId))
+          .limit(1)
+        const acceptUrl = `${APP_URL}/invitations?invitation=${invitation.id}&token=${invitation.token}`
+        const emailSent = await sendInvitationEmail({
+          to: invitation.inviteeEmail,
+          inviterName: inviter?.name || 'Un membre',
+          familyName: invitation.familyName || 'Famille',
+          role: invitation.role === 'editor' ? 'editor' : 'member',
+          acceptUrl,
+        })
+
+        if (!emailSent) {
+          return res.status(502).json({ error: 'L’invitation reste en attente, mais le courriel n’a pas pu être envoyé. Réessayez plus tard.' })
+        }
+        return res.status(200).json({ success: true })
+      } catch (err) {
+        console.error('Resend invitation error:', err)
+        return res.status(500).json({ error: 'Impossible de renvoyer le courriel. Réessayez plus tard.' })
+      }
+    }
+
     // Create invitation
     const { email, role } = req.body
     if (!email) return res.status(400).json({ error: 'Email est requis.' })
@@ -457,14 +508,15 @@ async function handleInvitations(req: VercelRequest, res: VercelResponse, auth: 
       const [familyInfo] = await db.select({ name: schema.families.name }).from(schema.families).where(eq(schema.families.id, familyId)).limit(1)
       const acceptUrl = `${APP_URL}/invitations?invitation=${invitation.id}&token=${token}`
 
-      await sendInvitationEmail({
+      const emailSent = await sendInvitationEmail({
         to: email,
         inviterName: inviter?.name || 'Un membre',
         familyName: familyInfo?.name || 'Famille',
+        role: invitation.role === 'editor' ? 'editor' : 'member',
         acceptUrl,
       })
 
-      return res.status(201).json(invitation)
+      return res.status(201).json({ ...invitation, emailSent })
     } catch (err) {
       console.error('Create invitation error:', err)
       return res.status(500).json({ error: 'Erreur serveur.' })

@@ -98,11 +98,15 @@ export async function sendInvitationEmail(params: {
   to: string
   inviterName: string
   familyName: string
+  role: 'member' | 'editor'
   acceptUrl: string
 }): Promise<boolean> {
   const inviterName = escapeHtml(params.inviterName)
   const familyName = escapeHtml(params.familyName)
   const acceptUrl = escapeHtml(params.acceptUrl)
+  const accessDescription = params.role === 'editor'
+    ? 'Accès éditeur : vous pourrez consulter et modifier les informations partagées, gérer les documents et inviter des proches.'
+    : 'Accès membre : vous pourrez consulter les informations et documents partagés, sans les modifier ni inviter de proches.'
   return sendEmail({
     to: params.to,
     subject: `${params.inviterName} vous invite sur ${APP_NAME}`,
@@ -111,6 +115,12 @@ export async function sendInvitationEmail(params: {
       <p style="font-size:15px;line-height:1.6;color:#4b5563;">
         <strong>${inviterName}</strong> vous invite à rejoindre l'espace familial
         « <strong>${familyName}</strong> » sur ${APP_NAME} pour préparer ensemble la transmission patrimoniale.
+      </p>
+      <p style="font-size:14px;line-height:1.6;color:#4b5563;">
+        ${accessDescription}
+      </p>
+      <p style="font-size:13px;line-height:1.6;color:#6b7280;">
+        Après acceptation, les membres de cet espace pourront consulter les informations et documents qui y sont partagés.
       </p>
       <div style="text-align:center;margin:32px 0;">
         <a href="${acceptUrl}" style="${buttonStyle}">Accepter l'invitation</a>
