@@ -45,7 +45,7 @@ Observer si la personne trouve le simulateur sans créer de compte, comprend que
 
 « Vous voulez organiser la préparation avec un proche. Créez ou ouvrez un espace, ajoutez des informations fictives sur la famille et le patrimoine, puis trouvez la prochaine étape proposée. »
 
-Pour le scénario familial, faire ajouter un enfant, puis un petit-enfant rattaché à cet enfant. Observer si la personne choisit le lien de parenté sans valeur préremplie, comprend que le badge décrit le lien déclaré avec elle et que le trait montre le rattachement dans l’arbre. Lui faire passer de la vue graphique à la liste et vérifier qu’elle retrouve la même structure.
+Pour le scénario familial, faire ajouter un enfant, puis un petit-enfant rattaché à cet enfant. Observer si la personne choisit le lien de parenté sans valeur préremplie, comprend que le badge décrit le lien déclaré avec le titulaire de l’espace et que le trait montre le rattachement dans l’arbre. Pour une session éditeur ou membre, vérifier qu’elle ne lit pas « titulaire » comme son propre compte. Lui faire passer de la vue graphique à la liste et vérifier qu’elle retrouve la même structure.
 
 Observer si la personne comprend l’ordre des étapes et la différence entre préparer des informations et établir des droits légaux.
 

@@ -417,6 +417,12 @@ export default function FamilyTree() {
         </div>
       </div>
 
+      {members.length > 0 && (
+        <p className="text-sm leading-relaxed text-navy-600">
+          Les badges indiquent le lien déclaré avec le titulaire de l’espace. Le champ « Rattaché à » organise les personnes dans l’arbre.
+        </p>
+      )}
+
       {/* Tree */}
       {members.length === 0 ? (
         <div className="bg-white rounded-2xl border border-navy-100 p-12 text-center">
@@ -435,10 +441,12 @@ export default function FamilyTree() {
         <div className="overflow-x-auto rounded-2xl border border-navy-100 bg-white p-5 sm:p-6">
           <div className="mb-5 max-w-2xl">
             <h2 className="font-semibold text-navy-900">Liens familiaux déclarés</h2>
-            <p className="mt-1 text-sm leading-relaxed text-navy-500">Les traits suivent le champ « Rattaché à ». Le badge indique le lien déclaré avec vous.</p>
+            <p className="mt-1 text-sm leading-relaxed text-navy-500">Les traits représentent les rattachements déclarés entre les personnes.</p>
           </div>
           <div className="flex min-w-max flex-col items-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-navy-800 text-lg font-bold text-white">Vous</div>
+            <div className="flex min-h-12 min-w-32 items-center justify-center rounded-xl bg-navy-800 px-3 py-2 text-center text-xs font-semibold leading-tight text-white">
+              Titulaire de l’espace
+            </div>
             {tree.length > 0 && <div className="h-5 w-px bg-navy-300" aria-hidden="true" />}
           </div>
           <ul aria-label="Arbre familial déclaré" className="flex min-w-max items-start justify-center gap-6">
@@ -498,7 +506,7 @@ export default function FamilyTree() {
                 />
               </div>
               <div>
-                <label htmlFor="family-member-relationship" className="block text-sm font-medium text-navy-700 mb-1">Lien de parenté avec vous *</label>
+                <label htmlFor="family-member-relationship" className="block text-sm font-medium text-navy-700 mb-1">Lien de parenté avec le titulaire de l’espace *</label>
                 <select
                   id="family-member-relationship"
                   value={form.relationship}
@@ -511,7 +519,7 @@ export default function FamilyTree() {
                     <option key={r.value} value={r.value}>{r.label}</option>
                   ))}
                 </select>
-                <p className="mt-1 text-xs leading-relaxed text-navy-500">Ce lien décrit la personne par rapport au titulaire de l’espace. Le champ « Rattaché à » décrit son parent dans l’arbre.</p>
+                <p className="mt-1 text-xs leading-relaxed text-navy-500">Le lien est défini par rapport au titulaire de l’espace, même si vous êtes éditeur ou membre. « Rattaché à » décrit son parent dans l’arbre.</p>
               </div>
               <div>
                 <label htmlFor="family-member-birth-year" className="block text-sm font-medium text-navy-700 mb-1">Année de naissance</label>
