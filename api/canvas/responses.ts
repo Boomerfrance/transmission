@@ -3,7 +3,7 @@ import { and, eq, sql } from 'drizzle-orm'
 import { db, schema } from '../_lib/db.js'
 import { getAuthUser } from '../_lib/auth.js'
 import { handleCors } from '../_lib/cors.js'
-import { canEditFamily, getUserFamilyId } from '../_lib/family.js'
+import { getUserFamilyId, getUserFamilyRole } from '../_lib/family.js'
 import { recordFamilyActivity } from '../_lib/activity.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -15,6 +15,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   let familyId: string | null
   try {
     familyId = await getUserFamilyId(auth.userId)
+    if (familyId && !(await getUserFamilyRole(auth.userId, familyId))) familyId = null
   } catch (error) {
     console.error('Canvas family lookup error:', error)
     return res.status(500).json({ error: 'L’espace familial n’a pas pu être chargé.' })
@@ -49,10 +50,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   try {
-    if (!(await canEditFamily(auth.userId, familyId))) {
-      return res.status(403).json({ error: 'Accès en lecture seule.' })
-    }
-
     if (req.method === 'POST') {
       const { sectionId, questionId, answer } = req.body || {}
       if (typeof sectionId !== 'string' || sectionId.length < 1 || sectionId.length > 100

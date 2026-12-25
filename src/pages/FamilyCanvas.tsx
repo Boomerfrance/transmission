@@ -177,7 +177,8 @@ const sections: Section[] = [
 ]
 
 export default function FamilyCanvas() {
-  const { canEditFamily, user } = useAuth()
+  const { canEditFamily, familyRole, user } = useAuth()
+  const canSharePersonalPerspective = familyRole !== null
   const [currentSection, setCurrentSection] = useState(0)
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [answerRecords, setAnswerRecords] = useState<Record<string, CanvasAnswer>>({})
@@ -421,6 +422,9 @@ export default function FamilyCanvas() {
     }
   })
   const contributingParticipantCount = canvasParticipants.filter((participant) => responsesByParticipant.has(participant.userId)).length
+  const myResponseCount = user?.id
+    ? canvasResponses.filter((response) => response.respondentUserId === user.id && response.answer.trim().length > 0).length
+    : 0
 
   if (loading) {
     return (
@@ -452,7 +456,9 @@ export default function FamilyCanvas() {
             Canvas Familial
           </h1>
           <p className="text-navy-500 text-sm">
-            {canEditFamily ? 'Consultez les réponses de la famille et ajoutez votre point de vue sans remplacer celui des autres.' : 'Consultez les réponses partagées, les points de vue personnels et les points de discussion de votre famille.'}
+            {canEditFamily
+              ? 'Consultez les réponses de la famille et ajoutez votre point de vue sans remplacer celui des autres.'
+              : 'Consultez les réponses partagées et ajoutez votre point de vue personnel sans modifier les réponses communes.'}
           </p>
           <p className="mt-2 max-w-2xl text-xs leading-relaxed text-navy-500">
             Le statut de discussion reste un signalement familial saisi par une personne; il ne vérifie pas l’avis de chaque proche. Les points de vue personnels ci-dessous sont enregistrés séparément et attribués à leur auteur.
@@ -538,6 +544,11 @@ export default function FamilyCanvas() {
             </span>
           </div>
         </div>
+        {canSharePersonalPerspective && (
+          <p className="mb-2 text-xs text-navy-600">
+            Votre point de vue : {myResponseCount} réponse{myResponseCount === 1 ? '' : 's'} personnelle{myResponseCount === 1 ? '' : 's'} partagée{myResponseCount === 1 ? '' : 's'} · facultatif
+          </p>
+        )}
         <div className="w-full bg-navy-100 rounded-full h-2">
           <div
             className="bg-gradient-to-r from-navy-600 to-navy-500 h-2 rounded-full transition-all duration-500"
@@ -600,13 +611,13 @@ export default function FamilyCanvas() {
               <p className="mb-2 text-sm font-medium text-navy-700">{q.label}</p>
               <details className="group mb-3 rounded-xl border border-gold-200/80 bg-gold-50/40 p-4" aria-label={`Points de vue personnels : ${q.label}`}>
                 <summary className="flex min-h-9 cursor-pointer list-none flex-wrap items-center justify-between gap-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 text-sm font-semibold text-navy-800">
-                  <span>{individualResponses.length > 0 ? `Points de vue personnels · ${individualResponses.length}` : canEditFamily ? 'Ajouter votre point de vue' : 'Aucun point de vue personnel'}</span>
+                  <span>{individualResponses.length > 0 ? `Points de vue personnels · ${individualResponses.length}` : canSharePersonalPerspective ? 'Ajouter votre point de vue' : 'Aucun point de vue personnel'}</span>
                   <span className="flex items-center gap-2">
                     {responseAnswersDiffer && <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-medium text-amber-900">Les réponses diffèrent</span>}
                     <ChevronRight size={15} className="transition-transform group-open:rotate-90" aria-hidden="true" />
                   </span>
                 </summary>
-                {canEditFamily && (
+                {canSharePersonalPerspective && (
                   <div className="mt-3">
                     <label htmlFor={`personal-response-${q.id}`} className="mb-1.5 block text-xs font-medium text-navy-700">Votre point de vue</label>
                     <textarea

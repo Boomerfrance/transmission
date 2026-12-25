@@ -377,7 +377,7 @@ export default function Layout() {
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium text-navy-800 truncate">{user?.name || 'Utilisateur'}</div>
                   <div className="text-xs text-navy-500">
-                    {user?.role === 'admin' ? 'Administrateur' : familyRole === 'owner' ? 'Propriétaire' : familyRole === 'editor' ? 'Éditeur' : familyRole === 'member' ? 'Membre · lecture seule' : 'Compte personnel'}
+                    {user?.role === 'admin' ? 'Administrateur' : familyRole === 'owner' ? 'Propriétaire' : familyRole === 'editor' ? 'Éditeur' : familyRole === 'member' ? 'Membre' : 'Compte personnel'}
                   </div>
                 </div>
                 <button onClick={handleLogout} className="p-1.5 text-navy-500 hover:text-navy-600 transition-colors">
@@ -475,7 +475,7 @@ export default function Layout() {
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 lg:py-8">
             {familyRole === 'member' && (
               <p className="mb-5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm leading-relaxed text-blue-900" role="status">
-                Accès en lecture seule : vous pouvez consulter les informations et documents partagés, sans les modifier ni inviter de proches.
+                Accès membre : vous pouvez consulter les informations partagées et ajouter votre point de vue personnel au Canvas. Les réponses communes et les autres données de la famille restent non modifiables; seuls le propriétaire et les éditeurs peuvent inviter des proches.
               </p>
             )}
             <Outlet />

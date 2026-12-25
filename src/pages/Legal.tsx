@@ -215,7 +215,7 @@ function RGPD() {
       </ul>
       <P>
         Les membres de votre famille invités ont accès aux données partagées dans votre espace familial, selon les
-        permissions attribuées à leur compte. Les réponses et points de vue Canvas sont visibles aux membres de cet espace. Les points de vue personnels restent dans l’espace si leur auteur le quitte; la suppression de son compte anonymise son attribution. Les scénarios enregistrés dans l’espace familial sont visibles par les personnes qui y ont accès. Les conversations de l’assistant sont également enregistrées dans la base de l’application.
+        permissions attribuées à leur compte. Un membre peut ajouter, modifier ou supprimer uniquement son propre point de vue personnel dans le Canvas; les réponses communes et les autres données restent non modifiables. Les réponses et points de vue Canvas sont visibles aux membres de cet espace. Les points de vue personnels restent dans l’espace si leur auteur le quitte; la suppression de son compte anonymise son attribution. Les scénarios enregistrés dans l’espace familial sont visibles par les personnes qui y ont accès. Les conversations de l’assistant sont également enregistrées dans la base de l’application.
       </P>
 
       <Heading>6. Durée de conservation</Heading>

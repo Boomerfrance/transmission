@@ -513,7 +513,7 @@ export default function Dashboard() {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {tools.map(({ icon: Icon, title, desc, to }) => {
             const toolDescription = to === '/canvas-familial' && !canEditFamily
-              ? 'Consultez les réponses partagées et les points de vue personnels de votre famille.'
+              ? 'Consultez les réponses communes et ajoutez votre point de vue personnel sans modifier les réponses partagées.'
               : desc
 
             return (
@@ -591,7 +591,7 @@ export default function Dashboard() {
               </p>
               {!canEditFamily && (
                 <p className="mt-2 text-xs leading-relaxed text-navy-500">
-                  Accès en lecture seule : seuls le propriétaire et les éditeurs peuvent inviter ou retirer des proches.
+                  Vous pouvez ajouter votre point de vue personnel au Canvas; seuls le propriétaire et les éditeurs peuvent modifier les données communes ou inviter des proches.
                 </p>
               )}
               {pendingInvitations.length > 0 && (

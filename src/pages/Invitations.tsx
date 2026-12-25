@@ -258,7 +258,7 @@ export default function Invitations() {
                   <p className="mt-2 max-w-xl text-xs leading-relaxed text-navy-600">
                     {inv.role === 'editor'
                       ? 'Vous pourrez consulter et modifier les informations partagées, gérer les documents et inviter des proches.'
-                      : 'Vous pourrez consulter les informations et documents partagés, sans les modifier ni inviter de proches.'}
+                      : 'Vous pourrez consulter les informations et documents partagés, ajouter votre point de vue personnel au Canvas, sans modifier les réponses communes ni inviter de proches.'}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -319,7 +319,7 @@ export default function Invitations() {
             <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-navy-500" aria-live="polite">
               {role === 'editor'
                 ? 'Peut modifier les informations partagées, gérer les documents et inviter des proches.'
-                : 'Peut consulter les informations et documents partagés, sans les modifier ni inviter de proches.'}
+                : 'Peut consulter les informations et documents partagés, ajouter son point de vue personnel au Canvas, sans modifier les réponses communes ni inviter de proches.'}
             </p>
           </div>
           <button
@@ -335,8 +335,8 @@ export default function Invitations() {
           💡 La personne invitée devra créer un compte (ou se connecter) avec cette adresse email pour accepter l'invitation.
         </p>
       </div> : <section className="rounded-2xl border border-navy-100 bg-navy-50/60 p-5" aria-labelledby="invitation-access-heading">
-        <h2 id="invitation-access-heading" className="text-sm font-semibold text-navy-800">Accès en lecture seule</h2>
-        <p className="mt-1 text-sm leading-relaxed text-navy-600">Vous pouvez consulter les informations de cet espace familial. Seuls le propriétaire et les éditeurs peuvent inviter ou retirer des proches.</p>
+        <h2 id="invitation-access-heading" className="text-sm font-semibold text-navy-800">Accès membre</h2>
+        <p className="mt-1 text-sm leading-relaxed text-navy-600">Vous pouvez consulter les informations partagées et ajouter votre point de vue personnel au Canvas. Les réponses communes restent non modifiables; seuls le propriétaire et les éditeurs peuvent inviter ou retirer des proches.</p>
       </section>}
 
       {/* Sent invitations */}
