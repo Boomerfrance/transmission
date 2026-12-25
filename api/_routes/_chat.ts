@@ -284,7 +284,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         messages: trimmedMessages,
         max_tokens: 1500,
       })
-      console.log(`Initial request ${body}, ${response.json()}`);
+      const text = await response.text();
+      console.log(`Initial request ${body}, ${text}`);
       console.error(`OpenRouter returned HTTP ${response.status}.`)
       return res.status(502).json({ error: `Erreur de l'assistant IA. Réessayez. ${response.json()} ` })
     }
