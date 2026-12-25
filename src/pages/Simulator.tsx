@@ -202,6 +202,7 @@ export default function Simulator() {
   const [donationType, setDonationType] = useState<HeirType>('enfant')
   const [donationCount, setDonationCount] = useState(1)
   const [donationsAnterieuresParDonataire, setDonationsAnterieuresParDonataire] = useState<PriorDonation[][]>([[]])
+  const [donationDetailsOpen, setDonationDetailsOpen] = useState(false)
   const [donataireHandicape, setDonataireHandicape] = useState(false)
   const [donataireAbattementHandicapDejaUtilise, setDonataireAbattementHandicapDejaUtilise] = useState(0)
   const [donFamilialEligible, setDonFamilialEligible] = useState(false)
@@ -264,6 +265,17 @@ export default function Simulator() {
       setDonA790BisMontantAffecte(draft.donA790BisMontantAffecte)
       setDonA790BisDejaUtiliseAvecDonateur(draft.donA790BisDejaUtiliseAvecDonateur)
       setDonA790BisDejaUtilisePourDonataire(draft.donA790BisDejaUtilisePourDonataire)
+      setDonationDetailsOpen(
+        draft.donationsAnterieuresParDonataire.some((history) => history.length > 0)
+        || draft.donataireHandicape
+        || draft.donataireAbattementHandicapDejaUtilise > 0
+        || draft.donFamilialEligible
+        || draft.donFamilialDejaUtilise > 0
+        || draft.donA790BisEligible
+        || draft.donA790BisMontantAffecte > 0
+        || draft.donA790BisDejaUtiliseAvecDonateur > 0
+        || draft.donA790BisDejaUtilisePourDonataire > 0,
+      )
       setComputed(true)
       setResumedDraft(true)
       try { sessionStorage.removeItem('transmission_simulator_draft') } catch { /* Storage may be disabled. */ }
@@ -802,6 +814,19 @@ export default function Simulator() {
                     </button>
                   </div>
                 </div>
+                <details
+                  open={donationDetailsOpen}
+                  onToggle={(event) => setDonationDetailsOpen(event.currentTarget.open)}
+                  className="group rounded-xl border border-navy-200/70 bg-navy-50/40 p-4"
+                >
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg text-sm font-semibold text-navy-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700">
+                    <span>
+                      Préciser l’estimation <span className="font-normal text-navy-500">(facultatif)</span>
+                      <span className="mt-1 block text-xs font-normal leading-relaxed text-navy-500">Dons antérieurs, abattement handicap et exonérations spécifiques</span>
+                    </span>
+                    <ChevronDown size={16} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+                  </summary>
+                  <div className="mt-4 space-y-5">
                 {Array.from({ length: donationCount }, (_, index) => <PriorDonationsEditor
                   key={index}
                   title={`Historique du donataire ${index + 1}`}
@@ -1032,6 +1057,8 @@ export default function Simulator() {
                     L’abattement ordinaire est de <strong>{fmtNum(100_000)}&nbsp;€ par enfant et par donateur</strong> sur la période fiscale de 15 ans. Les historiques distincts sont saisis pour chaque donataire et pris en compte dans le rappel fiscal.
                   </div>
                 )}
+                  </div>
+                </details>
               </div>
             )}
 

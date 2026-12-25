@@ -66,6 +66,8 @@ In the public simulator, the first amount field now says its pale example is a h
 
 The succession amount field now uses a plain-language label and states beside the input that the estimate does not determine the deceased person's share under the matrimonial regime.
 
+In donation mode, the first estimate path keeps the recipient and gift amount visible while grouping prior gifts, disability declarations, and special exemptions in an optional disclosure. Resumed scenarios reopen that section when it contains saved details.
+
 **Exit checks:** a new visitor can reach a first estimate without creating an account; after signup, the estimate can be resumed or saved without re-entry; unsupported scenarios explain what information is missing.
 
 ### Phase 3 — Turn the workspace into a guided family workbench (in progress)
