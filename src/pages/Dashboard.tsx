@@ -17,6 +17,7 @@ import { getDashboardJourney, type DashboardMilestoneId } from '../lib/dashboard
 import { getDashboardActivityPresentation } from '../lib/dashboard-activity'
 import { hasReviewedEstimate } from '../lib/estimate-review'
 import { getDifferingCanvasQuestions } from '../lib/canvas-responses'
+import { canvasQuestionCount, canvasQuestionTitles } from '../lib/canvas-questionnaire'
 
 const tools = [
   {
@@ -63,34 +64,12 @@ const tools = [
   },
 ]
 
-// Total number of canvas questions across all sections
-const TOTAL_CANVAS_QUESTIONS = 16
-
 interface SituationPrompt {
   id: string
   title: string
   detail: string
   route: string
   cta: string
-}
-
-const canvasQuestionTitles: Record<string, string> = {
-  core_values: 'Valeurs familiales',
-  transmission_goal: 'Objectif de transmission',
-  family_story: 'Histoire familiale',
-  family_situation: 'Situation matrimoniale',
-  children_desc: 'Situation des enfants',
-  children_other_union: 'Enfants issus de plusieurs unions',
-  special_situations: 'Situations particulières',
-  main_residence: 'Résidence principale',
-  key_assets: 'Biens importants',
-  asset_wishes: 'Souhaits sur les biens',
-  protection_priority: 'Priorité de protection',
-  existing_donations: 'Donations antérieures',
-  concerns: 'Préoccupations',
-  family_discussion: 'Discussion familiale',
-  alignment_level: 'Niveau d’accord familial',
-  additional_notes: 'Précisions complémentaires',
 }
 
 interface DashboardActivityEntry extends FamilyActivityEvent {
@@ -334,7 +313,7 @@ export default function Dashboard() {
     familyReferenceNeedsReview,
     assetCount,
     canvasAnswered,
-    canvasTotal: TOTAL_CANVAS_QUESTIONS,
+    canvasTotal: canvasQuestionCount,
     canvasOpenQuestionCount,
     canvasOpenQuestionLabels,
     docsObtained,

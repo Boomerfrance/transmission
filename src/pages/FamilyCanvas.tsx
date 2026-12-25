@@ -16,165 +16,15 @@ import {
 import { canvas as canvasApi, type CanvasAnswer, type CanvasResponse, type CanvasAgreementStatus, type CanvasParticipant } from '../lib/api'
 import { useAuth } from '../lib/AuthContext'
 import { getDifferingCanvasQuestions, getPersonalPerspectiveProgress } from '../lib/canvas-responses'
+import { canvasSections as sections, type CanvasSection } from '../lib/canvas-questionnaire'
 
-interface Section {
-  id: string
-  icon: React.ElementType
-  title: string
-  subtitle: string
-  questions: {
-    id: string
-    label: string
-    type: 'text' | 'textarea' | 'select' | 'scale'
-    options?: string[]
-    placeholder?: string
-  }[]
+const sectionIcons: Record<CanvasSection['icon'], React.ElementType> = {
+  heart: Heart,
+  users: Users,
+  home: Home,
+  shield: Shield,
+  message: MessageSquare,
 }
-
-const sections: Section[] = [
-  {
-    id: 'values',
-    icon: Heart,
-    title: 'Valeurs familiales',
-    subtitle: 'Ce qui compte le plus pour votre famille',
-    questions: [
-      {
-        id: 'core_values',
-        label: 'Quelles sont les 3 valeurs les plus importantes de votre famille ?',
-        type: 'textarea',
-        placeholder: 'Ex : solidarité, éducation, prudence financière...',
-      },
-      {
-        id: 'transmission_goal',
-        label: "Quel est l'objectif principal de votre transmission ?",
-        type: 'select',
-        options: [
-          'Équité entre les héritiers',
-          'Protection du conjoint',
-          'Préservation du patrimoine familial',
-          'Soutien aux projets des enfants',
-          'Optimisation fiscale',
-          'Autre',
-        ],
-      },
-      {
-        id: 'family_story',
-        label: "Y a-t-il une histoire familiale à préserver dans la transmission ?",
-        type: 'textarea',
-        placeholder: 'Maison de famille, entreprise familiale, tradition...',
-      },
-    ],
-  },
-  {
-    id: 'family',
-    icon: Users,
-    title: 'Structure familiale',
-    subtitle: 'Les personnes concernées par la transmission',
-    questions: [
-      {
-        id: 'family_situation',
-        label: 'Situation matrimoniale',
-        type: 'select',
-        options: ['Marié(e) — Communauté réduite aux acquêts', 'Marié(e) — Séparation de biens', 'Marié(e) — Communauté universelle', 'Pacsé(e)', 'Concubin(e)', 'Célibataire', 'Veuf/Veuve', 'Divorcé(e)'],
-      },
-      {
-        id: 'children_desc',
-        label: 'Décrivez brièvement vos enfants (âge, situation)',
-        type: 'textarea',
-        placeholder: 'Ex : 2 enfants — Marie (32 ans, mariée, 2 enfants) et Paul (28 ans, célibataire)',
-      },
-      {
-        id: 'children_other_union',
-        label: 'Les enfants concernés sont-ils tous issus de la même union ?',
-        type: 'select',
-        options: ['Oui', 'Non', 'Je ne sais pas', 'Sans objet'],
-      },
-      {
-        id: 'special_situations',
-        label: 'Situations particulières à prendre en compte ?',
-        type: 'textarea',
-        placeholder: "Enfant handicapé, enfant d'un autre lit, enfant à l'étranger...",
-      },
-    ],
-  },
-  {
-    id: 'housing',
-    icon: Home,
-    title: 'Résidence & biens clés',
-    subtitle: 'Les biens importants de votre patrimoine',
-    questions: [
-      {
-        id: 'main_residence',
-        label: 'Souhaitez-vous que le conjoint puisse rester dans la résidence principale ?',
-        type: 'select',
-        options: ["Oui, c'est prioritaire", 'Oui, si possible', "Ce n'est pas une préoccupation", 'Non applicable'],
-      },
-      {
-        id: 'key_assets',
-        label: 'Quels biens ont une importance particulière (affective ou financière) ?',
-        type: 'textarea',
-        placeholder: "Maison de famille, portefeuille d'investissement, entreprise...",
-      },
-      {
-        id: 'asset_wishes',
-        label: 'Avez-vous des souhaits spécifiques pour certains biens ?',
-        type: 'textarea',
-        placeholder: 'Ex : La maison de Bretagne doit rester dans la famille...',
-      },
-    ],
-  },
-  {
-    id: 'protection',
-    icon: Shield,
-    title: 'Protection & anticipation',
-    subtitle: 'Protéger vos proches et anticiper',
-    questions: [
-      {
-        id: 'protection_priority',
-        label: 'Qui souhaitez-vous protéger en priorité ?',
-        type: 'select',
-        options: ['Le conjoint', 'Les enfants à parts égales', 'Un enfant en particulier', 'Les petits-enfants', 'Autre'],
-      },
-      {
-        id: 'existing_donations',
-        label: 'Avez-vous déjà réalisé des donations ?',
-        type: 'select',
-        options: ['Non, aucune', 'Oui, des donations simples', 'Oui, une donation-partage', "Oui, des donations avec réserve d'usufruit", 'Je ne suis pas sûr(e)'],
-      },
-      {
-        id: 'concerns',
-        label: 'Quelles sont vos principales inquiétudes concernant la transmission ?',
-        type: 'textarea',
-        placeholder: 'Conflits entre héritiers, fiscalité, complexité administrative...',
-      },
-    ],
-  },
-  {
-    id: 'communication',
-    icon: MessageSquare,
-    title: 'Communication familiale',
-    subtitle: 'Le dialogue autour de la transmission',
-    questions: [
-      {
-        id: 'family_discussion',
-        label: 'Avez-vous déjà abordé la transmission en famille ?',
-        type: 'select',
-        options: ['Oui, ouvertement', 'Partiellement, sans entrer dans les détails', "Non, c'est un sujet tabou", 'Non, mais nous souhaitons le faire'],
-      },
-      {
-        id: 'alignment_level',
-        label: 'Sur une échelle de 1 à 10, à quel point votre famille est-elle alignée sur la transmission ?',
-        type: 'scale',
-      },
-      {
-        id: 'additional_notes',
-        label: 'Commentaires ou précisions supplémentaires',
-        type: 'textarea',
-        placeholder: 'Tout ce qui pourrait être utile pour préparer votre dossier...',
-      },
-    ],
-  },
-]
 
 export default function FamilyCanvas() {
   const { canEditFamily, familyRole, user } = useAuth()
@@ -204,6 +54,7 @@ export default function FamilyCanvas() {
   const isMountedRef = useRef(true)
 
   const section = sections[currentSection]
+  const SectionIcon = sectionIcons[section.icon]
 
   useEffect(() => {
     isMountedRef.current = true
@@ -613,7 +464,7 @@ export default function FamilyCanvas() {
         {/* Section tabs */}
         <div className="flex gap-1 mt-4 overflow-x-auto pb-1">
           {sections.map((s, i) => {
-            const Icon = s.icon
+            const Icon = sectionIcons[s.icon]
             const active = i === currentSection
             const sectionAnswered = s.questions.every((q) => answers[q.id]?.trim())
             return (
@@ -640,7 +491,7 @@ export default function FamilyCanvas() {
       <div className="mb-6 rounded-2xl border border-navy-100/60 bg-white p-4 shadow-sm sm:p-8">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-10 h-10 rounded-xl bg-navy-100 text-navy-600 flex items-center justify-center">
-            <section.icon size={20} />
+            <SectionIcon size={20} />
           </div>
           <div>
             <h2 className="font-semibold text-navy-800 text-lg">{section.title}</h2>
