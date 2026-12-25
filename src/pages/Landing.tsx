@@ -260,17 +260,17 @@ export default function Landing() {
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                 <Link
                   to="/simulateur"
-                  className="inline-flex items-center gap-2 bg-white text-navy-800 px-6 py-3.5 rounded-xl font-medium hover:bg-navy-50 transition-colors shadow-lg"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 font-medium text-navy-800 shadow-lg transition-colors hover:bg-navy-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
                 >
-                  <Calculator size={18} />
+                  <Calculator size={18} aria-hidden="true" />
                   Lancer le simulateur gratuit
                 </Link>
                 <Link
                   to="/inscription"
-                  className="inline-flex items-center gap-2 bg-navy-700/60 text-white px-6 py-3.5 rounded-xl font-medium border border-navy-600/40 hover:bg-navy-700 transition-colors"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-navy-500/60 bg-navy-700/60 px-6 py-3.5 font-medium text-white transition-colors hover:bg-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
                 >
                   Créer mon espace
-                  <ArrowRight size={16} />
+                  <ArrowRight size={16} aria-hidden="true" />
                 </Link>
               </div>
             </div>

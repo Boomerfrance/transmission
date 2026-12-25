@@ -52,6 +52,8 @@ Chat History now distinguishes unavailable history and conversations from empty 
 
 Guests are told that loading assets requires login and can still enter an amount manually. Signed-in users get a clear empty, nonpositive, or failed-load message when they try to reuse their saved assets.
 
+The landing page's browser title and description now explain the preparation task in familiar terms. The final calls to action meet the same touch-target and visible-focus standard as the hero actions.
+
 **Exit checks:** a new visitor can reach a first estimate without creating an account; after signup, the estimate can be resumed or saved without re-entry; unsupported scenarios explain what information is missing.
 
 ### Phase 3 — Turn the workspace into a guided family workbench (in progress)
