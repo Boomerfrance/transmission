@@ -20,6 +20,7 @@ import {
   UserCog,
 } from 'lucide-react'
 import { admin as adminApi, chat as chatApi, type LlmConfig, type AdminUser } from '../lib/api'
+import { useAuth } from '../lib/AuthContext'
 
 const MODEL_OPTIONS = [
   { value: 'nvidia/nemotron-3-ultra-550b-a55b:free', label: 'Nemotron Ultra 550B', provider: 'NVIDIA (gratuit)', desc: 'Puissant et gratuit via OpenRouter' },
@@ -389,6 +390,7 @@ function LlmConfigTab() {
 // ═══════════════════════════════════════════════════════
 
 function UsersTab() {
+  const { user: currentUser } = useAuth()
   const [users, setUsers] = useState<AdminUser[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -597,6 +599,7 @@ function UsersTab() {
                     <div className="flex items-center justify-end gap-2">
                       <UserActionControls
                         user={user}
+                        isCurrentUser={user.id === currentUser?.id}
                         busy={actionLoading === user.id}
                         succeeded={actionSuccess === user.id}
                         onToggleRole={handleToggleRole}
@@ -655,6 +658,7 @@ function UsersTab() {
                 <div className="flex gap-2">
                   <UserActionControls
                     user={user}
+                    isCurrentUser={user.id === currentUser?.id}
                     busy={actionLoading === user.id}
                     succeeded={actionSuccess === user.id}
                     onToggleRole={handleToggleRole}
@@ -686,12 +690,14 @@ type UserAdminAction = 'role' | 'block'
 
 function UserActionControls({
   user,
+  isCurrentUser,
   busy,
   succeeded,
   onToggleRole,
   onToggleBlock,
 }: {
   user: AdminUser
+  isCurrentUser: boolean
   busy: boolean
   succeeded: boolean
   onToggleRole: (user: AdminUser) => Promise<boolean>
@@ -722,6 +728,10 @@ function UserActionControls({
   const confirmationText = confirming === 'role'
     ? user.role === 'admin' ? `Retirer les droits admin de ${user.name} ?` : `Promouvoir ${user.name} en administrateur ?`
     : user.blocked ? `Débloquer ${user.name} ?` : `Bloquer ${user.name} ?`
+
+  if (isCurrentUser) {
+    return <span className="text-xs font-medium text-navy-500" aria-label="Vous ne pouvez pas modifier vos propres droits admin">Votre compte</span>
+  }
 
   return (
     <div className="flex flex-wrap items-center justify-end gap-2" role="group" aria-label={`Actions pour ${user.name}`}>
