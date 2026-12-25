@@ -500,8 +500,9 @@ export default function FamilyTree() {
             <form onSubmit={handleSubmit} className="space-y-4 p-4 sm:p-6">
               {formError && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{formError}</p>}
               <div>
-                <label className="block text-sm font-medium text-navy-700 mb-1">Nom complet *</label>
+                <label htmlFor="family-member-name" className="block text-sm font-medium text-navy-700 mb-1">Nom complet *</label>
                 <input
+                  id="family-member-name"
                   type="text"
                   value={form.name}
                   onChange={e => setForm({ ...form, name: e.target.value })}
@@ -511,8 +512,9 @@ export default function FamilyTree() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-navy-700 mb-1">Lien de parenté avec vous *</label>
+                <label htmlFor="family-member-relationship" className="block text-sm font-medium text-navy-700 mb-1">Lien de parenté avec vous *</label>
                 <select
+                  id="family-member-relationship"
                   value={form.relationship}
                   onChange={e => setForm({ ...form, relationship: e.target.value })}
                   required
@@ -526,8 +528,9 @@ export default function FamilyTree() {
                 <p className="mt-1 text-xs leading-relaxed text-navy-500">Ce lien décrit la personne par rapport au titulaire de l’espace. Le champ « Rattaché à » décrit son parent dans l’arbre.</p>
               </div>
               <div>
-                <label className="block text-sm font-medium text-navy-700 mb-1">Année de naissance</label>
+                <label htmlFor="family-member-birth-year" className="block text-sm font-medium text-navy-700 mb-1">Année de naissance</label>
                 <input
+                  id="family-member-birth-year"
                   type="number"
                   value={form.birthYear}
                   onChange={e => setForm({ ...form, birthYear: e.target.value })}
@@ -538,8 +541,9 @@ export default function FamilyTree() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-navy-700 mb-1">Rattaché à</label>
+                <label htmlFor="family-member-parent" className="block text-sm font-medium text-navy-700 mb-1">Rattaché à</label>
                 <select
+                  id="family-member-parent"
                   value={form.parentId}
                   onChange={e => setForm({ ...form, parentId: e.target.value })}
                   className="min-h-11 w-full rounded-xl border border-navy-200 px-4 py-2.5 text-navy-800 outline-none focus:border-navy-400 focus:ring-2 focus:ring-navy-300"
@@ -551,8 +555,9 @@ export default function FamilyTree() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-navy-700 mb-1">Notes</label>
+                <label htmlFor="family-member-notes" className="block text-sm font-medium text-navy-700 mb-1">Notes</label>
                 <textarea
+                  id="family-member-notes"
                   value={form.notes}
                   onChange={e => setForm({ ...form, notes: e.target.value })}
                   rows={2}

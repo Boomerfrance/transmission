@@ -73,9 +73,9 @@ Sur le tableau de bord, demander à la personne d’expliquer ce que signifie un
 
 ### Parcours clavier et annonces d’état
 
-Avec une personne qui utilise habituellement le clavier ou une technologie d’assistance : « Ouvrez le menu, trouvez les notifications, passez de la vue graphique à la liste familiale, puis ajoutez une étape à la checklist. » Laissez la personne utiliser ses réglages habituels.
+Avec une personne qui utilise habituellement le clavier ou une technologie d’assistance : « Ouvrez le menu, trouvez les notifications, passez de la vue graphique à la liste familiale, ajoutez un membre familial fictif, puis ajoutez une étape à la checklist. » Laissez la personne utiliser ses réglages habituels.
 
-Observer si le focus reste visible et revient au bon endroit, si les contrôles annoncent leur état, et si la personne comprend les retours après une sauvegarde ou une action. Ne pas demander à la personne de modifier ses réglages ou d’expliquer un diagnostic.
+Observer si le focus reste visible et revient au bon endroit, si les libellés des champs du membre sont annoncés avec les contrôles associés, si les contrôles annoncent leur état, et si la personne comprend les retours après une sauvegarde ou une action. Ne pas demander à la personne de modifier ses réglages ou d’expliquer un diagnostic.
 
 ## Notes à relever
 
