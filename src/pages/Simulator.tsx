@@ -146,6 +146,11 @@ function useAnimatedNumber(target: number, duration = 600) {
 
   useEffect(() => {
     if (ref.current) cancelAnimationFrame(ref.current)
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setValue(target)
+      ref.current = null
+      return
+    }
     startValue.current = value
     startTime.current = performance.now()
 
