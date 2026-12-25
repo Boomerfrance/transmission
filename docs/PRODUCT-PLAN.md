@@ -94,6 +94,7 @@ The family-tree add form now requires a deliberate relationship choice for each 
 **Exit checks:** observed users can complete the first estimate, invite a collaborator, and produce a notary-ready draft without coaching; no high-severity accessibility or trust issue remains open.
 
 **Accessibility slice:** connected visible names to family-tree and document form fields, checklist entry fields, and the simulator's first-use amount and beneficiary inputs. The simulator now announces mode, spouse options, beneficiary counts, and count controls; checklist categories expose expanded state to assistive technology. This is a focused code review improvement; it does not replace keyboard and screen-reader sessions with users.
+The landing page's three benefit cards now use a labeled section and real subheadings, so assistive-technology users can scan that part of the public journey by heading without changing its visual layout.
 
 Secondary text across the app now uses the darker navy text color on light surfaces. The selected color measures at least 4.7:1 against the white and pale neutral surfaces used by the interface; it does not replace keyboard, screen-reader, or real-device contrast sessions.
 

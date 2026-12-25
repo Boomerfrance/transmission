@@ -124,19 +124,20 @@ export default function Landing() {
       </section>
 
       {/* What families can do */}
-      <section className="bg-navy-800 py-12">
+      <section className="bg-navy-800 py-12" aria-labelledby="benefits-heading">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 id="benefits-heading" className="sr-only">Pourquoi préparer avec Lègue Facile</h2>
           <div className="grid grid-cols-1 gap-8 text-center md:grid-cols-3">
             <div className="mx-auto max-w-sm">
-              <div className="font-serif text-xl font-bold text-white mb-2">Commencer sans compte</div>
+              <h3 className="font-serif text-xl font-bold text-white mb-2">Commencer sans compte</h3>
               <div className="text-navy-200 text-sm leading-relaxed">Obtenez un premier repère avec le simulateur, puis explorez les limites du calcul.</div>
             </div>
             <div className="mx-auto max-w-sm">
-              <div className="font-serif text-xl font-bold text-white mb-2">Préparer à plusieurs</div>
+              <h3 className="font-serif text-xl font-bold text-white mb-2">Préparer à plusieurs</h3>
               <div className="text-navy-200 text-sm leading-relaxed">Rassemblez les informations et les points à discuter dans un espace familial partagé.</div>
             </div>
             <div className="mx-auto max-w-sm">
-              <div className="font-serif text-xl font-bold text-white mb-2">Arriver avec un dossier</div>
+              <h3 className="font-serif text-xl font-bold text-white mb-2">Arriver avec un dossier</h3>
               <div className="text-navy-200 text-sm leading-relaxed">Organisez les éléments utiles à votre rendez-vous et faites valider les questions par un notaire.</div>
             </div>
           </div>
