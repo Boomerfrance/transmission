@@ -14,7 +14,7 @@ Help a French family turn a complex transmission question into a clear, shared p
 
 ## Roadmap
 
-### Phase 1 — Reliable first sessions and return visits (in progress)
+### Phase 1 — Reliable first sessions and return visits (complete)
 
 - Distinguish loading, empty, ready, and failed states in the dashboard.
 - Show a data-backed next action only after all dashboard requests succeed; use that action as the first-session guide instead of stacking a separate onboarding tour.
@@ -22,6 +22,8 @@ Help a French family turn a complex transmission question into a clear, shared p
 - Audit public claims against actual data flows, explain the assistant's external data flow at the point of use, and remove unsupported privacy promises.
 
 **Exit checks:** a failed dashboard request never shows onboarding or zero-valued progress as confirmed data; retry reloads all dashboard sources; an empty account sees the family setup as its first step; an account with contributed data sees its next incomplete milestone.
+
+**Exit evidence:** unavailable preparation groups are labeled and route users to a dashboard refresh; full outages show an explicit error state; empty and returning account journeys are covered by the dashboard journey checks. Dashboard retries now start assets, Canvas, Canvas responses, documents, checklist, family, family-reference, activity, and invitation requests together, including during a full outage. The public-claims and assistant data-sharing passes below are complete.
 
 **Reliability refinement:** the recent-contributions panel now distinguishes an unavailable activity request from a genuinely empty history and offers a retry.
 

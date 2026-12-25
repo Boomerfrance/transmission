@@ -127,7 +127,7 @@ export default function Dashboard() {
   const loadDashboard = useCallback(async () => {
     setLoading(true)
     try {
-      const [assetsResult, canvasResult, canvasResponsesResult, docsResult, checklistResult, familyResult, familyReferenceResult] = await Promise.allSettled([
+      const [assetsResult, canvasResult, canvasResponsesResult, docsResult, checklistResult, familyResult, familyReferenceResult, activityResult, invitationResult] = await Promise.allSettled([
         assetsApi.list(),
         canvasApi.list(),
         canvasApi.listResponses(),
@@ -135,6 +135,8 @@ export default function Dashboard() {
         checklistApi.list(),
         familyApi.listMembers(),
         familyApi.getReferencePerson(),
+        activityApi.list(),
+        loadInvitations(),
       ])
       const unavailable: DashboardMilestoneId[] = []
       const assetList = assetsResult.status === 'fulfilled' ? assetsResult.value : null
@@ -275,10 +277,6 @@ export default function Dashboard() {
       setCheckDone(checkList?.filter((item) => item.isCompleted).length ?? 0)
       setCheckTotal(checkList?.length ?? 0)
 
-      const [activityResult, invitationResult] = await Promise.allSettled([
-        activityApi.list(),
-        loadInvitations(),
-      ])
       const sentInvitations = invitationResult.status === 'fulfilled' ? invitationResult.value : null
 
       const context = {
