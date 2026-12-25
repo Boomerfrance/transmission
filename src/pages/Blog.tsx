@@ -151,7 +151,7 @@ export default function Blog() {
           </section>
         ) : filtered.length === 0 && articles.length > 0 ? (
           <section className="mx-auto max-w-xl py-12 text-center" role="status">
-            <BookOpen size={40} className="mx-auto text-navy-300 mb-3" aria-hidden="true" />
+            <BookOpen size={40} className="mx-auto text-navy-500 mb-3" aria-hidden="true" />
             <h2 className="text-lg font-medium text-navy-700">Aucun guide dans cette catégorie</h2>
             <button
               type="button"
@@ -163,7 +163,7 @@ export default function Blog() {
           </section>
         ) : filtered.length === 0 ? (
           <section className="mx-auto max-w-2xl rounded-2xl border border-navy-100 bg-navy-50/40 px-6 py-10 text-center" role="status">
-            <BookOpen size={40} className="mx-auto text-navy-300 mb-3" aria-hidden="true" />
+            <BookOpen size={40} className="mx-auto text-navy-500 mb-3" aria-hidden="true" />
             <h2 className="font-serif text-xl font-semibold text-navy-900">Aucun guide publié pour le moment</h2>
             <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-navy-600">Vous pouvez déjà préparer une première estimation indicative ou créer un espace pour rassembler les informations de votre famille.</p>
             <div className="mt-5 flex flex-wrap justify-center gap-3">

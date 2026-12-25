@@ -82,7 +82,7 @@ export default function BlogArticle() {
 
         {error && (
           <div className="text-center py-16">
-            <BookOpen size={48} className="mx-auto text-navy-300 mb-4" />
+            <BookOpen size={48} className="mx-auto text-navy-500 mb-4" />
             <h3 className="text-lg font-medium text-navy-700 mb-2">Article introuvable</h3>
             <p className="text-navy-500 mb-6">Cet article n'existe pas ou a été retiré.</p>
             <Link to="/blog" className="text-sm font-medium text-navy-600 hover:text-navy-800">

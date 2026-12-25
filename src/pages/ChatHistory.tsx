@@ -198,7 +198,7 @@ export default function ChatHistory() {
                   onClick={(e) => void deleteConversation(conv.id, e)}
                   aria-label={`Supprimer la conversation ${conv.title}`}
                   disabled={sending || conversationLoading}
-                  className="m-3 flex min-h-10 min-w-10 items-center justify-center rounded-lg text-navy-300 hover:bg-red-50 hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="m-3 flex min-h-10 min-w-10 items-center justify-center rounded-lg text-navy-500 hover:bg-red-50 hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Trash2 size={14} />
                 </button>

@@ -384,7 +384,7 @@ export default function Checklist() {
                           ) : item.isCompleted ? (
                             <CheckSquare size={20} className="text-green-500" />
                           ) : (
-                            <Square size={20} className="text-navy-300 hover:text-navy-500" />
+                            <Square size={20} className="text-navy-500 hover:text-navy-500" />
                           )}
                         </button>
                         <div className="min-w-0 flex-1 pt-1.5">
@@ -423,7 +423,7 @@ export default function Checklist() {
                         <button
                           onClick={() => handleDelete(item.id)}
                           aria-label={`Supprimer l’étape ${item.title}`}
-                          className="min-h-10 min-w-10 self-end rounded-lg p-2 text-navy-300 transition-all hover:bg-red-50 hover:text-red-500 sm:self-auto sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
+                          className="min-h-10 min-w-10 self-end rounded-lg p-2 text-navy-500 transition-all hover:bg-red-50 hover:text-red-500 sm:self-auto sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
                         >
                           <Trash2 size={14} />
                         </button>

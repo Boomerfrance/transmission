@@ -720,7 +720,7 @@ export default function FamilyCanvas() {
                   <div className="flex items-center gap-2 text-xs text-navy-600">
                     {agreementStatus === 'needs_discussion'
                       ? <MessageSquare size={14} className="text-amber-600" aria-hidden="true" />
-                      : <CheckCircle2 size={14} className={agreementStatus === 'agreed' ? 'text-emerald-600' : 'text-navy-300'} aria-hidden="true" />}
+                      : <CheckCircle2 size={14} className={agreementStatus === 'agreed' ? 'text-emerald-600' : 'text-navy-500'} aria-hidden="true" />}
                     <span className="font-medium">
                     {!answerMatchesSaved && answerRecord
                       ? 'Réponse modifiée · statut à confirmer'

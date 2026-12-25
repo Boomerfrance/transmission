@@ -110,7 +110,7 @@ export default function Landing() {
                       <p className="text-sm font-semibold text-navy-800">{step.title}</p>
                       <p className="mt-0.5 text-xs text-navy-500">{step.detail}</p>
                     </div>
-                    <ArrowRight size={15} className="shrink-0 text-navy-300" aria-hidden="true" />
+                    <ArrowRight size={15} className="shrink-0 text-navy-500" aria-hidden="true" />
                   </li>
                 ))}
               </ol>
@@ -129,15 +129,15 @@ export default function Landing() {
           <div className="grid grid-cols-1 gap-8 text-center md:grid-cols-3">
             <div className="mx-auto max-w-sm">
               <div className="font-serif text-xl font-bold text-white mb-2">Commencer sans compte</div>
-              <div className="text-navy-300 text-sm leading-relaxed">Obtenez un premier repère avec le simulateur, puis explorez les limites du calcul.</div>
+              <div className="text-navy-200 text-sm leading-relaxed">Obtenez un premier repère avec le simulateur, puis explorez les limites du calcul.</div>
             </div>
             <div className="mx-auto max-w-sm">
               <div className="font-serif text-xl font-bold text-white mb-2">Préparer à plusieurs</div>
-              <div className="text-navy-300 text-sm leading-relaxed">Rassemblez les informations et les points à discuter dans un espace familial partagé.</div>
+              <div className="text-navy-200 text-sm leading-relaxed">Rassemblez les informations et les points à discuter dans un espace familial partagé.</div>
             </div>
             <div className="mx-auto max-w-sm">
               <div className="font-serif text-xl font-bold text-white mb-2">Arriver avec un dossier</div>
-              <div className="text-navy-300 text-sm leading-relaxed">Organisez les éléments utiles à votre rendez-vous et faites valider les questions par un notaire.</div>
+              <div className="text-navy-200 text-sm leading-relaxed">Organisez les éléments utiles à votre rendez-vous et faites valider les questions par un notaire.</div>
             </div>
           </div>
         </div>
@@ -253,7 +253,7 @@ export default function Landing() {
               <h2 className="font-serif text-3xl sm:text-4xl font-bold text-white mb-4">
                 Commencez dès aujourd'hui
               </h2>
-              <p className="text-navy-300 text-lg max-w-xl mx-auto mb-8">
+              <p className="text-navy-200 text-lg max-w-xl mx-auto mb-8">
                 Commencez par une estimation indicative, puis préparez les informations à revoir avec un notaire.
                 Le simulateur est accessible sans compte.
               </p>

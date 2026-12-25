@@ -549,7 +549,7 @@ export default function Documents() {
       {/* Document list */}
       {filtered.length === 0 && docs.length === 0 && pageError ? null : filtered.length === 0 && docs.length === 0 ? (
         <div className="text-center py-16 bg-white rounded-2xl border border-navy-100/60">
-          <FolderOpen size={48} className="mx-auto text-navy-300 mb-4" />
+          <FolderOpen size={48} className="mx-auto text-navy-500 mb-4" />
           <h3 className="font-semibold text-navy-700 mb-1">Aucun document</h3>
           <p className="text-sm text-navy-500 mb-4">
             {canEditFamily ? 'Ajoutez les documents nécessaires à votre dossier.' : 'Aucun document partagé n’a encore été ajouté à cet espace familial.'}

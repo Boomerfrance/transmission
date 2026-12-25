@@ -283,7 +283,7 @@ export default function Patrimony() {
             <span className="text-xs font-medium uppercase tracking-wide">Patrimoine net</span>
           </div>
           <div className="text-2xl font-bold">{fmt(totalNet)}</div>
-          <div className="text-xs text-navy-300 mt-1">Actif − Passif</div>
+          <div className="text-xs text-navy-500 mt-1">Actif − Passif</div>
         </div>
       </div>
 

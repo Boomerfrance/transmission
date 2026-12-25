@@ -456,7 +456,7 @@ export default function Dashboard() {
                       <CheckCircle2 size={14} className={`mt-0.5 shrink-0 ${milestone.complete ? 'text-emerald-300' : 'text-white/30'}`} aria-hidden="true" />
                       <span className="min-w-0">
                         <span className={`block group-hover:text-white ${milestone.complete ? 'text-emerald-200' : 'text-navy-100'}`}>{milestone.title}</span>
-                        <span className="mt-0.5 block text-[11px] leading-snug text-navy-300">{milestone.progressLabel}</span>
+                        <span className="mt-0.5 block text-[11px] leading-snug text-navy-200">{milestone.progressLabel}</span>
                       </span>
                     </Link>
                   </li>
@@ -522,7 +522,7 @@ export default function Dashboard() {
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-navy-50 text-navy-700 transition-colors group-hover:bg-gold-50 group-hover:text-gold-700">
                   <Icon size={18} />
                 </span>
-                <ArrowRight size={15} className="text-navy-300 transition-transform group-hover:translate-x-0.5 group-hover:text-navy-700" aria-hidden="true" />
+                <ArrowRight size={15} className="text-navy-500 transition-transform group-hover:translate-x-0.5 group-hover:text-navy-700" aria-hidden="true" />
               </div>
               <h3 className="text-sm font-semibold text-navy-800">{title}</h3>
               <p className="mt-1 text-xs leading-relaxed text-navy-500">{toolDescription}</p>
