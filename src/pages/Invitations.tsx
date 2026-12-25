@@ -201,7 +201,14 @@ export default function Invitations() {
         <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700" role="alert">
           <AlertCircle size={18} />
           {error}
-          <button onClick={() => setError('')} className="ml-auto text-red-400 hover:text-red-600"><X size={16} /></button>
+          <button
+            type="button"
+            onClick={() => setError('')}
+            aria-label="Fermer le message d’erreur"
+            className="ml-auto inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-red-500 hover:bg-red-100 hover:text-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
         </div>
       )}
       {success && (
@@ -381,7 +388,7 @@ export default function Invitations() {
                         type="button"
                         onClick={() => void handleResend(inv.id)}
                         disabled={resendingId !== null || sending || processingInvitationId !== null}
-                        className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-navy-200 bg-white px-3 text-xs font-semibold text-navy-700 hover:bg-navy-50 disabled:cursor-wait disabled:opacity-60"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-navy-200 bg-white px-3 text-xs font-semibold text-navy-700 hover:bg-navy-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 disabled:cursor-wait disabled:opacity-60"
                       >
                         {resendingId === inv.id ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : <RotateCw size={13} aria-hidden="true" />}
                         {resendingId === inv.id ? 'Envoi…' : 'Renvoyer le courriel'}
@@ -393,7 +400,7 @@ export default function Invitations() {
                         onClick={() => void handleCancel(inv.id)}
                         aria-label={`Annuler l’invitation envoyée à ${inv.inviteeEmail}`}
                         disabled={processingInvitationId !== null || resendingId !== null || sending}
-                        className="flex min-h-10 min-w-10 items-center justify-center rounded-lg text-xs text-navy-500 transition-colors hover:bg-red-50 hover:text-red-500 disabled:cursor-wait disabled:opacity-50"
+                        className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-xs text-navy-500 transition-colors hover:bg-red-50 hover:text-red-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:cursor-wait disabled:opacity-50"
                         title="Annuler l'invitation"
                       >
                         <X size={16} />

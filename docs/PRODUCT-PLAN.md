@@ -127,6 +127,8 @@ Secondary text across the app now uses the darker navy text color on light surfa
 
 Account export, dossier, deletion, and ownership-transfer controls now use 44px minimum touch targets and visible keyboard focus, matching the rest of the mobile workspace.
 
+Invitation message dismissal is named for assistive technology, and resend/cancel controls now meet the 44px touch-target and visible-focus standard.
+
 ### Phase 6 — Make family collaboration represent each person's view (in progress)
 
 The Canvas keeps one shared answer per question and now stores each contributor's personal response separately. Its discussion and agreement markers remain shared, single-person signals; they do not prove that every relative agrees.
