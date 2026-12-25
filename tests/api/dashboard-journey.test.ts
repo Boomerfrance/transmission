@@ -84,7 +84,13 @@ describe('dashboard preparation journey', () => {
       estimateReviewed: true,
     })
 
-    expect(journey.nextAction).toMatchObject({ id: 'dossier', route: '/dossier', cta: 'Relire mon dossier' })
+    expect(journey.nextAction).toMatchObject({
+      id: 'dossier',
+      title: 'Étapes suivies renseignées',
+      detail: expect.stringContaining('avec votre notaire'),
+      route: '/dossier',
+      cta: 'Relire mon dossier',
+    })
     expect(journey.progress).toBe(100)
   })
 })

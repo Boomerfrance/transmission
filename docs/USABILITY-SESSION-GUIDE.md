@@ -69,6 +69,8 @@ Observer si la personne distingue un résultat enregistré d’un résultat reca
 
 Observer si les raccourcis du tableau de bord conduisent à la bonne section, si les champs de donation sont compréhensibles, si la personne distingue « Non concerné » de « Obtenu » et si ce choix cesse d’apparaître comme une pièce manquante. Vérifier que le dossier conserve les réponses personnelles avec leur auteur et leur date, présente les différences comme des points à discuter, et garde visibles les limites de l’estimation.
 
+Sur le tableau de bord, demander à la personne d’expliquer ce que signifie un avancement de 100 %. Vérifier qu’elle le comprend comme la fin des étapes suivies dans l’application, et qu’elle s’attend encore à relire le dossier avec un notaire.
+
 ### Parcours clavier et annonces d’état
 
 Avec une personne qui utilise habituellement le clavier ou une technologie d’assistance : « Ouvrez le menu, trouvez les notifications, passez de la vue graphique à la liste familiale, puis ajoutez une étape à la checklist. » Laissez la personne utiliser ses réglages habituels.

@@ -430,7 +430,7 @@ export default function Dashboard() {
             <div className="rounded-xl border border-white/10 bg-white/5 p-4 sm:p-5">
               <div className="mb-3 flex items-end justify-between gap-3">
                 <div>
-                  <p className="text-xs text-navy-200">Préparation</p>
+                  <p className="text-xs text-navy-200">Étapes suivies</p>
                   <p className="mt-1 text-2xl font-semibold tabular-nums">{journey.completedCount}<span className="text-base font-normal text-navy-200"> / {journey.totalCount}</span></p>
                 </div>
                 <span className="text-sm font-medium text-gold-300">{journey.progress}%</span>
@@ -438,7 +438,7 @@ export default function Dashboard() {
               <div
                 className="h-2 overflow-hidden rounded-full bg-white/10"
                 role="progressbar"
-                aria-label="Étapes de préparation terminées"
+                aria-label="Étapes de préparation suivies dans l’application"
                 aria-valuemin={0}
                 aria-valuemax={journey.totalCount}
                 aria-valuenow={journey.completedCount}

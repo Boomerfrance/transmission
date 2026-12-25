@@ -144,8 +144,8 @@ export function getDashboardJourney(input: DashboardJourneyInput) {
       }
     : {
         id: 'dossier',
-        title: 'Préparation complète',
-        detail: 'Relisez votre dossier avant de le partager avec votre notaire.',
+        title: 'Étapes suivies renseignées',
+        detail: 'Les étapes suivies dans l’application sont renseignées. Relisez le dossier avec votre notaire pour vérifier les informations et les pièces nécessaires.',
         cta: 'Relire mon dossier',
         route: '/dossier',
       }
