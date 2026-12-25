@@ -4,7 +4,7 @@ import { PgDialect } from 'drizzle-orm/pg-core'
 const state = vi.hoisted(() => ({
   selectResults: [] as unknown[][],
   updateResults: [] as unknown[][],
-  whereCondition: undefined as unknown,
+  whereConditions: [] as unknown[],
   selectMock: vi.fn(),
   updateMock: vi.fn(),
   insertMock: vi.fn(),
@@ -30,18 +30,18 @@ function response() {
 beforeEach(() => {
   state.selectResults.length = 0
   state.updateResults.length = 0
-  state.whereCondition = undefined
+  state.whereConditions.length = 0
   state.authMock.mockReturnValue({ userId: 'user-1', email: 'me@example.fr', role: 'user' })
   state.corsMock.mockReturnValue(false)
   state.selectMock.mockImplementation(() => {
     const rows = state.selectResults.shift() ?? []
-    const query = { from: () => query, where: () => query, limit: async () => rows }
+    const query = { from: () => query, where: (condition: unknown) => { state.whereConditions.push(condition); return query }, limit: async () => rows }
     return query
   })
   state.updateMock.mockImplementation(() => {
     const query = {
       set: () => query,
-      where: (condition: unknown) => { state.whereCondition = condition; return query },
+      where: (condition: unknown) => { state.whereConditions.push(condition); return query },
       returning: async () => state.updateResults.shift() ?? [],
     }
     return query
@@ -49,16 +49,17 @@ beforeEach(() => {
   state.insertMock.mockImplementation(() => ({ values: async () => undefined }))
 })
 
-function compiledWhere() {
-  return new PgDialect().sqlToQuery(state.whereCondition as never)
+function compiledWhere(index = state.whereConditions.length - 1) {
+  return new PgDialect().sqlToQuery(state.whereConditions[index] as never)
 }
 
 describe('invitation authorization', () => {
   it('scopes decline to the signed-in invitee and pending invitation', async () => {
+    state.selectResults.push([{ token: 'invite-token' }])
     state.updateResults.push([])
     const res = response()
 
-    await handler({ method: 'PATCH', query: { section: 'invitations' }, body: { invitationId: 'invite-1', action: 'decline' } } as never, res as never)
+    await handler({ method: 'PATCH', query: { section: 'invitations' }, body: { invitationId: 'invite-1', action: 'decline', token: 'invite-token' } } as never, res as never)
 
     const query = compiledWhere()
     expect(query.params).toContain('invite-1')
@@ -91,12 +92,11 @@ describe('invitation authorization', () => {
   })
 
   it('does not grant access when another request already accepted the invitation', async () => {
-    state.updateResults.push([])
     const res = response()
 
     await handler({ method: 'POST', query: { section: 'invitations', action: 'accept' }, body: { invitationId: 'invite-1' } } as never, res as never)
 
-    const query = compiledWhere()
+    const query = compiledWhere(0)
     expect(query.params).toContain('invite-1')
     expect(query.params).toContain('me@example.fr')
     expect(query.params).toContain('pending')

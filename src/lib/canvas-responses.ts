@@ -9,6 +9,39 @@ export interface CanvasQuestionReference {
   questionId: string
 }
 
+export interface CanvasPersonalQuestionReference {
+  questionId: string
+  sectionIndex: number
+}
+
+export interface CanvasPersonalResponse {
+  questionId: string
+  answer: string
+}
+
+export interface CanvasPersonalPerspectiveProgress {
+  answeredCount: number
+  isComplete: boolean
+  target: CanvasPersonalQuestionReference | null
+}
+
+export function getPersonalPerspectiveProgress(
+  questions: readonly CanvasPersonalQuestionReference[],
+  personalResponses: readonly CanvasPersonalResponse[],
+): CanvasPersonalPerspectiveProgress {
+  const answeredQuestionIds = new Set(personalResponses
+    .filter((response) => response.answer.trim().length > 0)
+    .map((response) => response.questionId))
+  const unansweredQuestion = questions.find((question) => !answeredQuestionIds.has(question.questionId))
+  const target = unansweredQuestion ?? questions.find((question) => answeredQuestionIds.has(question.questionId)) ?? null
+
+  return {
+    answeredCount: questions.filter((question) => answeredQuestionIds.has(question.questionId)).length,
+    isComplete: questions.length > 0 && !unansweredQuestion,
+    target,
+  }
+}
+
 export function getDifferingCanvasQuestions(
   sharedAnswers: readonly CanvasQuestionAnswer[],
   personalResponses: readonly CanvasQuestionAnswer[],

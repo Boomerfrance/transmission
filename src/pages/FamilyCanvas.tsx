@@ -15,7 +15,7 @@ import {
 } from 'lucide-react'
 import { canvas as canvasApi, type CanvasAnswer, type CanvasResponse, type CanvasAgreementStatus, type CanvasParticipant } from '../lib/api'
 import { useAuth } from '../lib/AuthContext'
-import { getDifferingCanvasQuestions } from '../lib/canvas-responses'
+import { getDifferingCanvasQuestions, getPersonalPerspectiveProgress } from '../lib/canvas-responses'
 
 interface Section {
   id: string
@@ -189,6 +189,9 @@ export default function FamilyCanvas() {
   const [responseError, setResponseError] = useState<string | null>(null)
   const [responseStatus, setResponseStatus] = useState('')
   const [responseDeleteConfirmId, setResponseDeleteConfirmId] = useState<string | null>(null)
+  const [pendingPersonalFocusQuestionId, setPendingPersonalFocusQuestionId] = useState<string | null>(null)
+  const personalDetailsRefs = useRef<Record<string, HTMLDetailsElement | null>>({})
+  const personalInputRefs = useRef<Record<string, HTMLTextAreaElement | null>>({})
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -237,6 +240,17 @@ export default function FamilyCanvas() {
   useEffect(() => {
     void loadAnswers()
   }, [loadAnswers])
+
+  useEffect(() => {
+    if (!pendingPersonalFocusQuestionId) return
+    const details = personalDetailsRefs.current[pendingPersonalFocusQuestionId]
+    const input = personalInputRefs.current[pendingPersonalFocusQuestionId]
+    if (!details || !input) return
+    details.open = true
+    details.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    input.focus({ preventScroll: true })
+    setPendingPersonalFocusQuestionId(null)
+  }, [currentSection, pendingPersonalFocusQuestionId])
 
   // Flush save queue
   useEffect(() => {
@@ -422,9 +436,25 @@ export default function FamilyCanvas() {
     }
   })
   const contributingParticipantCount = canvasParticipants.filter((participant) => responsesByParticipant.has(participant.userId)).length
-  const myResponseCount = user?.id
-    ? canvasResponses.filter((response) => response.respondentUserId === user.id && response.answer.trim().length > 0).length
-    : 0
+  const personalQuestions = sections.flatMap((candidateSection, sectionIndex) => candidateSection.questions.map((question) => ({
+    question,
+    sectionIndex,
+  })))
+  const myPersonalResponses = user?.id
+    ? canvasResponses.filter((response) => response.respondentUserId === user.id)
+    : []
+  const personalPerspectiveProgress = getPersonalPerspectiveProgress(
+    personalQuestions.map(({ question, sectionIndex }) => ({ questionId: question.id, sectionIndex })),
+    myPersonalResponses,
+  )
+  const myResponseCount = personalPerspectiveProgress.answeredCount
+  const personalPerspectiveTarget = personalQuestions.find(({ question }) => question.id === personalPerspectiveProgress.target?.questionId)
+
+  const openPersonalPerspective = () => {
+    if (!personalPerspectiveTarget) return
+    setPendingPersonalFocusQuestionId(personalPerspectiveTarget.question.id)
+    setCurrentSection(personalPerspectiveTarget.sectionIndex)
+  }
 
   if (loading) {
     return (
@@ -545,9 +575,21 @@ export default function FamilyCanvas() {
           </div>
         </div>
         {canSharePersonalPerspective && (
-          <p className="mb-2 text-xs text-navy-600">
-            Votre point de vue : {myResponseCount} réponse{myResponseCount === 1 ? '' : 's'} personnelle{myResponseCount === 1 ? '' : 's'} partagée{myResponseCount === 1 ? '' : 's'} · facultatif
-          </p>
+          <div className="mb-3 flex flex-col gap-2 rounded-xl border border-gold-200/70 bg-gold-50/50 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs leading-relaxed text-navy-600">
+              Votre point de vue : {myResponseCount} réponse{myResponseCount === 1 ? '' : 's'} sur {totalQuestions} · chaque réponse est facultative
+            </p>
+            {personalPerspectiveTarget && (
+              <button
+                type="button"
+                onClick={openPersonalPerspective}
+                aria-label={`${myResponseCount === 0 ? 'Commencer' : personalPerspectiveProgress.isComplete ? 'Relire' : 'Continuer'} votre point de vue : ${personalPerspectiveTarget.question.label}`}
+                className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-navy-200 bg-white px-3 text-xs font-semibold text-navy-800 transition-colors hover:border-navy-300 hover:bg-navy-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700"
+              >
+                {myResponseCount === 0 ? 'Commencer mon point de vue' : personalPerspectiveProgress.isComplete ? 'Relire mon point de vue' : 'Continuer mon point de vue'}
+              </button>
+            )}
+          </div>
         )}
         <div className="w-full bg-navy-100 rounded-full h-2">
           <div
@@ -609,7 +651,11 @@ export default function FamilyCanvas() {
             return (
               <div key={q.id}>
               <p className="mb-2 text-sm font-medium text-navy-700">{q.label}</p>
-              <details className="group mb-3 rounded-xl border border-gold-200/80 bg-gold-50/40 p-4" aria-label={`Points de vue personnels : ${q.label}`}>
+              <details
+                ref={(element) => { personalDetailsRefs.current[q.id] = element }}
+                className="group mb-3 rounded-xl border border-gold-200/80 bg-gold-50/40 p-4"
+                aria-label={`Points de vue personnels : ${q.label}`}
+              >
                 <summary className="flex min-h-9 cursor-pointer list-none flex-wrap items-center justify-between gap-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 text-sm font-semibold text-navy-800">
                   <span>{individualResponses.length > 0 ? `Points de vue personnels · ${individualResponses.length}` : canSharePersonalPerspective ? 'Ajouter votre point de vue' : 'Aucun point de vue personnel'}</span>
                   <span className="flex items-center gap-2">
@@ -621,6 +667,7 @@ export default function FamilyCanvas() {
                   <div className="mt-3">
                     <label htmlFor={`personal-response-${q.id}`} className="mb-1.5 block text-xs font-medium text-navy-700">Votre point de vue</label>
                     <textarea
+                      ref={(element) => { personalInputRefs.current[q.id] = element }}
                       id={`personal-response-${q.id}`}
                       value={responseDrafts[q.id] ?? ''}
                       maxLength={10000}

@@ -16,6 +16,7 @@ vi.mock('../../api/_lib/db.js', async () => ({
 }))
 vi.mock('../../api/_lib/auth.js', () => ({
   getAuthUser: state.authMock,
+  isJwtSecretConfigured: () => true,
   signToken: vi.fn(),
   verifyAuth0Token: state.verifyAuth0Mock,
 }))
@@ -44,7 +45,7 @@ beforeEach(() => {
   state.executeMock.mockResolvedValue([])
   state.selectMock.mockImplementation(() => {
     const rows = state.selectResults.shift() ?? []
-      const query = { from: () => query, where: () => query, limit: async () => rows, then: (resolve: (value: unknown[]) => unknown) => Promise.resolve(rows).then(resolve) }
+      const query = { from: () => query, leftJoin: () => query, where: () => query, limit: async () => rows, then: (resolve: (value: unknown[]) => unknown) => Promise.resolve(rows).then(resolve) }
     return query
   })
 })
@@ -111,7 +112,7 @@ describe('account deletion', () => {
       [],
       [{ id: '00000000-0000-4000-8000-000000000002', ownerId: '00000000-0000-4000-8000-000000000001' }],
       [{ id: '00000000-0000-4000-8000-000000000002', name: 'Famille Owner' }],
-      [{ id: 'member-1' }], [], [], [{ id: 'doc-1', name: 'Acte', fileName: 'acte.pdf' }], [], [], [], [], [],
+      [{ id: 'member-1' }], [], [], [], [{ id: 'doc-1', name: 'Acte', fileName: 'acte.pdf' }], [], [], [], [], [],
     )
     const res = response()
 
