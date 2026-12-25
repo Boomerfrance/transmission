@@ -71,7 +71,7 @@ Observer si la personne distingue un résultat enregistré d’un résultat reca
 
 Observer si les raccourcis du tableau de bord conduisent à la bonne section, si les champs de donation sont compréhensibles, si la personne distingue « Non concerné » de « Obtenu » et si ce choix cesse d’apparaître comme une pièce manquante. Vérifier qu’aucun montant n’est prérempli dans le simulateur et qu’aucune estimation successorale n’est affichée dans le dossier avant la relecture des relations d’un espace transféré. Vérifier que le dossier conserve les réponses personnelles avec leur auteur et leur date, présente les différences comme des points à discuter, et garde visibles les limites de l’estimation.
 
-Sur le tableau de bord, demander à la personne d’expliquer ce que signifie un avancement de 100 %. Vérifier qu’elle le comprend comme la fin des étapes suivies dans l’application, et qu’elle s’attend encore à relire le dossier avec un notaire.
+Sur le tableau de bord, demander à la personne d’expliquer ce que signifie un avancement de 100 %. Vérifier qu’elle le comprend comme la fin des étapes suivies dans l’application, pas comme une preuve que les listes familiales ou patrimoniales sont exhaustives ni que les droits sont validés; elle doit encore relire le dossier avec un notaire.
 
 ### Parcours clavier et annonces d’état
 

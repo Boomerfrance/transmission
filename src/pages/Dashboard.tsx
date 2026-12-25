@@ -430,7 +430,7 @@ export default function Dashboard() {
             <div className="rounded-xl border border-white/10 bg-white/5 p-4 sm:p-5">
               <div className="mb-3 flex items-end justify-between gap-3">
                 <div>
-                  <p className="text-xs text-navy-200">Étapes suivies</p>
+                  <p className="text-xs text-navy-200">Étapes de préparation suivies</p>
                   <p className="mt-1 text-2xl font-semibold tabular-nums">{journey.completedCount}<span className="text-base font-normal text-navy-200"> / {journey.totalCount}</span></p>
                 </div>
                 <span className="text-sm font-medium text-gold-300">{journey.progress}%</span>
@@ -445,6 +445,9 @@ export default function Dashboard() {
               >
                 <div className="h-full rounded-full bg-gold-400 transition-[width] duration-500" style={{ width: `${journey.progress}%` }} />
               </div>
+              <p className="mt-3 text-[11px] leading-relaxed text-navy-200">
+                Ce score décrit les étapes suivies dans l’application. Il ne garantit pas que les informations familiales ou patrimoniales soient exhaustives, ni que les droits soient validés.
+              </p>
               <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-1" aria-label="Étapes de préparation">
                 {journey.milestones.map((milestone) => (
                   <li key={milestone.id}>
