@@ -116,4 +116,38 @@ describe('shared Canvas access', () => {
     expect(compiledWhere(0).params).toContain(FAMILY_ID)
     expect(state.activityMock).toHaveBeenCalledWith(FAMILY_ID, userId, 'created', 'canvas_answer', 'shared-answer')
   })
+
+  it.each([
+    { sectionId: 'unknown', questionId: 'core_values', answer: 'Texte' },
+    { sectionId: 'values', questionId: 'unknown', answer: 'Texte' },
+    { sectionId: 'family', questionId: 'core_values', answer: 'Texte' },
+    { sectionId: 'values', questionId: 'transmission_goal', answer: 'Valeur non proposée' },
+    { sectionId: 'communication', questionId: 'alignment_level', answer: '11' },
+    { sectionId: 'communication', questionId: 'alignment_level', answer: '1.5' },
+  ])('rejects invalid Canvas answer identifiers and choices: $sectionId/$questionId', async (body) => {
+    const res = response()
+
+    await handler({ method: 'POST', body } as never, res as never)
+
+    expect(res.statusCode).toBe(400)
+    expect(state.selectMock).not.toHaveBeenCalled()
+    expect(state.insertMock).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    { sectionId: 'values', questionId: 'transmission_goal', answer: 'Autre' },
+    { sectionId: 'communication', questionId: 'alignment_level', answer: '1' },
+    { sectionId: 'communication', questionId: 'alignment_level', answer: '10' },
+    { sectionId: 'values', questionId: 'core_values', answer: '' },
+  ])('accepts valid Canvas answer boundary values: $questionId = "$answer"', async (body) => {
+    state.selectResults.push([])
+    state.insertResult = [{ id: 'shared-answer', familyId: FAMILY_ID, ...body, answeredBy: OWNER_ID }]
+    state.selectResults.push([{ name: 'Owner' }])
+    const res = response()
+
+    await handler({ method: 'POST', body } as never, res as never)
+
+    expect(res.statusCode).toBe(201)
+    expect(state.insertValues[0]).toMatchObject({ familyId: FAMILY_ID, ...body })
+  })
 })

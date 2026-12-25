@@ -180,6 +180,18 @@ export const canvasSections: readonly CanvasSection[] = [
 ]
 
 export const canvasQuestionCount = canvasSections.reduce((count, section) => count + section.questions.length, 0)
+export function getCanvasQuestion(sectionId: string, questionId: string): CanvasQuestion | undefined {
+  return canvasSections.find((section) => section.id === sectionId)
+    ?.questions.find((question) => question.id === questionId)
+}
+
+export function isValidCanvasAnswer(question: CanvasQuestion, answer: string): boolean {
+  if (answer === '') return true
+  if (question.type === 'select') return question.options?.includes(answer) ?? false
+  if (question.type === 'scale') return /^(?:[1-9]|10)$/.test(answer)
+  return true
+}
+
 export const canvasQuestionTitles: Readonly<Record<string, string>> = Object.fromEntries(
   canvasSections.flatMap((section) => section.questions.map((question) => [question.id, question.dashboardTitle])),
 )

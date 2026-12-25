@@ -5,6 +5,7 @@ import { getAuthUser } from '../_lib/auth.js'
 import { handleCors } from '../_lib/cors.js'
 import { getUserFamilyId, getUserFamilyRole } from '../_lib/family.js'
 import { recordFamilyActivity } from '../_lib/activity.js'
+import { getCanvasQuestion } from '../../src/lib/canvas-questionnaire.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (handleCors(req, res)) return
@@ -56,6 +57,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         || typeof questionId !== 'string' || questionId.length < 1 || questionId.length > 100
         || typeof answer !== 'string' || answer.trim().length < 1 || answer.length > 10000) {
         return res.status(400).json({ error: 'Une réponse comprise entre 1 et 10 000 caractères est requise.' })
+      }
+      if (!getCanvasQuestion(sectionId, questionId)) {
+        return res.status(400).json({ error: 'Cette question ne fait pas partie du Canvas.' })
       }
 
       const [existing] = await db.select({ id: schema.canvasResponses.id })

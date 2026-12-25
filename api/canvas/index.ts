@@ -6,6 +6,7 @@ import { getAuthUser } from '../_lib/auth.js'
 import { handleCors } from '../_lib/cors.js'
 import { canEditFamily, getUserFamilyId } from '../_lib/family.js'
 import { recordFamilyActivity } from '../_lib/activity.js'
+import { getCanvasQuestion, isValidCanvasAnswer } from '../../src/lib/canvas-questionnaire.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (handleCors(req, res)) return
@@ -72,9 +73,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     // POST — save/update an answer
     if (req.method === 'POST') {
-      const { sectionId, questionId, answer } = req.body
-      if (!sectionId || !questionId || answer === undefined) {
+      const { sectionId, questionId, answer } = req.body || {}
+      if (typeof sectionId !== 'string' || typeof questionId !== 'string' || typeof answer !== 'string') {
         return res.status(400).json({ error: 'sectionId, questionId et answer sont requis.' })
+      }
+      const question = getCanvasQuestion(sectionId, questionId)
+      if (!question) return res.status(400).json({ error: 'Cette question ne fait pas partie du Canvas.' })
+      if (!isValidCanvasAnswer(question, answer)) {
+        return res.status(400).json({ error: 'La réponse ne correspond pas aux choix proposés pour cette question.' })
       }
 
       // Upsert: check if answer exists

@@ -157,4 +157,18 @@ describe('personal Canvas response access', () => {
     expect(state.selectMock).not.toHaveBeenCalled()
     expect(state.insertMock).not.toHaveBeenCalled()
   })
+
+  it.each([
+    { sectionId: 'unknown', questionId: 'core_values', answer: 'Ma réponse' },
+    { sectionId: 'values', questionId: 'unknown', answer: 'Ma réponse' },
+    { sectionId: 'family', questionId: 'core_values', answer: 'Ma réponse' },
+  ])('rejects a personal response for an unknown question: $sectionId/$questionId', async (body) => {
+    const res = response()
+
+    await handler({ method: 'POST', body } as never, res as never)
+
+    expect(res.statusCode).toBe(400)
+    expect(state.selectMock).not.toHaveBeenCalled()
+    expect(state.insertMock).not.toHaveBeenCalled()
+  })
 })
