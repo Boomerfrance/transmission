@@ -5,7 +5,6 @@ import {
   PiggyBank,
   TrendingUp,
   Plus,
-  Trash2,
   Edit2,
   X,
   Check,
@@ -19,6 +18,7 @@ import {
 } from 'lucide-react'
 import { assets as assetsApi, type Asset as ApiAsset } from '../lib/api'
 import { useAuth } from '../lib/AuthContext'
+import ConfirmDeleteAction from '../components/ConfirmDeleteAction'
 
 type AssetCategory = 'immobilier' | 'financier' | 'professionnel' | 'autre' | 'dette'
 
@@ -81,6 +81,7 @@ export default function Patrimony() {
   const [editId, setEditId] = useState<string | null>(null)
   const [form, setForm] = useState({ category: 'immobilier' as AssetCategory, label: '', value: '', notes: '' })
   const [submitting, setSubmitting] = useState(false)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
   const [formError, setFormError] = useState('')
   const formDialogRef = useRef<HTMLDivElement>(null)
   const formOpenerRef = useRef<HTMLElement | null>(null)
@@ -200,12 +201,17 @@ export default function Patrimony() {
   }
 
   const deleteAsset = async (id: string) => {
+    setDeletingId(id)
     try {
       await assetsApi.delete(id)
       setAssets((prev) => prev.filter((a) => a.id !== id))
+      return true
     } catch (err) {
       console.error('Delete error:', err)
       setError('Erreur lors de la suppression.')
+      return false
+    } finally {
+      setDeletingId(null)
     }
   }
 
@@ -274,11 +280,16 @@ export default function Patrimony() {
       </div>
 
       {error && (
-        <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2">
+        <div className="mb-4 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3" role="alert">
           <AlertCircle size={16} className="text-red-500" />
           <p className="text-sm text-red-700">{error}</p>
-          <button onClick={() => setError('')} className="ml-auto text-red-400 hover:text-red-600">
-            <X size={14} />
+          <button
+            type="button"
+            onClick={() => setError('')}
+            aria-label="Fermer le message d’erreur"
+            className="ml-auto inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-red-500 hover:bg-red-100 hover:text-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+          >
+            <X size={14} aria-hidden="true" />
           </button>
         </div>
       )}
@@ -366,12 +377,16 @@ export default function Patrimony() {
                   </div>
                 </div>
                 {canEditFamily && <div className="flex items-center gap-1 flex-shrink-0">
-                  <button onClick={() => openForm(asset)} aria-label={`Modifier ${asset.label}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-500 transition-colors hover:bg-navy-100 hover:text-navy-600">
-                    <Edit2 size={14} />
+                  <button type="button" onClick={() => openForm(asset)} aria-label={`Modifier ${asset.label}`} className="min-h-11 min-w-11 rounded-lg p-2 text-navy-500 transition-colors hover:bg-navy-100 hover:text-navy-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700">
+                    <Edit2 size={14} aria-hidden="true" />
                   </button>
-                  <button onClick={() => deleteAsset(asset.id)} aria-label={`Supprimer ${asset.label}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-500 transition-colors hover:bg-red-50 hover:text-red-500">
-                    <Trash2 size={14} />
-                  </button>
+                  <ConfirmDeleteAction
+                    itemName={asset.label}
+                    description="Cette fiche sera retirée de l’inventaire patrimonial partagé. Les estimations déjà sauvegardées ne seront pas modifiées."
+                    onConfirm={() => deleteAsset(asset.id)}
+                    disabled={deletingId !== null && deletingId !== asset.id}
+                    busy={deletingId === asset.id}
+                  />
                 </div>}
                 </div>
               </div>
@@ -382,7 +397,7 @@ export default function Patrimony() {
             <div className="px-6 py-12 text-center">
               <Landmark size={32} className="mx-auto text-navy-200 mb-3" />
               <p className="text-navy-500 text-sm">Aucun bien ajouté pour le moment.</p>
-              {canEditFamily && <button onClick={() => openForm()} className="mt-3 text-sm font-medium text-navy-600 hover:text-navy-800">Ajouter votre premier bien</button>}
+              {canEditFamily && <button type="button" onClick={() => openForm()} className="mt-3 inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-navy-700 underline underline-offset-2 hover:bg-navy-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700">Ajouter votre premier bien</button>}
             </div>
           )}
         </div>
@@ -420,12 +435,16 @@ export default function Patrimony() {
                   <div className="font-semibold text-red-600">−{fmt(asset.value)}</div>
                 </div>
                 {canEditFamily && <div className="flex items-center gap-1 flex-shrink-0">
-                  <button onClick={() => openForm(asset)} aria-label={`Modifier ${asset.label}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-500 transition-colors hover:bg-navy-100 hover:text-navy-600">
-                    <Edit2 size={14} />
+                  <button type="button" onClick={() => openForm(asset)} aria-label={`Modifier ${asset.label}`} className="min-h-11 min-w-11 rounded-lg p-2 text-navy-500 transition-colors hover:bg-navy-100 hover:text-navy-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700">
+                    <Edit2 size={14} aria-hidden="true" />
                   </button>
-                  <button onClick={() => deleteAsset(asset.id)} aria-label={`Supprimer ${asset.label}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-500 transition-colors hover:bg-red-50 hover:text-red-500">
-                    <Trash2 size={14} />
-                  </button>
+                  <ConfirmDeleteAction
+                    itemName={asset.label}
+                    description="Cette fiche sera retirée de l’inventaire patrimonial partagé. Les estimations déjà sauvegardées ne seront pas modifiées."
+                    onConfirm={() => deleteAsset(asset.id)}
+                    disabled={deletingId !== null && deletingId !== asset.id}
+                    busy={deletingId === asset.id}
+                  />
                 </div>}
                 </div>
               </div>
@@ -436,7 +455,7 @@ export default function Patrimony() {
             <div className="px-6 py-8 text-center">
               <CreditCard size={28} className="mx-auto text-navy-200 mb-3" />
               <p className="text-navy-500 text-sm">Aucune dette déclarée.</p>
-              {canEditFamily && <button onClick={openDebtForm} className="mt-3 text-sm font-medium text-red-500 hover:text-red-700">Ajouter un emprunt ou une dette</button>}
+              {canEditFamily && <button type="button" onClick={openDebtForm} className="mt-3 inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-red-700 underline underline-offset-2 hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700">Ajouter un emprunt ou une dette</button>}
             </div>
           )}
         </div>

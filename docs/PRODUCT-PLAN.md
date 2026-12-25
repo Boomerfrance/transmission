@@ -91,6 +91,8 @@ The dashboard's Canvas next step now distinguishes family-shared answers from a 
 
 The dashboard now chooses member next steps from actions they can take, labels family work that requires an owner or editor, and keeps dossier review available after a member's accessible steps are done. The empty family tree now offers one primary add action with a short explanation of the reference-person relationship; empty zero-count summary cards are hidden.
 
+Patrimony entries now require confirmation before deletion and explain that saved estimate snapshots remain unchanged. Asset edit and delete controls, plus empty-inventory actions, meet the 44px touch-target and visible-focus standard.
+
 Canvas section navigation now exposes the current step to assistive technology and gives each section and personal-response action a 44px touch target with visible keyboard focus, including the invitation shortcut and delete-confirmation controls.
 
 **Current boundary:** Canvas agreement markers are self-reported. They record who last changed the marker, but the app does not collect each person's separate vote or verify consensus. The interface calls these “accords signalés” and identifies the person who entered the marker.
