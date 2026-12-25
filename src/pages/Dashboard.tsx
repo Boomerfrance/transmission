@@ -595,8 +595,8 @@ export default function Dashboard() {
               </Link>
             </>
           )}
-          <p className="mt-4 border-t border-navy-100 pt-3 text-xs leading-relaxed text-navy-400">
-            Les réponses du Canvas reflètent la dernière saisie partagée. Elles ne constituent pas encore un suivi des accords de chaque proche.
+          <p className="mt-4 border-t border-navy-100 pt-3 text-xs leading-relaxed text-navy-500">
+            Le Canvas distingue la réponse partagée des points de vue personnels. Les accords signalés restent saisis par une personne et ne confirment pas l’accord de chaque proche.
           </p>
         </div>
       </section>
