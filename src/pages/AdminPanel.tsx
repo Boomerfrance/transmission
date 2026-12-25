@@ -25,7 +25,7 @@ import { useAuth } from '../lib/AuthContext'
 const MODEL_OPTIONS = [
   { value: 'nvidia/nemotron-3-ultra-550b-a55b:free', label: 'Nemotron Ultra 550B', provider: 'NVIDIA (gratuit)', desc: 'Puissant et gratuit via OpenRouter' },
   { value: 'openai/gpt-4o', label: 'GPT-4o', provider: 'OpenAI', desc: 'Rapide et précis, bon rapport qualité/prix' },
-  { value: 'openai/gpt-4o-mini', label: 'GPT-4o Mini', provider: 'OpenAI', desc: 'Économique, adapté aux tâches simples' },
+  { value: 'prime-intellect/intellect-4:free', label: 'INTELLECT-4', provider: 'Openrouter', desc: 'Économique, adapté aux tâches simples' },
   { value: 'anthropic/claude-sonnet-4', label: 'Claude Sonnet 4', provider: 'Anthropic', desc: "Excellent pour l'analyse et le raisonnement" },
   { value: 'anthropic/claude-3.5-haiku', label: 'Claude 3.5 Haiku', provider: 'Anthropic', desc: 'Ultra-rapide, faible coût' },
   { value: 'google/gemini-2.5-pro-preview', label: 'Gemini 2.5 Pro', provider: 'Google', desc: 'Performant sur les longues conversations' },
@@ -102,7 +102,7 @@ export default function AdminPanel() {
 
 function LlmConfigTab() {
   const [config, setConfig] = useState<LlmConfig>({
-    model: 'nvidia/nemotron-3-ultra-550b-a55b:free',
+    model: 'prime-intellect/intellect-4:free',
     temperature: 0.3,
     systemPrompt: DEFAULT_SYSTEM_PROMPT,
   })
@@ -121,7 +121,7 @@ function LlmConfigTab() {
       try {
         const cfg = await adminApi.getLlmConfig()
         setConfig({
-          model: cfg.model || 'nvidia/nemotron-3-ultra-550b-a55b:free',
+          model: cfg.model || 'prime-intellect/intellect-4:free',
           temperature: cfg.temperature ?? 0.3,
           systemPrompt: cfg.systemPrompt || DEFAULT_SYSTEM_PROMPT,
         })

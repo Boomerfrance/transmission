@@ -16,7 +16,7 @@ import { getUserFamilyId } from '../_lib/family.js'
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY
 
 const MODEL_MAP: Record<string, string> = {
-  'nemotron': 'nvidia/nemotron-3-ultra-550b-a55b:free',
+  'nemotron': 'prime-intellect/intellect-4:free',
   'claude-sonnet-4': 'anthropic/claude-sonnet-4',
   'claude-3.5-haiku': 'anthropic/claude-3.5-haiku',
   'gemini-2.5-pro': 'google/gemini-2.5-pro-preview',
