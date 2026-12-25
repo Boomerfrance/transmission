@@ -106,7 +106,7 @@ export async function sendInvitationEmail(params: {
   const acceptUrl = escapeHtml(params.acceptUrl)
   const accessDescription = params.role === 'editor'
     ? 'Accès éditeur : vous pourrez consulter et modifier les informations partagées, gérer les documents et inviter des proches.'
-    : 'Accès membre : vous pourrez consulter les informations et documents partagés, sans les modifier ni inviter de proches.'
+    : 'Accès membre : vous pourrez consulter les informations et documents partagés, ajouter votre point de vue personnel au Canvas, sans modifier les réponses communes ni inviter de proches.'
   return sendEmail({
     to: params.to,
     subject: `${params.inviterName} vous invite sur ${APP_NAME}`,
