@@ -20,7 +20,7 @@ vi.mock('../../api/_lib/family.js', () => ({ getUserFamilyId: state.familyIdMock
 
 const previousOpenRouterKey = process.env.OPENROUTER_API_KEY
 process.env.OPENROUTER_API_KEY = 'test-key'
-const handler = (await import('../../api/chat/index.js')).default
+const handler = (await import('../../api/_routes/_chat.js')).default
 if (previousOpenRouterKey === undefined) delete process.env.OPENROUTER_API_KEY
 else process.env.OPENROUTER_API_KEY = previousOpenRouterKey
 

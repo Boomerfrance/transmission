@@ -20,7 +20,7 @@ vi.mock('../../api/_lib/auth.js', () => ({ getAuthUser: state.authMock }))
 vi.mock('../../api/_lib/cors.js', () => ({ handleCors: state.corsMock }))
 vi.mock('../../api/_lib/email.js', () => ({ sendInvitationEmail: vi.fn(), APP_URL: 'https://example.test' }))
 
-import handler from '../../api/family/index.js'
+import handler from '../../api/_routes/_family.js'
 
 function response() {
   const result = { statusCode: 0, body: undefined as unknown, status(code: number) { this.statusCode = code; return this }, json(body: unknown) { this.body = body; return this } }

@@ -23,7 +23,7 @@ vi.mock('../../api/_lib/auth.js', () => ({
 vi.mock('../../api/_lib/cors.js', () => ({ handleCors: state.corsMock }))
 vi.mock('bcryptjs', () => ({ default: { compare: state.compareMock } }))
 
-import handler from '../../api/auth/index.js'
+import handler from '../../api/_routes/_auth.js'
 
 function response() {
   return {

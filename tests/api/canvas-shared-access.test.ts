@@ -26,7 +26,7 @@ vi.mock('../../api/_lib/family.js', () => ({ getUserFamilyId: state.familyIdMock
 vi.mock('../../api/_lib/activity.js', () => ({ recordFamilyActivity: state.activityMock }))
 vi.mock('../../api/_lib/canvas-agreement.js', () => ({ addCanvasAgreementStatus: state.agreementMock }))
 
-import handler from '../../api/canvas/index.js'
+import handler from '../../api/_routes/_canvas.js'
 
 const FAMILY_ID = 'family-a'
 const OWNER_ID = 'owner-a'

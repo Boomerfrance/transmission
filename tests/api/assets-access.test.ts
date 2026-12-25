@@ -18,7 +18,7 @@ vi.mock('../../api/_lib/db.js', async () => ({
 vi.mock('../../api/_lib/auth.js', () => ({ getAuthUser: state.authMock }))
 vi.mock('../../api/_lib/cors.js', () => ({ handleCors: state.corsMock }))
 
-import handler from '../../api/assets/index.js'
+import handler from '../../api/_routes/_assets.js'
 
 function response() {
   const result = { statusCode: 0, body: undefined as unknown, status(code: number) { this.statusCode = code; return this }, json(body: unknown) { this.body = body; return this } }

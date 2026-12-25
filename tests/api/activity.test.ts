@@ -19,7 +19,7 @@ vi.mock('../../api/_lib/cors.js', () => ({ handleCors: state.cors }))
 vi.mock('../../api/_lib/family.js', () => ({ getUserFamilyId: state.family }))
 vi.mock('../../api/_lib/email.js', () => ({ sendInvitationEmail: vi.fn(), APP_URL: 'https://example.test' }))
 
-import handler from '../../api/family/index.js'
+import handler from '../../api/_routes/_family.js'
 import { recordFamilyActivity } from '../../api/_lib/activity.js'
 
 function response() {

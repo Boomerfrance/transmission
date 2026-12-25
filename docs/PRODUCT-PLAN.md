@@ -142,6 +142,8 @@ Both Canvas write endpoints now reject question IDs that do not match the shared
 
 The failed Vercel TypeScript build exposed a Drizzle query that spread a table object into its selected fields. The Canvas list now selects each answer column explicitly. A direct TypeScript check across all API handlers passes alongside the application build, lint, and test suite. The production database confirmed by the user has `canvas_responses` and its unique family/question/respondent index. Its family reference-person columns were missing, so the existing additive migration was applied after confirming its required tables and columns. Read-only verification confirms both non-null columns and defaults are present, with no blank reference names. The Vercel CLI account available in this workspace still cannot inspect the deployment directly.
 
+**Deployment reliability:** the Hobby deployment limit rejected the 13 API entrypoints. The endpoints now live in private underscore-prefixed modules behind one `api/router.ts` function, with `/api/*` rewrites carrying the endpoint path to that dispatcher. Existing endpoint URLs and query parameters remain the client contract. Lint and production build pass; a preview deployment should confirm Vercel rewrite behavior and function discovery.
+
 **Next:** verify the Canvas workflow with owner, editor, and member-role accounts. Reuse Phase 5 participant sessions to check whether people distinguish their own answer, the shared note, and the state of agreement.
 
 ## First implementation slice

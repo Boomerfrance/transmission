@@ -20,7 +20,7 @@ vi.mock('../../api/_lib/family.js', () => ({ getUserFamilyId: state.familyIdMock
 vi.mock('../../api/_lib/activity.js', () => ({ recordFamilyActivity: vi.fn() }))
 vi.mock('../../api/_lib/email.js', () => ({ sendInvitationEmail: vi.fn(), APP_URL: 'https://example.test' }))
 
-import handler from '../../api/family/index.js'
+import handler from '../../api/_routes/_family.js'
 import { FAMILY_RELATIONSHIPS, isFamilyRelationship } from '../../src/lib/family-relationships'
 
 function response() {

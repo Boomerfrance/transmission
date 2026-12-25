@@ -27,7 +27,7 @@ vi.mock('../../api/_lib/cors.js', () => ({ handleCors: state.corsMock }))
 vi.mock('../../api/_lib/family.js', () => ({ getUserFamilyId: state.familyIdMock, getUserFamilyRole: state.familyRoleMock }))
 vi.mock('../../api/_lib/activity.js', () => ({ recordFamilyActivity: state.activityMock }))
 
-import handler from '../../api/canvas/responses.js'
+import handler from '../../api/_routes/_canvas-responses.js'
 
 const FAMILY_ID = 'family-a'
 const USER_ID = 'member-a'

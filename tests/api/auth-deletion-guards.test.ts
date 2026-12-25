@@ -20,7 +20,7 @@ vi.mock('../../api/_lib/cors.js', () => ({ handleCors: state.corsMock }))
 vi.mock('../../api/_lib/email.js', () => ({ sendPasswordResetEmail: vi.fn() }))
 vi.mock('bcryptjs', () => ({ default: { compare: state.compareMock, hash: vi.fn() } }))
 
-import handler from '../../api/auth/index.js'
+import handler from '../../api/_routes/_auth.js'
 
 const OWNER_ID = '00000000-0000-4000-8000-000000000001'
 const FAMILY_ID = '00000000-0000-4000-8000-000000000002'
