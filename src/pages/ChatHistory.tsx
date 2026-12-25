@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { MessageSquare, Plus, Trash2, Send, ArrowLeft, Bot, User, Loader2, ShieldAlert } from 'lucide-react'
+import { MessageSquare, Plus, Send, ArrowLeft, Bot, User, Loader2, ShieldAlert } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
 import { chat as chatApi, type Conversation, type ConversationFull } from '../lib/api'
+import ConfirmDeleteAction from '../components/ConfirmDeleteAction'
 
 function formatDate(dateStr: string) {
   const d = new Date(dateStr)
@@ -120,9 +121,7 @@ export default function ChatHistory() {
     }
   }
 
-  const deleteConversation = async (id: string, e: React.MouseEvent) => {
-    e.stopPropagation()
-    if (!confirm('Supprimer cette conversation ?')) return
+  const deleteConversation = async (id: string): Promise<boolean> => {
     setActionError('')
     try {
       await chatApi.delete(id)
@@ -131,8 +130,10 @@ export default function ChatHistory() {
         setActiveId(null)
       }
       await loadConversations()
+      return true
     } catch {
       setActionError('Impossible de supprimer cette conversation. Réessayez.')
+      return false
     }
   }
 
@@ -193,15 +194,13 @@ export default function ChatHistory() {
                     <p className="text-xs text-navy-500 mt-1">{formatDate(conv.updatedAt)}</p>
                   </div>
                 </button>
-                <button
-                  type="button"
-                  onClick={(e) => void deleteConversation(conv.id, e)}
-                  aria-label={`Supprimer la conversation ${conv.title}`}
+                <ConfirmDeleteAction
+                  itemName={conv.title}
+                  description="Cette conversation sera supprimée de votre compte."
+                  onConfirm={() => deleteConversation(conv.id)}
                   disabled={sending || conversationLoading}
-                  className="m-3 flex min-h-10 min-w-10 items-center justify-center rounded-lg text-navy-500 hover:bg-red-50 hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <Trash2 size={14} />
-                </button>
+                  className="m-3"
+                />
               </div>
             ))
           )}

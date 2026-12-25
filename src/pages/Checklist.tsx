@@ -4,7 +4,6 @@ import {
   CheckSquare,
   Square,
   Plus,
-  Trash2,
   X,
   Loader2,
   ChevronDown,
@@ -16,6 +15,7 @@ import {
 } from 'lucide-react'
 import { checklist as checklistApi, documents as documentsApi, type ChecklistItem, type Document } from '../lib/api'
 import { useAuth } from '../lib/AuthContext'
+import ConfirmDeleteAction from '../components/ConfirmDeleteAction'
 
 const CATEGORY_META: Record<string, { label: string; emoji: string; color: string }> = {
   documents: { label: 'Documents à rassembler', emoji: '📄', color: 'border-l-amber-400' },
@@ -136,14 +136,15 @@ export default function Checklist() {
     }
   }
 
-  async function handleDelete(id: string) {
-    if (!confirm('Supprimer cet élément ?')) return
+  async function handleDelete(id: string): Promise<boolean> {
     setError('')
     try {
       await checklistApi.delete(id)
       setItems((prev) => prev.filter((i) => i.id !== id))
+      return true
     } catch {
       setError('Impossible de supprimer cette étape. Réessayez.')
+      return false
     }
   }
 
@@ -420,13 +421,12 @@ export default function Checklist() {
                         </div>
                       </div>
                       {canEditFamily && !item.isDefault && (
-                        <button
-                          onClick={() => handleDelete(item.id)}
-                          aria-label={`Supprimer l’étape ${item.title}`}
-                          className="min-h-10 min-w-10 self-end rounded-lg p-2 text-navy-500 transition-all hover:bg-red-50 hover:text-red-500 sm:self-auto sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
-                        >
-                          <Trash2 size={14} />
-                        </button>
+                        <ConfirmDeleteAction
+                          itemName={item.title}
+                          description="Cette étape sera retirée de la checklist partagée de la famille."
+                          onConfirm={() => handleDelete(item.id)}
+                          className="self-end sm:self-auto sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100"
+                        />
                       )}
                     </div>
                   ))}

@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from 'react'
 import {
   Plus,
   Pencil,
-  Trash2,
   X,
   Loader2,
   CheckCircle,
@@ -19,6 +18,7 @@ import {
 import { documents as docsApi, type Document } from '../lib/api'
 import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../lib/AuthContext'
+import ConfirmDeleteAction from '../components/ConfirmDeleteAction'
 
 const CATEGORIES = [
   { value: 'identite', label: 'Identité', emoji: '🪪' },
@@ -198,15 +198,16 @@ export default function Documents() {
     }
   }
 
-  async function handleDelete(id: string) {
-    if (!confirm('Supprimer ce document ?')) return
+  async function handleDelete(id: string): Promise<boolean> {
     setDeletingId(id)
     setPageError('')
     try {
       await docsApi.delete(id)
       setDocs((prev) => prev.filter((d) => d.id !== id))
+      return true
     } catch {
       setPageError('Suppression impossible. Vérifiez votre connexion puis réessayez.')
+      return false
     } finally {
       setDeletingId(null)
     }
@@ -629,9 +630,13 @@ export default function Documents() {
                     {canEditFamily && <button onClick={(event) => startEdit(doc, event.currentTarget)} disabled={deletingId === doc.id} aria-label={`Modifier ${doc.name}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-500 hover:bg-navy-50 hover:text-navy-600 disabled:opacity-50">
                       <Pencil size={14} />
                     </button>}
-                    {canEditFamily && <button onClick={() => handleDelete(doc.id)} disabled={deletingId === doc.id} aria-label={`Supprimer ${doc.name}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-500 hover:bg-red-50 hover:text-red-500 disabled:opacity-50">
-                      {deletingId === doc.id ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
-                    </button>}
+                    {canEditFamily && <ConfirmDeleteAction
+                      itemName={doc.name}
+                      description={doc.fileName ? 'La fiche et le fichier joint seront supprimés de l’espace familial.' : 'La fiche sera supprimée de la liste partagée de documents.'}
+                      onConfirm={() => handleDelete(doc.id)}
+                      disabled={deletingId !== null && deletingId !== doc.id}
+                      busy={deletingId === doc.id}
+                    />}
                   </div>
                 </div>
               </div>

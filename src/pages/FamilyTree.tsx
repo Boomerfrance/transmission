@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { Users, Plus, Edit3, Trash2, X, ChevronDown, ChevronRight, UserPlus, GitBranch, List } from 'lucide-react'
+import { Users, Plus, Edit3, X, ChevronDown, ChevronRight, UserPlus, GitBranch, List } from 'lucide-react'
 import { family as familyApi, type FamilyMember } from '../lib/api'
 import { useAuth } from '../lib/AuthContext'
+import ConfirmDeleteAction from '../components/ConfirmDeleteAction'
 
 const RELATIONSHIPS = [
   { value: 'conjoint', label: 'Conjoint(e)' },
@@ -60,7 +61,7 @@ function TreeNodeCard({ node, members, onEdit, onDelete, onAddChild, canEdit, de
   node: TreeNode
   members: FamilyMember[]
   onEdit: (m: FamilyMember) => void
-  onDelete: (id: string) => void
+  onDelete: (id: string) => Promise<boolean>
   onAddChild: (parentId: string) => void
   canEdit: boolean
   depth?: number
@@ -120,13 +121,11 @@ function TreeNodeCard({ node, members, onEdit, onDelete, onAddChild, canEdit, de
               >
                 <Edit3 size={16} />
               </button>
-              <button
-                onClick={() => onDelete(node.id)}
-                aria-label={`Supprimer ${node.name}`}
-                className="min-h-10 min-w-10 rounded-lg p-2 text-navy-500 transition-colors hover:bg-red-50 hover:text-red-600"
-              >
-                <Trash2 size={16} />
-              </button>
+              <ConfirmDeleteAction
+                itemName={node.name}
+                description="La fiche sera retirée de l’arbre familial partagé. Les rattachements des membres enregistrés sous cette personne seront également supprimés."
+                onConfirm={() => onDelete(node.id)}
+              />
             </div>}
           </div>
           {node.notes && (
@@ -159,7 +158,7 @@ function FamilyGraphBranch({ node, canEdit, onEdit, onDelete, onAddChild }: {
   node: TreeNode
   canEdit: boolean
   onEdit: (member: FamilyMember) => void
-  onDelete: (id: string) => void
+  onDelete: (id: string) => Promise<boolean>
   onAddChild: (parentId: string) => void
 }) {
   const relLabel = RELATIONSHIPS.find(r => r.value === node.relationship)?.label || node.relationship
@@ -187,9 +186,11 @@ function FamilyGraphBranch({ node, canEdit, onEdit, onDelete, onAddChild }: {
           <button type="button" onClick={() => onAddChild(node.id)} aria-label={`Rattacher un membre à ${node.name}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-500 hover:bg-green-50 hover:text-green-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy-500">
             <UserPlus size={16} />
           </button>
-          <button type="button" onClick={() => onDelete(node.id)} aria-label={`Supprimer ${node.name}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-500 hover:bg-red-50 hover:text-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy-500">
-            <Trash2 size={16} />
-          </button>
+          <ConfirmDeleteAction
+            itemName={node.name}
+            description="La fiche sera retirée de l’arbre familial partagé. Les rattachements des membres enregistrés sous cette personne seront également supprimés."
+            onConfirm={() => onDelete(node.id)}
+          />
         </div>
       )}
       {node.children.length > 0 && (
@@ -325,16 +326,17 @@ export default function FamilyTree() {
     }
   }
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('Supprimer ce membre ?')) return
+  const handleDelete = async (id: string): Promise<boolean> => {
     setActionError('')
     setActionStatus('')
     try {
       await familyApi.deleteMember(id)
       await load()
       setActionStatus('Membre supprimé de l’arbre familial.')
+      return true
     } catch {
       setActionError('Impossible de supprimer ce membre. Réessayez.')
+      return false
     }
   }
 
