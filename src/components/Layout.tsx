@@ -380,8 +380,8 @@ export default function Layout() {
                     {user?.role === 'admin' ? 'Administrateur' : familyRole === 'owner' ? 'Propriétaire' : familyRole === 'editor' ? 'Éditeur' : familyRole === 'member' ? 'Membre' : 'Compte personnel'}
                   </div>
                 </div>
-                <button onClick={handleLogout} className="p-1.5 text-navy-500 hover:text-navy-600 transition-colors">
-                  <LogOut size={16} />
+                <button type="button" onClick={handleLogout} aria-label="Se déconnecter" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-navy-500 transition-colors hover:bg-navy-100 hover:text-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700">
+                  <LogOut size={16} aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -410,14 +410,14 @@ export default function Layout() {
                   Notifications
                 </h3>
                 {unreadCount > 0 && (
-                  <button onClick={markAllRead} disabled={markingAllRead || markingReadId !== null} className="text-xs text-navy-500 hover:text-navy-700 disabled:cursor-wait disabled:opacity-60">
+                  <button type="button" onClick={markAllRead} disabled={markingAllRead || markingReadId !== null} className="inline-flex min-h-11 items-center rounded px-2 text-xs text-navy-600 hover:bg-navy-50 hover:text-navy-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 disabled:cursor-wait disabled:opacity-60">
                     {markingAllRead ? 'Mise à jour…' : 'Tout marquer lu'}
                   </button>
                 )}
               </div>
               {(unreadError || notifActionError || notifDeleteError) && (
                 <p role="alert" className="px-4 py-2 text-xs text-red-700 bg-red-50">
-                  {notifDeleteError ? 'Impossible de supprimer la notification. Réessayez.' : notifActionError ? 'Impossible de mettre à jour la notification. Réessayez.' : <>Le nombre de notifications non lues est indisponible. <button onClick={loadUnread} className="underline underline-offset-2">Réessayer</button></>}
+                  {notifDeleteError ? 'Impossible de supprimer la notification. Réessayez.' : notifActionError ? 'Impossible de mettre à jour la notification. Réessayez.' : <>Le nombre de notifications non lues est indisponible. <button type="button" onClick={loadUnread} className="inline-flex min-h-11 items-center rounded px-2 font-medium underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700">Réessayer</button></>}
                 </p>
               )}
               <div className="overflow-y-auto max-h-72">
@@ -426,7 +426,7 @@ export default function Layout() {
                 ) : notifsError ? (
                   <div className="text-center py-6 px-4 text-sm text-navy-500">
                     <p>Impossible de charger les notifications.</p>
-                    <button onClick={loadNotifs} className="mt-3 min-h-11 px-3 text-navy-700 underline underline-offset-2">Réessayer</button>
+                    <button type="button" onClick={loadNotifs} className="mt-3 inline-flex min-h-11 items-center rounded px-3 text-navy-700 underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700">Réessayer</button>
                   </div>
                 ) : notifs.length === 0 ? (
                   <div className="text-center py-8 text-sm text-navy-500">
