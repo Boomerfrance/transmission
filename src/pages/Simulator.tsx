@@ -656,7 +656,7 @@ export default function Simulator() {
           {/* ── Patrimoine ── */}
           <section className="mb-12">
             <label htmlFor="simulator-amount" className="block text-[11px] font-medium text-navy-500 uppercase tracking-[0.1em] mb-3">
-              {mode === 'succession' ? 'Patrimoine net taxable' : 'Montant du don envisagé'}
+              {mode === 'succession' ? 'Montant net estimé de la succession' : 'Montant du don envisagé'}
             </label>
             <div className="relative">
               <input
@@ -681,7 +681,7 @@ export default function Simulator() {
             <div className="flex items-center gap-3 mt-2.5">
               <p className="text-[12px] text-navy-600 flex-1">
                 {mode === 'succession'
-                  ? 'Valeur nette de l\'ensemble du patrimoine après déduction des dettes'
+                  ? 'Valeur estimée des biens concernés, après déduction des dettes. Le simulateur ne calcule pas la part du défunt selon le régime matrimonial.'
                   : 'Montant total que vous souhaitez donner'}
               </p>
               {user && mode === 'succession' && (

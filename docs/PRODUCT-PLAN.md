@@ -64,6 +64,8 @@ The landing page's browser title and description now explain the preparation tas
 
 In the public simulator, the first amount field now says its pale example is a hint, and the labels and explanatory text use stronger contrast against the light cards.
 
+The succession amount field now uses a plain-language label and states beside the input that the estimate does not determine the deceased person's share under the matrimonial regime.
+
 **Exit checks:** a new visitor can reach a first estimate without creating an account; after signup, the estimate can be resumed or saved without re-entry; unsupported scenarios explain what information is missing.
 
 ### Phase 3 — Turn the workspace into a guided family workbench (in progress)
