@@ -29,6 +29,8 @@ Canvas now also blocks its editable blank state when saved answers cannot be loa
 
 Family Tree and Invitations now use explicit load-failure states with retry instead of showing empty family or invitation lists. Family member deletion failures are reported in the page.
 
+Patrimoine now keeps a failed asset request out of the empty-inventory state and offers a retry before users can edit the list.
+
 Received invitations now identify the family space and inviter, and their decision controls wrap on narrow screens so the user can make an informed choice on mobile.
 
 The invitation form now has associated field labels and screen-reader status announcements. Accept, decline, and cancel actions show pending state and cannot be submitted twice while processing.

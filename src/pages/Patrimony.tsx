@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import {
   Home,
   Briefcase,
@@ -75,6 +75,7 @@ export default function Patrimony() {
   const { canEditFamily } = useAuth()
   const [assets, setAssets] = useState<Asset[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [error, setError] = useState('')
   const [showForm, setShowForm] = useState(false)
   const [editId, setEditId] = useState<string | null>(null)
@@ -119,19 +120,21 @@ export default function Patrimony() {
     }
   }, [showForm])
 
-  useEffect(() => {
-    async function load() {
-      try {
-        const items = await assetsApi.list()
-        setAssets(items.map(apiToLocal))
-      } catch (err) {
-        setError('Impossible de charger les biens.')
-        console.error(err)
-      }
+  const loadAssets = useCallback(async () => {
+    setLoading(true)
+    setLoadError(false)
+    try {
+      const items = await assetsApi.list()
+      setAssets(items.map(apiToLocal))
+    } catch (err) {
+      setLoadError(true)
+      console.error(err)
+    } finally {
       setLoading(false)
     }
-    load()
   }, [])
+
+  useEffect(() => { void loadAssets() }, [loadAssets])
 
   const actifAssets = assets.filter((a) => a.category !== debtCategory)
   const debtAssets = assets.filter((a) => a.category === debtCategory)
@@ -212,6 +215,26 @@ export default function Patrimony() {
         <Loader2 className="w-6 h-6 animate-spin text-navy-500" />
         <span className="ml-2 text-navy-500">Chargement du patrimoine...</span>
       </div>
+    )
+  }
+
+  if (loadError) {
+    return (
+      <section className="mx-auto mt-8 max-w-2xl rounded-2xl border border-amber-200 bg-white p-6 shadow-sm sm:p-8" role="alert" aria-labelledby="patrimony-load-error-title">
+        <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+          <AlertCircle size={22} aria-hidden="true" />
+        </div>
+        <h1 id="patrimony-load-error-title" className="mb-3 font-serif text-2xl font-bold text-navy-900">Votre patrimoine n’a pas pu être chargé.</h1>
+        <p className="mb-6 max-w-xl text-sm leading-relaxed text-navy-600">Nous ne pouvons pas confirmer la liste de vos biens et dettes. Réessayez avant de modifier l’inventaire.</p>
+        <button
+          type="button"
+          onClick={() => void loadAssets()}
+          disabled={loading}
+          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-navy-800 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-800 disabled:cursor-wait disabled:opacity-70"
+        >
+          {loading ? 'Nouvelle tentative…' : 'Réessayer'}
+        </button>
+      </section>
     )
   }
 
