@@ -81,15 +81,19 @@ function formatFrenchDateOnly(value: string): string {
   return parsed.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 }
 
+function getDifferingPersonalViewCount(responses: DossierExport['canvasResponses']): number {
+  const answersByQuestion = new Map<string, Set<string>>()
+  responses.forEach((response) => {
+    const key = `${response.sectionId}-${response.questionId}`
+    const normalized = response.answer.trim().toLocaleLowerCase('fr-FR')
+    answersByQuestion.set(key, (answersByQuestion.get(key) ?? new Set()).add(normalized))
+  })
+  return [...answersByQuestion.values()].filter((answers) => answers.size > 1).length
+}
+
 function buildNotaryQuestions(preview: DossierExport): string[] {
   const questions: string[] = []
   const canvasDiscussions = preview.canvas.filter(answer => answer.agreementStatus === 'needs_discussion')
-  const differingPersonalViews = new Map<string, Set<string>>()
-  preview.canvasResponses.forEach((response) => {
-    const key = `${response.sectionId}-${response.questionId}`
-    const normalized = response.answer.trim().toLocaleLowerCase('fr-FR')
-    differingPersonalViews.set(key, (differingPersonalViews.get(key) ?? new Set()).add(normalized))
-  })
   const hasPriorGifts = preview.canvas.some(answer => answer.questionId === 'existing_donations'
     && answer.answer.trim().length > 0 && answer.answer !== 'Non, aucune')
   const hasSpecialSituation = preview.canvas.some(answer => answer.questionId === 'special_situations' && answer.answer.trim().length > 0)
@@ -104,7 +108,7 @@ function buildNotaryQuestions(preview: DossierExport): string[] {
   if (canvasDiscussions.length > 0) {
     questions.push(`Quels choix examiner pour les ${canvasDiscussions.length} point${canvasDiscussions.length === 1 ? '' : 's'} Canvas marqué${canvasDiscussions.length === 1 ? '' : 's'} « à discuter » ?`)
   }
-  const differingQuestionCount = [...differingPersonalViews.values()].filter((answers) => answers.size > 1).length
+  const differingQuestionCount = getDifferingPersonalViewCount(preview.canvasResponses)
   if (differingQuestionCount > 0) {
     questions.push(`Comment clarifier les points de vue différents déclarés pour ${differingQuestionCount} question${differingQuestionCount === 1 ? '' : 's'} du Canvas ?`)
   }
@@ -192,6 +196,7 @@ export default function ExportDossier() {
   const hasHistoryAfterReference = allIncludedHistories.some(history => history.some(gift => gift.date && gift.date >= dateReference))
   const canvasDiscussions = preview?.canvas.filter(answer => answer.agreementStatus === 'needs_discussion') ?? []
   const canvasAgreements = preview?.canvas.filter(answer => answer.agreementStatus === 'agreed').length ?? 0
+  const differingCanvasQuestionCount = preview ? getDifferingPersonalViewCount(preview.canvasResponses) : 0
   const documentsNotApplicable = preview?.documents.items.filter(document => document.status === 'non_concerne').length ?? 0
   const notaryQuestions = preview ? buildNotaryQuestions(preview) : []
   const successionEstimate = preview
@@ -1031,8 +1036,8 @@ export default function ExportDossier() {
           <h2 id="canvas-review-heading" className="font-semibold text-navy-800">État des discussions familiales</h2>
           <p className="mt-1 text-sm leading-relaxed text-navy-500">
             {canvasDiscussions.length > 0
-              ? `${canvasDiscussions.length} point${canvasDiscussions.length === 1 ? '' : 's'} à discuter · ${canvasAgreements} accord${canvasAgreements === 1 ? '' : 's'} familial${canvasAgreements === 1 ? '' : 'aux'} noté${canvasAgreements === 1 ? '' : 's'}.`
-              : `Aucun point à discuter signalé · ${canvasAgreements} accord${canvasAgreements === 1 ? '' : 's'} familial${canvasAgreements === 1 ? '' : 'aux'} noté${canvasAgreements === 1 ? '' : 's'}.`}
+              ? `${canvasDiscussions.length} point${canvasDiscussions.length === 1 ? '' : 's'} marqué${canvasDiscussions.length === 1 ? '' : 's'} « à discuter » · ${canvasAgreements} accord${canvasAgreements === 1 ? '' : 's'} familial${canvasAgreements === 1 ? '' : 'aux'} signalé${canvasAgreements === 1 ? '' : 's'}${differingCanvasQuestionCount > 0 ? ` · ${differingCanvasQuestionCount} question${differingCanvasQuestionCount === 1 ? '' : 's'} avec des points de vue différents` : ''}.`
+              : `Aucun statut « à discuter » signalé · ${canvasAgreements} accord${canvasAgreements === 1 ? '' : 's'} familial${canvasAgreements === 1 ? '' : 'aux'} signalé${canvasAgreements === 1 ? '' : 's'}${differingCanvasQuestionCount > 0 ? ` · ${differingCanvasQuestionCount} question${differingCanvasQuestionCount === 1 ? '' : 's'} avec des points de vue différents` : ''}.`}
           </p>
           {canvasDiscussions.length > 0 && (
             <ul className="mt-3 space-y-2">

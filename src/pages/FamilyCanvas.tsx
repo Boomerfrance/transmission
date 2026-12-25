@@ -570,6 +570,9 @@ export default function FamilyCanvas() {
                       rows={3}
                       className="w-full resize-y rounded-lg border border-navy-200 bg-white px-3 py-2.5 text-sm focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
                     />
+                    {responseDrafts[q.id]?.trim() && responseDrafts[q.id] !== (myResponse?.answer ?? '') && (
+                      <p className="mt-1.5 text-xs text-amber-800" role="status">Cette modification n’est pas encore partagée avec les autres membres.</p>
+                    )}
                     <div className="mt-2 flex flex-wrap items-center gap-2">
                       <button
                         type="button"
