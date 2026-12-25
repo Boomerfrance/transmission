@@ -139,6 +139,8 @@ Document status controls, filters, suggested-piece chips, file actions, and empt
 
 The global sign-out action now has an accessible name and 44px target; notification actions and retry controls have matching touch targets and visible focus.
 
+Dashboard situation links, invitation actions, and recovery controls now meet the 44px touch-target standard and expose visible keyboard focus.
+
 ### Phase 6 — Make family collaboration represent each person's view (in progress)
 
 The Canvas keeps one shared answer per question and now stores each contributor's personal response separately. Its discussion and agreement markers remain shared, single-person signals; they do not prove that every relative agrees.

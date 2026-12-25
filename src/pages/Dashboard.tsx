@@ -350,7 +350,7 @@ export default function Dashboard() {
           type="button"
           onClick={() => { if (!loading) void loadDashboard() }}
           aria-disabled={loading}
-          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-navy-800 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-700 aria-disabled:cursor-wait aria-disabled:opacity-70"
+          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-navy-800 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-900 aria-disabled:cursor-wait aria-disabled:opacity-70"
         >
           {loading ? 'Nouvelle tentative…' : 'Réessayer'}
         </button>
@@ -373,7 +373,7 @@ export default function Dashboard() {
       {partialLoadError && (
         <div className="mb-6 flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between" role="status">
           <p>Une partie de vos informations n’a pas pu être chargée. Les étapes concernées sont signalées comme indisponibles.</p>
-          <button type="button" onClick={() => void loadDashboard()} disabled={loading} className="min-h-11 shrink-0 rounded-lg border border-amber-300 bg-white px-3 font-semibold hover:bg-amber-100 disabled:cursor-wait disabled:opacity-60">
+          <button type="button" onClick={() => void loadDashboard()} disabled={loading} className="min-h-11 shrink-0 rounded-lg border border-amber-300 bg-white px-3 font-semibold hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 disabled:cursor-wait disabled:opacity-60">
             {loading ? 'Rechargement…' : 'Recharger les données'}
           </button>
         </div>
@@ -476,7 +476,7 @@ export default function Dashboard() {
               <li key={prompt.id} className="rounded-xl border border-amber-200/80 bg-white p-4">
                 <h3 className="text-sm font-semibold text-navy-800">{prompt.title}</h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-navy-600">{prompt.detail}</p>
-                <Link to={prompt.route} className="mt-3 inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold text-navy-800 underline underline-offset-2 hover:text-amber-800">
+                <Link to={prompt.route} className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-navy-800 underline underline-offset-2 hover:text-amber-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">
                   {prompt.cta}<ArrowRight size={13} aria-hidden="true" />
                 </Link>
               </li>
@@ -537,7 +537,7 @@ export default function Dashboard() {
           {activity === null ? (
             <div className="text-sm leading-relaxed text-navy-500" role="status">
               <p>Les contributions récentes sont momentanément indisponibles.</p>
-              <button type="button" onClick={() => void loadDashboard()} disabled={loading} className="mt-2 min-h-10 rounded-md px-2 font-medium text-navy-800 underline disabled:opacity-50">
+              <button type="button" onClick={() => void loadDashboard()} disabled={loading} className="mt-2 min-h-11 rounded-md px-2 font-medium text-navy-800 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 disabled:opacity-50">
                 Réessayer
               </button>
             </div>
@@ -568,7 +568,7 @@ export default function Dashboard() {
             <div className="mt-3 text-sm text-navy-500" role={invitationsLoading ? 'status' : 'alert'}>
               <p>{invitationsLoading ? 'Chargement des invitations…' : 'État des invitations momentanément indisponible.'}</p>
               {invitationsError && (
-                <button type="button" onClick={() => void loadInvitations()} disabled={invitationsLoading} className="mt-2 min-h-10 rounded-md px-2 font-medium text-navy-800 underline disabled:opacity-50">
+                <button type="button" onClick={() => void loadInvitations()} disabled={invitationsLoading} className="mt-2 min-h-11 rounded-md px-2 font-medium text-navy-800 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 disabled:opacity-50">
                   Réessayer
                 </button>
               )}
@@ -597,7 +597,7 @@ export default function Dashboard() {
                   {pendingInvitations.length > 3 && <li>Et {pendingInvitations.length - 3} autre(s)…</li>}
                 </ul>
               )}
-              <Link to="/invitations" className="mt-4 inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-navy-200 px-3 py-2 text-sm font-medium text-navy-700 hover:border-navy-300 hover:bg-navy-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-500">
+              <Link to="/invitations" className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-navy-200 px-3 py-2 text-sm font-medium text-navy-700 hover:border-navy-300 hover:bg-navy-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-500">
                 {!canEditFamily ? 'Voir les invitations' : pendingInvitations.length > 0 ? 'Gérer les invitations' : 'Inviter un proche'}
                 <ArrowRight size={14} aria-hidden="true" />
               </Link>
