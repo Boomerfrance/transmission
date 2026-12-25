@@ -86,6 +86,7 @@ export default function Dashboard() {
   const [canvasAnswered, setCanvasAnswered] = useState(0)
   const [canvasOpenQuestionCount, setCanvasOpenQuestionCount] = useState(0)
   const [canvasOpenQuestionLabels, setCanvasOpenQuestionLabels] = useState<string[]>([])
+  const [canvasOpenQuestionId, setCanvasOpenQuestionId] = useState<string | null>(null)
   const [docsObtained, setDocsObtained] = useState(0)
   const [docsNotApplicable, setDocsNotApplicable] = useState(0)
   const [docsTotal, setDocsTotal] = useState(0)
@@ -174,6 +175,7 @@ export default function Dashboard() {
       setFamilyReferenceNeedsReview(familyReference?.needsReview ?? false)
       setCanvasAnswered(answeredCanvas.length)
       setCanvasOpenQuestionCount(canvasOpenQuestions.size)
+      setCanvasOpenQuestionId([...canvasOpenQuestions.values()][0]?.questionId ?? null)
       setCanvasOpenQuestionLabels([...canvasOpenQuestions.values()]
         .map((question) => canvasQuestionTitles[question.questionId] || 'Réponse du Canvas'))
       const prompts: SituationPrompt[] = []
@@ -315,6 +317,7 @@ export default function Dashboard() {
     canvasTotal: canvasQuestionCount,
     canvasOpenQuestionCount,
     canvasOpenQuestionLabels,
+    canvasOpenQuestionId,
     docsObtained,
     docsNotApplicable,
     docsTotal,

@@ -10,6 +10,7 @@ export interface DashboardJourneyInput {
   canvasDiscussionLabels?: string[]
   canvasOpenQuestionCount?: number
   canvasOpenQuestionLabels?: string[]
+  canvasOpenQuestionId?: string | null
   docsObtained: number
   docsNotApplicable?: number
   docsTotal: number
@@ -148,7 +149,11 @@ export function getDashboardJourney(input: DashboardJourneyInput) {
         title: nextMilestone.title,
         detail: getNextActionDetail(nextMilestone.id, input),
         cta: getNextActionCta(nextMilestone.id, input),
-        route: nextMilestone.route,
+        route: nextMilestone.id === 'canvas'
+          && canvasOpenQuestionCount > 0
+          && input.canvasOpenQuestionId
+          ? `${nextMilestone.route}?question=${encodeURIComponent(input.canvasOpenQuestionId)}`
+          : nextMilestone.route,
       }
     : {
         id: 'dossier',

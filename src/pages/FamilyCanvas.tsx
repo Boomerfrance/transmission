@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   Users,
   UserPlus,
@@ -28,6 +28,8 @@ const sectionIcons: Record<CanvasSection['icon'], React.ElementType> = {
 
 export default function FamilyCanvas() {
   const { canEditFamily, familyRole, user } = useAuth()
+  const [searchParams] = useSearchParams()
+  const requestedQuestionId = searchParams.get('question')
   const canSharePersonalPerspective = familyRole !== null
   const [currentSection, setCurrentSection] = useState(0)
   const [answers, setAnswers] = useState<Record<string, string>>({})
@@ -40,8 +42,10 @@ export default function FamilyCanvas() {
   const [responseStatus, setResponseStatus] = useState('')
   const [responseDeleteConfirmId, setResponseDeleteConfirmId] = useState<string | null>(null)
   const [pendingPersonalFocusQuestionId, setPendingPersonalFocusQuestionId] = useState<string | null>(null)
+  const [pendingQuestionFocusId, setPendingQuestionFocusId] = useState<string | null>(null)
   const personalDetailsRefs = useRef<Record<string, HTMLDetailsElement | null>>({})
   const personalInputRefs = useRef<Record<string, HTMLTextAreaElement | null>>({})
+  const questionHeadingRefs = useRef<Record<string, HTMLHeadingElement | null>>({})
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -102,6 +106,26 @@ export default function FamilyCanvas() {
     input.focus({ preventScroll: true })
     setPendingPersonalFocusQuestionId(null)
   }, [currentSection, pendingPersonalFocusQuestionId])
+
+  useEffect(() => {
+    if (loading || loadError || !requestedQuestionId) return
+    const target = sections.flatMap((candidateSection, sectionIndex) => candidateSection.questions.map((question) => ({
+      question,
+      sectionIndex,
+    }))).find(({ question }) => question.id === requestedQuestionId)
+    if (!target) return
+    setCurrentSection(target.sectionIndex)
+    setPendingQuestionFocusId(target.question.id)
+  }, [loadError, loading, requestedQuestionId])
+
+  useEffect(() => {
+    if (!pendingQuestionFocusId) return
+    const heading = questionHeadingRefs.current[pendingQuestionFocusId]
+    if (!heading) return
+    heading.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    heading.focus({ preventScroll: true })
+    setPendingQuestionFocusId(null)
+  }, [currentSection, pendingQuestionFocusId])
 
   // Flush save queue
   useEffect(() => {
@@ -513,7 +537,11 @@ export default function FamilyCanvas() {
 
             return (
               <div key={q.id}>
-              <p className="mb-2 text-sm font-medium text-navy-700">{q.label}</p>
+              <h3
+                ref={(element) => { questionHeadingRefs.current[q.id] = element }}
+                tabIndex={-1}
+                className="mb-2 rounded-sm text-sm font-medium text-navy-700 focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-navy-700"
+              >{q.label}</h3>
               <details
                 ref={(element) => { personalDetailsRefs.current[q.id] = element }}
                 className="group mb-3 rounded-xl border border-gold-200/80 bg-gold-50/40 p-4"
