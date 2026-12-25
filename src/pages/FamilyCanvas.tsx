@@ -420,7 +420,7 @@ export default function FamilyCanvas() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="w-6 h-6 animate-spin text-navy-400" />
+        <Loader2 className="w-6 h-6 animate-spin text-navy-500" />
         <span className="ml-2 text-navy-500">Chargement du canvas...</span>
       </div>
     )
@@ -449,7 +449,7 @@ export default function FamilyCanvas() {
           <p className="text-navy-500 text-sm">
             {canEditFamily ? 'Consultez les réponses de la famille et ajoutez votre point de vue sans remplacer celui des autres.' : 'Consultez les réponses partagées, les points de vue personnels et les points de discussion de votre famille.'}
           </p>
-          <p className="mt-2 max-w-2xl text-xs leading-relaxed text-navy-400">
+          <p className="mt-2 max-w-2xl text-xs leading-relaxed text-navy-500">
             Le statut de discussion reste un signalement familial saisi par une personne; il ne vérifie pas l’avis de chaque proche. Les points de vue personnels ci-dessous sont enregistrés séparément et attribués à leur auteur.
           </p>
           <p className="mt-2 max-w-2xl text-xs leading-relaxed text-navy-500">
@@ -467,7 +467,7 @@ export default function FamilyCanvas() {
                   return (
                     <li key={participant.userId} className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span className="font-medium text-navy-700">{participant.userId === user?.id ? 'Vous' : participant.name}</span>
-                      <span className={responseCount > 0 ? 'text-navy-600' : 'text-navy-400'}>
+                      <span className={responseCount > 0 ? 'text-navy-600' : 'text-navy-500'}>
                         {responseCount > 0 ? `${responseCount} ${responseCount === 1 ? 'réponse partagée' : 'réponses partagées'}` : 'Aucun point de vue partagé'}
                       </span>
                     </li>
@@ -514,7 +514,7 @@ export default function FamilyCanvas() {
                 Sauvegardé
               </span>
             ) : null}
-            <span className="text-right text-xs text-navy-400 sm:text-sm">
+            <span className="text-right text-xs text-navy-500 sm:text-sm">
               {answeredCount}/{totalQuestions} réponses partagées — {Math.round(progress)}%
               <span className="block text-[11px] sm:inline sm:ml-2">
                 {agreedCount} accord{agreedCount === 1 ? '' : 's'} noté{agreedCount === 1 ? '' : 's'} · {discussionCount} point{discussionCount === 1 ? '' : 's'} à discuter
@@ -639,7 +639,7 @@ export default function FamilyCanvas() {
                         <li key={response.id} className="rounded-lg border border-gold-100 bg-white px-3 py-2.5">
                           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                             <span className="text-xs font-semibold text-navy-700">{response.respondentUserId === user?.id ? 'Votre réponse' : response.respondentName}</span>
-                            <span className="text-[11px] text-navy-400">Modifiée le {new Date(response.updatedAt).toLocaleDateString('fr-FR')}</span>
+                            <span className="text-[11px] text-navy-500">Modifiée le {new Date(response.updatedAt).toLocaleDateString('fr-FR')}</span>
                           </div>
                           <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-navy-700">{response.answer}</p>
                         </li>
@@ -728,7 +728,7 @@ export default function FamilyCanvas() {
                           : 'Discussion à confirmer'}
                     </span>
                     {answerRecord?.agreementActorName && agreementStatus !== 'not_reviewed' && (
-                      <span className="text-navy-400">
+                      <span className="text-navy-500">
                         · par {answerRecord.agreementActorName}
                         {answerRecord.agreementAt && `, le ${new Date(answerRecord.agreementAt).toLocaleDateString('fr-FR')}`}
                       </span>
@@ -741,7 +741,7 @@ export default function FamilyCanvas() {
                         : 'Modification de la réponse partagée en attente d’enregistrement.'}
                     </p>
                   )}
-                  {agreementSaving && <Loader2 size={14} className="animate-spin text-navy-400" aria-label="Enregistrement du statut" />}
+                  {agreementSaving && <Loader2 size={14} className="animate-spin text-navy-500" aria-label="Enregistrement du statut" />}
                 </div>
                 {canEditFamily && <div className="mt-2 flex flex-wrap gap-2">
                   <button
@@ -764,7 +764,7 @@ export default function FamilyCanvas() {
                   </button>
                 </div>}
                 {(!answerRecord || !answerRecord.answer.trim()) && (
-                  <p className="mt-2 text-[11px] leading-relaxed text-navy-400">Enregistrez une réponse avant de suivre sa discussion.</p>
+                  <p className="mt-2 text-[11px] leading-relaxed text-navy-500">Enregistrez une réponse avant de suivre sa discussion.</p>
                 )}
                 </div>
               </div>

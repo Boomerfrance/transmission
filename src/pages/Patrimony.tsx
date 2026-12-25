@@ -209,7 +209,7 @@ export default function Patrimony() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="w-6 h-6 animate-spin text-navy-400" />
+        <Loader2 className="w-6 h-6 animate-spin text-navy-500" />
         <span className="ml-2 text-navy-500">Chargement du patrimoine...</span>
       </div>
     )
@@ -301,7 +301,7 @@ export default function Patrimony() {
                 <span className="text-xs font-medium">{cfg.label}</span>
               </div>
               <div className="text-lg font-bold text-navy-800">{fmt(val)}</div>
-              <div className="text-xs text-navy-400">{pct}% de l'actif</div>
+              <div className="text-xs text-navy-500">{pct}% de l'actif</div>
             </div>
           )
         })}
@@ -330,22 +330,22 @@ export default function Patrimony() {
                 <div className="flex-1 min-w-0">
                   <div className="font-medium text-navy-800 text-sm">{asset.label}</div>
                   {asset.notes && (
-                    <div className="text-xs text-navy-400 mt-0.5">{asset.notes}</div>
+                    <div className="text-xs text-navy-500 mt-0.5">{asset.notes}</div>
                   )}
                 </div>
                 </div>
                 <div className="flex items-center justify-between gap-3 pl-[52px] sm:ml-auto sm:pl-0">
                 <div className="text-right flex-shrink-0">
                   <div className="font-semibold text-navy-800">{fmt(asset.value)}</div>
-                  <div className="text-xs text-navy-400">
+                  <div className="text-xs text-navy-500">
                     {totalActif > 0 ? ((asset.value / totalActif) * 100).toFixed(1) : 0}%
                   </div>
                 </div>
                 {canEditFamily && <div className="flex items-center gap-1 flex-shrink-0">
-                  <button onClick={() => openForm(asset)} aria-label={`Modifier ${asset.label}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 transition-colors hover:bg-navy-100 hover:text-navy-600">
+                  <button onClick={() => openForm(asset)} aria-label={`Modifier ${asset.label}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-500 transition-colors hover:bg-navy-100 hover:text-navy-600">
                     <Edit2 size={14} />
                   </button>
-                  <button onClick={() => deleteAsset(asset.id)} aria-label={`Supprimer ${asset.label}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 transition-colors hover:bg-red-50 hover:text-red-500">
+                  <button onClick={() => deleteAsset(asset.id)} aria-label={`Supprimer ${asset.label}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-500 transition-colors hover:bg-red-50 hover:text-red-500">
                     <Trash2 size={14} />
                   </button>
                 </div>}
@@ -387,7 +387,7 @@ export default function Patrimony() {
                 <div className="flex-1 min-w-0">
                   <div className="font-medium text-navy-800 text-sm">{asset.label}</div>
                   {asset.notes && (
-                    <div className="text-xs text-navy-400 mt-0.5">{asset.notes}</div>
+                    <div className="text-xs text-navy-500 mt-0.5">{asset.notes}</div>
                   )}
                 </div>
                 </div>
@@ -396,10 +396,10 @@ export default function Patrimony() {
                   <div className="font-semibold text-red-600">−{fmt(asset.value)}</div>
                 </div>
                 {canEditFamily && <div className="flex items-center gap-1 flex-shrink-0">
-                  <button onClick={() => openForm(asset)} aria-label={`Modifier ${asset.label}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 transition-colors hover:bg-navy-100 hover:text-navy-600">
+                  <button onClick={() => openForm(asset)} aria-label={`Modifier ${asset.label}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-500 transition-colors hover:bg-navy-100 hover:text-navy-600">
                     <Edit2 size={14} />
                   </button>
-                  <button onClick={() => deleteAsset(asset.id)} aria-label={`Supprimer ${asset.label}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 transition-colors hover:bg-red-50 hover:text-red-500">
+                  <button onClick={() => deleteAsset(asset.id)} aria-label={`Supprimer ${asset.label}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-500 transition-colors hover:bg-red-50 hover:text-red-500">
                     <Trash2 size={14} />
                   </button>
                 </div>}
@@ -435,7 +435,7 @@ export default function Patrimony() {
                   ? form.category === 'dette' ? 'Modifier la dette' : 'Modifier le bien'
                   : form.category === 'dette' ? 'Ajouter une dette' : 'Ajouter un bien'}
               </h3>
-              <button type="button" onClick={() => setShowForm(false)} aria-label="Fermer le formulaire" disabled={submitting} className="min-h-11 min-w-11 rounded-lg text-navy-400 hover:bg-navy-50 hover:text-navy-600 disabled:opacity-50">
+              <button type="button" onClick={() => setShowForm(false)} aria-label="Fermer le formulaire" disabled={submitting} className="min-h-11 min-w-11 rounded-lg text-navy-500 hover:bg-navy-50 hover:text-navy-600 disabled:opacity-50">
                 <X size={18} />
               </button>
             </div>
@@ -501,7 +501,7 @@ export default function Patrimony() {
                   placeholder={form.category === 'dette' ? '150 000' : '500 000'}
                   className="min-h-11 w-full rounded-lg border border-navy-200 px-4 py-2.5 text-sm focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
                 />
-                <p id="patrimony-amount-help" className="mt-1 text-xs text-navy-400">Montant en euros. Les espaces et la virgule décimale sont acceptés.</p>
+                <p id="patrimony-amount-help" className="mt-1 text-xs text-navy-500">Montant en euros. Les espaces et la virgule décimale sont acceptés.</p>
               </div>
 
               <div>

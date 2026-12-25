@@ -77,7 +77,7 @@ function TreeNodeCard({ node, members, onEdit, onDelete, onAddChild, canEdit, de
             onClick={() => setExpanded(!expanded)}
             aria-label={`${expanded ? 'Réduire' : 'Développer'} la branche de ${node.name}`}
             aria-expanded={expanded}
-            className="mt-1.5 min-h-10 min-w-10 text-navy-400 hover:text-navy-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy-500"
+            className="mt-1.5 min-h-10 min-w-10 text-navy-500 hover:text-navy-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy-500"
           >
             {expanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
           </button>
@@ -99,7 +99,7 @@ function TreeNodeCard({ node, members, onEdit, onDelete, onAddChild, canEdit, de
                     {relLabel}
                   </span>
                   {node.birthYear && (
-                    <span className="text-xs text-navy-400">né(e) en {node.birthYear}</span>
+                    <span className="text-xs text-navy-500">né(e) en {node.birthYear}</span>
                   )}
                 </div>
               </div>
@@ -109,21 +109,21 @@ function TreeNodeCard({ node, members, onEdit, onDelete, onAddChild, canEdit, de
                 onClick={() => onAddChild(node.id)}
                 title="Ajouter un enfant"
                 aria-label={`Ajouter un enfant à ${node.name}`}
-                className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 transition-colors hover:bg-green-50 hover:text-green-600"
+                className="min-h-10 min-w-10 rounded-lg p-2 text-navy-500 transition-colors hover:bg-green-50 hover:text-green-600"
               >
                 <UserPlus size={16} />
               </button>
               <button
                 onClick={() => onEdit(node)}
                 aria-label={`Modifier ${node.name}`}
-                className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 transition-colors hover:bg-navy-50 hover:text-navy-600"
+                className="min-h-10 min-w-10 rounded-lg p-2 text-navy-500 transition-colors hover:bg-navy-50 hover:text-navy-600"
               >
                 <Edit3 size={16} />
               </button>
               <button
                 onClick={() => onDelete(node.id)}
                 aria-label={`Supprimer ${node.name}`}
-                className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 transition-colors hover:bg-red-50 hover:text-red-600"
+                className="min-h-10 min-w-10 rounded-lg p-2 text-navy-500 transition-colors hover:bg-red-50 hover:text-red-600"
               >
                 <Trash2 size={16} />
               </button>
@@ -171,7 +171,7 @@ function FamilyGraphBranch({ node, canEdit, onEdit, onDelete, onAddChild }: {
       </div>
       <p className="mt-2 break-words text-sm font-semibold text-navy-900">{node.name}</p>
       <span className={`mt-1 inline-flex rounded-full border px-2 py-0.5 text-[11px] font-medium ${colorClass}`}>{relLabel}</span>
-      {node.birthYear && <p className="mt-1 text-[11px] text-navy-400">né(e) en {node.birthYear}</p>}
+      {node.birthYear && <p className="mt-1 text-[11px] text-navy-500">né(e) en {node.birthYear}</p>}
     </div>
   )
 
@@ -351,7 +351,7 @@ export default function FamilyTree() {
   })
 
   if (loading) {
-    return <div className="py-12 text-center text-navy-400" role="status">Chargement de l’arbre familial…</div>
+    return <div className="py-12 text-center text-navy-500" role="status">Chargement de l’arbre familial…</div>
   }
 
   if (loadError) {
@@ -491,7 +491,7 @@ export default function FamilyTree() {
               <h2 id="family-member-form-title" className="text-lg font-semibold text-navy-800">
                 {editing ? 'Modifier le membre' : 'Ajouter un membre'}
               </h2>
-              <button onClick={() => setShowForm(false)} aria-label="Fermer le formulaire" className="min-h-11 min-w-11 rounded-lg text-navy-400 hover:bg-navy-50 hover:text-navy-600">
+              <button onClick={() => setShowForm(false)} aria-label="Fermer le formulaire" className="min-h-11 min-w-11 rounded-lg text-navy-500 hover:bg-navy-50 hover:text-navy-600">
                 <X size={20} />
               </button>
             </div>

@@ -322,11 +322,11 @@ export default function Layout() {
                 </div>
                 <div>
                   <div className="font-serif text-navy-800 text-lg leading-tight">Lègue Facile</div>
-                  <div className="text-[11px] text-navy-400 tracking-wide uppercase">Gouvernance familiale</div>
+                  <div className="text-[11px] text-navy-500 tracking-wide uppercase">Gouvernance familiale</div>
                 </div>
               </Link>
               {/* Desktop notification bell */}
-              <button onClick={(event) => openNotifs(event.currentTarget)} aria-label={`Notifications${unreadCount ? `, ${unreadCount} non lue${unreadCount > 1 ? 's' : ''}` : ''}`} aria-expanded={showNotifs} aria-controls="notifications-panel" className="relative min-h-11 min-w-11 p-2 text-navy-400 hover:text-navy-600 transition-colors">
+              <button onClick={(event) => openNotifs(event.currentTarget)} aria-label={`Notifications${unreadCount ? `, ${unreadCount} non lue${unreadCount > 1 ? 's' : ''}` : ''}`} aria-expanded={showNotifs} aria-controls="notifications-panel" className="relative min-h-11 min-w-11 p-2 text-navy-500 hover:text-navy-600 transition-colors">
                 <Bell size={18} />
                 {unreadCount > 0 && (
                   <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
@@ -340,7 +340,7 @@ export default function Layout() {
             <nav aria-label="Navigation principale" className="flex-1 overflow-y-auto px-3 py-4">
               {navGroups.map(({ id, label, items }) => (
                 <section key={id} className="mb-5 last:mb-0" aria-labelledby={`navigation-${id}`}>
-                  <h2 id={`navigation-${id}`} className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-navy-400">{label}</h2>
+                  <h2 id={`navigation-${id}`} className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-navy-500">{label}</h2>
                   <div className="space-y-1">
                     {items.map(({ to, label: itemLabel, icon: Icon }) => {
                       const active = pathname === to
@@ -376,11 +376,11 @@ export default function Layout() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium text-navy-800 truncate">{user?.name || 'Utilisateur'}</div>
-                  <div className="text-xs text-navy-400">
+                  <div className="text-xs text-navy-500">
                     {user?.role === 'admin' ? 'Administrateur' : familyRole === 'owner' ? 'Propriétaire' : familyRole === 'editor' ? 'Éditeur' : familyRole === 'member' ? 'Membre · lecture seule' : 'Compte personnel'}
                   </div>
                 </div>
-                <button onClick={handleLogout} className="p-1.5 text-navy-400 hover:text-navy-600 transition-colors">
+                <button onClick={handleLogout} className="p-1.5 text-navy-500 hover:text-navy-600 transition-colors">
                   <LogOut size={16} />
                 </button>
               </div>
@@ -429,7 +429,7 @@ export default function Layout() {
                     <button onClick={loadNotifs} className="mt-3 min-h-11 px-3 text-navy-700 underline underline-offset-2">Réessayer</button>
                   </div>
                 ) : notifs.length === 0 ? (
-                  <div className="text-center py-8 text-sm text-navy-400">
+                  <div className="text-center py-8 text-sm text-navy-500">
                     Aucune notification
                   </div>
                 ) : (
@@ -446,7 +446,7 @@ export default function Layout() {
                           <div className={!notif.isRead ? '' : 'pl-4'}>
                             <p className="text-sm font-medium text-navy-800">{notif.title}</p>
                             <p className="mt-0.5 text-xs text-navy-500">{notif.message}</p>
-                            <p className="mt-1 text-xs text-navy-400">
+                            <p className="mt-1 text-xs text-navy-500">
                               {new Date(notif.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                             </p>
                           </div>
@@ -458,7 +458,7 @@ export default function Layout() {
                         disabled={markingAllRead || markingReadId !== null || deletingNotificationId !== null}
                         aria-label={`Supprimer la notification : ${notif.title}`}
                         aria-busy={deletingNotificationId === notif.id}
-                        className="m-1 min-h-11 min-w-11 self-center rounded-lg p-2 text-navy-400 transition-colors hover:bg-red-50 hover:text-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy-500 disabled:cursor-wait disabled:opacity-50"
+                        className="m-1 min-h-11 min-w-11 self-center rounded-lg p-2 text-navy-500 transition-colors hover:bg-red-50 hover:text-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy-500 disabled:cursor-wait disabled:opacity-50"
                       >
                         {deletingNotificationId === notif.id ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Trash2 size={16} aria-hidden="true" />}
                       </button>
@@ -493,7 +493,7 @@ export default function Layout() {
                 to={to}
                 onClick={() => setMobileOpen(false)}
                 aria-current={active ? 'page' : undefined}
-                className={`relative flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-navy-500 ${active ? 'text-navy-900' : 'text-navy-400 hover:text-navy-700'}`}
+                className={`relative flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-navy-500 ${active ? 'text-navy-900' : 'text-navy-500 hover:text-navy-700'}`}
               >
                 {active && <span className="absolute inset-x-5 top-0 h-0.5 rounded-full bg-gold-500" aria-hidden="true" />}
                 <Icon size={19} strokeWidth={active ? 2.4 : 1.8} aria-hidden="true" />

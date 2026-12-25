@@ -1004,7 +1004,7 @@ export default function ExportDossier() {
               <h2 id="dossier-readiness-heading" className="font-semibold text-navy-900">Avant de générer le dossier</h2>
               <p className="mt-1 text-sm leading-relaxed text-navy-500">Vérifiez les informations suivies dans votre espace et complétez-les si besoin.</p>
             </div>
-            <p className="text-xs text-navy-400">Ces repères ne valident pas la situation juridique.</p>
+            <p className="text-xs text-navy-500">Ces repères ne valident pas la situation juridique.</p>
           </div>
           <ul className="mt-4 grid gap-3 sm:grid-cols-2">
             <li className="rounded-xl border border-navy-100 bg-navy-50/50 p-4">
@@ -1066,7 +1066,7 @@ export default function ExportDossier() {
               </ul>
             </div>
           )}
-          <p className="mt-3 text-xs leading-relaxed text-navy-400">Ces statuts sont déclaratifs et ne vérifient pas l’avis de chaque proche.</p>
+          <p className="mt-3 text-xs leading-relaxed text-navy-500">Ces statuts sont déclaratifs et ne vérifient pas l’avis de chaque proche.</p>
           <Link to="/canvas-familial" className="mt-2 inline-flex min-h-10 items-center text-sm font-medium text-navy-700 underline underline-offset-2 hover:text-navy-950">Revoir les réponses du Canvas familial</Link>
         </section>
       )}
@@ -1122,7 +1122,7 @@ export default function ExportDossier() {
                   />
                 ))}
               </div>
-              <p className="mt-3 text-[11px] leading-relaxed text-navy-400">Les dons ordinaires de plus de 15 ans ne sont pas rappelés. Les lignes 790 G et 790 A bis sont conservées dans le dossier, mais exclues du rappel ordinaire. Les lignes incomplètes ou de régime inconnu bloquent le téléchargement afin d’éviter un montant trompeur.</p>
+              <p className="mt-3 text-[11px] leading-relaxed text-navy-500">Les dons ordinaires de plus de 15 ans ne sont pas rappelés. Les lignes 790 G et 790 A bis sont conservées dans le dossier, mais exclues du rappel ordinaire. Les lignes incomplètes ou de régime inconnu bloquent le téléchargement afin d’éviter un montant trompeur.</p>
             </div>
           </div>
       )}
@@ -1316,7 +1316,7 @@ export default function ExportDossier() {
                         aria-expanded={confirmingScenarioDeleteId === scenario.id}
                         aria-controls={confirmingScenarioDeleteId === scenario.id ? `scenario-delete-confirmation-${scenario.id}` : undefined}
                         aria-label={confirmingScenarioDeleteId === scenario.id ? `Annuler la suppression du scénario ${scenario.name}` : `Supprimer le scénario ${scenario.name}`}
-                        className="flex min-h-11 min-w-11 flex-shrink-0 items-center justify-center rounded-lg text-navy-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                        className="flex min-h-11 min-w-11 flex-shrink-0 items-center justify-center rounded-lg text-navy-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
                       >
                         {deletingScenarioId === scenario.id ? <Loader2 size={15} className="animate-spin" /> : <Trash2 size={15} />}
                       </button>}
@@ -1370,7 +1370,7 @@ export default function ExportDossier() {
                             ))}
                           </ul>
                         </div>
-                        <p className="text-[11px] leading-relaxed text-navy-400">Instantané indicatif, non validé par un professionnel. Il ne se met pas à jour si les données familiales changent.</p>
+                        <p className="text-[11px] leading-relaxed text-navy-500">Instantané indicatif, non validé par un professionnel. Il ne se met pas à jour si les données familiales changent.</p>
                       </div>
                     </details>
                   </article>
@@ -1390,7 +1390,7 @@ export default function ExportDossier() {
             <p className="text-sm text-navy-500 mb-4">
               Le dossier comprend l’inventaire du patrimoine, la synthèse familiale, les questions à aborder, la checklist et l’état des documents. Il ajoute jusqu’à cinq scénarios de succession enregistrés, conservés tels qu’ils ont été calculés et non recalculés.
             </p>
-            {preview && <p className="mb-3 text-xs text-navy-400">Aperçu chargé le {new Date(preview.generatedAt).toLocaleString('fr-FR')}. Actualisez-le après toute modification du patrimoine, de la famille, du Canvas, de la checklist ou des documents.</p>}
+            {preview && <p className="mb-3 text-xs text-navy-500">Aperçu chargé le {new Date(preview.generatedAt).toLocaleString('fr-FR')}. Actualisez-le après toute modification du patrimoine, de la famille, du Canvas, de la checklist ou des documents.</p>}
             <div className="flex flex-wrap gap-3">
               {!preview ? (
                 <button
@@ -1466,7 +1466,7 @@ export default function ExportDossier() {
           <div className="bg-white rounded-xl border border-navy-100/60 p-5">
             <h3 className="font-semibold text-navy-800 mb-3">📊 Patrimoine</h3>
             {preview.patrimoine.assets.length === 0 ? (
-              <p className="text-sm text-navy-400 italic">Aucun bien enregistré.</p>
+              <p className="text-sm text-navy-500 italic">Aucun bien enregistré.</p>
             ) : (
               <div className="space-y-2">
                 {preview.patrimoine.assets.map((a) => (
@@ -1492,13 +1492,13 @@ export default function ExportDossier() {
               {preview.checklist.items.slice(0, 8).map((item) => (
                 <div key={item.id} className="flex items-center gap-2 text-sm">
                   <CheckCircle2 size={14} className={item.isCompleted ? 'text-green-500' : 'text-navy-200'} />
-                  <span className={item.isCompleted ? 'text-navy-400 line-through' : 'text-navy-700'}>
+                  <span className={item.isCompleted ? 'text-navy-500 line-through' : 'text-navy-700'}>
                     {item.title}
                   </span>
                 </div>
               ))}
               {preview.checklist.items.length > 8 && (
-                <p className="text-xs text-navy-400 pl-6">
+                <p className="text-xs text-navy-500 pl-6">
                   + {preview.checklist.items.length - 8} autres étapes...
                 </p>
               )}
@@ -1511,7 +1511,7 @@ export default function ExportDossier() {
               📄 Documents ({preview.documents.obtained} obtenus · {documentsNotApplicable} non concernés / {preview.documents.total})
             </h3>
             {preview.documents.items.length === 0 ? (
-              <p className="text-sm text-navy-400 italic">Aucun document suivi.</p>
+              <p className="text-sm text-navy-500 italic">Aucun document suivi.</p>
             ) : (
               <div className="space-y-1.5">
                 {preview.documents.items.map((d) => {
@@ -1569,7 +1569,7 @@ function PriorDonationHistoryEditor({
           className="rounded-lg border border-navy-200 px-2.5 py-1.5 text-xs font-medium text-navy-700 hover:bg-navy-50"
         >Ajouter un don</button>
       </div>
-      {history.length === 0 ? <p className="text-xs text-navy-400">Aucun don antérieur saisi.</p> : (
+      {history.length === 0 ? <p className="text-xs text-navy-500">Aucun don antérieur saisi.</p> : (
         <div className="space-y-3">
           {history.map((donation, donationIndex) => (
             <div key={donationIndex} className="grid grid-cols-1 gap-2 rounded-lg bg-navy-50/60 p-3 sm:grid-cols-2 lg:grid-cols-4">

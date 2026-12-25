@@ -184,7 +184,7 @@ export default function Checklist() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="w-6 h-6 animate-spin text-navy-400" />
+        <Loader2 className="w-6 h-6 animate-spin text-navy-500" />
         <span className="ml-2 text-navy-500">Chargement de la checklist...</span>
       </div>
     )
@@ -267,7 +267,7 @@ export default function Checklist() {
                 style={{ width: `${progress}%` }}
               />
             </div>
-            <p className="text-xs text-navy-400">{progress}% terminé</p>
+            <p className="text-xs text-navy-500">{progress}% terminé</p>
           </>
         )}
       </div>
@@ -277,7 +277,7 @@ export default function Checklist() {
         <div className="mb-6 rounded-xl border border-navy-200 bg-white p-4 shadow-lg sm:p-5">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-semibold text-navy-800 text-sm">Ajouter une étape personnalisée</h3>
-            <button onClick={() => { setShowAdd(false); setFormError('') }} aria-label="Fermer le formulaire" disabled={submitting} className="min-h-11 min-w-11 rounded-lg text-navy-400 hover:bg-navy-50 hover:text-navy-600 disabled:opacity-50">
+            <button onClick={() => { setShowAdd(false); setFormError('') }} aria-label="Fermer le formulaire" disabled={submitting} className="min-h-11 min-w-11 rounded-lg text-navy-500 hover:bg-navy-50 hover:text-navy-600 disabled:opacity-50">
               <X size={16} />
             </button>
           </div>
@@ -348,7 +348,7 @@ export default function Checklist() {
                 className="w-full flex items-center justify-between px-5 py-3.5 hover:bg-navy-50/30 transition-colors"
               >
                 <div className="flex items-center gap-2.5">
-                  {collapsed ? <ChevronRight size={16} className="text-navy-400" /> : <ChevronDown size={16} className="text-navy-400" />}
+                  {collapsed ? <ChevronRight size={16} className="text-navy-500" /> : <ChevronDown size={16} className="text-navy-500" />}
                   <span className="text-lg">{meta.emoji}</span>
                   <span className="font-semibold text-navy-800 text-sm">{meta.label}</span>
                 </div>
@@ -380,7 +380,7 @@ export default function Checklist() {
                           className="mt-0.5 flex min-h-11 min-w-11 flex-shrink-0 items-center justify-center rounded-lg hover:bg-navy-100 disabled:opacity-50"
                         >
                           {toggling === item.id ? (
-                            <Loader2 size={20} className="animate-spin text-navy-400" />
+                            <Loader2 size={20} className="animate-spin text-navy-500" />
                           ) : item.isCompleted ? (
                             <CheckSquare size={20} className="text-green-500" />
                           ) : (
@@ -388,11 +388,11 @@ export default function Checklist() {
                           )}
                         </button>
                         <div className="min-w-0 flex-1 pt-1.5">
-                          <p className={`text-sm ${item.isCompleted ? 'text-navy-400 line-through' : 'text-navy-800'}`}>
+                          <p className={`text-sm ${item.isCompleted ? 'text-navy-500 line-through' : 'text-navy-800'}`}>
                             {item.title}
                           </p>
                           {item.description && (
-                            <p className="mt-0.5 text-xs text-navy-400">{item.description}</p>
+                            <p className="mt-0.5 text-xs text-navy-500">{item.description}</p>
                           )}
                           {item.category === 'documents' && DOCUMENT_TASKS[item.sortOrder] && (
                             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">

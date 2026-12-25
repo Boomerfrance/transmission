@@ -118,7 +118,7 @@ export default function Landing() {
                 <p className="text-xs leading-relaxed text-navy-600">Le simulateur donne un repère indicatif. Il ne remplace ni l’analyse de votre situation ni les conseils d’un notaire.</p>
               </div>
             </div>
-            <p className="mt-4 text-right text-[10px] font-medium uppercase tracking-[0.15em] text-navy-400">Lègue Facile · préparer avant de décider</p>
+            <p className="mt-4 text-right text-[10px] font-medium uppercase tracking-[0.15em] text-navy-500">Lègue Facile · préparer avant de décider</p>
           </div>
         </div>
       </section>
@@ -289,11 +289,11 @@ export default function Landing() {
               <span className="text-[14px] font-medium text-navy-700">Lègue Facile</span>
             </div>
             <div className="flex items-center gap-4">
-              <Link to="/mentions-legales?tab=mentions" className="text-sm text-navy-400 hover:text-navy-600 transition-colors">Mentions légales</Link>
-              <Link to="/mentions-legales?tab=cgu" className="text-sm text-navy-400 hover:text-navy-600 transition-colors">CGU</Link>
-              <Link to="/mentions-legales?tab=rgpd" className="text-sm text-navy-400 hover:text-navy-600 transition-colors">RGPD</Link>
+              <Link to="/mentions-legales?tab=mentions" className="text-sm text-navy-500 hover:text-navy-600 transition-colors">Mentions légales</Link>
+              <Link to="/mentions-legales?tab=cgu" className="text-sm text-navy-500 hover:text-navy-600 transition-colors">CGU</Link>
+              <Link to="/mentions-legales?tab=rgpd" className="text-sm text-navy-500 hover:text-navy-600 transition-colors">RGPD</Link>
             </div>
-            <p className="text-sm text-navy-400">
+            <p className="text-sm text-navy-500">
               © 2026 Lègue Facile. Plateforme d'aide à la préparation — ne constitue pas un conseil juridique ou fiscal.
             </p>
           </div>

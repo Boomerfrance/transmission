@@ -198,7 +198,7 @@ export default function Blog() {
                       {article.summary}
                     </p>
                     <div className="flex items-center justify-between">
-                      <span className="text-xs text-navy-400">
+                      <span className="text-xs text-navy-500">
                         {new Date(article.createdAt).toLocaleDateString('fr-FR', {
                           day: 'numeric', month: 'long', year: 'numeric'
                         })}
@@ -226,7 +226,7 @@ export default function Blog() {
               </div>
               <span className="font-serif font-medium text-navy-700">Lègue Facile</span>
             </div>
-            <p className="text-sm text-navy-400">
+            <p className="text-sm text-navy-500">
               © 2026 Lègue Facile. Plateforme d'aide à la préparation — ne constitue pas un conseil juridique ou fiscal.
             </p>
           </div>

@@ -283,7 +283,7 @@ export default function Documents() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="w-6 h-6 animate-spin text-navy-400" />
+        <Loader2 className="w-6 h-6 animate-spin text-navy-500" />
         <span className="ml-2 text-navy-500">Chargement des documents...</span>
       </div>
     )
@@ -391,7 +391,7 @@ export default function Documents() {
       {/* Filters */}
       {docs.length > 0 && (
         <div className="flex flex-wrap gap-2 mb-4 items-center">
-          <Filter size={14} className="text-navy-400" />
+          <Filter size={14} className="text-navy-500" />
           <select
             aria-label="Filtrer par catégorie"
             value={filterCat}
@@ -424,7 +424,7 @@ export default function Documents() {
             <h2 className="font-semibold text-navy-800">
               {editingId ? 'Modifier le document' : 'Ajouter un document'}
             </h2>
-            <button onClick={() => resetForm()} aria-label="Fermer le formulaire" disabled={submitting} className="min-h-11 min-w-11 rounded-lg text-navy-400 hover:bg-navy-50 hover:text-navy-600 disabled:opacity-50">
+            <button onClick={() => resetForm()} aria-label="Fermer le formulaire" disabled={submitting} className="min-h-11 min-w-11 rounded-lg text-navy-500 hover:bg-navy-50 hover:text-navy-600 disabled:opacity-50">
               <X size={18} />
             </button>
           </div>
@@ -596,12 +596,12 @@ export default function Documents() {
                         {doc.fileName && <File size={12} className="text-emerald-500 flex-shrink-0" />}
                       </h3>
                       <div className="flex items-center gap-2 mt-1 flex-wrap">
-                        <span className="text-xs text-navy-400">{cat?.label || doc.category}</span>
+                        <span className="text-xs text-navy-500">{cat?.label || doc.category}</span>
                         {doc.fileName && (
                           <span className="text-xs text-emerald-500">{doc.fileName}</span>
                         )}
                         {doc.notes && (
-                          <span className="text-xs text-navy-400 truncate max-w-48">• {doc.notes}</span>
+                          <span className="text-xs text-navy-500 truncate max-w-48">• {doc.notes}</span>
                         )}
                       </div>
                     </div>
@@ -622,14 +622,14 @@ export default function Documents() {
                       </select>
                     ) : <span className={`rounded-full border px-3 py-2 text-xs font-medium ${statusCfg.bg} ${statusCfg.color}`}>{statusCfg.label}</span>}
                     {doc.fileName && (
-                      <button onClick={() => handleDownload(doc)} aria-label={`Télécharger ${doc.fileName}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 hover:bg-emerald-50 hover:text-emerald-600">
+                      <button onClick={() => handleDownload(doc)} aria-label={`Télécharger ${doc.fileName}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-500 hover:bg-emerald-50 hover:text-emerald-600">
                         <Download size={14} />
                       </button>
                     )}
-                    {canEditFamily && <button onClick={(event) => startEdit(doc, event.currentTarget)} disabled={deletingId === doc.id} aria-label={`Modifier ${doc.name}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 hover:bg-navy-50 hover:text-navy-600 disabled:opacity-50">
+                    {canEditFamily && <button onClick={(event) => startEdit(doc, event.currentTarget)} disabled={deletingId === doc.id} aria-label={`Modifier ${doc.name}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-500 hover:bg-navy-50 hover:text-navy-600 disabled:opacity-50">
                       <Pencil size={14} />
                     </button>}
-                    {canEditFamily && <button onClick={() => handleDelete(doc.id)} disabled={deletingId === doc.id} aria-label={`Supprimer ${doc.name}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-400 hover:bg-red-50 hover:text-red-500 disabled:opacity-50">
+                    {canEditFamily && <button onClick={() => handleDelete(doc.id)} disabled={deletingId === doc.id} aria-label={`Supprimer ${doc.name}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-500 hover:bg-red-50 hover:text-red-500 disabled:opacity-50">
                       {deletingId === doc.id ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
                     </button>}
                   </div>

@@ -172,7 +172,7 @@ function LlmConfigTab() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="w-6 h-6 animate-spin text-navy-400" />
+        <Loader2 className="w-6 h-6 animate-spin text-navy-500" />
         <span className="ml-2 text-navy-500">Chargement...</span>
       </div>
     )
@@ -215,7 +215,7 @@ function LlmConfigTab() {
                     <div className="flex items-center justify-between">
                       <div>
                         <span className="font-medium text-navy-800 text-sm">{model.label}</span>
-                        <span className="ml-2 text-xs text-navy-400">{model.provider}</span>
+                        <span className="ml-2 text-xs text-navy-500">{model.provider}</span>
                       </div>
                       {config.model === model.value && <CheckCircle2 size={16} className="text-navy-600" />}
                     </div>
@@ -243,7 +243,7 @@ function LlmConfigTab() {
                 onChange={(e) => setConfig((c) => ({ ...c, temperature: parseFloat(e.target.value) }))}
                 className="w-full h-2 bg-navy-100 rounded-full appearance-none cursor-pointer accent-navy-600"
               />
-              <div className="flex justify-between text-xs text-navy-400 mt-1.5">
+              <div className="flex justify-between text-xs text-navy-500 mt-1.5">
                 <span>0.0 — Précis & déterministe</span>
                 <span>1.0 — Créatif & varié</span>
               </div>
@@ -267,7 +267,7 @@ function LlmConfigTab() {
                 </div>
                 <button
                   onClick={() => setConfig((c) => ({ ...c, systemPrompt: DEFAULT_SYSTEM_PROMPT }))}
-                  className="flex items-center gap-1 text-xs text-navy-400 hover:text-navy-600 transition-colors"
+                  className="flex items-center gap-1 text-xs text-navy-500 hover:text-navy-600 transition-colors"
                 >
                   <RotateCcw size={12} />
                   Réinitialiser
@@ -374,7 +374,7 @@ function LlmConfigTab() {
             {testResponse && !testing && (
               <div>
                 <div className="p-3 bg-navy-50 rounded-xl text-sm text-navy-700 leading-relaxed">{testResponse}</div>
-                {testModel && <p className="text-xs text-navy-400 mt-1.5">Modèle : {testModel}</p>}
+                {testModel && <p className="text-xs text-navy-500 mt-1.5">Modèle : {testModel}</p>}
               </div>
             )}
           </div>
@@ -452,7 +452,7 @@ function UsersTab() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="w-6 h-6 animate-spin text-navy-400" />
+        <Loader2 className="w-6 h-6 animate-spin text-navy-500" />
         <span className="ml-2 text-navy-500">Chargement des utilisateurs...</span>
       </div>
     )
@@ -594,7 +594,7 @@ function UsersTab() {
                   <td className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end gap-2">
                       {actionLoading === user.id ? (
-                        <Loader2 size={16} className="animate-spin text-navy-400" />
+                        <Loader2 size={16} className="animate-spin text-navy-500" />
                       ) : actionSuccess === user.id ? (
                         <CheckCircle2 size={16} className="text-green-500" />
                       ) : (
@@ -665,7 +665,7 @@ function UsersTab() {
                 </div>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-xs text-navy-400">
+                <span className="text-xs text-navy-500">
                   Inscrit le{' '}
                   {new Date(user.createdAt).toLocaleDateString('fr-FR', {
                     day: 'numeric',
@@ -675,7 +675,7 @@ function UsersTab() {
                 </span>
                 <div className="flex gap-2">
                   {actionLoading === user.id ? (
-                    <Loader2 size={16} className="animate-spin text-navy-400" />
+                    <Loader2 size={16} className="animate-spin text-navy-500" />
                   ) : actionSuccess === user.id ? (
                     <CheckCircle2 size={16} className="text-green-500" />
                   ) : (

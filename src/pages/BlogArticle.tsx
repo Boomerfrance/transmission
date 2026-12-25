@@ -99,7 +99,7 @@ export default function BlogArticle() {
                 <Icon size={12} />
                 {cfg.label}
               </span>
-              <span className="flex items-center gap-1 text-xs text-navy-400">
+              <span className="flex items-center gap-1 text-xs text-navy-500">
                 <Clock size={12} />
                 {readingTime} min de lecture
               </span>
@@ -116,7 +116,7 @@ export default function BlogArticle() {
             </p>
 
             {/* Author + date */}
-            <div className="flex items-center gap-3 text-sm text-navy-400 mb-10 pb-8 border-b border-navy-100">
+            <div className="flex items-center gap-3 text-sm text-navy-500 mb-10 pb-8 border-b border-navy-100">
               <span>Par {article.authorName}</span>
               <span>·</span>
               <span>
@@ -188,7 +188,7 @@ export default function BlogArticle() {
               </div>
               <span className="font-serif font-medium text-navy-700">Lègue Facile</span>
             </div>
-            <p className="text-sm text-navy-400">
+            <p className="text-sm text-navy-500">
               © 2026 Lègue Facile. Plateforme d'aide à la préparation — ne constitue pas un conseil juridique ou fiscal.
             </p>
           </div>

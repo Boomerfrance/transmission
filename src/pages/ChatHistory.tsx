@@ -164,7 +164,7 @@ export default function ChatHistory() {
 
         <div className="flex-1 overflow-y-auto">
           {loading ? (
-            <div className="text-center py-8 text-navy-400">Chargement...</div>
+            <div className="text-center py-8 text-navy-500">Chargement...</div>
           ) : loadError ? (
             <div className="px-4 py-8 text-center" role="alert">
               <p className="text-sm text-navy-600">L’historique n’a pas pu être chargé.</p>
@@ -174,7 +174,7 @@ export default function ChatHistory() {
             <div className="text-center py-8 px-4">
               <MessageSquare className="mx-auto text-navy-200 mb-3" size={32} />
               <p className="text-sm text-navy-500">Aucune conversation</p>
-              <p className="text-xs text-navy-400 mt-1">Commencez une nouvelle discussion avec l'IA</p>
+              <p className="text-xs text-navy-500 mt-1">Commencez une nouvelle discussion avec l'IA</p>
             </div>
           ) : (
             conversations.map(conv => (
@@ -190,7 +190,7 @@ export default function ChatHistory() {
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-navy-800 truncate">{conv.title}</p>
-                    <p className="text-xs text-navy-400 mt-1">{formatDate(conv.updatedAt)}</p>
+                    <p className="text-xs text-navy-500 mt-1">{formatDate(conv.updatedAt)}</p>
                   </div>
                 </button>
                 <button
@@ -217,7 +217,7 @@ export default function ChatHistory() {
         <div className="flex items-center gap-3 p-4 bg-white border-b border-navy-100">
           <button
             onClick={() => setShowSidebar(true)}
-            className="lg:hidden p-1.5 text-navy-400 hover:text-navy-600"
+            className="lg:hidden p-1.5 text-navy-500 hover:text-navy-600"
           >
             <ArrowLeft size={20} />
           </button>
@@ -228,7 +228,7 @@ export default function ChatHistory() {
             <h3 className="font-semibold text-navy-800 text-sm">
               {activeConv?.title || 'Nouvelle conversation'}
             </h3>
-            <p className="text-xs text-navy-400">Assistant IA Lègue Facile</p>
+            <p className="text-xs text-navy-500">Assistant IA Lègue Facile</p>
           </div>
         </div>
 
@@ -344,7 +344,7 @@ export default function ChatHistory() {
                   <Bot size={14} className="text-white" />
                 </div>
                 <div className="bg-white border border-navy-100 rounded-2xl px-4 py-3 shadow-sm">
-                  <Loader2 size={18} className="text-navy-400 animate-spin" />
+                  <Loader2 size={18} className="text-navy-500 animate-spin" />
                 </div>
               </div>
             </div>

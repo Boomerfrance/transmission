@@ -495,7 +495,7 @@ export default function Dashboard() {
             <h2 id="tools-heading" className="font-serif text-xl font-bold text-navy-900">Vos espaces de préparation</h2>
             <p className="mt-1 text-sm text-navy-500">Revenez à chaque outil quand vous en avez besoin.</p>
           </div>
-          <span className="hidden text-xs text-navy-400 sm:inline">Le simulateur reste exploratoire</span>
+          <span className="hidden text-xs text-navy-500 sm:inline">Le simulateur reste exploratoire</span>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {tools.map(({ icon: Icon, title, desc, to }) => {
@@ -524,7 +524,7 @@ export default function Dashboard() {
         <div className="rounded-xl border border-navy-100 bg-white p-5" aria-labelledby="activity-heading">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 id="activity-heading" className="font-semibold text-navy-800">Contributions récentes</h2>
-            <span className="text-xs text-navy-400">Dans cet espace familial</span>
+            <span className="text-xs text-navy-500">Dans cet espace familial</span>
           </div>
           {activity === null ? (
             <div className="text-sm leading-relaxed text-navy-500" role="status">
@@ -542,7 +542,7 @@ export default function Dashboard() {
                     <strong className="font-medium">{event.actorName}</strong>{' '}
                     {event.actionLabel}{' '}
                     <Link to={event.route} className="font-medium text-navy-800 underline decoration-navy-200 underline-offset-2 hover:text-gold-700">{event.subject}</Link>.
-                    <span className="mt-0.5 block text-xs text-navy-400">
+                    <span className="mt-0.5 block text-xs text-navy-500">
                       {new Date(event.createdAt).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })}
                     </span>
                   </span>

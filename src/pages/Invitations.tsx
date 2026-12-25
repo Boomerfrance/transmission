@@ -145,7 +145,7 @@ export default function Invitations() {
   }
 
   if (loading) {
-    return <div className="text-center py-12 text-navy-400">Chargement...</div>
+    return <div className="text-center py-12 text-navy-500">Chargement...</div>
   }
 
   if (loadError) {
@@ -204,7 +204,7 @@ export default function Invitations() {
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-navy-800">Espace familial : « {inv.familyName || 'Famille'} »</p>
                   <p className="mt-1 text-xs text-navy-500">Invitation de {inv.inviterName || 'un proche'}</p>
-                  <p className="mt-1 text-xs text-navy-400">
+                  <p className="mt-1 text-xs text-navy-500">
                     Rôle : {inv.role === 'editor' ? 'Éditeur' : 'Membre'} • Reçue le {formatDate(inv.createdAt)}
                   </p>
                   <p className="mt-2 max-w-xl text-xs leading-relaxed text-navy-600">
@@ -283,7 +283,7 @@ export default function Invitations() {
             {sending ? 'Envoi...' : 'Inviter'}
           </button>
         </form>
-        <p className="text-xs text-navy-400 mt-3">
+        <p className="text-xs text-navy-500 mt-3">
           💡 La personne invitée devra créer un compte (ou se connecter) avec cette adresse email pour accepter l'invitation.
         </p>
       </div> : <section className="rounded-2xl border border-navy-100 bg-navy-50/60 p-5" aria-labelledby="invitation-access-heading">
@@ -301,7 +301,7 @@ export default function Invitations() {
           )}
         </h2>
         {sent.length === 0 ? (
-          <p className="text-sm text-navy-400 text-center py-6">
+          <p className="text-sm text-navy-500 text-center py-6">
             Aucune invitation envoyée pour le moment.
           </p>
         ) : (
@@ -317,7 +317,7 @@ export default function Invitations() {
                     </div>
                     <div>
                       <p className="text-sm font-medium text-navy-800">{inv.inviteeEmail}</p>
-                      <p className="text-xs text-navy-400">
+                      <p className="text-xs text-navy-500">
                         {inv.role === 'editor' ? 'Éditeur' : 'Membre'} • {formatDate(inv.createdAt)}
                       </p>
                     </div>
@@ -333,7 +333,7 @@ export default function Invitations() {
                         onClick={() => void handleCancel(inv.id)}
                         aria-label={`Annuler l’invitation envoyée à ${inv.inviteeEmail}`}
                         disabled={processingInvitationId !== null}
-                        className="flex min-h-10 min-w-10 items-center justify-center rounded-lg text-xs text-navy-400 transition-colors hover:bg-red-50 hover:text-red-500 disabled:cursor-wait disabled:opacity-50"
+                        className="flex min-h-10 min-w-10 items-center justify-center rounded-lg text-xs text-navy-500 transition-colors hover:bg-red-50 hover:text-red-500 disabled:cursor-wait disabled:opacity-50"
                         title="Annuler l'invitation"
                       >
                         <X size={16} />
