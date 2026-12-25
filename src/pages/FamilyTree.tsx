@@ -2,24 +2,10 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { Users, Plus, Edit3, X, ChevronDown, ChevronRight, UserPlus, GitBranch, List } from 'lucide-react'
 import { family as familyApi, type FamilyMember } from '../lib/api'
 import { useAuth } from '../lib/AuthContext'
+import { FAMILY_RELATIONSHIPS } from '../lib/family-relationships'
 import ConfirmDeleteAction from '../components/ConfirmDeleteAction'
 
-const RELATIONSHIPS = [
-  { value: 'conjoint', label: 'Conjoint(e)' },
-  { value: 'fils', label: 'Fils' },
-  { value: 'fille', label: 'Fille' },
-  { value: 'pere', label: 'Père' },
-  { value: 'mere', label: 'Mère' },
-  { value: 'frere', label: 'Frère' },
-  { value: 'soeur', label: 'Sœur' },
-  { value: 'petit-fils', label: 'Petit-fils' },
-  { value: 'petite-fille', label: 'Petite-fille' },
-  { value: 'oncle', label: 'Oncle' },
-  { value: 'tante', label: 'Tante' },
-  { value: 'neveu', label: 'Neveu' },
-  { value: 'niece', label: 'Nièce' },
-  { value: 'autre', label: 'Autre' },
-]
+const RELATIONSHIPS = FAMILY_RELATIONSHIPS
 
 const REL_COLORS: Record<string, string> = {
   conjoint: 'bg-rose-100 text-rose-700 border-rose-200',

@@ -22,6 +22,7 @@ import { handleCors } from '../_lib/cors.js'
 import { canEditFamily, getUserFamilyId } from '../_lib/family.js'
 import { recordFamilyActivity } from '../_lib/activity.js'
 import { sendInvitationEmail, APP_URL } from '../_lib/email.js'
+import { isFamilyRelationship } from '../../src/lib/family-relationships.js'
 import crypto from 'crypto'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -191,7 +192,7 @@ async function handleMembers(req: VercelRequest, res: VercelResponse, auth: { us
 
   if (req.method === 'POST') {
     const { name, relationship, birthYear, notes, parentId } = req.body
-    if (!name || !relationship) {
+    if (typeof name !== 'string' || name.trim().length === 0 || !isFamilyRelationship(relationship)) {
       return res.status(400).json({ error: 'Nom et lien de parenté sont requis.' })
     }
     if (!(await hasValidFamilyParent(familyId, parentId))) {
@@ -218,6 +219,9 @@ async function handleMembers(req: VercelRequest, res: VercelResponse, auth: { us
   if (req.method === 'PUT') {
     const { id, name, relationship, birthYear, notes, parentId } = req.body
     if (!id) return res.status(400).json({ error: 'id est requis.' })
+    if (relationship !== undefined && !isFamilyRelationship(relationship)) {
+      return res.status(400).json({ error: 'Lien de parenté invalide.' })
+    }
 
     try {
       const updates: Record<string, unknown> = {}

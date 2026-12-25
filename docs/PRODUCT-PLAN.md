@@ -69,7 +69,7 @@ In the public simulator, the first amount field now says its pale example is a h
 
 **Current boundary:** Canvas agreement markers are self-reported. They record who last changed the marker, but the app does not collect each person's separate vote or verify consensus. The interface calls these “accords signalés” and identifies the person who entered the marker.
 
-The family-tree add form now requires a deliberate relationship choice for each new person. The separate parent field continues to control the tree connection, so a spouse, parent, or child is not saved under an assumed “Fils” label.
+The family-tree add form now requires a deliberate relationship choice for each new person. The separate parent field continues to control the tree connection, so a spouse, parent, or child is not saved under an assumed “Fils” label. The form and API share one supported relationship list, and the API rejects unsupported values on create and update.
 
 **Exit checks:** the dashboard has one primary action and a useful progress summary; collaborators can tell what they can edit and which items are unresolved; core flows work at mobile widths.
 
