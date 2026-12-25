@@ -6,6 +6,8 @@ Vérifier si une personne qui découvre Lègue Facile peut commencer une estimat
 
 Ces sessions servent à repérer les frictions et les incompréhensions. Un petit échantillon indique des problèmes possibles; il ne prouve pas que le parcours convient à toutes les familles.
 
+Utilisez la [fiche de session](./USABILITY-SESSION-WORKSHEET.md) pour préparer les comptes fictifs, noter les observations sans données personnelles et calculer les critères de sortie.
+
 ## Participants et format
 
 - Prévoir 4 à 6 personnes : au moins 2 personnes qui découvrent le produit et 2 personnes invitées dans un espace familial.
