@@ -29,11 +29,11 @@ Canvas now also blocks its editable blank state when saved answers cannot be loa
 
 Family Tree and Invitations now use explicit load-failure states with retry instead of showing empty family or invitation lists. Family member deletion failures are reported in the page.
 
-Patrimoine now keeps a failed asset request out of the empty-inventory state and offers a retry before users can edit the list.
+Patrimoine now keeps a failed asset request out of the empty-inventory state and offers a retry before users can edit the list. The retry stays in context and announces its pending state.
 
-Documents now keeps a failed document request out of its zero-progress and empty-list states, with a retry before the tracking summary is shown.
+Documents now keeps a failed document request out of its zero-progress and empty-list states, with a retry before the tracking summary is shown. The retry stays in context and announces its pending state.
 
-Checklist now keeps a failed task request out of its zero-progress and empty-list states, with a retry before task counts or edit controls are shown. Document-tracking availability remains a separate state.
+Checklist now keeps a failed task request out of its zero-progress and empty-list states, with a retry before task counts or edit controls are shown. The retry stays in context and announces its pending state. Document-tracking availability remains a separate state.
 
 Received invitations now identify the family space and inviter, and their decision controls wrap on narrow screens so the user can make an informed choice on mobile.
 

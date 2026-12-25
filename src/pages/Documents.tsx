@@ -110,11 +110,11 @@ export default function Documents() {
 
   async function loadDocs() {
     setLoading(true)
-    setLoadError(false)
     setPageError('')
     try {
       const data = await docsApi.list()
       setDocs(data)
+      setLoadError(false)
     } catch {
       setLoadError(true)
       setPageError('Impossible de charger les documents. Vérifiez votre connexion puis réessayez.')
@@ -284,7 +284,7 @@ export default function Documents() {
 
   const progress = stats.total > 0 ? Math.round(((stats.obtenu + stats.nonConcerne) / stats.total) * 100) : 0
 
-  if (loading) {
+  if (loading && !loadError) {
     return (
       <div className="flex items-center justify-center py-20">
         <Loader2 className="w-6 h-6 animate-spin text-navy-500" />
@@ -295,12 +295,13 @@ export default function Documents() {
 
   if (loadError) {
     return (
-      <section className="mx-auto mt-8 max-w-2xl rounded-2xl border border-amber-200 bg-white p-6 shadow-sm sm:p-8" role="alert" aria-labelledby="documents-load-error-title">
+      <section className="mx-auto mt-8 max-w-2xl rounded-2xl border border-amber-200 bg-white p-6 shadow-sm sm:p-8" role="alert" aria-busy={loading} aria-labelledby="documents-load-error-title">
         <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
           <AlertCircle size={22} aria-hidden="true" />
         </div>
         <h1 id="documents-load-error-title" className="mb-3 font-serif text-2xl font-bold text-navy-900">Vos documents n’ont pas pu être chargés.</h1>
         <p className="mb-6 max-w-xl text-sm leading-relaxed text-navy-600">Nous ne pouvons pas confirmer l’état des pièces suivies. Réessayez avant d’ajouter ou de modifier le suivi.</p>
+        {loading && <p className="mb-4 text-sm text-navy-600" role="status">Nouvelle tentative en cours…</p>}
         <button
           type="button"
           onClick={() => void loadDocs()}
