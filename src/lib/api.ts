@@ -219,6 +219,7 @@ export interface FamilyMember {
 export const family = {
   listMembers: () => request<FamilyMember[]>('/family'),
   getReferencePerson: () => request<{ name: string; needsReview: boolean }>('/family?section=reference-person'),
+  updateReferencePersonName: (name: string) => request<{ name: string; needsReview: boolean }>('/family?section=reference-person', { method: 'PATCH', body: JSON.stringify({ action: 'update-name', name }) }),
   confirmReferenceReview: () => request<{ success: boolean }>('/family?section=reference-person', { method: 'PATCH', body: JSON.stringify({ action: 'confirm-review' }) }),
   listAccessMembers: () => request<{ userId: string; name: string; email: string; role: string }[]>('/family?section=access'),
   addMember: (data: { name: string; relationship: string; birthYear?: number; notes?: string; parentId?: string }) =>

@@ -196,6 +196,9 @@ export default function FamilyTree() {
   const [members, setMembers] = useState<FamilyMember[]>([])
   const [referencePersonName, setReferencePersonName] = useState('')
   const [referencePersonNeedsReview, setReferencePersonNeedsReview] = useState(false)
+  const [editingReferencePerson, setEditingReferencePerson] = useState(false)
+  const [referencePersonDraft, setReferencePersonDraft] = useState('')
+  const [savingReferencePerson, setSavingReferencePerson] = useState(false)
   const [confirmingReferenceReview, setConfirmingReferenceReview] = useState(false)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
@@ -220,6 +223,7 @@ export default function FamilyTree() {
       ])
       setMembers(data)
       setReferencePersonName(referencePerson.name)
+      setReferencePersonDraft(referencePerson.name)
       setReferencePersonNeedsReview(referencePerson.needsReview)
     } catch {
       setLoadError(true)
@@ -242,6 +246,28 @@ export default function FamilyTree() {
       setActionError(error instanceof Error ? error.message : 'Impossible d’enregistrer la relecture. Réessayez.')
     } finally {
       setConfirmingReferenceReview(false)
+    }
+  }
+
+  const saveReferencePersonName = async () => {
+    const name = referencePersonDraft.trim()
+    if (!name || name.length > 255) return
+    setSavingReferencePerson(true)
+    setActionError('')
+    setActionStatus('')
+    try {
+      const updated = await familyApi.updateReferencePersonName(name)
+      setReferencePersonName(updated.name)
+      setReferencePersonDraft(updated.name)
+      setReferencePersonNeedsReview(updated.needsReview)
+      setEditingReferencePerson(false)
+      setActionStatus(updated.needsReview
+        ? 'Nom mis à jour. Relisez les liens de parenté avant de confirmer.'
+        : 'Nom de la personne de référence mis à jour.')
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Impossible de modifier la personne de référence. Réessayez.')
+    } finally {
+      setSavingReferencePerson(false)
     }
   }
 
@@ -400,7 +426,7 @@ export default function FamilyTree() {
       {referencePersonNeedsReview && (
         <section className="rounded-xl border border-amber-300 bg-amber-50 p-4" aria-labelledby="reference-review-heading">
           <h2 id="reference-review-heading" className="text-sm font-semibold text-amber-950">Liens familiaux à relire</h2>
-          <p className="mt-1 text-sm leading-relaxed text-amber-900">L’historique signale un transfert ou une modification de l’arbre avant l’enregistrement de cette personne de référence. Relisez son nom et les liens de parenté pour vérifier que les catégories décrivent toujours la même situation.</p>
+          <p className="mt-1 text-sm leading-relaxed text-amber-900">La personne de référence ou l’historique de l’arbre a changé. Relisez son nom et les liens de parenté pour vérifier que les catégories décrivent toujours la même situation.</p>
           {canEditFamily && (
             <button
               type="button"
@@ -460,6 +486,59 @@ export default function FamilyTree() {
         <p className="text-sm leading-relaxed text-navy-600">
           Les badges indiquent le lien déclaré avec {referencePersonName}. Le champ « Rattaché à » organise les personnes dans l’arbre.
         </p>
+      )}
+
+      {canEditFamily && (
+        <section className="rounded-xl border border-navy-100 bg-white p-4" aria-labelledby="reference-person-settings-heading">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 id="reference-person-settings-heading" className="text-sm font-semibold text-navy-800">Personne de référence de l’arbre</h2>
+              <p className="mt-1 text-sm text-navy-600">{referencePersonName}</p>
+            </div>
+            {!editingReferencePerson && (
+              <button
+                type="button"
+                onClick={() => { setReferencePersonDraft(referencePersonName); setEditingReferencePerson(true) }}
+                className="min-h-11 rounded-lg border border-navy-200 px-3 text-sm font-semibold text-navy-700 hover:bg-navy-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700"
+              >
+                Modifier le nom
+              </button>
+            )}
+          </div>
+          {editingReferencePerson && (
+            <div className="mt-3 border-t border-navy-100 pt-3">
+              <label htmlFor="reference-person-name" className="block text-sm font-medium text-navy-700">Nom de la personne de référence</label>
+              <p id="reference-person-help" className="mt-1 text-xs leading-relaxed text-navy-500">Modifier ce nom relance la relecture des liens avant toute estimation successorale.</p>
+              <input
+                id="reference-person-name"
+                aria-describedby="reference-person-help"
+                value={referencePersonDraft}
+                onChange={(event) => setReferencePersonDraft(event.target.value)}
+                maxLength={255}
+                autoFocus
+                className="mt-2 min-h-11 w-full rounded-lg border border-navy-200 px-3 py-2 text-sm text-navy-800 focus:border-navy-500 focus:outline-none focus:ring-2 focus:ring-navy-500/20 sm:max-w-md"
+              />
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => void saveReferencePersonName()}
+                  disabled={savingReferencePerson || !referencePersonDraft.trim() || referencePersonDraft.trim() === referencePersonName}
+                  className="inline-flex min-h-11 items-center rounded-lg bg-navy-800 px-4 text-sm font-semibold text-white hover:bg-navy-700 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {savingReferencePerson ? 'Enregistrement…' : 'Enregistrer et relire les liens'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setReferencePersonDraft(referencePersonName); setEditingReferencePerson(false) }}
+                  disabled={savingReferencePerson}
+                  className="min-h-11 rounded-lg px-3 text-sm font-medium text-navy-600 underline underline-offset-2 disabled:opacity-50"
+                >
+                  Annuler
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
       )}
 
       {/* Tree */}

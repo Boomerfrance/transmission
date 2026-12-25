@@ -549,7 +549,7 @@ export default function ExportDossier() {
       y += referencePersonLines.length * 5 + 3
       if (preview.family.referencePersonNeedsReview) {
         doc.setFont('helvetica', 'bold')
-        const reviewLines = doc.splitTextToSize('À relire : l’historique signale un transfert ou une modification de l’arbre avant l’enregistrement de cette personne de référence. Vérifiez les liens avec les actes d’état civil.', contentWidth)
+        const reviewLines = doc.splitTextToSize('À relire : la personne de référence ou l’historique de l’arbre a changé. Vérifiez le nom et les liens de parenté avec les actes d’état civil.', contentWidth)
         checkSpace(reviewLines.length * 5 + 2)
         doc.text(reviewLines, margin, y)
         y += reviewLines.length * 5 + 3

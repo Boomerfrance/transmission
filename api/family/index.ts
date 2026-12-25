@@ -56,9 +56,24 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (req.method === 'GET') return res.status(200).json({ name: family.referencePersonName, needsReview: family.needsReview })
     if (req.method !== 'PATCH') return res.status(405).json({ error: 'Method not allowed' })
     if (!(await canEditFamily(auth.userId, familyId))) return res.status(403).json({ error: 'Accès en lecture seule.' })
+    if (req.body?.action === 'update-name') {
+      const name = typeof req.body?.name === 'string' ? req.body.name.trim() : ''
+      if (!name || name.length > 255) return res.status(400).json({ error: 'Saisissez un nom de référence de 1 à 255 caractères.' })
+      if (name === family.referencePersonName.trim()) {
+        return res.status(200).json({ name: family.referencePersonName, needsReview: family.needsReview })
+      }
+      await db.update(schema.families).set({
+        referencePersonName: name,
+        referencePersonNeedsReview: true,
+        updatedAt: new Date(),
+      }).where(eq(schema.families.id, familyId))
+      await recordFamilyActivity(familyId, auth.userId, 'updated', 'family_reference')
+      return res.status(200).json({ name, needsReview: true })
+    }
     if (req.body?.action !== 'confirm-review') return res.status(400).json({ error: 'Action de vérification invalide.' })
     await db.update(schema.families).set({ referencePersonNeedsReview: false, updatedAt: new Date() })
       .where(eq(schema.families.id, familyId))
+    await recordFamilyActivity(familyId, auth.userId, 'reviewed', 'family_reference')
     return res.status(200).json({ success: true })
   }
 
