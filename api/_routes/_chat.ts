@@ -278,7 +278,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     })
 
     if (!response.ok) {
-      body = JSON.stringify({
+      const body = JSON.stringify({
         model: openrouterModel,
         temperature,
         messages: trimmedMessages,
