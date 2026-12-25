@@ -278,7 +278,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     })
 
     if (!response.ok) {
-      console.log(`Initial request ${body}`)
+      body = JSON.stringify({
+        model: openrouterModel,
+        temperature,
+        messages: trimmedMessages,
+        max_tokens: 1500,
+      })
+      console.log(`Initial request ${body}, ${response.json()}`);
       console.error(`OpenRouter returned HTTP ${response.status}.`)
       return res.status(502).json({ error: `Erreur de l'assistant IA. Réessayez. ${response.json()} ` })
     }
