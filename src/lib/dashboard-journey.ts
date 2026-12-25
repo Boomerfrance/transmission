@@ -49,10 +49,10 @@ function getNextActionDetail(id: DashboardMilestoneId, input: DashboardJourneyIn
       const questionLabels = input.canvasOpenQuestionLabels ?? input.canvasDiscussionLabels ?? []
       const labels = questionLabels.slice(0, 2).join(' · ')
       const more = openQuestionCount > 2 ? '…' : ''
-      const openQuestions = `${openQuestionCount} sujet${openQuestionCount === 1 ? '' : 's'} à clarifier${labels ? ` : ${labels}${more}` : '.'}`
+      const openQuestions = `${openQuestionCount} sujet${openQuestionCount === 1 ? '' : 's'} à clarifier${labels ? ` : ${labels}${more}` : ''}`
       return input.canEditSharedCanvas === false
         ? `${openQuestions} dans les réponses partagées. Vous pouvez ajouter votre point de vue séparément; seuls le propriétaire et les éditeurs modifient ces réponses.`
-        : openQuestions
+        : `${openQuestions}.`
     }
     if (input.canEditSharedCanvas === false) {
       const personalCount = input.canvasPersonalAnswered ?? 0
@@ -87,10 +87,10 @@ function getNextActionCta(id: DashboardMilestoneId, input: DashboardJourneyInput
   if (id === 'family') return input.familyReferenceNeedsReview ? 'Relire les liens familiaux' : 'Structurer ma famille'
   if (id === 'patrimony') return 'Inventorier mes biens'
   if (id === 'canvas') {
+    const hasOpenQuestions = (input.canvasOpenQuestionCount ?? input.canvasNeedsDiscussion ?? 0) > 0
+    if (hasOpenQuestions) return 'Revoir les points à clarifier'
     if (input.canEditSharedCanvas === false) return 'Ouvrir le Canvas'
-    return (input.canvasOpenQuestionCount ?? input.canvasNeedsDiscussion ?? 0) > 0
-      ? 'Revoir les points à clarifier'
-      : 'Continuer le Canvas'
+    return 'Continuer le Canvas'
   }
   if (id === 'documents') return 'Voir les documents'
   if (id === 'checklist') return 'Continuer la checklist'

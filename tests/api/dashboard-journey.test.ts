@@ -62,6 +62,31 @@ describe('dashboard preparation journey', () => {
     })
   })
 
+  it('describes unresolved shared Canvas topics clearly for members', () => {
+    const journey = getDashboardJourney({
+      familyCount: 3,
+      assetCount: 2,
+      canvasAnswered: 7,
+      canvasTotal: 15,
+      canEditSharedCanvas: false,
+      canvasOpenQuestionCount: 1,
+      canvasOpenQuestionLabels: ['Situation matrimoniale'],
+      canvasOpenQuestionId: 'family_situation',
+      docsObtained: 0,
+      docsTotal: 0,
+      checklistDone: 0,
+      checklistTotal: 0,
+      estimateReviewed: false,
+    })
+
+    expect(journey.nextAction).toMatchObject({
+      id: 'canvas',
+      cta: 'Revoir les points à clarifier',
+      route: '/canvas-familial?question=family_situation',
+      detail: '1 sujet à clarifier : Situation matrimoniale dans les réponses partagées. Vous pouvez ajouter votre point de vue séparément; seuls le propriétaire et les éditeurs modifient ces réponses.',
+    })
+  })
+
   it('does not claim completion for empty document or checklist lists', () => {
     const journey = getDashboardJourney({
       familyCount: 1,
