@@ -601,7 +601,7 @@ export default function FamilyCanvas() {
                   </div>
                 )}
                 <div className={`${canEditFamily ? 'mt-4 border-t border-gold-200/60 pt-3' : 'mt-3'}`}>
-                  <p className="text-xs font-medium text-navy-600">Réponses déjà partagées</p>
+                  <p className="text-xs font-medium text-navy-600">Points de vue personnels de la famille</p>
                   {individualResponses.length > 0 ? (
                     <ul className="mt-2 space-y-2">
                       {individualResponses.map((response) => (
