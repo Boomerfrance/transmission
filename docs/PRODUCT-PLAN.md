@@ -89,6 +89,8 @@ In succession mode, the basic path keeps the estate amount, spouse choice, and c
 
 The dashboard's Canvas next step now distinguishes family-shared answers from a member's optional personal perspective and states that members cannot edit the shared answers. Owners and editors are told that personal perspectives remain separate from the shared note.
 
+The dashboard now chooses member next steps from actions they can take, labels family work that requires an owner or editor, and keeps dossier review available after a member's accessible steps are done. The empty family tree now offers one primary add action with a short explanation of the reference-person relationship; empty zero-count summary cards are hidden.
+
 Canvas section navigation now exposes the current step to assistive technology and gives each section and personal-response action a 44px touch target with visible keyboard focus, including the invitation shortcut and delete-confirmation controls.
 
 **Current boundary:** Canvas agreement markers are self-reported. They record who last changed the marker, but the app does not collect each person's separate vote or verify consensus. The interface calls these “accords signalés” and identifies the person who entered the marker.

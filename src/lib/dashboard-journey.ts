@@ -3,6 +3,7 @@ export type DashboardMilestoneId = 'family' | 'patrimony' | 'canvas' | 'document
 export interface DashboardJourneyInput {
   familyCount: number
   familyReferenceNeedsReview?: boolean
+  canEditFamily?: boolean
   assetCount: number
   canvasAnswered: number
   canvasTotal: number
@@ -106,8 +107,10 @@ export function getDashboardJourney(input: DashboardJourneyInput) {
       id: 'family', title: input.familyReferenceNeedsReview ? 'Relire les liens familiaux' : 'Structure familiale', route: '/arbre-familial',
       complete: input.familyCount > 0 && !input.familyReferenceNeedsReview,
       progressLabel: input.familyReferenceNeedsReview
-        ? 'Relecture requise avant une estimation'
-        : input.familyCount > 0 ? `${input.familyCount} personne${input.familyCount === 1 ? '' : 's'} enregistrée${input.familyCount === 1 ? '' : 's'}` : 'À commencer',
+        ? input.canEditFamily === false ? 'Relecture requise par le propriétaire ou un éditeur' : 'Relecture requise avant une estimation'
+        : input.familyCount > 0
+          ? `${input.familyCount} personne${input.familyCount === 1 ? '' : 's'} enregistrée${input.familyCount === 1 ? '' : 's'}`
+          : input.canEditFamily === false ? 'À structurer par le propriétaire ou un éditeur' : 'À commencer',
     },
     {
       id: 'patrimony', title: 'Inventorier le patrimoine', route: '/patrimoine', complete: input.assetCount > 0,
@@ -143,8 +146,14 @@ export function getDashboardJourney(input: DashboardJourneyInput) {
       milestone.progressLabel = 'Données indisponibles — à recharger'
     }
   }
-  const nextMilestone = milestones.find((milestone) => !milestone.complete)
+  const memberEditableMilestones = new Set<DashboardMilestoneId>(['canvas', 'estimate'])
+  const nextMilestone = milestones.find((milestone) =>
+    !milestone.complete && (input.canEditFamily !== false || memberEditableMilestones.has(milestone.id)),
+  )
   const completedCount = milestones.filter((milestone) => milestone.complete).length
+  const memberHasSharedWorkRemaining = input.canEditFamily === false && milestones.some((milestone) =>
+    !milestone.complete && !memberEditableMilestones.has(milestone.id),
+  )
   const nextAction: DashboardNextAction = nextMilestone && unavailableMilestones.has(nextMilestone.id)
     ? {
         id: 'refresh',
@@ -164,6 +173,14 @@ export function getDashboardJourney(input: DashboardJourneyInput) {
           && input.canvasOpenQuestionId
           ? `${nextMilestone.route}?question=${encodeURIComponent(input.canvasOpenQuestionId)}`
           : nextMilestone.route,
+      }
+    : memberHasSharedWorkRemaining
+    ? {
+        id: 'dossier',
+        title: 'Suivre la préparation familiale',
+        detail: 'Les autres étapes partagées sont à compléter par le propriétaire ou un éditeur. Vous pouvez relire le dossier et votre point de vue personnel.',
+        cta: 'Consulter le dossier',
+        route: '/dossier',
       }
     : {
         id: 'dossier',

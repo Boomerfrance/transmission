@@ -422,7 +422,7 @@ export default function FamilyTree() {
           </h1>
           <p className="text-navy-500 mt-1">{canEditFamily ? 'Visualisez et gérez les membres de votre famille' : 'Consultez la structure familiale partagée'}</p>
         </div>
-        {canEditFamily && <button
+        {canEditFamily && members.length > 0 && <button
           onClick={() => openAdd()}
           className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-navy-800 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-navy-700 sm:w-auto"
         >
@@ -473,24 +473,26 @@ export default function FamilyTree() {
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-white rounded-xl border border-navy-100 p-4 text-center">
-          <div className="text-2xl font-bold text-navy-800">{members.length}</div>
-          <div className="text-sm text-navy-500">Membres</div>
+      {members.length > 0 && (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="rounded-xl border border-navy-100 bg-white p-4 text-center">
+            <div className="text-2xl font-bold text-navy-800">{members.length}</div>
+            <div className="text-sm text-navy-500">Membres</div>
+          </div>
+          <div className="rounded-xl border border-navy-100 bg-white p-4 text-center">
+            <div className="text-2xl font-bold text-navy-800">{generations.size}</div>
+            <div className="text-sm text-navy-500">Générations</div>
+          </div>
+          <div className="rounded-xl border border-navy-100 bg-white p-4 text-center">
+            <div className="text-2xl font-bold text-navy-800">{members.filter(m => ['fils', 'fille'].includes(m.relationship)).length}</div>
+            <div className="text-sm text-navy-500">Enfants</div>
+          </div>
+          <div className="rounded-xl border border-navy-100 bg-white p-4 text-center">
+            <div className="text-2xl font-bold text-navy-800">{members.filter(m => ['petit-fils', 'petite-fille'].includes(m.relationship)).length}</div>
+            <div className="text-sm text-navy-500">Petits-enfants</div>
+          </div>
         </div>
-        <div className="bg-white rounded-xl border border-navy-100 p-4 text-center">
-          <div className="text-2xl font-bold text-navy-800">{generations.size}</div>
-          <div className="text-sm text-navy-500">Générations</div>
-        </div>
-        <div className="bg-white rounded-xl border border-navy-100 p-4 text-center">
-          <div className="text-2xl font-bold text-navy-800">{members.filter(m => ['fils', 'fille'].includes(m.relationship)).length}</div>
-          <div className="text-sm text-navy-500">Enfants</div>
-        </div>
-        <div className="bg-white rounded-xl border border-navy-100 p-4 text-center">
-          <div className="text-2xl font-bold text-navy-800">{members.filter(m => ['petit-fils', 'petite-fille'].includes(m.relationship)).length}</div>
-          <div className="text-sm text-navy-500">Petits-enfants</div>
-        </div>
-      </div>
+      )}
 
       {members.length > 0 && (
         <p className="text-sm leading-relaxed text-navy-600">
@@ -554,18 +556,27 @@ export default function FamilyTree() {
 
       {/* Tree */}
       {members.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-navy-100 p-12 text-center">
-          <Users className="mx-auto text-navy-200 mb-4" size={48} />
-          <h3 className="text-lg font-semibold text-navy-800 mb-2">Aucun membre ajouté</h3>
-          <p className="text-navy-500 mb-6">{canEditFamily ? 'Ajoutez les personnes concernées pour construire votre arbre.' : 'Aucun membre n’a encore été ajouté à cet espace familial.'}</p>
+        <section className="rounded-2xl border border-navy-100 bg-white px-5 py-8 text-center sm:px-8 sm:py-10" aria-labelledby="family-empty-title">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-navy-50 text-navy-500" aria-hidden="true">
+            <Users size={27} />
+          </div>
+          <h2 id="family-empty-title" className="font-serif text-xl font-semibold text-navy-900">
+            {canEditFamily ? 'Commencez par une personne' : 'Votre famille n’a pas encore ajouté de membre'}
+          </h2>
+          <p className="mx-auto mb-6 mt-2 max-w-lg text-sm leading-relaxed text-navy-600">
+            {canEditFamily
+              ? <>Ajoutez une première personne concernée. Son lien sera décrit par rapport à {referencePersonName}. Vous pourrez compléter l’arbre au fur et à mesure.</>
+              : 'Les propriétaires et les éditeurs peuvent ajouter les personnes concernées à cet espace familial.'}
+          </p>
           {canEditFamily && <button
+            type="button"
             onClick={() => openAdd()}
-            className="bg-navy-800 text-white px-6 py-2.5 rounded-xl hover:bg-navy-700 transition-colors text-sm font-medium"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-navy-800 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700"
           >
-            <Plus size={16} className="inline mr-2" />
-            Ajouter le premier membre
+            <Plus size={17} aria-hidden="true" />
+            Ajouter une personne
           </button>}
-        </div>
+        </section>
       ) : viewMode === 'graph' ? (
         <div className="overflow-x-auto rounded-2xl border border-navy-100 bg-white p-5 sm:p-6">
           <div className="mb-5 max-w-2xl">
