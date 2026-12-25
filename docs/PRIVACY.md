@@ -14,7 +14,7 @@ Les JWT applicatifs et les liens de réinitialisation de mot de passe sont sign�
 
 ## Services externes
 
-- Le message et l’historique de conversation sont transmis à OpenRouter quand `OPENROUTER_API_KEY` est configurée. Le contexte de famille, membres, biens et réponses partagées du Canvas est ajouté uniquement si l’utilisateur active l’option dans l’assistant. Les réponses personnelles du Canvas en sont exclues. Le code choisit un fournisseur/modèle via OpenRouter; le dépôt ne documente pas les conditions de conservation du fournisseur final.
+- Le message et l’historique de conversation sont transmis à OpenRouter quand `OPENROUTER_API_KEY` est configurée. Le contexte de famille, membres, biens et réponses partagées du Canvas est ajouté uniquement si l’utilisateur active l’option dans l’assistant. Si ce contexte ne peut pas être chargé, l’API refuse l’envoi à OpenRouter et le message reste dans le champ de saisie pour réessayer. Les réponses personnelles du Canvas sont exclues du contexte. Le code choisit un fournisseur/modèle via OpenRouter; le dépôt ne documente pas les conditions de conservation du fournisseur final.
 - Les courriels transitent par Resend si `RESEND_API_KEY` est configurée. Le journal applicatif ne reproduit plus le destinataire, le sujet, le contenu ou le corps d’erreur du fournisseur.
 - Les noms et liens intégrés aux gabarits de courriel sont échappés avant insertion dans le HTML.
 - Auth0 est utilisé pour l’authentification fédérée si cette voie est configurée. Les identifiants de domaine/client sont présents comme valeurs par défaut dans le code.

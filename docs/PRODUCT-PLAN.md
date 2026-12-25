@@ -47,7 +47,7 @@ Chat History now distinguishes unavailable history and conversations from empty 
 
 **Landing page trust pass:** removed three unsourced inheritance statistics, including a broad tax-rate claim. Replaced them with concrete product outcomes and clarified that the simulator gives an indicative estimate for later review with a notary.
 
-**Assistant trust pass:** changed a suggested prompt that invited tax optimization advice into a question users can take to their notary, consistent with the assistant's existing external-data notice and advice boundary.
+**Assistant trust pass:** changed a suggested prompt that invited tax optimization advice into a question users can take to their notary, consistent with the assistant's existing external-data notice and advice boundary. When someone enables family context, a database load failure now prevents the request from being sent without that context; the message stays available in the composer for retry.
 
 **Simulator trust pass:** replaced unreviewed tax and estate-planning recommendations after results with scenario-specific questions users can take to a notary. The calculator still presents its indicative result and limitations.
 

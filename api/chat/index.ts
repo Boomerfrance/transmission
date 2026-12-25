@@ -139,7 +139,7 @@ async function buildUserContext(userId: string): Promise<string> {
     return parts.join('\n')
   } catch (err) {
     console.error('Error building user context:', err)
-    return ''
+    throw err
   }
 }
 
@@ -223,7 +223,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const openrouterModel = model.includes('/') ? model : (MODEL_MAP[model] || `openai/${model}`)
 
     // Build personalized system prompt with user context
-    const userContext = includeFamilyContext === true ? await buildUserContext(auth.userId) : ''
+    let userContext = ''
+    if (includeFamilyContext === true) {
+      try {
+        userContext = await buildUserContext(auth.userId)
+      } catch {
+        return res.status(503).json({
+          error: 'Le contexte familial n’a pas pu être chargé. Aucun message n’a été transmis à l’assistant; vérifiez votre connexion puis réessayez.',
+        })
+      }
+    }
     const enrichedSystemPrompt = systemPrompt + userContext
 
     // Load existing conversation or start new
