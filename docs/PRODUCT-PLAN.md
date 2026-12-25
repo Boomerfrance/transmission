@@ -167,6 +167,8 @@ The failed Vercel TypeScript build exposed a Drizzle query that spread a table o
 
 **Deployment reliability:** the Hobby deployment limit rejected the 13 API entrypoints. The endpoints now live in private underscore-prefixed modules behind one `api/router.ts` function, with `/api/*` rewrites carrying the endpoint path to that dispatcher. Existing endpoint URLs and query parameters remain the client contract. Lint and production build pass; all 79 tests across 16 files pass, including Canvas role permissions and router dispatch. Vercel reported the Production deployment for commit `6e0c5ec` as successful. Direct requests to its generated URL are redirected by deployment protection, so API runtime behavior still needs an authenticated check or an unprotected preview URL. The Vercel CLI account in this workspace sees an unrelated project and cannot inspect this deployment.
 
+**Latest production deployment:** GitHub's Vercel status for commit `cce0b95` reports “Deployment has completed”; the linked deployment page identifies its target environment as `production`. This confirms that the `Boomerfrance/transmission` `main` push reached a completed production deployment. It does not verify authenticated application or API behavior after deployment.
+
 **Next:** verify the Canvas workflow with owner, editor, and member-role accounts. Reuse Phase 5 participant sessions to check whether people distinguish their own answer, the shared note, and the state of agreement.
 
 ## First implementation slice
