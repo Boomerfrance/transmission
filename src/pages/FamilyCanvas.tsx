@@ -11,7 +11,7 @@ import {
   Save,
   Loader2,
 } from 'lucide-react'
-import { canvas as canvasApi, type CanvasAnswer, type CanvasResponse, type CanvasAgreementStatus } from '../lib/api'
+import { canvas as canvasApi, type CanvasAnswer, type CanvasResponse, type CanvasAgreementStatus, type CanvasParticipant } from '../lib/api'
 import { useAuth } from '../lib/AuthContext'
 
 interface Section {
@@ -179,6 +179,7 @@ export default function FamilyCanvas() {
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [answerRecords, setAnswerRecords] = useState<Record<string, CanvasAnswer>>({})
   const [canvasResponses, setCanvasResponses] = useState<CanvasResponse[]>([])
+  const [canvasParticipants, setCanvasParticipants] = useState<CanvasParticipant[]>([])
   const [responseDrafts, setResponseDrafts] = useState<Record<string, string>>({})
   const [responseSavingId, setResponseSavingId] = useState<string | null>(null)
   const [responseError, setResponseError] = useState<string | null>(null)
@@ -206,7 +207,11 @@ export default function FamilyCanvas() {
     setLoading(true)
     setLoadError(false)
     try {
-      const [saved, savedResponses] = await Promise.all([canvasApi.list(), canvasApi.listResponses()])
+      const [saved, savedResponses, participants] = await Promise.all([
+        canvasApi.list(),
+        canvasApi.listResponses(),
+        canvasApi.listParticipants(),
+      ])
       const map: Record<string, string> = {}
       saved.forEach((a: CanvasAnswer) => {
         map[a.questionId] = a.answer
@@ -214,6 +219,7 @@ export default function FamilyCanvas() {
       setAnswers(map)
       setAnswerRecords(Object.fromEntries(saved.map((answer) => [answer.questionId, answer])))
       setCanvasResponses(savedResponses)
+      setCanvasParticipants(participants)
       setResponseDrafts(Object.fromEntries(savedResponses
         .filter((response) => response.respondentUserId === user?.id)
         .map((response) => [response.questionId, response.answer])))
@@ -403,6 +409,13 @@ export default function FamilyCanvas() {
   const progress = totalQuestions > 0 ? (answeredCount / totalQuestions) * 100 : 0
   const agreedCount = Object.values(answerRecords).filter((record) => answers[record.questionId] === record.answer && record.agreementStatus === 'agreed').length
   const discussionCount = Object.values(answerRecords).filter((record) => answers[record.questionId] === record.answer && record.agreementStatus === 'needs_discussion').length
+  const responsesByParticipant = new Map<string, number>()
+  canvasResponses.forEach((response) => {
+    if (response.respondentUserId) {
+      responsesByParticipant.set(response.respondentUserId, (responsesByParticipant.get(response.respondentUserId) ?? 0) + 1)
+    }
+  })
+  const contributingParticipantCount = canvasParticipants.filter((participant) => responsesByParticipant.has(participant.userId)).length
 
   if (loading) {
     return (
@@ -442,6 +455,28 @@ export default function FamilyCanvas() {
           <p className="mt-2 max-w-2xl text-xs leading-relaxed text-navy-500">
             Vous pouvez aussi enregistrer votre propre point de vue. Les réponses personnelles sont visibles par les membres de cet espace familial et restent dans l’espace si vous le quittez. La suppression du compte anonymise votre nom, sans effacer cette contribution. Elles ne sont pas transmises à l’assistant IA.
           </p>
+          {canvasParticipants.length > 0 && (
+            <details className="group mt-3 max-w-2xl rounded-xl border border-navy-100 bg-navy-50/60 px-3 py-2.5">
+              <summary className="flex min-h-9 cursor-pointer list-none flex-wrap items-center justify-between gap-2 rounded text-xs font-semibold text-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700">
+                <span>Participation au Canvas · {contributingParticipantCount} sur {canvasParticipants.length} membres ont partagé un point de vue</span>
+                <ChevronRight className="transition-transform group-open:rotate-90" size={14} aria-hidden="true" />
+              </summary>
+              <ul className="mt-2 space-y-1.5 border-t border-navy-100 pt-2" aria-label="Contributions personnelles des membres">
+                {canvasParticipants.map((participant) => {
+                  const responseCount = responsesByParticipant.get(participant.userId) ?? 0
+                  return (
+                    <li key={participant.userId} className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="font-medium text-navy-700">{participant.userId === user?.id ? 'Vous' : participant.name}</span>
+                      <span className={responseCount > 0 ? 'text-navy-600' : 'text-navy-400'}>
+                        {responseCount > 0 ? `${responseCount} ${responseCount === 1 ? 'réponse partagée' : 'réponses partagées'}` : 'Aucun point de vue partagé'}
+                      </span>
+                    </li>
+                  )
+                })}
+              </ul>
+              <p className="mt-2 text-[11px] leading-relaxed text-navy-500">Les réponses personnelles sont facultatives. Une absence de réponse ne signifie pas un accord.</p>
+            </details>
+          )}
         </div>
         {canEditFamily && <button
           onClick={handleSaveAll}

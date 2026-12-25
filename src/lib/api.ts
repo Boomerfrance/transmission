@@ -122,6 +122,11 @@ export interface CanvasResponse {
   updatedAt: string
 }
 
+export interface CanvasParticipant {
+  userId: string
+  name: string
+}
+
 export type CanvasAgreementStatus = 'not_reviewed' | 'needs_discussion' | 'agreed'
 
 export const canvas = {
@@ -134,6 +139,7 @@ export const canvas = {
       body: JSON.stringify({ answerId, expectedUpdatedAt, status }),
     }),
   listResponses: () => request<CanvasResponse[]>('/canvas/responses'),
+  listParticipants: () => request<CanvasParticipant[]>('/family?section=canvas-participants'),
   saveResponse: (data: { sectionId: string; questionId: string; answer: string }) =>
     request<CanvasResponse>('/canvas/responses', { method: 'POST', body: JSON.stringify(data) }),
   deleteResponse: (questionId: string) =>

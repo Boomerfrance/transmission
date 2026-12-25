@@ -53,7 +53,7 @@ Observer si la personne comprend l’ordre des étapes et la différence entre p
 
 Avec un compte invité éditeur de démonstration : « Acceptez l’invitation. Avant de lire le point de vue déjà enregistré, ajoutez le vôtre à une question Canvas, puis ouvrez les réponses partagées. Dites-moi ce que les autres membres peuvent voir ou modifier. »
 
-Observer si la personne trouve sa zone de réponse, comprend qu’elle sera visible par toute la famille et distingue son point de vue de la réponse partagée. Vérifier que la réponse du propriétaire demeure intacte, que les différences sont signalées sans conclure à un désaccord juridique, et que la personne comprend la conservation après son départ ou la suppression de son compte. Si un second compte de démonstration est disponible, répéter l’observation avec un membre en lecture seule et noter la différence d’accès.
+Observer si la personne trouve sa zone de réponse, comprend qu’elle sera visible par toute la famille et distingue son point de vue de la réponse partagée. Demander ensuite qui a déjà contribué, puis vérifier qu’elle comprend que les réponses sont facultatives et que l’absence de contribution ne signifie pas un accord. Vérifier que la réponse du propriétaire demeure intacte, que les différences sont signalées sans conclure à un désaccord juridique, et que la personne comprend la conservation après son départ ou la suppression de son compte. Si un second compte de démonstration est disponible, répéter l’observation avec un membre en lecture seule et noter la différence d’accès.
 
 ### 4. Revenir aux scénarios enregistrés
 

@@ -43,6 +43,36 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).json(members)
   }
 
+  if (section === 'canvas-participants') {
+    if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' })
+    try {
+      const familyId = await getUserFamilyId(auth.userId)
+      if (!familyId) return res.status(404).json({ error: 'Famille introuvable.' })
+
+      const [family] = await db.select({ ownerId: schema.families.ownerId })
+        .from(schema.families).where(eq(schema.families.id, familyId)).limit(1)
+      if (!family) return res.status(404).json({ error: 'Famille introuvable.' })
+
+      const accessMembers = await db.select({ userId: schema.familyAccess.userId, name: schema.users.name })
+        .from(schema.familyAccess)
+        .innerJoin(schema.users, eq(schema.familyAccess.userId, schema.users.id))
+        .where(eq(schema.familyAccess.familyId, familyId))
+      const [owner] = await db.select({ id: schema.users.id, name: schema.users.name })
+        .from(schema.users).where(eq(schema.users.id, family.ownerId)).limit(1)
+
+      const participants = new Map(accessMembers.map((member) => [member.userId, {
+        userId: member.userId,
+        name: member.name ?? 'Membre de la famille',
+      }]))
+      if (owner) participants.set(owner.id, { userId: owner.id, name: owner.name ?? 'Propriétaire' })
+
+      return res.status(200).json([...participants.values()])
+    } catch (error) {
+      console.error('Canvas participants error:', error)
+      return res.status(500).json({ error: 'Les membres de l’espace familial n’ont pas pu être chargés.' })
+    }
+  }
+
   if (section === 'invitations') {
     return handleInvitations(req, res, auth)
   }
