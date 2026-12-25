@@ -32,9 +32,34 @@ describe('dashboard preparation journey', () => {
       estimateReviewed: false,
     })
 
-    expect(journey.nextAction).toMatchObject({ id: 'canvas', detail: '7 sur 15 réponses complétées.' })
+    expect(journey.nextAction).toMatchObject({
+      id: 'canvas',
+      detail: '7 sur 15 réponses partagées sont renseignées. Vous pouvez aussi ajouter votre point de vue séparément.',
+    })
     expect(journey.completedCount).toBe(2)
     expect(journey.progress).toBe(33)
+  })
+
+  it('explains shared-answer permissions and keeps personal views optional for members', () => {
+    const journey = getDashboardJourney({
+      familyCount: 3,
+      assetCount: 2,
+      canvasAnswered: 7,
+      canvasTotal: 15,
+      canEditSharedCanvas: false,
+      canvasPersonalAnswered: 3,
+      docsObtained: 8,
+      docsTotal: 8,
+      checklistDone: 10,
+      checklistTotal: 10,
+      estimateReviewed: false,
+    })
+
+    expect(journey.nextAction).toMatchObject({
+      id: 'canvas',
+      cta: 'Ouvrir le Canvas',
+      detail: 'La famille a renseigné 7 sur 15 réponses partagées. Votre point de vue est facultatif et reste distinct; vous en avez déjà partagé 3.',
+    })
   })
 
   it('does not claim completion for empty document or checklist lists', () => {

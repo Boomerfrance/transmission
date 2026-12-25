@@ -6,6 +6,8 @@ export interface DashboardJourneyInput {
   assetCount: number
   canvasAnswered: number
   canvasTotal: number
+  canEditSharedCanvas?: boolean
+  canvasPersonalAnswered?: number
   canvasNeedsDiscussion?: number
   canvasDiscussionLabels?: string[]
   canvasOpenQuestionCount?: number
@@ -47,10 +49,17 @@ function getNextActionDetail(id: DashboardMilestoneId, input: DashboardJourneyIn
       const questionLabels = input.canvasOpenQuestionLabels ?? input.canvasDiscussionLabels ?? []
       const labels = questionLabels.slice(0, 2).join(' · ')
       const more = openQuestionCount > 2 ? '…' : ''
-      return `${openQuestionCount} sujet${openQuestionCount === 1 ? '' : 's'} à clarifier${labels ? ` : ${labels}${more}` : '.'}`
+      const openQuestions = `${openQuestionCount} sujet${openQuestionCount === 1 ? '' : 's'} à clarifier${labels ? ` : ${labels}${more}` : '.'}`
+      return input.canEditSharedCanvas === false
+        ? `${openQuestions} dans les réponses partagées. Vous pouvez ajouter votre point de vue séparément; seuls le propriétaire et les éditeurs modifient ces réponses.`
+        : openQuestions
+    }
+    if (input.canEditSharedCanvas === false) {
+      const personalCount = input.canvasPersonalAnswered ?? 0
+      return `La famille a renseigné ${input.canvasAnswered} sur ${input.canvasTotal} réponses partagées. Votre point de vue est facultatif et reste distinct${personalCount > 0 ? `; vous en avez déjà partagé ${personalCount}` : ''}.`
     }
     return input.canvasTotal > 0
-      ? `${input.canvasAnswered} sur ${input.canvasTotal} réponses complétées.`
+      ? `${input.canvasAnswered} sur ${input.canvasTotal} réponses partagées sont renseignées. Vous pouvez aussi ajouter votre point de vue séparément.`
       : 'Ouvrez le Canvas pour découvrir les questions de préparation.'
   }
 
@@ -78,6 +87,7 @@ function getNextActionCta(id: DashboardMilestoneId, input: DashboardJourneyInput
   if (id === 'family') return input.familyReferenceNeedsReview ? 'Relire les liens familiaux' : 'Structurer ma famille'
   if (id === 'patrimony') return 'Inventorier mes biens'
   if (id === 'canvas') {
+    if (input.canEditSharedCanvas === false) return 'Ouvrir le Canvas'
     return (input.canvasOpenQuestionCount ?? input.canvasNeedsDiscussion ?? 0) > 0
       ? 'Revoir les points à clarifier'
       : 'Continuer le Canvas'

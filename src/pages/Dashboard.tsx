@@ -84,6 +84,7 @@ export default function Dashboard() {
   const [familyCount, setFamilyCount] = useState(0)
   const [familyReferenceNeedsReview, setFamilyReferenceNeedsReview] = useState(false)
   const [canvasAnswered, setCanvasAnswered] = useState(0)
+  const [canvasPersonalAnswered, setCanvasPersonalAnswered] = useState(0)
   const [canvasOpenQuestionCount, setCanvasOpenQuestionCount] = useState(0)
   const [canvasOpenQuestionLabels, setCanvasOpenQuestionLabels] = useState<string[]>([])
   const [canvasOpenQuestionId, setCanvasOpenQuestionId] = useState<string | null>(null)
@@ -174,6 +175,9 @@ export default function Dashboard() {
       setFamilyCount(familyList?.length ?? 0)
       setFamilyReferenceNeedsReview(familyReference?.needsReview ?? false)
       setCanvasAnswered(answeredCanvas.length)
+      setCanvasPersonalAnswered(canvasResponsesList?.filter((response) =>
+        response.respondentUserId === user?.id && response.answer.trim().length > 0,
+      ).length ?? 0)
       setCanvasOpenQuestionCount(canvasOpenQuestions.size)
       setCanvasOpenQuestionId([...canvasOpenQuestions.values()][0]?.questionId ?? null)
       setCanvasOpenQuestionLabels([...canvasOpenQuestions.values()]
@@ -299,7 +303,7 @@ export default function Dashboard() {
     } finally {
       setLoading(false)
     }
-  }, [loadInvitations])
+  }, [loadInvitations, user?.id])
 
   useEffect(() => {
     void loadDashboard()
@@ -315,6 +319,8 @@ export default function Dashboard() {
     assetCount,
     canvasAnswered,
     canvasTotal: canvasQuestionCount,
+    canEditSharedCanvas: canEditFamily,
+    canvasPersonalAnswered,
     canvasOpenQuestionCount,
     canvasOpenQuestionLabels,
     canvasOpenQuestionId,
