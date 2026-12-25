@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback } from 'react'
-import { UserPlus, Send, Check, X, Clock, Mail, Users, AlertCircle, Loader2 } from 'lucide-react'
+import { UserPlus, Send, Check, X, Clock, Mail, Users, AlertCircle, Loader2, ArrowRight, Sparkles } from 'lucide-react'
 import { invitations as invApi, type Invitation } from '../lib/api'
 import { useAuth } from '../lib/AuthContext'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useAuth0 } from '@auth0/auth0-react'
 
 function formatDate(dateStr: string) {
@@ -34,6 +34,7 @@ export default function Invitations() {
   const [processingInvitationId, setProcessingInvitationId] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [acceptedFamilyName, setAcceptedFamilyName] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -91,6 +92,8 @@ export default function Invitations() {
   const handleAccept = async (id: string) => {
     setProcessingInvitationId(id)
     setError('')
+    setAcceptedFamilyName(null)
+    const familyName = received.find((invitation) => invitation.id === id)?.familyName || 'votre espace familial'
     try {
       let idToken: string | undefined
       if (!linkedInvitationToken) {
@@ -99,11 +102,11 @@ export default function Invitations() {
       }
       await invApi.accept(id, { token: linkedInvitationToken, idToken })
       await refreshFamilyAccess()
-      setSuccess('Invitation acceptée ! Vous avez maintenant accès à l\'espace familial.')
+      setSuccess('Invitation acceptée ! Vous avez maintenant accès à l’espace familial.')
+      setAcceptedFamilyName(familyName)
       setLinkedInvitationToken(undefined)
       setSearchParams({}, { replace: true })
       await load()
-      setTimeout(() => setSuccess(''), 3000)
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Erreur')
     } finally {
@@ -182,6 +185,23 @@ export default function Invitations() {
           <Check size={18} />
           {success}
         </div>
+      )}
+
+      {acceptedFamilyName && (
+        <section className="overflow-hidden rounded-2xl border border-gold-200 bg-gradient-to-br from-gold-50 via-white to-navy-50 p-5 sm:p-6" aria-labelledby="invitation-next-step-heading">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold-100 text-gold-700" aria-hidden="true"><Sparkles size={18} /></span>
+              <div>
+                <h2 id="invitation-next-step-heading" className="font-serif text-lg font-semibold text-navy-900">Bienvenue dans « {acceptedFamilyName} »</h2>
+                <p className="mt-1 max-w-xl text-sm leading-relaxed text-navy-600">Découvrez les réponses partagées et, si vous le souhaitez, ajoutez votre point de vue personnel dans le Canvas familial.</p>
+              </div>
+            </div>
+            <Link to="/canvas-familial" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-navy-800 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-600">
+              Ouvrir le Canvas <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
       )}
 
       {/* Received invitations */}

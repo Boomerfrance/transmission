@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
+import { Link } from 'react-router-dom'
 import {
   Users,
+  UserPlus,
   Heart,
   Home,
   Shield,
@@ -479,6 +481,17 @@ export default function FamilyCanvas() {
               </ul>
               <p className="mt-2 text-[11px] leading-relaxed text-navy-500">Les réponses personnelles sont facultatives. Une absence de réponse ne signifie pas un accord.</p>
             </details>
+          )}
+          {canEditFamily && (
+            <div className="mt-3 flex max-w-2xl flex-col gap-3 rounded-xl border border-gold-200/70 bg-gold-50/60 p-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-xs leading-relaxed text-navy-600">
+                Invitez un proche à ajouter son point de vue sans remplacer la réponse partagée. Sa participation reste facultative.
+              </p>
+              <Link to="/invitations" className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-navy-200 bg-white px-3 text-xs font-semibold text-navy-800 transition-colors hover:border-navy-300 hover:bg-navy-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-600">
+                <UserPlus size={14} aria-hidden="true" />
+                Inviter un proche
+              </Link>
+            </div>
           )}
         </div>
         {canEditFamily && <button
