@@ -212,6 +212,8 @@ export default function FamilyTree() {
   const [viewMode, setViewMode] = useState<'graph' | 'list'>(() => window.matchMedia('(max-width: 767px)').matches ? 'list' : 'graph')
   const formDialogRef = useRef<HTMLDivElement>(null)
   const formOpenerRef = useRef<HTMLElement | null>(null)
+  const referencePersonTriggerRef = useRef<HTMLButtonElement>(null)
+  const wasEditingReferencePersonRef = useRef(false)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -233,6 +235,13 @@ export default function FamilyTree() {
   }, [])
 
   useEffect(() => { load() }, [load])
+
+  useEffect(() => {
+    if (wasEditingReferencePersonRef.current && !editingReferencePerson) {
+      referencePersonTriggerRef.current?.focus()
+    }
+    wasEditingReferencePersonRef.current = editingReferencePerson
+  }, [editingReferencePerson])
 
   const confirmReferenceReview = async () => {
     setConfirmingReferenceReview(true)
@@ -498,6 +507,7 @@ export default function FamilyTree() {
             {!editingReferencePerson && (
               <button
                 type="button"
+                ref={referencePersonTriggerRef}
                 onClick={() => { setReferencePersonDraft(referencePersonName); setEditingReferencePerson(true) }}
                 className="min-h-11 rounded-lg border border-navy-200 px-3 text-sm font-semibold text-navy-700 hover:bg-navy-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700"
               >
