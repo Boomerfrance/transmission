@@ -49,6 +49,7 @@ Radii are intentionally restrained (6–16px, `.lf` sheets up to ~14px) with sof
 - `src/pages/Landing.tsx` — editorial hero built around an illustrative "Dossier de transmission" artifact with interactive four-step preparation sheet, commitment band, tools index, four-step journey, notary dossier summary, trust/data panel, final CTA.
 - `src/components/AuthLayout.tsx` — ink frame with brass-bordered parchment card for Auth0 redirects.
 - `src/components/Layout.tsx` — authenticated shell: ink sidebar with ledger texture, active item as paper pill, mobile top bar + bottom shortcuts.
+- `src/components/ChatMarkdown.tsx` — renders assistant chat messages as GitHub-flavored markdown (tables, code fences, quotes, rules) through the `.prose-chat` layer: serif message headings, brass list markers and links, ink code panels, paper-headed tables. Headings are remapped (`#`/`##` → `h3`, deeper → `h4`) so a message never pollutes the page outline; chat bubbles use `min-w-0`/`break-words` so wide fences and long tokens scroll or break inside the bubble.
 - Public secondary pages (`Blog`, `BlogArticle`, `Legal`, `Simulator`) share the ink/paper header and footer language; `Simulator` uses a compact ink header with the shared `PublicFooter`, skip link and main landmark.
 
 ## Motion
