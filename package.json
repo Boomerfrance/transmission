@@ -17,6 +17,7 @@
   "dependencies": {
     "@auth0/auth0-react": "^2.21.0",
     "@neondatabase/serverless": "^0.10.4",
+    "@stripe/stripe-js": "^10.5.1",
     "bcryptjs": "^2.4.3",
     "drizzle-orm": "^0.36.4",
     "jsonwebtoken": "^9.0.2",
@@ -26,7 +27,8 @@
     "react-dom": "^19.0.0",
     "react-markdown": "^10.1.0",
     "react-router-dom": "^7.1.1",
-    "remark-gfm": "^4.0.1"
+    "remark-gfm": "^4.0.1",
+    "stripe": "^23.4.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",

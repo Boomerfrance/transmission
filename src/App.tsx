@@ -32,6 +32,8 @@ const AssuranceVie = lazy(() => import('./pages/scenarios/AssuranceVie'))
 const FrereSoeur = lazy(() => import('./pages/scenarios/FrereSoeur'))
 const Demembrement = lazy(() => import('./pages/scenarios/Demembrement'))
 const DossierPartage = lazy(() => import('./pages/DossierPartage'))
+const DossierPayer = lazy(() => import('./pages/DossierPayer'))
+const PaidRoute = lazy(() => import('./components/PaidRoute'))
 const Echeancier = lazy(() => import('./pages/Echeancier'))
 
 export default function App() {
@@ -75,7 +77,10 @@ export default function App() {
           <Route path="/checklist" element={<Checklist />} />
           <Route path="/assistant" element={<ChatHistory />} />
           <Route path="/invitations" element={<Invitations />} />
-          <Route path="/dossier" element={<ExportDossier />} />
+          <Route path="/dossier" element={<PaidRoute />}>
+            <Route index element={<ExportDossier />} />
+          </Route>
+          <Route path="/dossier-payer" element={<DossierPayer />} />
           <Route path="/echeancier" element={<Echeancier />} />
           <Route path="/admin" element={<AdminPanel />} />
           <Route path="/compte" element={<AccountSettings />} />

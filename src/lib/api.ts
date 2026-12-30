@@ -529,3 +529,38 @@ export const dossierShare = {
   fetchPublic: (token: string) =>
     request<DossierShareData>(`/dossier-share?token=${encodeURIComponent(token)}`),
 }
+
+// ── Dossier payment (one-shot purchase) ───────────────────────
+
+export interface DossierPaymentStatus {
+  isPaid: boolean
+  purchase: {
+    id: string
+    familyId: string
+    userId: string
+    stripePaymentIntentId: string
+    amountCents: number
+    currency: string
+    status: 'pending' | 'paid' | 'failed' | 'refunded'
+    paidAt: string | null
+    createdAt: string
+    updatedAt: string
+  } | null
+  priceCents: number
+  priceDisplay: string
+  stripeConfigured: boolean
+}
+
+export interface DossierPaymentIntent {
+  clientSecret: string
+  paymentIntentId: string
+  amountCents: number
+  currency: string
+  simulated: boolean
+}
+
+export const dossierPayment = {
+  status: () => request<DossierPaymentStatus>('/dossier-payment'),
+  createIntent: () =>
+    request<DossierPaymentIntent>('/dossier-payment', { method: 'POST' }),
+}

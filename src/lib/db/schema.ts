@@ -307,3 +307,23 @@ export const dossierShareLinks = pgTable('dossier_share_links', {
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 })
+
+// ── Dossier complet — achat unique (paiement unique ~49-79 €) ──
+
+export const dossierPurchases = pgTable('dossier_purchases', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  familyId: uuid('family_id')
+    .references(() => families.id, { onDelete: 'cascade' })
+    .notNull()
+    .unique(),
+  userId: uuid('user_id')
+    .references(() => users.id, { onDelete: 'set null' })
+    .notNull(),
+  stripePaymentIntentId: varchar('stripe_payment_intent_id', { length: 255 }).notNull().unique(),
+  amountCents: integer('amount_cents').notNull(),
+  currency: varchar('currency', { length: 10 }).notNull().default('eur'),
+  status: varchar('status', { length: 50 }).notNull().default('pending'),
+  paidAt: timestamp('paid_at'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+})
