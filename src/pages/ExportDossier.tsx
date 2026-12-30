@@ -1013,8 +1013,8 @@ export default function ExportDossier() {
       {/* Header */}
       <div className="flex items-start justify-between mb-6">
         <div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-navy-900 mb-1">
-            Dossier Notaire 📋
+          <h1 className="font-serif text-[2rem] sm:text-[2.5rem] font-medium leading-tight tracking-[-0.03em] text-navy-950 mb-1">
+            Dossier Notaire
           </h1>
           <p className="text-navy-500 text-sm">
             Préparez une synthèse à relire avec votre notaire, avec les informations disponibles et les points qui restent à vérifier.
@@ -1025,11 +1025,11 @@ export default function ExportDossier() {
       {/* Action card */}
       {preview && <div className="mb-6 rounded-2xl border border-blue-100 bg-blue-50/60 p-5">
         <label htmlFor="dossier-date-reference" className="block text-sm font-medium text-navy-800">Date de référence du décès</label>
-        <input id="dossier-date-reference" type="date" max={localDateInputValue()} value={dateReference} onChange={event => setDateReference(event.target.value)} className="mt-2 min-h-11 rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm" />
+        <input id="dossier-date-reference" type="date" max={localDateInputValue()} value={dateReference} onChange={event => setDateReference(event.target.value)} className="mt-2 min-h-11 rounded-lg border border-blue-200 bg-paper-50 px-3 py-2 text-sm" />
         <p className="mt-2 text-xs text-navy-500">Cette date détermine quelles donations sont dans la période de rappel fiscal de 15 ans.</p>
       </div>}
       {preview && (
-        <section className="mb-6 rounded-2xl border border-navy-100 bg-white p-5 shadow-sm" aria-labelledby="dossier-readiness-heading">
+        <section className="mb-6 rounded-2xl border border-navy-900/10 bg-paper-50 p-5 shadow-sm" aria-labelledby="dossier-readiness-heading">
           <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2 id="dossier-readiness-heading" className="font-semibold text-navy-900">Avant de générer le dossier</h2>
@@ -1038,22 +1038,22 @@ export default function ExportDossier() {
             <p className="text-xs text-navy-500">Ces repères ne valident pas la situation juridique.</p>
           </div>
           <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-            <li className="rounded-xl border border-navy-100 bg-navy-50/50 p-4">
+            <li className="rounded-xl border border-navy-900/10 bg-navy-50/50 p-4">
               <p className="text-xs font-medium uppercase tracking-wide text-navy-500">Famille</p>
               <p className="mt-1 font-semibold text-navy-900">{preview.familyMembers.length} personne{preview.familyMembers.length === 1 ? '' : 's'} déclarée{preview.familyMembers.length === 1 ? '' : 's'}</p>
               <Link to="/arbre-familial" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-navy-700 underline underline-offset-2 hover:text-navy-950">Vérifier l’arbre familial</Link>
             </li>
-            <li className="rounded-xl border border-navy-100 bg-navy-50/50 p-4">
+            <li className="rounded-xl border border-navy-900/10 bg-navy-50/50 p-4">
               <p className="text-xs font-medium uppercase tracking-wide text-navy-500">Patrimoine</p>
               <p className="mt-1 font-semibold text-navy-900">{preview.patrimoine.assets.length} élément{preview.patrimoine.assets.length === 1 ? '' : 's'} · {fmtEUR(preview.patrimoine.total)} net déclaré</p>
               <Link to="/patrimoine" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-navy-700 underline underline-offset-2 hover:text-navy-950">Vérifier l’inventaire</Link>
             </li>
-            <li className="rounded-xl border border-navy-100 bg-navy-50/50 p-4">
+            <li className="rounded-xl border border-navy-900/10 bg-navy-50/50 p-4">
               <p className="text-xs font-medium uppercase tracking-wide text-navy-500">Documents</p>
               <p className="mt-1 font-semibold text-navy-900">{preview.documents.total > 0 ? `${preview.documents.obtained} obtenu${preview.documents.obtained === 1 ? '' : 's'} · ${documentsNotApplicable} non concerné${documentsNotApplicable === 1 ? '' : 's'} sur ${preview.documents.total}` : 'Aucune pièce suivie'}</p>
               <Link to="/documents" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-navy-700 underline underline-offset-2 hover:text-navy-950">Voir les pièces à rassembler</Link>
             </li>
-            <li className="rounded-xl border border-navy-100 bg-navy-50/50 p-4">
+            <li className="rounded-xl border border-navy-900/10 bg-navy-50/50 p-4">
               <p className="text-xs font-medium uppercase tracking-wide text-navy-500">Checklist</p>
               <p className="mt-1 font-semibold text-navy-900">{preview.checklist.total > 0 ? `${preview.checklist.completed} sur ${preview.checklist.total} étape${preview.checklist.total === 1 ? '' : 's'} cochée${preview.checklist.completed === 1 ? '' : 's'}` : 'Aucune étape suivie'}</p>
               <Link to="/checklist" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-navy-700 underline underline-offset-2 hover:text-navy-950">Revoir la checklist</Link>
@@ -1063,7 +1063,7 @@ export default function ExportDossier() {
         </section>
       )}
       {preview && (
-        <section className="mb-6 rounded-2xl border border-navy-100 bg-white p-5 shadow-sm" aria-labelledby="canvas-review-heading">
+        <section className="mb-6 rounded-2xl border border-navy-900/10 bg-paper-50 p-5 shadow-sm" aria-labelledby="canvas-review-heading">
           <h2 id="canvas-review-heading" className="font-semibold text-navy-800">État des discussions familiales</h2>
           <p className="mt-1 text-sm leading-relaxed text-navy-500">
             {canvasDiscussions.length > 0
@@ -1083,7 +1083,7 @@ export default function ExportDossier() {
             </ul>
           )}
           {preview.canvasResponses.length > 0 && (
-            <div className="mt-4 border-t border-navy-100 pt-4">
+            <div className="mt-4 border-t border-navy-900/10 pt-4">
               <h3 className="text-sm font-semibold text-navy-800">Points de vue saisis séparément</h3>
               <p className="mt-1 text-xs leading-relaxed text-navy-500">Ces réponses sont déclarées par les membres. Elles ne vérifient pas un accord ni des faits.</p>
               <ul className="mt-3 space-y-2">
@@ -1107,13 +1107,13 @@ export default function ExportDossier() {
           <p className="mt-1 text-sm leading-relaxed text-navy-500">Préparées à partir des informations de cet espace. Ce sont des points de discussion, pas des conclusions juridiques.</p>
           <ul className="mt-3 space-y-2">
             {notaryQuestions.map((question) => (
-              <li key={question} className="rounded-lg border border-gold-100 bg-white px-3 py-2 text-sm text-navy-700">{question}</li>
+              <li key={question} className="rounded-lg border border-gold-100 bg-paper-50 px-3 py-2 text-sm text-navy-700">{question}</li>
             ))}
           </ul>
         </section>
       )}
       {preview && (
-        <section id="prior-donations" tabIndex={-1} className="mb-6 scroll-mt-24 rounded-2xl border border-navy-100 bg-white p-5 shadow-sm focus:outline-none" aria-labelledby="prior-donations-heading">
+        <section id="prior-donations" tabIndex={-1} className="mb-6 scroll-mt-24 rounded-2xl border border-navy-900/10 bg-paper-50 p-5 shadow-sm focus:outline-none" aria-labelledby="prior-donations-heading">
           <h2 id="prior-donations-heading" className="font-semibold text-navy-800">Donations antérieures</h2>
           <p className="mt-1 text-sm leading-relaxed text-navy-500">Renseignez les dons par bénéficiaire dans les sections ci-dessous. Les dates, montants, régimes et droits payés sont déclaratifs.</p>
           {dossierChildren.length === 0 && dossierOtherHeirs.length === 0 && (
@@ -1122,7 +1122,7 @@ export default function ExportDossier() {
         </section>
       )}
       {preview && dossierChildren.length > 0 && (
-          <div className="bg-white rounded-2xl border border-navy-100/60 shadow-sm p-5 mb-6">
+          <div className="bg-paper-50 rounded-2xl border border-navy-900/10/60 shadow-sm p-5 mb-6">
             <div className="block text-sm font-medium text-navy-800 mb-2">Enfants remplissant les conditions de l’abattement handicap</div>
             <div className="space-y-2">
               {dossierChildren.map((child, childIndex) => (
@@ -1140,7 +1140,7 @@ export default function ExportDossier() {
             <p className="mt-2 text-xs text-navy-500">
               Déclarez le nombre d’enfants concernés. L’abattement de l’article 779 II CGI suppose une incapacité à travailler dans des conditions normales; les justificatifs ne sont pas vérifiés.
             </p>
-            <div className="mt-5 border-t border-navy-100 pt-4">
+            <div className="mt-5 border-t border-navy-900/10 pt-4">
               <h2 className="text-sm font-semibold text-navy-800">Donations antérieures de chaque enfant</h2>
               <p className="mt-1 text-xs leading-relaxed text-navy-500">Saisissez les donations faites par le défunt à chaque enfant. Les historiques peuvent différer d’un enfant à l’autre. Regroupez ici les dons du même donateur; dates, valeurs et droits payés sont déclaratifs. Si un don comportait une part 790 G ou 790 A bis et un reliquat ordinaire, créez une ligne distincte pour chaque part.</p>
               <div className="mt-3 space-y-4">
@@ -1158,7 +1158,7 @@ export default function ExportDossier() {
           </div>
       )}
       {preview && dossierOtherHeirs.length > 0 && (
-        <section className="mb-6 rounded-2xl border border-navy-100/60 bg-white p-5 shadow-sm">
+        <section className="mb-6 rounded-2xl border border-navy-900/10/60 bg-paper-50 p-5 shadow-sm">
           <h2 className="text-sm font-semibold text-navy-800">Autres bénéficiaires du scénario hypothétique</h2>
           <p className="mt-1 text-xs leading-relaxed text-navy-500">
             L’arbre familial ne détermine pas qui hérite. Cochez uniquement les personnes que vous souhaitez inclure dans ce scénario préparatoire. Les parts des autres bénéficiaires restent simplifiées et doivent être vérifiées par un notaire.
@@ -1173,7 +1173,7 @@ export default function ExportDossier() {
               const type = dossierHeirType(member.relationship)
               const included = includedOtherHeirs[member.id] ?? false
               return (
-                <section key={member.id} className="rounded-xl border border-navy-100 p-3">
+                <section key={member.id} className="rounded-xl border border-navy-900/10 p-3">
                   <label className="flex min-h-11 items-start gap-2 py-1.5 text-sm text-navy-700">
                     <input
                       type="checkbox"
@@ -1184,7 +1184,7 @@ export default function ExportDossier() {
                     <span><strong>{member.name}</strong> — {member.relationship} ({type ? HEIR_LABELS[type] : 'lien non classé'})</span>
                   </label>
                   {included && (
-                    <div className="mt-3 space-y-3 border-t border-navy-100 pt-3">
+                    <div className="mt-3 space-y-3 border-t border-navy-900/10 pt-3">
                       {type === 'frere_soeur' && (
                         <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-3">
                           <label className="block text-xs font-medium text-amber-950">
@@ -1192,7 +1192,7 @@ export default function ExportDossier() {
                             <select
                               value={otherHeirExemption[member.id] ?? 'incertain'}
                               onChange={event => setOtherHeirExemption(current => ({ ...current, [member.id]: event.target.value as 'oui' | 'non' | 'incertain' }))}
-                              className="mt-1.5 min-h-11 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm"
+                              className="mt-1.5 min-h-11 w-full rounded-lg border border-amber-300 bg-paper-50 px-3 py-2 text-sm"
                             >
                               <option value="incertain">À vérifier avant calcul</option>
                               <option value="oui">Oui, les trois conditions sont remplies</option>
@@ -1238,18 +1238,18 @@ export default function ExportDossier() {
               {preview.patrimoine.total <= 0 ? (
                 <p className="mt-3 text-sm text-navy-700">Ajoutez un patrimoine net positif pour préparer une estimation.</p>
               ) : preview.family.referencePersonNeedsReview ? (
-                <p className="mt-3 rounded-lg border border-amber-300 bg-white/80 px-3 py-2 text-sm text-amber-950" role="alert">
+                <p className="mt-3 rounded-lg border border-amber-300 bg-paper-50/80 px-3 py-2 text-sm text-amber-950" role="alert">
                   Aucun montant affiché : relisez la personne de référence et les liens de parenté avant d’utiliser l’arbre pour une estimation.{' '}
                   <Link to="/arbre-familial" className="font-semibold underline underline-offset-2">Ouvrir l’arbre familial</Link>
                 </p>
               ) : taxInputIssue ? (
-                <p className="mt-3 rounded-lg border border-red-200 bg-white/80 px-3 py-2 text-sm text-red-800" role="status">Aucun montant affiché : {taxInputIssue}</p>
+                <p className="mt-3 rounded-lg border border-red-200 bg-paper-50/80 px-3 py-2 text-sm text-red-800" role="status">Aucun montant affiché : {taxInputIssue}</p>
               ) : successionEstimate?.unsupportedReason ? (
-                <p className="mt-3 rounded-lg border border-amber-300 bg-white/80 px-3 py-2 text-sm text-amber-950" role="status">
+                <p className="mt-3 rounded-lg border border-amber-300 bg-paper-50/80 px-3 py-2 text-sm text-amber-950" role="status">
                   Aucun montant calculé pour ce scénario : {successionEstimate.unsupportedReason}
                 </p>
               ) : successionEstimate && successionEstimate.heirs.length > 0 ? (
-                <div className="mt-4 rounded-xl border border-amber-200/80 bg-white p-4">
+                <div className="mt-4 rounded-xl border border-amber-200/80 bg-paper-50 p-4">
                   <p className="text-base font-bold text-navy-900">Droits estimés : {fmtEUR(successionEstimate.totalDroits)}</p>
                   <ul className="mt-3 divide-y divide-navy-100">
                     {successionEstimate.heirs.map((heir, index) => (
@@ -1262,7 +1262,7 @@ export default function ExportDossier() {
                   <p className="mt-2 text-[11px] leading-relaxed text-navy-500">
                     Les parts reposent sur des hypothèses simplifiées. Le calcul ne détermine pas la dévolution civile; la part attribuée aux autres bénéficiaires est hypothétique. Testament, régime matrimonial, représentation, assurance-vie et régimes particuliers des actifs professionnels ne sont pas modélisés séparément.
                   </p>
-                  {canEditFamily && <div className="mt-4 border-t border-navy-100 pt-4">
+                  {canEditFamily && <div className="mt-4 border-t border-navy-900/10 pt-4">
                     <label htmlFor="saved-scenario-name" className="block text-xs font-medium text-navy-700">Nommer cet instantané</label>
                     <div className="mt-2 flex flex-col gap-2 sm:flex-row">
                       <input
@@ -1295,7 +1295,7 @@ export default function ExportDossier() {
         </section>
       )}
       {preview && (
-        <section className="mb-6 rounded-2xl border border-navy-100 bg-white p-5 shadow-sm" aria-labelledby="saved-scenarios-heading">
+        <section className="mb-6 rounded-2xl border border-navy-900/10 bg-paper-50 p-5 shadow-sm" aria-labelledby="saved-scenarios-heading">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 id="saved-scenarios-heading" className="font-semibold text-navy-900">Scénarios enregistrés pour la famille</h2>
@@ -1337,7 +1337,7 @@ export default function ExportDossier() {
                   ...Object.values(scenario.snapshot.otherHeirDisabilityByMember),
                 ].filter(Boolean).length
                 return (
-                  <article key={scenario.id} className="rounded-xl border border-navy-100 p-4">
+                  <article key={scenario.id} className="rounded-xl border border-navy-900/10 p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <h3 className="font-medium text-navy-900">{scenario.name}</h3>
@@ -1365,7 +1365,7 @@ export default function ExportDossier() {
                       <div id={`scenario-delete-confirmation-${scenario.id}`} className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3" role="group" aria-label={`Confirmation pour ${scenario.name}`}>
                         <p className="text-sm leading-relaxed text-red-900" role="status">Supprimer « {scenario.name} » de l’espace familial ? Les autres membres ne le verront plus.</p>
                         <div className="mt-3 flex flex-wrap gap-2">
-                          <button type="button" onClick={() => setConfirmingScenarioDeleteId(null)} className="min-h-11 rounded-lg border border-navy-200 bg-white px-3 text-xs font-medium text-navy-700 hover:bg-navy-50">Annuler</button>
+                          <button type="button" onClick={() => setConfirmingScenarioDeleteId(null)} className="min-h-11 rounded-lg border border-navy-200 bg-paper-50 px-3 text-xs font-medium text-navy-700 hover:bg-navy-50">Annuler</button>
                           <button type="button" onClick={() => void deleteScenario(scenario)} disabled={deletingScenarioId !== null} className="min-h-11 rounded-lg bg-red-700 px-3 text-xs font-semibold text-white hover:bg-red-800 disabled:cursor-wait disabled:opacity-60">{deletingScenarioId === scenario.id ? 'Suppression…' : 'Confirmer la suppression'}</button>
                         </div>
                       </div>
@@ -1390,7 +1390,7 @@ export default function ExportDossier() {
                     {!sameFamilyComposition && <p className="mt-2 text-[11px] leading-relaxed text-amber-800">Comparaison et reprise indisponibles : la composition familiale, la personne de référence ou les liens déclarés ont changé.</p>}
                     <details className="mt-3">
                       <summary className="min-h-11 cursor-pointer py-2 text-xs font-medium text-navy-700">Voir bénéficiaires et hypothèses conservées</summary>
-                      <div className="space-y-3 border-t border-navy-100 pt-3 text-xs">
+                      <div className="space-y-3 border-t border-navy-900/10 pt-3 text-xs">
                         <div>
                           <p className="font-medium text-navy-700">Bénéficiaires inclus</p>
                           <ul className="mt-1 list-inside list-disc text-navy-600">
@@ -1420,7 +1420,7 @@ export default function ExportDossier() {
           )}
         </section>
       )}
-      <div className="bg-white rounded-2xl border border-navy-100/60 shadow-sm p-6 mb-6">
+      <div className="bg-paper-50 rounded-2xl border border-navy-900/10/60 shadow-sm p-6 mb-6">
         <div className="flex items-start gap-4">
           <div className="w-12 h-12 rounded-xl bg-navy-100 flex items-center justify-center flex-shrink-0">
             <FileText size={24} className="text-navy-600" />
@@ -1484,19 +1484,19 @@ export default function ExportDossier() {
         <div className="space-y-6">
           {/* Summary cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="bg-white rounded-xl border border-navy-100/60 p-4">
+            <div className="bg-paper-50 rounded-xl border border-navy-900/10/60 p-4">
               <div className="text-xs text-navy-500 mb-1">Patrimoine total</div>
               <div className="text-xl font-bold text-navy-800">{fmtEUR(preview.patrimoine.total)}</div>
             </div>
-            <div className="bg-white rounded-xl border border-navy-100/60 p-4">
+            <div className="bg-paper-50 rounded-xl border border-navy-900/10/60 p-4">
               <div className="text-xs text-navy-500 mb-1">Biens</div>
               <div className="text-xl font-bold text-navy-800">{preview.patrimoine.assets.length}</div>
             </div>
-            <div className="bg-white rounded-xl border border-navy-100/60 p-4">
+            <div className="bg-paper-50 rounded-xl border border-navy-900/10/60 p-4">
               <div className="text-xs text-navy-500 mb-1">Checklist</div>
               <div className="text-xl font-bold text-navy-800">{preview.checklist.progress}%</div>
             </div>
-            <div className="bg-white rounded-xl border border-navy-100/60 p-4">
+            <div className="bg-paper-50 rounded-xl border border-navy-900/10/60 p-4">
               <div className="text-xs text-navy-500 mb-1">Documents</div>
               <div className="text-xl font-bold text-navy-800">{preview.documents.obtained + documentsNotApplicable} / {preview.documents.total}</div>
               <div className="text-[11px] text-navy-500">obtenus ou non concernés</div>
@@ -1504,8 +1504,8 @@ export default function ExportDossier() {
           </div>
 
           {/* Patrimoine preview */}
-          <div className="bg-white rounded-xl border border-navy-100/60 p-5">
-            <h3 className="font-semibold text-navy-800 mb-3">📊 Patrimoine</h3>
+          <div className="bg-paper-50 rounded-xl border border-navy-900/10/60 p-5">
+            <h3 className="font-semibold text-navy-800 mb-3">Patrimoine</h3>
             {preview.patrimoine.assets.length === 0 ? (
               <p className="text-sm text-navy-500 italic">Aucun bien enregistré.</p>
             ) : (
@@ -1516,7 +1516,7 @@ export default function ExportDossier() {
                     <span className="font-medium text-navy-800">{fmtEUR(Number(a.value))}</span>
                   </div>
                 ))}
-                <div className="pt-2 border-t border-navy-100 flex justify-between text-sm font-bold">
+                <div className="pt-2 border-t border-navy-900/10 flex justify-between text-sm font-bold">
                   <span className="text-navy-800">Total</span>
                    <span className="text-navy-800">{fmtEUR(preview.patrimoine.total)}</span>
                 </div>
@@ -1525,9 +1525,9 @@ export default function ExportDossier() {
           </div>
 
           {/* Checklist preview */}
-          <div className="bg-white rounded-xl border border-navy-100/60 p-5">
+          <div className="bg-paper-50 rounded-xl border border-navy-900/10/60 p-5">
             <h3 className="font-semibold text-navy-800 mb-3">
-              ✅ Checklist ({preview.checklist.completed}/{preview.checklist.total})
+              Checklist ({preview.checklist.completed}/{preview.checklist.total})
             </h3>
             <div className="space-y-1.5">
               {preview.checklist.items.slice(0, 8).map((item) => (
@@ -1547,9 +1547,9 @@ export default function ExportDossier() {
           </div>
 
           {/* Documents preview */}
-          <div className="bg-white rounded-xl border border-navy-100/60 p-5">
+          <div className="bg-paper-50 rounded-xl border border-navy-900/10/60 p-5">
             <h3 className="font-semibold text-navy-800 mb-3">
-              📄 Documents ({preview.documents.obtained} obtenus · {documentsNotApplicable} non concernés / {preview.documents.total})
+              Documents ({preview.documents.obtained} obtenus · {documentsNotApplicable} non concernés / {preview.documents.total})
             </h3>
             {preview.documents.items.length === 0 ? (
               <p className="text-sm text-navy-500 italic">Aucun document suivi.</p>
@@ -1601,7 +1601,7 @@ function PriorDonationHistoryEditor({
   onChange: (update: (history: PriorDonation[]) => PriorDonation[]) => void
 }) {
   return (
-    <section className="rounded-xl border border-navy-100 p-3">
+    <section className="rounded-xl border border-navy-900/10 p-3">
       <div className="mb-3 flex items-center justify-between gap-3">
         <h3 className="text-xs font-semibold text-navy-700">{title}</h3>
         <button
@@ -1618,20 +1618,20 @@ function PriorDonationHistoryEditor({
                 <select
                   value={donation.regime}
                   onChange={event => onChange(entries => entries.map((entry, index) => index === donationIndex ? { ...entry, regime: event.target.value as PriorDonation['regime'] } : entry))}
-                  className="mt-1 min-h-11 w-full rounded-md border border-navy-200 bg-white px-2 py-1.5 text-xs"
+                  className="mt-1 min-h-11 w-full rounded-md border border-navy-200 bg-paper-50 px-2 py-1.5 text-xs"
                 >
                   {PRIOR_DONATION_REGIMES.map(regime => <option key={regime} value={regime}>{regime === 'ordinaire' ? 'Ordinaire' : regime === '790G' ? '790 G' : regime === '790Abis' ? '790 A bis' : 'Inconnu'}</option>)}
                 </select>
               </label>
               <label className="text-[11px] text-navy-500">Date
-                <input type="date" value={donation.date} max={localDateInputValue()} onChange={event => onChange(entries => entries.map((entry, index) => index === donationIndex ? { ...entry, date: event.target.value } : entry))} className="mt-1 min-h-11 w-full rounded-md border border-navy-200 bg-white px-2 py-1.5 text-xs" />
+                <input type="date" value={donation.date} max={localDateInputValue()} onChange={event => onChange(entries => entries.map((entry, index) => index === donationIndex ? { ...entry, date: event.target.value } : entry))} className="mt-1 min-h-11 w-full rounded-md border border-navy-200 bg-paper-50 px-2 py-1.5 text-xs" />
                 {donation.regime === '790Abis' && donation.date && (donation.date < '2025-02-15' || donation.date > '2026-12-31') && <span role="status" className="mt-1 block text-[11px] leading-relaxed text-amber-700">Cette date est hors de la période du 15 février 2025 au 31 décembre 2026 : vérifiez le régime déclaré.</span>}
               </label>
               <label className="text-[11px] text-navy-500">Montant (€)
-                <input type="number" min="1" step="1" value={donation.montant || ''} onChange={event => onChange(entries => entries.map((entry, index) => index === donationIndex ? { ...entry, montant: Number(event.target.value) || 0 } : entry))} className="mt-1 min-h-11 w-full rounded-md border border-navy-200 bg-white px-2 py-1.5 text-xs" />
+                <input type="number" min="1" step="1" value={donation.montant || ''} onChange={event => onChange(entries => entries.map((entry, index) => index === donationIndex ? { ...entry, montant: Number(event.target.value) || 0 } : entry))} className="mt-1 min-h-11 w-full rounded-md border border-navy-200 bg-paper-50 px-2 py-1.5 text-xs" />
               </label>
               <label className="text-[11px] text-navy-500">Droits déjà payés (€)
-                <input type="number" min="0" step="1" value={donation.droitsPayes ?? ''} onChange={event => onChange(entries => entries.map((entry, index) => index === donationIndex ? { ...entry, droitsPayes: event.target.value === '' ? null : Number(event.target.value) } : entry))} className="mt-1 min-h-11 w-full rounded-md border border-navy-200 bg-white px-2 py-1.5 text-xs" />
+                <input type="number" min="0" step="1" value={donation.droitsPayes ?? ''} onChange={event => onChange(entries => entries.map((entry, index) => index === donationIndex ? { ...entry, droitsPayes: event.target.value === '' ? null : Number(event.target.value) } : entry))} className="mt-1 min-h-11 w-full rounded-md border border-navy-200 bg-paper-50 px-2 py-1.5 text-xs" />
               </label>
               <button type="button" onClick={() => onChange(entries => entries.filter((_, index) => index !== donationIndex))} className="inline-flex min-h-11 items-center justify-self-start text-xs text-red-600 hover:text-red-800">Supprimer ce don</button>
             </div>

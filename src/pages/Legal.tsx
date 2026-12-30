@@ -1,5 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Shield, FileText, Scale } from 'lucide-react'
+import PublicHeader from '../components/PublicHeader'
+import PublicFooter from '../components/PublicFooter'
 
 type Tab = 'mentions' | 'cgu' | 'rgpd'
 
@@ -8,63 +10,86 @@ export default function Legal() {
   const requestedTab = searchParams.get('tab')
   const tab: Tab = requestedTab === 'cgu' || requestedTab === 'rgpd' ? requestedTab : 'mentions'
 
-  const tabs: { id: Tab; label: string; icon: React.ElementType }[] = [
-    { id: 'mentions', label: 'Mentions légales', icon: FileText },
-    { id: 'cgu', label: "CGU", icon: Scale },
-    { id: 'rgpd', label: 'Politique de confidentialité', icon: Shield },
+  const tabs: { id: Tab; label: string; shortLabel: string; icon: React.ElementType }[] = [
+    { id: 'mentions', label: 'Mentions légales', shortLabel: 'Mentions', icon: FileText },
+    { id: 'cgu', label: "CGU", shortLabel: 'CGU', icon: Scale },
+    { id: 'rgpd', label: 'Politique de confidentialité', shortLabel: 'Confidentialité', icon: Shield },
   ]
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-navy-50 to-white">
-      <div className="max-w-3xl mx-auto px-4 py-12 sm:py-16">
-        {/* Back */}
-        <Link to="/" className="mb-8 inline-flex min-h-11 items-center gap-1.5 text-sm text-navy-500 transition-colors hover:text-navy-700">
-          <ArrowLeft size={15} /> Retour à l'accueil
-        </Link>
+    <div className="min-h-screen bg-paper-100">
+      <PublicHeader tone="dark" />
 
-        {/* Tab bar */}
-        <div className="flex gap-1 bg-navy-100/60 p-1 rounded-xl mb-8">
-          {tabs.map((t) => {
-            const Icon = t.icon
-            return (
-              <button
-                key={t.id}
-                onClick={() => setSearchParams(t.id === 'mentions' ? {} : { tab: t.id })}
-                className={`flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 text-xs font-medium transition-all sm:text-sm ${
-                  tab === t.id
-                    ? 'bg-white text-navy-800 shadow-sm'
-                    : 'text-navy-500 hover:text-navy-700'
-                }`}
-              >
-                <Icon size={14} />
-                {t.label}
-              </button>
-            )
-          })}
-        </div>
+      <main id="contenu">
+        <section className="lf-ink relative isolate overflow-hidden text-paper-50">
+          <div className="pointer-events-none absolute inset-0 lf-ledger-lines opacity-50" aria-hidden="true" />
+          <div className="relative mx-auto max-w-3xl px-4 pb-12 pt-12 sm:px-6 sm:pb-14 sm:pt-16 lg:px-8">
+            <Link
+              to="/"
+              className="mb-6 inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-paper-100/65 transition-colors hover:text-paper-50"
+            >
+              <ArrowLeft size={15} aria-hidden="true" /> Retour à l’accueil
+            </Link>
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-300/85">Informations</p>
+            <h1 className="mt-4 font-serif text-[2.4rem] font-medium leading-[1.04] tracking-[-0.035em] text-paper-50 sm:text-[3.25rem]">
+              Transparence <span className="italic text-gold-200">&amp; cadre d’utilisation</span>
+            </h1>
+            <p className="mt-4 max-w-xl text-[15px] leading-7 text-paper-100/68">
+              Mentions légales, conditions d’utilisation et informations sur la confidentialité des données.
+            </p>
+          </div>
+        </section>
 
-        <div className="bg-white rounded-2xl border border-navy-100/60 p-6 sm:p-10">
-          {tab === 'mentions' && <MentionsLegales />}
-          {tab === 'cgu' && <CGU />}
-          {tab === 'rgpd' && <RGPD />}
+        <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+          <div className="mb-8 flex flex-col gap-1 rounded-xl border border-navy-900/10 bg-paper-50 p-1.5 shadow-sm sm:flex-row" role="group" aria-label="Documents légaux">
+            {tabs.map((t) => {
+              const Icon = t.icon
+              const active = tab === t.id
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSearchParams(t.id === 'mentions' ? {} : { tab: t.id })}
+                  className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-[13px] font-semibold transition-colors ${
+                    active
+                      ? 'bg-navy-900 text-paper-50'
+                      : 'text-navy-600 hover:bg-paper-100 hover:text-navy-950'
+                  }`}
+                >
+                  <Icon size={14} aria-hidden="true" />
+                  <span className="sm:hidden">{t.shortLabel}</span>
+                  <span className="hidden sm:inline">{t.label}</span>
+                </button>
+              )
+            })}
+          </div>
+
+          <div className="rounded-xl border border-navy-900/10 bg-paper-50 p-6 shadow-sm sm:p-10">
+            {tab === 'mentions' && <MentionsLegales />}
+            {tab === 'cgu' && <CGU />}
+            {tab === 'rgpd' && <RGPD />}
+          </div>
         </div>
-      </div>
+      </main>
+
+      <PublicFooter />
     </div>
   )
 }
 
 function Heading({ children }: { children: React.ReactNode }) {
-  return <h2 className="font-serif text-lg font-bold text-navy-900 mt-8 mb-3 first:mt-0">{children}</h2>
+  return <h2 className="font-serif text-[1.35rem] font-semibold leading-tight text-navy-950 mt-9 mb-3 first:mt-0">{children}</h2>
 }
 
 function P({ children }: { children: React.ReactNode }) {
-  return <p className="text-sm text-navy-600 leading-relaxed mb-3">{children}</p>
+  return <p className="text-[15px] leading-7 text-navy-700 mb-3.5">{children}</p>
 }
 
 function MentionsLegales() {
   return (
     <>
-      <h1 className="font-serif text-2xl font-bold text-navy-900 mb-6">Mentions légales</h1>
+      <h1 className="font-serif text-[1.9rem] font-semibold leading-tight tracking-[-0.025em] text-navy-950 mb-5">Mentions légales</h1>
 
       <Heading>Éditeur du site</Heading>
       <P>
@@ -103,7 +128,7 @@ function MentionsLegales() {
 function CGU() {
   return (
     <>
-      <h1 className="font-serif text-2xl font-bold text-navy-900 mb-6">Conditions Générales d'Utilisation</h1>
+      <h1 className="font-serif text-[1.9rem] font-semibold leading-tight tracking-[-0.025em] text-navy-950 mb-5">Conditions Générales d'Utilisation</h1>
       <P><em>Dernière mise à jour : juillet 2026</em></P>
 
       <Heading>1. Objet</Heading>
@@ -168,7 +193,7 @@ function CGU() {
 function RGPD() {
   return (
     <>
-      <h1 className="font-serif text-2xl font-bold text-navy-900 mb-6">Politique de confidentialité</h1>
+      <h1 className="font-serif text-[1.9rem] font-semibold leading-tight tracking-[-0.025em] text-navy-950 mb-5">Politique de confidentialité</h1>
       <P><em>Informations sur les traitements visibles dans l’application — mises à jour le 24 décembre 2026.</em></P>
 
       <Heading>1. Responsable du traitement</Heading>
@@ -179,7 +204,7 @@ function RGPD() {
 
       <Heading>2. Données collectées</Heading>
       <P>Selon les fonctionnalités utilisées, l’application traite notamment :</P>
-      <ul className="list-disc list-inside text-sm text-navy-600 mb-3 space-y-1 ml-2">
+      <ul className="list-disc list-inside text-[15px] leading-7 text-navy-700 mb-3 space-y-1.5 ml-2 marker:text-gold-600">
         <li><strong>Compte :</strong> nom, adresse email, rôle et empreinte du mot de passe pour les comptes concernés</li>
         <li><strong>Espace familial :</strong> noms, liens et années de naissance déclarés, biens, dettes, réponses partagées et points de vue individuels au Canvas, checklist et activité de l’espace</li>
         <li><strong>Scénarios de succession enregistrés :</strong> date de référence, patrimoine net, bénéficiaires sélectionnés, dons antérieurs déclarés, déclarations d’éligibilité à l’abattement handicap et résultat indicatif. Ils sont enregistrés dans l’espace familial.</li>
@@ -190,7 +215,7 @@ function RGPD() {
 
       <Heading>3. Finalités du traitement</Heading>
       <P>Vos données sont traitées pour :</P>
-      <ul className="list-disc list-inside text-sm text-navy-600 mb-3 space-y-1 ml-2">
+      <ul className="list-disc list-inside text-[15px] leading-7 text-navy-700 mb-3 space-y-1.5 ml-2 marker:text-gold-600">
         <li>Fournir et personnaliser le Service (simulations, assistant IA, dossier notaire)</li>
         <li>Gérer votre compte et vos invitations familiales</li>
         <li>Améliorer le Service et corriger les bugs</li>
@@ -206,7 +231,7 @@ function RGPD() {
       <P>
         Vos données ne sont jamais vendues. Elles peuvent être partagées avec :
       </P>
-      <ul className="list-disc list-inside text-sm text-navy-600 mb-3 space-y-1 ml-2">
+      <ul className="list-disc list-inside text-[15px] leading-7 text-navy-700 mb-3 space-y-1.5 ml-2 marker:text-gold-600">
         <li><strong>Vercel</strong> — hébergement de l’application et de ses fonctions serveur</li>
         <li><strong>Neon</strong> — base PostgreSQL utilisée pour les données applicatives</li>
         <li><strong>Auth0</strong> — authentification fédérée lorsque cette option est utilisée</li>
@@ -225,7 +250,7 @@ function RGPD() {
 
       <Heading>7. Vos droits (RGPD)</Heading>
       <P>Conformément au Règlement Général sur la Protection des Données, vous disposez des droits suivants :</P>
-      <ul className="list-disc list-inside text-sm text-navy-600 mb-3 space-y-1 ml-2">
+      <ul className="list-disc list-inside text-[15px] leading-7 text-navy-700 mb-3 space-y-1.5 ml-2 marker:text-gold-600">
         <li><strong>Droit d'accès</strong> — obtenir une copie de vos données</li>
         <li><strong>Droit de rectification</strong> — corriger des données inexactes</li>
         <li><strong>Droit à l'effacement</strong> — demander la suppression de vos données</li>
@@ -251,7 +276,7 @@ function RGPD() {
         Pour toute question relative à vos données personnelles, contactez <strong>contact@leguefacile.fr</strong>. La désignation et les coordonnées d’un éventuel délégué à la protection des données doivent être confirmées par l’éditeur.
       </P>
       <P>
-        Vous pouvez également adresser une réclamation à la CNIL : <a href="https://www.cnil.fr" target="_blank" rel="noopener noreferrer" className="underline text-navy-700 hover:text-navy-900">www.cnil.fr</a>.
+        Vous pouvez également adresser une réclamation à la CNIL : <a href="https://www.cnil.fr" target="_blank" rel="noopener noreferrer" className="underline decoration-gold-500/60 underline-offset-4 text-navy-800 hover:text-navy-950">www.cnil.fr</a>.
       </P>
     </>
   )

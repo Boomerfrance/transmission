@@ -115,10 +115,10 @@ export default function AccountSettings() {
 
   return (
     <div className="max-w-3xl mx-auto">
-      <h1 className="font-serif text-2xl sm:text-3xl font-bold text-navy-900 mb-2">Compte et données</h1>
+      <h1 className="font-serif text-[2rem] sm:text-[2.5rem] font-medium leading-tight tracking-[-0.03em] text-navy-950 mb-2">Compte et données</h1>
       <p className="text-sm text-navy-500 mb-8">Consultez les données de votre espace et gérez votre compte.</p>
 
-      <section className="rounded-2xl border border-navy-100 bg-white p-6 mb-6">
+      <section className="rounded-2xl border border-navy-900/10 bg-paper-50 p-6 mb-6">
         <div className="flex gap-3">
           <ShieldCheck className="text-navy-600 shrink-0" size={20} />
           <div>
@@ -141,7 +141,7 @@ export default function AccountSettings() {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-red-200 bg-white p-6">
+      <section className="rounded-2xl border border-red-200 bg-paper-50 p-6">
         <div className="flex gap-3 mb-4">
           <AlertTriangle className="text-red-600 shrink-0" size={20} />
           <div>
@@ -193,7 +193,7 @@ export default function AccountSettings() {
       </section>
 
       {accessMembers.length > 0 && (
-        <section className="rounded-2xl border border-navy-100 bg-white p-6 mt-6">
+        <section className="rounded-2xl border border-navy-900/10 bg-paper-50 p-6 mt-6">
           <h2 className="font-semibold text-navy-800">Transférer la propriété</h2>
         <p className="text-sm text-navy-600 mt-1">Le nouveau propriétaire prendra le contrôle de l’espace et votre accès sera conservé avec le rôle éditeur. La personne de référence de l’arbre reste la même après le transfert; les liens de parenté restent donc rattachés à cette personne.</p>
           <form onSubmit={handleTransfer} className="space-y-4 mt-4">

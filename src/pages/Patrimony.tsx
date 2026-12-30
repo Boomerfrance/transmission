@@ -226,11 +226,11 @@ export default function Patrimony() {
 
   if (loadError) {
     return (
-      <section className="mx-auto mt-8 max-w-2xl rounded-2xl border border-amber-200 bg-white p-6 shadow-sm sm:p-8" role="alert" aria-busy={loading} aria-labelledby="patrimony-load-error-title">
+      <section className="mx-auto mt-8 max-w-2xl rounded-2xl border border-amber-200 bg-paper-50 p-6 shadow-sm sm:p-8" role="alert" aria-busy={loading} aria-labelledby="patrimony-load-error-title">
         <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
           <AlertCircle size={22} aria-hidden="true" />
         </div>
-        <h1 id="patrimony-load-error-title" className="mb-3 font-serif text-2xl font-bold text-navy-900">Votre patrimoine n’a pas pu être chargé.</h1>
+        <h1 id="patrimony-load-error-title" className="mb-3 font-serif text-2xl font-semibold tracking-[-0.02em] text-navy-950">Votre patrimoine n’a pas pu être chargé.</h1>
         <p className="mb-6 max-w-xl text-sm leading-relaxed text-navy-600">Nous ne pouvons pas confirmer la liste de vos biens et dettes. Réessayez avant de modifier l’inventaire.</p>
         {loading && <p className="mb-4 text-sm text-navy-600" role="status">Nouvelle tentative en cours…</p>}
         <button
@@ -250,7 +250,7 @@ export default function Patrimony() {
       {/* Header */}
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-navy-900 mb-1">
+          <h1 className="font-serif text-[2rem] sm:text-[2.5rem] font-medium leading-tight tracking-[-0.03em] text-navy-950 mb-1">
             Cartographie du patrimoine
           </h1>
           <p className="text-navy-500 text-sm">
@@ -330,7 +330,7 @@ export default function Patrimony() {
           const val = byCategoryActif[cat] || 0
           const pct = totalActif > 0 ? ((val / totalActif) * 100).toFixed(0) : 0
           return (
-            <div key={cat} className="bg-white rounded-xl border border-navy-100 p-4">
+            <div key={cat} className="bg-paper-50 rounded-xl border border-navy-900/10 p-4">
               <div className={`flex items-center gap-1.5 mb-2 ${cfg.color}`}>
                 <Icon size={14} />
                 <span className="text-xs font-medium">{cfg.label}</span>
@@ -343,8 +343,8 @@ export default function Patrimony() {
       </div>
 
       {/* Actif list */}
-      <div className="bg-white rounded-2xl border border-navy-100/60 overflow-hidden mb-6">
-        <div className="px-6 py-4 border-b border-navy-100 flex items-center justify-between">
+      <div className="bg-paper-50 rounded-2xl border border-navy-900/10/60 overflow-hidden mb-6">
+        <div className="px-6 py-4 border-b border-navy-900/10 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ArrowUp size={16} className="text-emerald-500" />
             <h2 className="font-semibold text-navy-800">Actif — Biens</h2>
@@ -404,7 +404,7 @@ export default function Patrimony() {
       </div>
 
       {/* Passif list */}
-      <div className="bg-white rounded-2xl border border-red-100/60 overflow-hidden">
+      <div className="bg-paper-50 rounded-2xl border border-red-100/60 overflow-hidden">
         <div className="px-6 py-4 border-b border-red-100 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ArrowDown size={16} className="text-red-500" />
@@ -471,8 +471,8 @@ export default function Patrimony() {
           onClick={(event) => { if (event.target === event.currentTarget && !submitting) setShowForm(false) }}
         >
           <div ref={formDialogRef} className="flex min-h-full items-start justify-center sm:items-center">
-          <div className="max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto rounded-2xl bg-white shadow-2xl sm:max-h-[calc(100dvh-2rem)]">
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-navy-100 bg-white px-4 py-4 sm:px-6">
+          <div className="max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto rounded-2xl bg-paper-50 shadow-2xl sm:max-h-[calc(100dvh-2rem)]">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-navy-900/10 bg-paper-50 px-4 py-4 sm:px-6">
               <h3 id="patrimony-form-title" className="font-semibold text-navy-800">
                 {editId
                   ? form.category === 'dette' ? 'Modifier la dette' : 'Modifier le bien'
@@ -561,7 +561,7 @@ export default function Patrimony() {
                 />
               </div>
 
-            <div className="sticky bottom-0 flex items-center justify-end gap-2 border-t border-navy-100 bg-white px-4 py-3 sm:px-6">
+            <div className="sticky bottom-0 flex items-center justify-end gap-2 border-t border-navy-900/10 bg-paper-50 px-4 py-3 sm:px-6">
               <button
                 type="button"
                 onClick={() => setShowForm(false)}

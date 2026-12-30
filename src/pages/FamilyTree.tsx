@@ -57,7 +57,7 @@ function TreeNodeCard({ node, members, onEdit, onDelete, onAddChild, canEdit, de
   const colorClass = REL_COLORS[node.relationship] || 'bg-gray-100 text-gray-700 border-gray-200'
 
   return (
-    <div className={depth > 0 ? 'ml-6 border-l-2 border-navy-100 pl-4' : ''}>
+    <div className={depth > 0 ? 'ml-6 border-l-2 border-navy-900/10 pl-4' : ''}>
       <div className="group flex items-start gap-3 py-2">
         {node.children.length > 0 && (
           <button
@@ -71,7 +71,7 @@ function TreeNodeCard({ node, members, onEdit, onDelete, onAddChild, canEdit, de
         )}
         {node.children.length === 0 && <div className="w-4" />}
 
-        <div className="flex-1 bg-white rounded-xl border border-navy-100 p-4 shadow-sm hover:shadow-md transition-shadow">
+        <div className="flex-1 bg-paper-50 rounded-xl border border-navy-900/10 p-4 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-gradient-to-br from-navy-700 to-navy-500 flex items-center justify-center shadow-sm">
@@ -150,7 +150,7 @@ function FamilyGraphBranch({ node, canEdit, onEdit, onDelete, onAddChild }: {
   const relLabel = RELATIONSHIPS.find(r => r.value === node.relationship)?.label || node.relationship
   const colorClass = REL_COLORS[node.relationship] || 'bg-gray-100 text-gray-700 border-gray-200'
   const card = (
-    <div className="w-44 rounded-xl border border-navy-100 bg-white p-3 text-center shadow-sm">
+    <div className="w-44 rounded-xl border border-navy-900/10 bg-paper-50 p-3 text-center shadow-sm">
       <div className={`mx-auto flex h-12 w-12 items-center justify-center rounded-full border-2 text-sm font-bold ${colorClass}`}>
         {node.name.split(' ').map(word => word[0]).join('').slice(0, 2).toUpperCase()}
       </div>
@@ -402,8 +402,8 @@ export default function FamilyTree() {
 
   if (loadError) {
     return (
-      <section className="mx-auto mt-8 max-w-2xl rounded-2xl border border-amber-200 bg-white p-6 shadow-sm sm:p-8" role="alert" aria-busy={loading}>
-        <h1 className="mb-2 font-serif text-2xl font-bold text-navy-900">Arbre familial indisponible</h1>
+      <section className="mx-auto mt-8 max-w-2xl rounded-2xl border border-amber-200 bg-paper-50 p-6 shadow-sm sm:p-8" role="alert" aria-busy={loading}>
+        <h1 className="mb-2 font-serif text-2xl font-semibold tracking-[-0.02em] text-navy-950">Arbre familial indisponible</h1>
         <p className="mb-5 text-sm leading-relaxed text-navy-600">Les membres enregistrés n’ont pas pu être chargés. Réessayez avant de modifier l’arbre; nous ne pouvons pas confirmer son état pour le moment.</p>
         {loading && <p className="mb-4 text-sm text-navy-600" role="status">Nouvelle tentative en cours…</p>}
         <button type="button" onClick={() => { if (!loading) void load() }} aria-disabled={loading} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-navy-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-navy-700 aria-disabled:cursor-wait aria-disabled:opacity-50">{loading ? 'Nouvelle tentative…' : 'Réessayer'}</button>
@@ -416,7 +416,7 @@ export default function FamilyTree() {
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-serif text-navy-800 flex items-center gap-3">
+          <h1 className="font-serif text-[2rem] sm:text-[2.5rem] font-medium leading-tight tracking-[-0.03em] text-navy-950 flex items-center gap-3">
             <Users className="text-gold-500" size={28} />
             Arbre Familial
           </h1>
@@ -442,7 +442,7 @@ export default function FamilyTree() {
               type="button"
               onClick={() => void confirmReferenceReview()}
               disabled={confirmingReferenceReview}
-              className="mt-3 min-h-11 rounded-lg border border-amber-400 bg-white px-3 text-sm font-semibold text-amber-950 hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800 disabled:opacity-60"
+              className="mt-3 min-h-11 rounded-lg border border-amber-400 bg-paper-50 px-3 text-sm font-semibold text-amber-950 hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800 disabled:opacity-60"
             >
               {confirmingReferenceReview ? 'Enregistrement…' : 'Confirmer après relecture'}
             </button>
@@ -457,7 +457,7 @@ export default function FamilyTree() {
             type="button"
             onClick={() => setViewMode('graph')}
             aria-pressed={viewMode === 'graph'}
-            className={`flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all ${viewMode === 'graph' ? 'bg-white text-navy-800 shadow-sm' : 'text-navy-500 hover:text-navy-700'}`}
+            className={`flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all ${viewMode === 'graph' ? 'bg-paper-50 text-navy-800 shadow-sm' : 'text-navy-500 hover:text-navy-700'}`}
           >
             <GitBranch size={14} /> Graphique
           </button>
@@ -465,7 +465,7 @@ export default function FamilyTree() {
             type="button"
             onClick={() => setViewMode('list')}
             aria-pressed={viewMode === 'list'}
-            className={`flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all ${viewMode === 'list' ? 'bg-white text-navy-800 shadow-sm' : 'text-navy-500 hover:text-navy-700'}`}
+            className={`flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all ${viewMode === 'list' ? 'bg-paper-50 text-navy-800 shadow-sm' : 'text-navy-500 hover:text-navy-700'}`}
           >
             <List size={14} /> Liste
           </button>
@@ -475,19 +475,19 @@ export default function FamilyTree() {
       {/* Stats */}
       {members.length > 0 && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-xl border border-navy-100 bg-white p-4 text-center">
+          <div className="rounded-xl border border-navy-900/10 bg-paper-50 p-4 text-center">
             <div className="text-2xl font-bold text-navy-800">{members.length}</div>
             <div className="text-sm text-navy-500">Membres</div>
           </div>
-          <div className="rounded-xl border border-navy-100 bg-white p-4 text-center">
+          <div className="rounded-xl border border-navy-900/10 bg-paper-50 p-4 text-center">
             <div className="text-2xl font-bold text-navy-800">{generations.size}</div>
             <div className="text-sm text-navy-500">Générations</div>
           </div>
-          <div className="rounded-xl border border-navy-100 bg-white p-4 text-center">
+          <div className="rounded-xl border border-navy-900/10 bg-paper-50 p-4 text-center">
             <div className="text-2xl font-bold text-navy-800">{members.filter(m => ['fils', 'fille'].includes(m.relationship)).length}</div>
             <div className="text-sm text-navy-500">Enfants</div>
           </div>
-          <div className="rounded-xl border border-navy-100 bg-white p-4 text-center">
+          <div className="rounded-xl border border-navy-900/10 bg-paper-50 p-4 text-center">
             <div className="text-2xl font-bold text-navy-800">{members.filter(m => ['petit-fils', 'petite-fille'].includes(m.relationship)).length}</div>
             <div className="text-sm text-navy-500">Petits-enfants</div>
           </div>
@@ -501,7 +501,7 @@ export default function FamilyTree() {
       )}
 
       {canEditFamily && (
-        <section className="rounded-xl border border-navy-100 bg-white p-4" aria-labelledby="reference-person-settings-heading">
+        <section className="rounded-xl border border-navy-900/10 bg-paper-50 p-4" aria-labelledby="reference-person-settings-heading">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 id="reference-person-settings-heading" className="text-sm font-semibold text-navy-800">Personne de référence de l’arbre</h2>
@@ -519,7 +519,7 @@ export default function FamilyTree() {
             )}
           </div>
           {editingReferencePerson && (
-            <div className="mt-3 border-t border-navy-100 pt-3">
+            <div className="mt-3 border-t border-navy-900/10 pt-3">
               <label htmlFor="reference-person-name" className="block text-sm font-medium text-navy-700">Nom de la personne de référence</label>
               <p id="reference-person-help" className="mt-1 text-xs leading-relaxed text-navy-500">Modifier ce nom relance la relecture des liens avant toute estimation successorale.</p>
               <input
@@ -556,7 +556,7 @@ export default function FamilyTree() {
 
       {/* Tree */}
       {members.length === 0 ? (
-        <section className="rounded-2xl border border-navy-100 bg-white px-5 py-8 text-center sm:px-8 sm:py-10" aria-labelledby="family-empty-title">
+        <section className="rounded-2xl border border-navy-900/10 bg-paper-50 px-5 py-8 text-center sm:px-8 sm:py-10" aria-labelledby="family-empty-title">
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-navy-50 text-navy-500" aria-hidden="true">
             <Users size={27} />
           </div>
@@ -578,7 +578,7 @@ export default function FamilyTree() {
           </button>}
         </section>
       ) : viewMode === 'graph' ? (
-        <div className="overflow-x-auto rounded-2xl border border-navy-100 bg-white p-5 sm:p-6">
+        <div className="overflow-x-auto rounded-2xl border border-navy-900/10 bg-paper-50 p-5 sm:p-6">
           <div className="mb-5 max-w-2xl">
             <h2 className="font-semibold text-navy-900">Liens familiaux déclarés</h2>
             <p className="mt-1 text-sm leading-relaxed text-navy-500">Les traits représentent les rattachements déclarés entre les personnes.</p>
@@ -595,7 +595,7 @@ export default function FamilyTree() {
           </ul>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-navy-100 p-6">
+        <div className="bg-paper-50 rounded-2xl border border-navy-900/10 p-6">
           <div className="space-y-1">
             {tree.map(node => (
               <TreeNodeCard
@@ -623,8 +623,8 @@ export default function FamilyTree() {
           onClick={(event) => { if (event.target === event.currentTarget) setShowForm(false) }}
         >
           <div className="flex min-h-full items-start justify-center sm:items-center">
-          <div className="max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-2xl bg-white shadow-xl">
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-navy-100 bg-white px-4 py-4 sm:px-6">
+          <div className="max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-2xl bg-paper-50 shadow-xl">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-navy-900/10 bg-paper-50 px-4 py-4 sm:px-6">
               <h2 id="family-member-form-title" className="text-lg font-semibold text-navy-800">
                 {editing ? 'Modifier le membre' : 'Ajouter un membre'}
               </h2>

@@ -176,8 +176,8 @@ export default function Invitations() {
 
   if (loadError) {
     return (
-      <section className="mx-auto mt-8 max-w-2xl rounded-2xl border border-amber-200 bg-white p-6 shadow-sm sm:p-8" role="alert" aria-busy={loading}>
-        <h1 className="mb-2 font-serif text-2xl font-bold text-navy-900">Invitations indisponibles</h1>
+      <section className="mx-auto mt-8 max-w-2xl rounded-2xl border border-amber-200 bg-paper-50 p-6 shadow-sm sm:p-8" role="alert" aria-busy={loading}>
+        <h1 className="mb-2 font-serif text-2xl font-semibold tracking-[-0.02em] text-navy-950">Invitations indisponibles</h1>
         <p className="mb-5 text-sm leading-relaxed text-navy-600">L’état des invitations n’a pas pu être chargé. Réessayez avant d’en envoyer une ou de répondre à une invitation.</p>
         {loading && <p className="mb-4 text-sm text-navy-600" role="status">Nouvelle tentative en cours…</p>}
         <button type="button" onClick={() => { if (!loading) void load() }} aria-disabled={loading} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-navy-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-navy-700 aria-disabled:cursor-wait aria-disabled:opacity-50">{loading ? 'Nouvelle tentative…' : 'Réessayer'}</button>
@@ -189,7 +189,7 @@ export default function Invitations() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl sm:text-3xl font-serif text-navy-800 flex items-center gap-3">
+        <h1 className="font-serif text-[2rem] sm:text-[2.5rem] font-medium leading-tight tracking-[-0.03em] text-navy-950 flex items-center gap-3">
           <UserPlus className="text-gold-500" size={28} />
           Invitations Famille
         </h1>
@@ -255,7 +255,7 @@ export default function Invitations() {
                 tabIndex={linkedInvitationId === inv.id ? -1 : undefined}
                 role={linkedInvitationId === inv.id ? 'group' : undefined}
                 aria-label={linkedInvitationId === inv.id ? `Invitation de ${inv.inviterName || 'un proche'} pour l’espace familial ${inv.familyName || 'Famille'}` : undefined}
-                className={`flex flex-col gap-4 rounded-xl border bg-white p-4 sm:flex-row sm:items-center sm:justify-between ${linkedInvitationId === inv.id ? 'border-gold-400 ring-2 ring-gold-300' : 'border-gold-200'}`}
+                className={`flex flex-col gap-4 rounded-xl border bg-paper-50 p-4 sm:flex-row sm:items-center sm:justify-between ${linkedInvitationId === inv.id ? 'border-gold-400 ring-2 ring-gold-300' : 'border-gold-200'}`}
               >
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-navy-800">Espace familial : « {inv.familyName || 'Famille'} »</p>
@@ -295,7 +295,7 @@ export default function Invitations() {
       )}
 
       {/* Send invitation */}
-      {canInvite ? <div className="bg-white rounded-2xl border border-navy-100 p-6">
+      {canInvite ? <div className="bg-paper-50 rounded-2xl border border-navy-900/10 p-6">
         <h2 className="text-lg font-semibold text-navy-800 mb-4 flex items-center gap-2">
           <Send className="text-navy-500" size={20} />
           Inviter un proche
@@ -340,15 +340,15 @@ export default function Invitations() {
           </button>
         </form>
         <p className="text-xs text-navy-500 mt-3">
-          💡 La personne invitée devra créer un compte (ou se connecter) avec cette adresse email pour accepter l'invitation.
+          La personne invitée devra créer un compte (ou se connecter) avec cette adresse email pour accepter l'invitation.
         </p>
-      </div> : <section className="rounded-2xl border border-navy-100 bg-navy-50/60 p-5" aria-labelledby="invitation-access-heading">
+      </div> : <section className="rounded-2xl border border-navy-900/10 bg-navy-50/60 p-5" aria-labelledby="invitation-access-heading">
         <h2 id="invitation-access-heading" className="text-sm font-semibold text-navy-800">Accès membre</h2>
         <p className="mt-1 text-sm leading-relaxed text-navy-600">Vous pouvez consulter les informations partagées et ajouter votre point de vue personnel au Canvas. Les réponses communes restent non modifiables; seuls le propriétaire et les éditeurs peuvent inviter ou retirer des proches.</p>
       </section>}
 
       {/* Sent invitations */}
-      <div className="bg-white rounded-2xl border border-navy-100 p-6">
+      <div className="bg-paper-50 rounded-2xl border border-navy-900/10 p-6">
         <h2 className="text-lg font-semibold text-navy-800 mb-4 flex items-center gap-2">
           <Users className="text-navy-500" size={20} />
           Invitations envoyées
@@ -366,7 +366,7 @@ export default function Invitations() {
               const status = STATUS_LABELS[inv.status] || STATUS_LABELS.pending
               const StatusIcon = status.icon
               return (
-                <div key={inv.id} className="flex flex-col gap-3 rounded-xl border border-navy-100 p-3 hover:bg-navy-50/30 sm:flex-row sm:items-center sm:justify-between">
+                <div key={inv.id} className="flex flex-col gap-3 rounded-xl border border-navy-900/10 p-3 hover:bg-navy-50/30 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-3">
                     <div className="w-9 h-9 rounded-full bg-navy-100 flex items-center justify-center">
                       <Mail size={16} className="text-navy-500" />
@@ -388,7 +388,7 @@ export default function Invitations() {
                         type="button"
                         onClick={() => void handleResend(inv.id)}
                         disabled={resendingId !== null || sending || processingInvitationId !== null}
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-navy-200 bg-white px-3 text-xs font-semibold text-navy-700 hover:bg-navy-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 disabled:cursor-wait disabled:opacity-60"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-navy-200 bg-paper-50 px-3 text-xs font-semibold text-navy-700 hover:bg-navy-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 disabled:cursor-wait disabled:opacity-60"
                       >
                         {resendingId === inv.id ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : <RotateCw size={13} aria-hidden="true" />}
                         {resendingId === inv.id ? 'Envoi…' : 'Renvoyer le courriel'}

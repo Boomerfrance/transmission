@@ -336,12 +336,12 @@ export default function Dashboard() {
 
   if (loadError) {
     return (
-      <section className="mx-auto mt-8 max-w-2xl rounded-2xl border border-amber-200 bg-white p-6 shadow-sm sm:p-8" role="alert" aria-busy={loading}>
+      <section className="mx-auto mt-8 max-w-2xl rounded-2xl border border-amber-200 bg-paper-50 p-6 shadow-sm sm:p-8" role="alert" aria-busy={loading}>
         <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
           <AlertCircle size={22} />
         </div>
         <p className="mb-1 text-sm font-medium text-amber-800">Tableau de bord indisponible</p>
-        <h1 className="mb-3 font-serif text-2xl font-bold text-navy-900">Vos données n’ont pas pu être chargées.</h1>
+        <h1 className="mb-3 font-serif text-2xl font-semibold tracking-[-0.02em] text-navy-950">Vos données n’ont pas pu être chargées.</h1>
         <p className="mb-6 max-w-xl text-sm leading-relaxed text-navy-600">
           Le service n’a pas répondu à toutes les demandes. Nous ne pouvons pas confirmer l’état de votre espace pour le moment.
         </p>
@@ -361,19 +361,20 @@ export default function Dashboard() {
   return (
     <div>
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-navy-900 mb-2">
-          Bonjour, {firstName} 👋
+      <div className="mb-8 border-b border-navy-900/10 pb-6">
+        <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-gold-700">Tableau de bord</p>
+        <h1 className="mb-2 font-serif text-[2rem] font-medium leading-tight tracking-[-0.03em] text-navy-950 sm:text-[2.5rem]">
+          Bonjour, {firstName}
         </h1>
-        <p className="text-navy-500">
-          Voici l'avancement de la préparation de votre transmission patrimoniale.
+        <p className="text-[15px] leading-7 text-navy-600">
+          Voici l’avancement de la préparation de votre transmission patrimoniale.
         </p>
       </div>
 
       {partialLoadError && (
         <div className="mb-6 flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between" role="status">
           <p>Une partie de vos informations n’a pas pu être chargée. Les étapes concernées sont signalées comme indisponibles.</p>
-          <button type="button" onClick={() => void loadDashboard()} disabled={loading} className="min-h-11 shrink-0 rounded-lg border border-amber-300 bg-white px-3 font-semibold hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 disabled:cursor-wait disabled:opacity-60">
+          <button type="button" onClick={() => void loadDashboard()} disabled={loading} className="min-h-11 shrink-0 rounded-lg border border-amber-300 bg-paper-50 px-3 font-semibold hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 disabled:cursor-wait disabled:opacity-60">
             {loading ? 'Rechargement…' : 'Recharger les données'}
           </button>
         </div>
@@ -381,22 +382,23 @@ export default function Dashboard() {
 
       {/* Guided next step and observable preparation progress */}
       {loading ? (
-        <div className="mb-8 rounded-2xl border border-navy-100 bg-white p-6 text-sm text-navy-500" role="status">
+        <div className="mb-8 rounded-xl border border-navy-900/10 bg-paper-50 p-6 text-sm text-navy-500" role="status">
           Chargement de votre prochaine étape…
         </div>
       ) : (
-        <section className="relative mb-8 overflow-hidden rounded-2xl bg-gradient-to-br from-navy-900 via-navy-800 to-navy-700 p-6 text-white shadow-sm sm:p-8" aria-labelledby="next-step-title">
-          <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full border border-white/10" aria-hidden="true" />
-          <div className="pointer-events-none absolute -right-8 -top-12 h-40 w-40 rounded-full border border-gold-300/10" aria-hidden="true" />
+        <section className="lf-ink relative mb-8 overflow-hidden rounded-2xl border border-gold-300/20 p-6 text-paper-50 shadow-md sm:p-8" aria-labelledby="next-step-title">
+          <div className="pointer-events-none absolute inset-0 lf-ledger-lines opacity-40" aria-hidden="true" />
+          <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full border border-paper-50/10" aria-hidden="true" />
+          <div className="pointer-events-none absolute -right-8 -top-12 h-40 w-40 rounded-full border border-gold-300/15" aria-hidden="true" />
           <div className="relative grid gap-8 md:grid-cols-[minmax(0,1.35fr)_minmax(240px,0.65fr)] md:items-end">
             <div>
-              <div className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-gold-300">
-                <Sparkles size={15} /> Votre prochain pas
+              <div className="mb-4 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-gold-300">
+                <Sparkles size={14} aria-hidden="true" /> Votre prochain pas
               </div>
-              <h2 id="next-step-title" className="max-w-xl font-serif text-2xl font-bold leading-tight sm:text-3xl">
+              <h2 id="next-step-title" className="max-w-xl font-serif text-[1.9rem] font-medium leading-[1.1] tracking-[-0.025em] text-paper-50 sm:text-[2.4rem]">
                 {journey.nextAction.title}
               </h2>
-              <p className="mt-3 max-w-lg text-sm leading-relaxed text-navy-100">
+              <p className="mt-3 max-w-lg text-sm leading-6 text-paper-100/72">
                 {journey.nextAction.detail}
               </p>
               {journey.nextAction.id === 'refresh' ? (
@@ -419,16 +421,16 @@ export default function Dashboard() {
               )}
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-white/5 p-4 sm:p-5">
+            <div className="rounded-xl border border-white/10 bg-paper-50/5 p-4 sm:p-5">
               <div className="mb-3 flex items-end justify-between gap-3">
                 <div>
-                  <p className="text-xs text-navy-200">Étapes de préparation suivies</p>
-                  <p className="mt-1 text-2xl font-semibold tabular-nums">{journey.completedCount}<span className="text-base font-normal text-navy-200"> / {journey.totalCount}</span></p>
+                  <p className="text-xs text-paper-100/60">Étapes de préparation suivies</p>
+                  <p className="mt-1 font-serif text-[1.9rem] font-medium leading-none tabular-nums text-paper-50">{journey.completedCount}<span className="text-base font-normal text-paper-100/55"> / {journey.totalCount}</span></p>
                 </div>
-                <span className="text-sm font-medium text-gold-300">{journey.progress}%</span>
+                <span className="text-sm font-semibold tabular-nums text-gold-300">{journey.progress}%</span>
               </div>
               <div
-                className="h-2 overflow-hidden rounded-full bg-white/10"
+                className="h-2 overflow-hidden rounded-full bg-paper-50/10"
                 role="progressbar"
                 aria-label="Étapes de préparation suivies dans l’application"
                 aria-valuemin={0}
@@ -437,7 +439,7 @@ export default function Dashboard() {
               >
                 <div className="h-full rounded-full bg-gold-400 transition-[width] duration-500" style={{ width: `${journey.progress}%` }} />
               </div>
-              <p className="mt-3 text-[11px] leading-relaxed text-navy-200">
+              <p className="mt-3 text-[11px] leading-relaxed text-paper-100/55">
                 Ce score décrit les étapes suivies dans l’application. Il ne garantit pas que les informations familiales ou patrimoniales soient exhaustives, ni que les droits soient validés.
               </p>
               <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-1" aria-label="Étapes de préparation">
@@ -446,12 +448,12 @@ export default function Dashboard() {
                     <Link
                       to={milestone.route}
                       aria-label={`${milestone.title}: ${milestone.progressLabel}`}
-                      className="group -mx-2 flex min-h-11 items-start gap-2 rounded-lg px-2 py-1.5 text-xs transition-colors hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white"
+                      className="group -mx-2 flex min-h-11 items-start gap-2 rounded-lg px-2 py-1.5 text-xs transition-colors hover:bg-paper-50/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white"
                     >
                       <CheckCircle2 size={14} className={`mt-0.5 shrink-0 ${milestone.complete ? 'text-emerald-300' : 'text-white/30'}`} aria-hidden="true" />
                       <span className="min-w-0">
-                        <span className={`block group-hover:text-white ${milestone.complete ? 'text-emerald-200' : 'text-navy-100'}`}>{milestone.title}</span>
-                        <span className="mt-0.5 block text-[11px] leading-snug text-navy-200">{milestone.progressLabel}</span>
+                        <span className={`block group-hover:text-paper-50 ${milestone.complete ? 'text-emerald-200' : 'text-paper-100/85'}`}>{milestone.title}</span>
+                        <span className="mt-0.5 block text-[11px] leading-snug text-paper-100/50">{milestone.progressLabel}</span>
                       </span>
                     </Link>
                   </li>
@@ -467,13 +469,13 @@ export default function Dashboard() {
           <div className="mb-4 flex items-start gap-3">
             <AlertCircle size={19} className="mt-0.5 shrink-0 text-amber-700" aria-hidden="true" />
             <div>
-              <h2 id="situation-prompts-heading" className="font-semibold text-navy-900">À vérifier pour votre situation</h2>
+              <h2 id="situation-prompts-heading" className="font-serif text-xl font-semibold text-navy-950">À vérifier pour votre situation</h2>
               <p className="mt-1 text-xs leading-relaxed text-navy-600">Ces rappels s’appuient sur les informations de votre espace et préparent les échanges avec vos professionnels.</p>
             </div>
           </div>
           <ul id="situation-prompts-list" className="grid gap-3 md:grid-cols-2">
             {situationPrompts.slice(0, showAllSituationPrompts ? situationPrompts.length : 3).map((prompt) => (
-              <li key={prompt.id} className="rounded-xl border border-amber-200/80 bg-white p-4">
+              <li key={prompt.id} className="rounded-xl border border-amber-200/80 bg-paper-50 p-4">
                 <h3 className="text-sm font-semibold text-navy-800">{prompt.title}</h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-navy-600">{prompt.detail}</p>
                 <Link to={prompt.route} className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-navy-800 underline underline-offset-2 hover:text-amber-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">
@@ -488,7 +490,7 @@ export default function Dashboard() {
               aria-controls="situation-prompts-list"
               aria-expanded={showAllSituationPrompts}
               onClick={() => setShowAllSituationPrompts((current) => !current)}
-              className="mt-4 inline-flex min-h-11 items-center rounded-lg border border-amber-300 bg-white px-3 text-sm font-semibold text-navy-800 hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
+              className="mt-4 inline-flex min-h-11 items-center rounded-lg border border-amber-300 bg-paper-50 px-3 text-sm font-semibold text-navy-800 hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
             >
               {showAllSituationPrompts ? 'Réduire la liste' : `Afficher les ${situationPrompts.length - 3} autres points`}
             </button>
@@ -500,7 +502,7 @@ export default function Dashboard() {
       <section className="mb-8" aria-labelledby="tools-heading">
         <div className="mb-4 flex items-end justify-between gap-4">
           <div>
-            <h2 id="tools-heading" className="font-serif text-xl font-bold text-navy-900">Vos espaces de préparation</h2>
+            <h2 id="tools-heading" className="font-serif text-[1.5rem] font-semibold tracking-[-0.02em] text-navy-950">Vos espaces de préparation</h2>
             <p className="mt-1 text-sm text-navy-500">Revenez à chaque outil quand vous en avez besoin.</p>
           </div>
           <span className="hidden text-xs text-navy-500 sm:inline">Le simulateur reste exploratoire</span>
@@ -512,14 +514,14 @@ export default function Dashboard() {
               : desc
 
             return (
-            <Link key={to} to={to} className="group rounded-xl border border-navy-100 bg-white p-4 transition-all hover:border-navy-200 hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-500">
+            <Link key={to} to={to} className="group rounded-xl border border-navy-900/10 bg-paper-50 p-4 transition-all hover:border-navy-900/20 hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-500">
               <div className="mb-3 flex items-center justify-between">
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-navy-50 text-navy-700 transition-colors group-hover:bg-gold-50 group-hover:text-gold-700">
                   <Icon size={18} />
                 </span>
                 <ArrowRight size={15} className="text-navy-500 transition-transform group-hover:translate-x-0.5 group-hover:text-navy-700" aria-hidden="true" />
               </div>
-              <h3 className="text-sm font-semibold text-navy-800">{title}</h3>
+              <h3 className="font-serif text-[1.05rem] font-semibold text-navy-900">{title}</h3>
               <p className="mt-1 text-xs leading-relaxed text-navy-500">{toolDescription}</p>
             </Link>
             )
@@ -529,9 +531,9 @@ export default function Dashboard() {
 
       {/* AI Assistant hint */}
       <section className="mb-8 grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(260px,0.6fr)]" aria-label="Collaboration familiale">
-        <div className="rounded-xl border border-navy-100 bg-white p-5" aria-labelledby="activity-heading">
+        <div className="rounded-xl border border-navy-900/10 bg-paper-50 p-5" aria-labelledby="activity-heading">
           <div className="mb-4 flex items-center justify-between gap-3">
-            <h2 id="activity-heading" className="font-semibold text-navy-800">Contributions récentes</h2>
+            <h2 id="activity-heading" className="font-serif text-[1.2rem] font-semibold text-navy-950">Contributions récentes</h2>
             <span className="text-xs text-navy-500">Dans cet espace familial</span>
           </div>
           {activity === null ? (
@@ -562,8 +564,8 @@ export default function Dashboard() {
           )}
         </div>
 
-        <div className="rounded-xl border border-navy-100 bg-white p-5" aria-labelledby="collaboration-heading">
-          <h2 id="collaboration-heading" className="font-semibold text-navy-800">Préparer à plusieurs</h2>
+        <div className="rounded-xl border border-navy-900/10 bg-paper-50 p-5" aria-labelledby="collaboration-heading">
+          <h2 id="collaboration-heading" className="font-serif text-[1.2rem] font-semibold text-navy-950">Préparer à plusieurs</h2>
           {pendingInvitations === null ? (
             <div className="mt-3 text-sm text-navy-500" role={invitationsLoading ? 'status' : 'alert'}>
               <p>{invitationsLoading ? 'Chargement des invitations…' : 'État des invitations momentanément indisponible.'}</p>
@@ -603,24 +605,24 @@ export default function Dashboard() {
               </Link>
             </>
           )}
-          <p className="mt-4 border-t border-navy-100 pt-3 text-xs leading-relaxed text-navy-500">
+          <p className="mt-4 border-t border-navy-900/10 pt-3 text-xs leading-relaxed text-navy-500">
             Le Canvas distingue la réponse partagée des points de vue personnels. Les accords signalés restent saisis par une personne et ne confirment pas l’accord de chaque proche.
           </p>
         </div>
       </section>
 
       {/* Assistant entry point and data use disclosure */}
-      <section aria-labelledby="assistant-prompt-title" className="rounded-xl border border-gold-200/60 bg-gradient-to-r from-gold-50 to-amber-50/50 p-5">
+      <section aria-labelledby="assistant-prompt-title" className="rounded-xl border border-gold-300/50 bg-paper-50 p-5">
         <div className="flex items-start gap-3">
           <div className="w-9 h-9 rounded-lg bg-gold-100 text-gold-600 flex items-center justify-center flex-shrink-0">
             <Sparkles size={18} />
           </div>
           <div>
-            <h2 id="assistant-prompt-title" className="font-medium text-navy-800 mb-1">Assistant IA disponible</h2>
+            <h2 id="assistant-prompt-title" className="mb-1 font-serif text-[1.2rem] font-semibold text-navy-950">Assistant IA disponible</h2>
             <p className="text-sm text-navy-600">
               Posez une question générale sur la transmission patrimoniale, la fiscalité successorale ou la préparation du dossier notaire.
             </p>
-            <p className="mt-3 rounded-lg border border-gold-200/70 bg-white/70 px-3 py-2 text-xs leading-relaxed text-navy-600">
+            <p className="mt-3 rounded-lg border border-gold-200/70 bg-paper-100/70 px-3 py-2 text-xs leading-relaxed text-navy-600">
               Votre message et l’historique sont transmis à OpenRouter et enregistrés dans votre compte. Le contexte familial reste désactivé jusqu’à ce que vous l’activiez dans l’assistant.{' '}
               <Link to="/mentions-legales?tab=rgpd" className="font-semibold text-navy-800 underline underline-offset-2 hover:text-gold-800">Détails sur les données</Link>
             </p>

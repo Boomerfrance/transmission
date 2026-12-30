@@ -295,11 +295,11 @@ export default function Documents() {
 
   if (loadError) {
     return (
-      <section className="mx-auto mt-8 max-w-2xl rounded-2xl border border-amber-200 bg-white p-6 shadow-sm sm:p-8" role="alert" aria-busy={loading} aria-labelledby="documents-load-error-title">
+      <section className="mx-auto mt-8 max-w-2xl rounded-2xl border border-amber-200 bg-paper-50 p-6 shadow-sm sm:p-8" role="alert" aria-busy={loading} aria-labelledby="documents-load-error-title">
         <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
           <AlertCircle size={22} aria-hidden="true" />
         </div>
-        <h1 id="documents-load-error-title" className="mb-3 font-serif text-2xl font-bold text-navy-900">Vos documents n’ont pas pu être chargés.</h1>
+        <h1 id="documents-load-error-title" className="mb-3 font-serif text-2xl font-semibold tracking-[-0.02em] text-navy-950">Vos documents n’ont pas pu être chargés.</h1>
         <p className="mb-6 max-w-xl text-sm leading-relaxed text-navy-600">Nous ne pouvons pas confirmer l’état des pièces suivies. Réessayez avant d’ajouter ou de modifier le suivi.</p>
         {loading && <p className="mb-4 text-sm text-navy-600" role="status">Nouvelle tentative en cours…</p>}
         <button
@@ -319,8 +319,8 @@ export default function Documents() {
       {/* Header */}
       <div className="mb-6 flex items-start justify-between gap-3">
         <div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-navy-900 mb-1">
-            Documents 📄
+          <h1 className="font-serif text-[2rem] sm:text-[2.5rem] font-medium leading-tight tracking-[-0.03em] text-navy-950 mb-1">
+            Documents
           </h1>
           <p className="text-navy-500 text-sm">
             Suivez l'état des pièces à fournir pour le dossier de transmission.
@@ -355,7 +355,7 @@ export default function Documents() {
       {formSuccess && <p className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800" role="status">{formSuccess}</p>}
 
       {/* Progress bar */}
-      <div className="bg-white rounded-2xl border border-navy-100/60 shadow-sm p-5 mb-6">
+      <div className="bg-paper-50 rounded-2xl border border-navy-900/10/60 shadow-sm p-5 mb-6">
         <div className="flex items-center justify-between mb-3">
           <span className="text-sm font-medium text-navy-700">Pièces obtenues ou déclarées non concernées</span>
           <span className="text-lg font-bold text-navy-800">{progress}%</span>
@@ -396,15 +396,15 @@ export default function Documents() {
 
       {/* Suggestions (only if < 5 docs) */}
       {docs.length < 5 && !pageError && (
-        <div className="bg-navy-50 border border-navy-100 rounded-xl p-4 mb-6">
-          <p className="text-sm font-medium text-navy-700 mb-2">📋 Documents recommandés :</p>
+        <div className="bg-navy-50 border border-navy-900/10 rounded-xl p-4 mb-6">
+          <p className="text-sm font-medium text-navy-700 mb-2">Documents recommandés :</p>
           <div className="flex flex-wrap gap-2">
             {SUGGESTED_DOCS.filter((s) => !docs.some((d) => d.name === s.name)).slice(0, 6).map((sug) => (
               <button
                 key={sug.name}
                 onClick={() => addSuggested(sug)}
                 disabled={addingSuggestion !== null}
-                className="min-h-11 rounded-full border border-navy-200 px-3 py-2 text-left text-xs text-navy-600 transition-colors hover:border-navy-300 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 disabled:opacity-60"
+                className="min-h-11 rounded-full border border-navy-200 px-3 py-2 text-left text-xs text-navy-600 transition-colors hover:border-navy-300 hover:bg-paper-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 disabled:opacity-60"
               >
                 {addingSuggestion === sug.name ? 'Ajout…' : `+ ${sug.name}`}
               </button>
@@ -421,7 +421,7 @@ export default function Documents() {
             aria-label="Filtrer par catégorie"
             value={filterCat}
             onChange={(e) => setFilterCat(e.target.value)}
-            className="min-h-11 rounded-lg border border-navy-200 bg-white px-3 py-2 text-xs text-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700"
+            className="min-h-11 rounded-lg border border-navy-200 bg-paper-50 px-3 py-2 text-xs text-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700"
           >
             <option value="all">Toutes catégories</option>
             {CATEGORIES.map((c) => (
@@ -432,7 +432,7 @@ export default function Documents() {
             aria-label="Filtrer par statut"
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="min-h-11 rounded-lg border border-navy-200 bg-white px-3 py-2 text-xs text-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700"
+            className="min-h-11 rounded-lg border border-navy-200 bg-paper-50 px-3 py-2 text-xs text-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700"
           >
             <option value="all">Tous statuts</option>
             {STATUS_OPTIONS.map((s) => (
@@ -444,7 +444,7 @@ export default function Documents() {
 
       {/* Form (modal-like) */}
       {canEditFamily && showForm && (
-        <div className="mb-6 rounded-2xl border border-navy-200 bg-white p-4 shadow-lg sm:p-6">
+        <div className="mb-6 rounded-2xl border border-navy-200 bg-paper-50 p-4 shadow-lg sm:p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-semibold text-navy-800">
               {editingId ? 'Modifier le document' : 'Ajouter un document'}
@@ -554,7 +554,7 @@ export default function Documents() {
               )}
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-navy-100 pt-3">
+            <div className="flex justify-end gap-2 border-t border-navy-900/10 pt-3">
               <button type="button" onClick={() => resetForm()} disabled={submitting} className="min-h-11 rounded-lg px-4 py-2 text-sm text-navy-600 hover:bg-navy-50 hover:text-navy-800 disabled:opacity-50">
                 Annuler
               </button>
@@ -573,7 +573,7 @@ export default function Documents() {
 
       {/* Document list */}
       {filtered.length === 0 && docs.length === 0 && pageError ? null : filtered.length === 0 && docs.length === 0 ? (
-        <div className="text-center py-16 bg-white rounded-2xl border border-navy-100/60">
+        <div className="text-center py-16 bg-paper-50 rounded-2xl border border-navy-900/10/60">
           <FolderOpen size={48} className="mx-auto text-navy-500 mb-4" />
           <h3 className="font-semibold text-navy-700 mb-1">Aucun document</h3>
           <p className="text-sm text-navy-500 mb-4">
@@ -587,7 +587,7 @@ export default function Documents() {
           </button>}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-xl border border-navy-100 bg-white px-4 py-8 text-center text-sm text-navy-500">
+        <div className="flex flex-col items-center gap-3 rounded-xl border border-navy-900/10 bg-paper-50 px-4 py-8 text-center text-sm text-navy-500">
           <p>Aucun document ne correspond aux filtres.</p>
           <button
             type="button"
@@ -608,7 +608,7 @@ export default function Documents() {
             return (
               <div
                 key={doc.id}
-                className="rounded-xl border border-navy-100/60 bg-white p-4 shadow-sm transition-colors hover:border-navy-200"
+                className="rounded-xl border border-navy-900/10/60 bg-paper-50 p-4 shadow-sm transition-colors hover:border-navy-200"
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="flex items-start gap-3 flex-1 min-w-0">

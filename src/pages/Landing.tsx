@@ -1,307 +1,594 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
-  Shield,
-  Users,
-  FileText,
+  ArrowUpRight,
   Calculator,
-  ChevronRight,
-  CheckCircle2,
-  Sparkles,
+  Check,
+  FileDown,
+  FileText,
+  Landmark,
+  ShieldCheck,
+  Users,
 } from 'lucide-react'
-import { useAuth } from '../lib/AuthContext'
+import PublicHeader from '../components/PublicHeader'
+import PublicFooter from '../components/PublicFooter'
+
+const preparationSteps = [
+  {
+    number: '01',
+    title: 'Structure familiale',
+    question: 'Qui est concerné ?',
+    detail: 'Déclarez les personnes, les liens et la personne de référence pour éviter les suppositions.',
+  },
+  {
+    number: '02',
+    title: 'Biens et documents',
+    question: 'Quelles informations réunir ?',
+    detail: 'Rassemblez les actifs, les dettes et les pièces utiles. Les éléments manquants restent visibles.',
+  },
+  {
+    number: '03',
+    title: 'Questions à discuter',
+    question: 'Qu’est-ce qui reste à clarifier ?',
+    detail: 'Chaque proche peut noter son point de vue personnel, distinct de la réponse commune du Canvas.',
+  },
+  {
+    number: '04',
+    title: 'Dossier de préparation',
+    question: 'Que revoir avec le notaire ?',
+    detail: 'Relisez la synthèse, les hypothèses et les questions ouvertes avant votre rendez-vous.',
+  },
+]
+
+const tools = [
+  {
+    icon: Calculator,
+    title: 'Simulateur fiscal',
+    description: 'Une première estimation indicative pour la succession ou la donation, avec les barèmes et les limites affichés.',
+    meta: 'Sans compte',
+    to: '/simulateur',
+  },
+  {
+    icon: Landmark,
+    title: 'Arbre & patrimoine',
+    description: 'Déclarez les liens familiaux, les biens et les dettes dans un espace partagé, lisible par ceux qui y ont accès.',
+    meta: 'Espace famille',
+    to: '/inscription',
+  },
+  {
+    icon: Users,
+    title: 'Canvas familial',
+    description: 'Chaque membre peut ajouter son point de vue personnel sans modifier la réponse commune, pour faire apparaître les sujets à discuter.',
+    meta: 'Espace famille',
+    to: '/inscription',
+  },
+  {
+    icon: FileDown,
+    title: 'Dossier notaire',
+    description: 'Une synthèse à relire avec votre notaire : situation déclarée, scénarios enregistrés et questions à vérifier.',
+    meta: 'Espace famille',
+    to: '/inscription',
+  },
+]
+
+const journeySteps = [
+  {
+    number: '01',
+    title: 'Structurez',
+    description: 'Rassemblez les personnes concernées dans l’arbre familial et vérifiez les liens déclarés.',
+  },
+  {
+    number: '02',
+    title: 'Inventoriez',
+    description: 'Ajoutez les biens et dettes utiles à votre préparation.',
+  },
+  {
+    number: '03',
+    title: 'Mettez en commun',
+    description: 'Répondez aux questions de préparation et notez les points à discuter en famille.',
+  },
+  {
+    number: '04',
+    title: 'Préparez le rendez-vous',
+    description: 'Rassemblez les documents, explorez une estimation indicative et relisez le dossier.',
+  },
+]
+
+const dossierSections = [
+  'Résumé du dossier',
+  'Inventaire du patrimoine',
+  'Situation familiale déclarée',
+  'Simulation fiscale indicative',
+  'Scénarios enregistrés',
+  'Canvas familial',
+  'Checklist de préparation',
+  'État des documents',
+]
 
 export default function Landing() {
-  const { login } = useAuth()
+  const [activeStep, setActiveStep] = useState(0)
+  const currentStep = preparationSteps[activeStep]
+
   return (
-    <div className="min-h-screen bg-white">
-      {/* Navbar */}
-      <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-navy-100/60">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <Link to="/" className="flex min-h-11 items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-navy-900 flex items-center justify-center">
-                <span className="text-white text-[11px] font-semibold tracking-tight">LF</span>
-              </div>
-              <span className="text-[16px] font-medium text-navy-800 tracking-[-0.01em]">Lègue Facile</span>
-            </Link>
-            <div className="hidden md:flex items-center gap-8">
-              <a href="#fonctionnalites" className="inline-flex min-h-11 items-center text-sm text-navy-600 transition-colors hover:text-navy-800">Fonctionnalités</a>
-              <a href="#comment-ca-marche" className="inline-flex min-h-11 items-center text-sm text-navy-600 transition-colors hover:text-navy-800">Comment ça marche</a>
-              <Link to="/simulateur" className="inline-flex min-h-11 items-center text-sm text-navy-600 transition-colors hover:text-navy-800">Simulateur</Link>
-              <Link to="/blog" className="inline-flex min-h-11 items-center text-sm text-navy-600 transition-colors hover:text-navy-800">Blog & FAQ</Link>
-            </div>
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => void login()}
-                className="min-h-11 rounded-lg px-3 text-sm font-medium text-navy-600 transition-colors hover:bg-navy-50 hover:text-navy-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700"
+    <div className="min-h-screen bg-paper-100">
+      <PublicHeader
+        tone="dark"
+        landingAnchors
+        primaryAction={{ to: '/simulateur', label: 'Essayer sans compte', mobileLabel: 'Essayer' }}
+      />
+
+      <main id="contenu">
+        {/* Hero — the preparation dossier as the first viewport */}
+        <section className="lf-ink relative isolate overflow-hidden text-paper-50">
+          <div className="pointer-events-none absolute inset-0 lf-ledger-lines opacity-55" aria-hidden="true" />
+          <div
+            className="pointer-events-none absolute -right-40 top-24 h-[32rem] w-[32rem] rounded-full border border-gold-300/15"
+            aria-hidden="true"
+          />
+          <div
+            className="pointer-events-none absolute -right-24 top-40 h-[24rem] w-[24rem] rounded-full border border-paper-50/8"
+            aria-hidden="true"
+          />
+
+          <div className="relative mx-auto grid max-w-6xl gap-14 px-4 pb-20 pt-14 sm:px-6 sm:pb-24 sm:pt-20 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-16 lg:px-8 lg:pb-28 lg:pt-24">
+            <div>
+              <h1 className="lf-reveal max-w-[12ch] font-serif text-[3.15rem] font-medium leading-[0.98] tracking-[-0.04em] text-paper-50 sm:text-[4.4rem] lg:text-[5.15rem]">
+                Les bonnes questions,
+                <span className="mt-1 block italic text-gold-200">avant le rendez-vous.</span>
+              </h1>
+              <p
+                className="lf-reveal mt-7 max-w-xl text-base leading-7 text-paper-100/72 sm:text-lg sm:leading-8"
+                style={{ '--lf-delay': '110ms' } as React.CSSProperties}
               >
-                Connexion
-              </button>
-              <Link
-                to="/simulateur"
-                aria-label="Essayer le simulateur sans compte"
-                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-navy-800 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700"
-              >
-                <span className="sm:hidden">Essayer</span>
-                <span className="hidden sm:inline">Essayer sans compte</span>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </nav>
-
-      {/* Hero */}
-      <section className="relative isolate overflow-hidden bg-[#fbfaf7]">
-        <div className="pointer-events-none absolute inset-y-0 right-0 -z-10 hidden w-[48%] bg-[#f2efe7] lg:block" />
-        <div className="pointer-events-none absolute -left-28 top-16 -z-10 h-72 w-72 rounded-full border border-gold-300/40" aria-hidden="true" />
-
-        <div className="mx-auto grid max-w-6xl gap-12 px-4 pb-16 pt-14 sm:px-6 sm:pb-20 sm:pt-20 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-16 lg:px-8 lg:py-24">
-          <div>
-            <div className="mb-6 inline-flex items-center gap-2 border-b border-gold-400/70 pb-2 text-xs font-semibold uppercase tracking-[0.16em] text-gold-800">
-              <Sparkles size={14} aria-hidden="true" />
-              Une préparation claire, à votre rythme
-            </div>
-            <h1 className="max-w-2xl font-serif text-[2.7rem] font-semibold leading-[1.04] tracking-[-0.025em] text-navy-950 sm:text-6xl lg:text-[4.2rem]">
-              Les bonnes questions, avant le rendez-vous.
-            </h1>
-            <p className="mt-6 max-w-xl text-base leading-7 text-navy-600 sm:text-lg sm:leading-8">
-              Rassemblez les informations de votre famille, repérez ce qui reste à clarifier et préparez un dossier à relire avec votre notaire.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link to="/simulateur" className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-navy-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-900">
-                <Calculator size={17} aria-hidden="true" /> Commencer par une estimation
-                <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-              </Link>
-              <Link to="/inscription" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-navy-300 bg-transparent px-5 py-3 text-sm font-semibold text-navy-800 transition-colors hover:border-navy-500 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-900">
-                Préparer en famille <ChevronRight size={17} aria-hidden="true" />
-              </Link>
-            </div>
-            <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-navy-500 sm:text-sm">
-              <span className="inline-flex items-center gap-1.5"><CheckCircle2 size={15} className="text-emerald-700" aria-hidden="true" /> Sans compte pour commencer</span>
-              <span className="inline-flex items-center gap-1.5"><CheckCircle2 size={15} className="text-emerald-700" aria-hidden="true" /> Montants indicatifs à vérifier</span>
-            </div>
-            <Link
-              to="/mentions-legales?tab=rgpd"
-              className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-md text-xs font-medium text-navy-600 underline decoration-navy-300 underline-offset-2 transition-colors hover:text-navy-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 sm:text-sm"
-            >
-              <Shield size={14} aria-hidden="true" /> Comprendre le partage et la confidentialité des données
-            </Link>
-          </div>
-
-          <div className="relative mx-auto w-full max-w-lg lg:ml-auto">
-            <div className="absolute -right-3 -top-3 h-full w-full border border-gold-400/60 sm:-right-5 sm:-top-5" aria-hidden="true" />
-            <div className="relative border border-navy-200 bg-white p-5 shadow-[0_24px_70px_-38px_rgba(24,27,37,0.35)] sm:p-7">
-              <div className="flex items-start justify-between gap-5 border-b border-navy-100 pb-5">
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-700">Votre espace de préparation</p>
-                  <h2 className="mt-2 font-serif text-2xl font-semibold text-navy-900 sm:text-3xl">Avancer, étape par étape</h2>
-                </div>
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gold-300 text-gold-700" aria-hidden="true"><FileText size={18} /></div>
-              </div>
-              <ol className="mt-2 divide-y divide-navy-100">
-                {[
-                  { number: '01', title: 'Structure familiale', detail: 'Qui est concerné ?' },
-                  { number: '02', title: 'Biens et documents', detail: 'Quelles informations réunir ?' },
-                  { number: '03', title: 'Questions à discuter', detail: 'Qu’est-ce qui reste à clarifier ?' },
-                  { number: '04', title: 'Dossier de préparation', detail: 'Que revoir avec le notaire ?' },
-                ].map((step) => (
-                  <li key={step.number} className="flex items-center gap-4 py-4">
-                    <span className="font-serif text-lg text-gold-700">{step.number}</span>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold text-navy-800">{step.title}</p>
-                      <p className="mt-0.5 text-xs text-navy-500">{step.detail}</p>
-                    </div>
-                    <ArrowRight size={15} className="shrink-0 text-navy-500" aria-hidden="true" />
-                  </li>
-                ))}
-              </ol>
-              <div className="mt-3 border-l-2 border-gold-500 bg-[#fbfaf7] px-4 py-3">
-                <p className="text-xs leading-relaxed text-navy-600">Le simulateur donne un repère indicatif. Il ne remplace ni l’analyse de votre situation ni les conseils d’un notaire.</p>
-              </div>
-            </div>
-            <p className="mt-4 text-right text-[10px] font-medium uppercase tracking-[0.15em] text-navy-500">Lègue Facile · préparer avant de décider</p>
-          </div>
-        </div>
-      </section>
-
-      {/* What families can do */}
-      <section className="bg-navy-800 py-12" aria-labelledby="benefits-heading">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 id="benefits-heading" className="sr-only">Pourquoi préparer avec Lègue Facile</h2>
-          <div className="grid grid-cols-1 gap-8 text-center md:grid-cols-3">
-            <div className="mx-auto max-w-sm">
-              <h3 className="font-serif text-xl font-bold text-white mb-2">Commencer sans compte</h3>
-              <div className="text-navy-200 text-sm leading-relaxed">Obtenez un premier repère avec le simulateur, puis explorez les limites du calcul.</div>
-            </div>
-            <div className="mx-auto max-w-sm">
-              <h3 className="font-serif text-xl font-bold text-white mb-2">Préparer à plusieurs</h3>
-              <div className="text-navy-200 text-sm leading-relaxed">Rassemblez les informations et les points à discuter dans un espace familial partagé.</div>
-            </div>
-            <div className="mx-auto max-w-sm">
-              <h3 className="font-serif text-xl font-bold text-white mb-2">Arriver avec un dossier</h3>
-              <div className="text-navy-200 text-sm leading-relaxed">Organisez les éléments utiles à votre rendez-vous et faites valider les questions par un notaire.</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Features */}
-      <section id="fonctionnalites" className="py-20 lg:py-28 bg-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-navy-900 mb-4">
-              Les outils pour préparer votre rendez-vous
-            </h2>
-            <p className="text-navy-500 text-lg max-w-2xl mx-auto">
-              Des outils pour rassembler les informations familiales, faire ressortir les points à discuter et préparer votre rendez-vous chez le notaire.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              {
-                icon: Calculator,
-                title: 'Simulateur fiscal',
-                desc: 'Estimez vos droits de succession et explorez les scénarios de donation en quelques clics.',
-                color: 'bg-blue-50 text-blue-600',
-              },
-              {
-                icon: Users,
-                title: 'Questions familiales',
-                desc: 'Chaque membre de l’espace peut noter son point de vue séparément et repérer les sujets à discuter avec ses proches.',
-                color: 'bg-emerald-50 text-emerald-600',
-              },
-              {
-                icon: FileText,
-                title: 'Dossier Notaire',
-                desc: 'Préparez un dossier de synthèse pour organiser votre rendez-vous chez le notaire.',
-                color: 'bg-amber-50 text-amber-600',
-              },
-              {
-                icon: Shield,
-                title: 'Confidentialité',
-                desc: 'Les accès sont réservés aux membres autorisés de votre espace familial. Consultez les données traitées et les limites de confidentialité.',
-                color: 'bg-purple-50 text-purple-600',
-              },
-            ].map(({ icon: Icon, title, desc, color }) => (
-              <div
-                key={title}
-                className="group p-6 rounded-2xl border border-navy-100/60 hover:border-navy-200 hover:shadow-lg hover:shadow-navy-100/30 transition-all bg-white"
-              >
-                <div className={`w-11 h-11 rounded-xl ${color} flex items-center justify-center mb-4`}>
-                  <Icon size={20} />
-                </div>
-                <h3 className="font-semibold text-navy-800 mb-2">{title}</h3>
-                <p className="text-navy-500 text-sm leading-relaxed">{desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section id="comment-ca-marche" className="py-20 lg:py-28 bg-navy-50/40">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-navy-900 mb-4">
-              Comment ça marche
-            </h2>
-            <p className="text-navy-500 text-lg max-w-2xl mx-auto">
-              Un parcours de préparation en quatre étapes.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {[
-              {
-                step: '01',
-                title: 'Structurez',
-                desc: 'Rassemblez les personnes concernées dans l’arbre familial et vérifiez les liens déclarés.',
-              },
-              {
-                step: '02',
-                title: 'Inventoriez',
-                desc: 'Ajoutez les biens et dettes utiles à votre préparation.',
-              },
-              {
-                step: '03',
-                title: 'Mettez en commun',
-                desc: 'Répondez aux questions de préparation et notez les points à discuter en famille.',
-              },
-              {
-                step: '04',
-                title: 'Préparez le rendez-vous',
-                desc: 'Rassemblez les documents, explorez une estimation indicative et relisez le dossier.',
-              },
-            ].map(({ step, title, desc }) => (
-              <div key={step} className="relative">
-                <div className="text-5xl font-serif text-navy-200/60 mb-3">{step}</div>
-                <h3 className="font-semibold text-navy-800 text-lg mb-2">{title}</h3>
-                <p className="text-navy-500 text-sm leading-relaxed">{desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="py-20 lg:py-28">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative rounded-3xl bg-gradient-to-br from-navy-800 via-navy-900 to-navy-950 px-8 py-16 sm:px-16 text-center overflow-hidden">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-gold-400/10 rounded-full blur-3xl" />
-            <div className="absolute bottom-0 left-0 w-48 h-48 bg-navy-400/10 rounded-full blur-3xl" />
-
-            <div className="relative">
-              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-white mb-4">
-                Commencez dès aujourd'hui
-              </h2>
-              <p className="text-navy-200 text-lg max-w-xl mx-auto mb-8">
-                Commencez par une estimation indicative, puis préparez les informations à revoir avec un notaire.
-                Le simulateur est accessible sans compte.
+                Rassemblez les informations de votre famille, repérez ce qui reste à clarifier et préparez un dossier
+                à relire avec votre notaire.
               </p>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                <Link
-                  to="/simulateur"
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 font-medium text-navy-800 shadow-lg transition-colors hover:bg-navy-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-                >
-                  <Calculator size={18} aria-hidden="true" />
-                  Lancer le simulateur gratuit
-                </Link>
-                <Link
-                  to="/inscription"
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-navy-500/60 bg-navy-700/60 px-6 py-3.5 font-medium text-white transition-colors hover:bg-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-                >
-                  Créer mon espace
+
+              <div
+                className="lf-reveal mt-9 flex flex-col gap-3 sm:flex-row sm:items-center"
+                style={{ '--lf-delay': '200ms' } as React.CSSProperties}
+              >
+                <Link to="/simulateur" className="lf-btn lf-btn-primary min-h-12 px-5">
+                  <Calculator size={17} aria-hidden="true" />
+                  Commencer par une estimation
                   <ArrowRight size={16} aria-hidden="true" />
                 </Link>
+                <Link to="/inscription" className="lf-btn lf-btn-outline-light min-h-12 px-5">
+                  Préparer en famille
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </Link>
               </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      {/* Footer */}
-      <footer className="border-t border-navy-100 py-12">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-navy-900 flex items-center justify-center">
-                <span className="text-white text-[10px] font-semibold tracking-tight">LF</span>
+              <div
+                className="lf-reveal mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-paper-100/60"
+                style={{ '--lf-delay': '280ms' } as React.CSSProperties}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Check size={14} className="text-gold-300" aria-hidden="true" />
+                  Sans compte pour commencer
+                </span>
+                <span className="hidden h-4 w-px bg-paper-50/15 sm:block" aria-hidden="true" />
+                <span className="inline-flex items-center gap-2">
+                  <Check size={14} className="text-gold-300" aria-hidden="true" />
+                  Montants indicatifs, à vérifier avec un professionnel
+                </span>
               </div>
-              <span className="text-[14px] font-medium text-navy-700">Lègue Facile</span>
+
+              <Link
+                to="/mentions-legales?tab=rgpd"
+                className="lf-reveal mt-5 inline-flex min-h-11 items-center gap-2 rounded-md text-[13px] font-medium text-paper-100/70 underline decoration-paper-50/25 underline-offset-4 transition-colors hover:text-paper-50"
+                style={{ '--lf-delay': '340ms' } as React.CSSProperties}
+              >
+                <ShieldCheck size={15} aria-hidden="true" />
+                Comprendre le partage et la confidentialité des données
+              </Link>
             </div>
-            <div className="flex items-center gap-4">
-              <Link to="/mentions-legales?tab=mentions" className="inline-flex min-h-11 items-center text-sm text-navy-500 transition-colors hover:text-navy-600">Mentions légales</Link>
-              <Link to="/mentions-legales?tab=cgu" className="inline-flex min-h-11 items-center text-sm text-navy-500 transition-colors hover:text-navy-600">CGU</Link>
-              <Link to="/mentions-legales?tab=rgpd" className="inline-flex min-h-11 items-center text-sm text-navy-500 transition-colors hover:text-navy-600">RGPD</Link>
+
+            {/* The dossier artifact */}
+            <div className="relative mx-auto w-full max-w-[34rem] lg:ml-auto">
+              <div
+                className="lf-reveal-sheet absolute -right-3 -top-4 hidden h-full w-full rotate-[2.2deg] rounded-[0.9rem] border border-gold-300/35 bg-paper-50/8 sm:block"
+                aria-hidden="true"
+              />
+              <div
+                className="lf-reveal-sheet relative overflow-hidden rounded-[0.9rem] border border-gold-300/35 bg-paper-50 p-5 text-navy-900 shadow-[0_40px_90px_-32px_rgba(0,0,0,0.65)] sm:p-8"
+                style={{ '--lf-delay': '150ms' } as React.CSSProperties}
+              >
+                <div className="pointer-events-none absolute inset-0 lf-paper-lines opacity-50" aria-hidden="true" />
+
+                {/* Seal */}
+                <div
+                  className="pointer-events-none absolute -right-6 -top-6 flex h-28 w-28 rotate-[9deg] items-center justify-center rounded-full border border-seal-500/35 text-center text-[8px] font-bold uppercase leading-[1.5] tracking-[0.15em] text-seal-600/70"
+                  aria-hidden="true"
+                >
+                  <span className="flex h-[5.25rem] w-[5.25rem] flex-col items-center justify-center rounded-full border border-seal-500/25">
+                    Dossier
+                    <br />
+                    de travail
+                  </span>
+                </div>
+
+                <div className="relative border-b border-navy-900/12 pb-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-serif text-[1.65rem] font-semibold leading-none tracking-[-0.025em] text-navy-950 sm:text-[2rem]">
+                      Dossier de transmission
+                    </p>
+                    <span className="lf-seal border-navy-500/25 bg-paper-100 px-2.5 py-1 text-[9px] text-navy-600">
+                      Aperçu illustratif
+                    </span>
+                  </div>
+                  <p className="mt-2 text-[13px] text-navy-500">Famille Moreau — préparation avant rendez-vous</p>
+                </div>
+
+                <div className="relative mt-3" role="group" aria-label="Étapes du dossier de préparation">
+                  {preparationSteps.map((step, index) => {
+                    const active = index === activeStep
+                    return (
+                      <button
+                        key={step.number}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setActiveStep(index)}
+                        className={`group flex min-h-[4.25rem] w-full items-center gap-4 border-b border-navy-900/10 px-2 py-3 text-left transition-colors sm:px-3 ${
+                          active ? 'bg-navy-900 text-paper-50' : 'hover:bg-paper-100/90'
+                        }`}
+                      >
+                        <span
+                          className={`font-serif text-[1.2rem] leading-none ${
+                            active ? 'text-gold-300' : 'text-gold-700'
+                          }`}
+                        >
+                          {step.number}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[14px] font-semibold tracking-[-0.01em] sm:text-[15px]">
+                            {step.title}
+                          </span>
+                          <span className={`mt-0.5 block text-xs ${active ? 'text-paper-100/65' : 'text-navy-500'}`}>
+                            {step.question}
+                          </span>
+                        </span>
+                        <ArrowRight
+                          size={15}
+                          className={`shrink-0 transition-transform ${
+                            active ? 'translate-x-0.5 text-gold-300' : 'text-navy-400 group-hover:translate-x-0.5'
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </button>
+                    )
+                  })}
+                </div>
+
+                <div className="relative mt-5 min-h-[5.5rem] rounded-lg border border-navy-900/10 bg-paper-100/75 px-4 py-4" aria-live="polite">
+                  <div key={currentStep.number} className="lf-step-enter">
+                    <p className="font-serif text-[1.15rem] font-semibold leading-snug text-navy-900">
+                      {currentStep.title}
+                    </p>
+                    <p className="mt-1.5 text-[13px] leading-6 text-navy-600">{currentStep.detail}</p>
+                  </div>
+                </div>
+
+                <p className="relative mt-4 text-[11px] leading-5 text-navy-500">
+                  Le simulateur donne un repère indicatif. Il ne remplace ni l’analyse de votre situation ni les
+                  conseils d’un notaire.
+                </p>
+              </div>
+
+              <p className="mt-4 text-right text-[10px] font-semibold uppercase tracking-[0.18em] text-paper-200/45">
+                Lègue Facile · préparer avant de décider
+              </p>
             </div>
-            <p className="text-sm text-navy-500">
-              © 2026 Lègue Facile. Plateforme d'aide à la préparation — ne constitue pas un conseil juridique ou fiscal.
-            </p>
           </div>
-        </div>
-      </footer>
+        </section>
+
+        {/* Commitments band */}
+        <section className="border-b border-navy-900/10 bg-paper-50" aria-label="Principes de préparation">
+          <div className="mx-auto grid max-w-6xl divide-y divide-navy-900/10 px-4 sm:px-6 md:grid-cols-3 md:divide-x md:divide-y-0 lg:px-8">
+            <div className="py-8 md:pr-8 lg:py-10">
+              <p className="font-serif text-[1.35rem] font-semibold leading-tight tracking-[-0.02em] text-navy-950">
+                Commencer sans compte
+              </p>
+              <p className="mt-2 max-w-xs text-sm leading-6 text-navy-600">
+                Le simulateur donne un premier repère avant toute inscription, avec ses limites visibles.
+              </p>
+            </div>
+            <div className="py-8 md:px-8 lg:py-10">
+              <p className="font-serif text-[1.35rem] font-semibold leading-tight tracking-[-0.02em] text-navy-950">
+                Préparer à plusieurs
+              </p>
+              <p className="mt-2 max-w-xs text-sm leading-6 text-navy-600">
+                Les informations partagées et les points de vue personnels restent distincts dans l’espace familial.
+              </p>
+            </div>
+            <div className="py-8 md:pl-8 lg:py-10">
+              <p className="font-serif text-[1.35rem] font-semibold leading-tight tracking-[-0.02em] text-navy-950">
+                Arriver avec un dossier
+              </p>
+              <p className="mt-2 max-w-xs text-sm leading-6 text-navy-600">
+                Les hypothèses et les questions ouvertes sont conservées pour l’échange avec le notaire.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Tools editorial index */}
+        <section id="outils" className="lf-paper relative scroll-mt-24 py-20 lg:py-28" aria-labelledby="tools-title">
+          <div className="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16 lg:px-8">
+            <div className="lg:sticky lg:top-28 lg:self-start">
+              <h2
+                id="tools-title"
+                className="max-w-md font-serif text-[2.35rem] font-medium leading-[1.05] tracking-[-0.035em] text-navy-950 sm:text-[3.1rem]"
+              >
+                Les outils pour préparer votre rendez-vous.
+              </h2>
+              <p className="mt-5 max-w-md text-[15px] leading-7 text-navy-600">
+                Des outils pour rassembler les informations familiales, faire ressortir les points à discuter et
+                préparer votre rendez-vous chez le notaire.
+              </p>
+
+              <div className="mt-9 max-w-sm rounded-xl border border-navy-900/12 bg-paper-50 p-5 shadow-sm">
+                <div className="flex items-center gap-2 text-navy-900">
+                  <FileText size={16} className="text-gold-700" aria-hidden="true" />
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-navy-700">
+                    Ce que le dossier rassemble
+                  </p>
+                </div>
+                <ul className="mt-4 space-y-2.5 text-sm text-navy-700">
+                  {['Structure familiale déclarée', 'Biens, dettes et documents suivis', 'Points de vue et questions ouvertes', 'Scénarios indicatifs enregistrés'].map((item) => (
+                    <li key={item} className="flex items-start gap-2.5">
+                      <span className="mt-[0.42rem] h-1.5 w-1.5 shrink-0 rounded-full bg-gold-500" aria-hidden="true" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-4 border-t border-navy-900/10 pt-3 text-xs leading-5 text-navy-500">
+                  Un dossier de préparation, pas une conclusion juridique ou fiscale.
+                </p>
+              </div>
+            </div>
+
+            <div className="border-t border-navy-900/15">
+              {tools.map(({ icon: Icon, title, description, meta, to }) => (
+                <Link
+                  key={title}
+                  to={to}
+                  className="group grid gap-4 border-b border-navy-900/15 py-7 transition-colors hover:bg-paper-50/70 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-6 sm:px-3"
+                >
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full border border-navy-900/15 text-navy-700 transition-colors group-hover:border-gold-500/60 group-hover:bg-gold-50 group-hover:text-gold-700">
+                    <Icon size={19} strokeWidth={1.7} aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="flex flex-wrap items-center gap-3">
+                      <span className="font-serif text-[1.65rem] font-semibold leading-tight tracking-[-0.025em] text-navy-950">
+                        {title}
+                      </span>
+                      <span className="rounded-full border border-navy-900/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-navy-500">
+                        {meta}
+                      </span>
+                    </span>
+                    <span className="mt-2 block max-w-xl text-sm leading-6 text-navy-600">{description}</span>
+                  </span>
+                  <span className="hidden items-center self-center text-navy-700 sm:flex">
+                    <span className="mr-3 text-xs font-semibold uppercase tracking-[0.12em] text-navy-500 opacity-0 transition-opacity group-hover:opacity-100">
+                      Ouvrir
+                    </span>
+                    <ArrowRight
+                      size={18}
+                      className="transition-transform group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Four-step journey */}
+        <section
+          id="parcours"
+          className="relative scroll-mt-24 overflow-hidden border-y border-navy-900/10 bg-navy-50 py-20 lg:py-28"
+          aria-labelledby="journey-title"
+        >
+          <div className="pointer-events-none absolute inset-0 lf-paper-lines opacity-45" aria-hidden="true" />
+          <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div className="max-w-2xl">
+              <h2
+                id="journey-title"
+                className="font-serif text-[2.35rem] font-medium leading-[1.05] tracking-[-0.035em] text-navy-950 sm:text-[3.1rem]"
+              >
+                Comment ça marche
+              </h2>
+              <p className="mt-4 text-[15px] leading-7 text-navy-600">
+                Un parcours de préparation en quatre étapes, du premier lien familial jusqu’aux questions à poser.
+              </p>
+            </div>
+
+            <ol className="mt-14 grid gap-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+              {journeySteps.map((step) => (
+                <li key={step.number} className="relative border-t border-navy-900/20 pt-6">
+                  <span
+                    className="absolute -top-[0.32rem] left-0 h-2.5 w-2.5 rounded-full bg-gold-500 ring-4 ring-navy-50"
+                    aria-hidden="true"
+                  />
+                  <span className="block font-serif text-[2.4rem] font-medium leading-none tracking-[-0.03em] text-gold-600/80">
+                    {step.number}
+                  </span>
+                  <h3 className="mt-5 font-serif text-[1.5rem] font-semibold leading-tight tracking-[-0.02em] text-navy-950">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2.5 max-w-xs text-sm leading-6 text-navy-600">{step.description}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* Notary dossier */}
+        <section className="lf-ink relative overflow-hidden py-20 text-paper-50 lg:py-28" aria-labelledby="dossier-title">
+          <div className="pointer-events-none absolute inset-0 lf-ledger-lines opacity-45" aria-hidden="true" />
+          <div className="relative mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-16 lg:px-8">
+            <div>
+              <h2
+                id="dossier-title"
+                className="max-w-xl font-serif text-[2.35rem] font-medium leading-[1.05] tracking-[-0.035em] text-paper-50 sm:text-[3.1rem]"
+              >
+                Arriver chez le notaire avec un dossier lisible.
+              </h2>
+              <p className="mt-5 max-w-lg text-[15px] leading-7 text-paper-100/70">
+                Le dossier de préparation rassemble la situation déclarée, les biens, les documents suivis, les
+                scénarios enregistrés et les questions à aborder. Les hypothèses et les points à vérifier y restent
+                visibles.
+              </p>
+
+              <ul className="mt-8 space-y-3 text-sm text-paper-100/85">
+                {[
+                  'Chaque section repérée par un signet dans le PDF',
+                  'Date de vérification des règles et limites du calcul rappelées',
+                  'Questions ouvertes et documents manquants conservés pour l’échange',
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-3">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-gold-300/45 text-gold-300">
+                      <Check size={11} aria-hidden="true" />
+                    </span>
+                    <span className="leading-6">{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+                <Link to="/inscription" className="lf-btn lf-btn-primary min-h-12 px-5">
+                  Préparer mon dossier
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+                <Link to="/simulateur" className="lf-btn lf-btn-outline-light min-h-12 px-5">
+                  <Calculator size={16} aria-hidden="true" />
+                  Tester le simulateur
+                </Link>
+              </div>
+            </div>
+
+            <div className="relative mx-auto w-full max-w-lg">
+              <div
+                className="absolute -left-4 top-6 hidden h-[calc(100%-2rem)] w-full -rotate-[2.5deg] rounded-xl border border-paper-50/15 bg-paper-50/5 sm:block"
+                aria-hidden="true"
+              />
+              <div className="relative rounded-xl border border-gold-300/25 bg-paper-50 p-6 text-navy-900 shadow-[0_36px_80px_-30px_rgba(0,0,0,0.7)] sm:p-8">
+                <div className="flex items-start justify-between gap-4 border-b border-navy-900/12 pb-5">
+                  <div>
+                    <p className="font-serif text-[1.75rem] font-semibold leading-none tracking-[-0.025em] text-navy-950">
+                      Sommaire du dossier
+                    </p>
+                    <p className="mt-2 text-xs text-navy-500">PDF de préparation · aperçu illustratif</p>
+                  </div>
+                  <FileDown size={21} className="mt-1 shrink-0 text-gold-700" aria-hidden="true" />
+                </div>
+
+                <ol className="mt-3">
+                  {dossierSections.map((section, index) => (
+                    <li
+                      key={section}
+                      className="flex min-h-[2.85rem] items-center gap-4 border-b border-navy-900/8 py-2.5 text-sm text-navy-700 last:border-b-0"
+                    >
+                      <span className="w-6 font-serif text-[1rem] text-gold-700">{String(index + 1).padStart(2, '0')}</span>
+                      <span className="flex-1">{section}</span>
+                      <span className="h-1 w-1 rounded-full bg-navy-300" aria-hidden="true" />
+                    </li>
+                  ))}
+                </ol>
+
+                <div className="mt-5 flex items-start gap-2.5 rounded-lg bg-paper-100 px-4 py-3 text-xs leading-5 text-navy-600">
+                  <ShieldCheck size={15} className="mt-0.5 shrink-0 text-navy-600" aria-hidden="true" />
+                  Dossier de préparation à relire avec un professionnel. Il ne constitue pas une analyse juridique ou
+                  fiscale personnalisée.
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Trust & data */}
+        <section className="border-b border-navy-900/10 bg-paper-50 py-16 lg:py-20" aria-labelledby="trust-title">
+          <div className="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16 lg:px-8">
+            <div>
+              <h2
+                id="trust-title"
+                className="max-w-md font-serif text-[2rem] font-medium leading-[1.08] tracking-[-0.03em] text-navy-950 sm:text-[2.5rem]"
+              >
+                Vos informations restent dans votre cercle.
+              </h2>
+              <Link
+                to="/mentions-legales?tab=rgpd"
+                className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-navy-800 underline decoration-navy-300 underline-offset-4 transition-colors hover:text-navy-950"
+              >
+                <ShieldCheck size={16} aria-hidden="true" />
+                Lire la politique de confidentialité
+              </Link>
+            </div>
+            <div className="grid gap-6 sm:grid-cols-3">
+              {[
+                {
+                  title: 'Accès par rôle',
+                  text: 'Chaque membre de l’espace famille voit les données selon les permissions qui lui sont attribuées.',
+                },
+                {
+                  title: 'Contexte IA désactivé',
+                  text: 'Le contexte familial n’est transmis à l’assistant que si vous l’activez explicitement.',
+                },
+                {
+                  title: 'Export et suppression',
+                  text: 'Le compte permet de télécharger les données applicatives et de gérer la suppression.',
+                },
+              ].map((item) => (
+                <div key={item.title}>
+                  <h3 className="font-serif text-[1.3rem] font-semibold leading-tight tracking-[-0.02em] text-navy-900">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-[13px] leading-6 text-navy-600">{item.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Final CTA */}
+        <section className="lf-ink relative overflow-hidden py-20 text-paper-50 lg:py-24" aria-labelledby="cta-title">
+          <div className="pointer-events-none absolute inset-0 lf-ledger-lines opacity-45" aria-hidden="true" />
+          <div className="relative mx-auto grid max-w-6xl items-end gap-10 px-4 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 lg:px-8">
+            <div>
+              <h2
+                id="cta-title"
+                className="max-w-3xl font-serif text-[2.6rem] font-medium leading-[1.02] tracking-[-0.038em] text-paper-50 sm:text-[3.6rem]"
+              >
+                Commencez par une estimation.
+                <span className="block italic text-gold-200">Continuez avec un dossier.</span>
+              </h2>
+              <p className="mt-5 max-w-xl text-[15px] leading-7 text-paper-100/68">
+                Le simulateur est accessible sans compte. Vous pourrez ensuite créer votre espace famille pour
+                préparer les informations à revoir avec un notaire.
+              </p>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-stretch">
+              <Link to="/simulateur" className="lf-btn lf-btn-primary min-h-12 px-5">
+                <Calculator size={17} aria-hidden="true" />
+                Lancer le simulateur gratuit
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+              <Link to="/inscription" className="lf-btn lf-btn-outline-light min-h-12 px-5">
+                Créer mon espace
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
+              <p className="mt-1 text-xs leading-5 text-paper-200/45">
+                Estimations indicatives. Ne remplace pas l’avis d’un notaire ou d’un professionnel compétent.
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <PublicFooter />
     </div>
   )
 }

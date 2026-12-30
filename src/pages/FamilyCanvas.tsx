@@ -342,8 +342,8 @@ export default function FamilyCanvas() {
 
   if (loadError) {
     return (
-      <section className="mx-auto mt-8 max-w-2xl rounded-2xl border border-amber-200 bg-white p-6 shadow-sm sm:p-8" role="alert">
-        <h1 className="mb-2 font-serif text-2xl font-bold text-navy-900">Canvas indisponible</h1>
+      <section className="mx-auto mt-8 max-w-2xl rounded-2xl border border-amber-200 bg-paper-50 p-6 shadow-sm sm:p-8" role="alert">
+        <h1 className="mb-2 font-serif text-2xl font-semibold tracking-[-0.02em] text-navy-950">Canvas indisponible</h1>
         <p className="mb-5 text-sm leading-relaxed text-navy-600">Les réponses partagées et personnelles n’ont pas pu être chargées. Réessayez avant de modifier le Canvas; nous ne pouvons pas confirmer l’état des réponses de votre famille pour le moment.</p>
         <button type="button" onClick={() => void loadAnswers()} disabled={loading} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-navy-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-navy-700 disabled:opacity-50">
           Réessayer
@@ -357,7 +357,7 @@ export default function FamilyCanvas() {
       {/* Header */}
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-navy-900 mb-1">
+          <h1 className="font-serif text-[2rem] sm:text-[2.5rem] font-medium leading-tight tracking-[-0.03em] text-navy-950 mb-1">
             Canvas Familial
           </h1>
           <p className="text-navy-500 text-sm">
@@ -372,12 +372,12 @@ export default function FamilyCanvas() {
             Vous pouvez aussi enregistrer votre propre point de vue. Les réponses personnelles sont visibles par les membres de cet espace familial et restent dans l’espace si vous le quittez. La suppression du compte anonymise votre nom, sans effacer cette contribution. Elles ne sont pas transmises à l’assistant IA.
           </p>
           {canvasParticipants.length > 0 && (
-            <details className="group mt-3 max-w-2xl rounded-xl border border-navy-100 bg-navy-50/60 px-3 py-2.5">
+            <details className="group mt-3 max-w-2xl rounded-xl border border-navy-900/10 bg-navy-50/60 px-3 py-2.5">
               <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-2 rounded text-xs font-semibold text-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700">
                 <span>Participation au Canvas · {contributingParticipantCount} sur {canvasParticipants.length} membres ont partagé un point de vue personnel</span>
                 <ChevronRight className="transition-transform group-open:rotate-90" size={14} aria-hidden="true" />
               </summary>
-              <ul className="mt-2 space-y-1.5 border-t border-navy-100 pt-2" aria-label="Contributions personnelles des membres">
+              <ul className="mt-2 space-y-1.5 border-t border-navy-900/10 pt-2" aria-label="Contributions personnelles des membres">
                 {canvasParticipants.map((participant) => {
                   const responseCount = responsesByParticipant.get(participant.userId) ?? 0
                   return (
@@ -398,7 +398,7 @@ export default function FamilyCanvas() {
               <p className="text-xs leading-relaxed text-navy-600">
                 Invitez un proche à ajouter son point de vue sans remplacer la réponse partagée. Sa participation reste facultative.
               </p>
-              <Link to="/invitations" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-navy-200 bg-white px-3 text-xs font-semibold text-navy-800 transition-colors hover:border-navy-300 hover:bg-navy-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-600">
+              <Link to="/invitations" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-navy-200 bg-paper-50 px-3 text-xs font-semibold text-navy-800 transition-colors hover:border-navy-300 hover:bg-navy-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-600">
                 <UserPlus size={14} aria-hidden="true" />
                 Inviter un proche
               </Link>
@@ -516,7 +516,7 @@ export default function FamilyCanvas() {
       </div>
 
       {/* Section content */}
-      <div className="mb-6 rounded-2xl border border-navy-100/60 bg-white p-4 shadow-sm sm:p-8">
+      <div className="mb-6 rounded-2xl border border-navy-900/10/60 bg-paper-50 p-4 shadow-sm sm:p-8">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-10 h-10 rounded-xl bg-navy-100 text-navy-600 flex items-center justify-center">
             <SectionIcon size={20} />
@@ -572,7 +572,7 @@ export default function FamilyCanvas() {
                       }}
                       placeholder="Ajoutez votre réponse sans remplacer celle d’un autre membre…"
                       rows={3}
-                      className="min-h-11 w-full resize-y rounded-lg border border-navy-200 bg-white px-3 py-2.5 text-sm focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
+                      className="min-h-11 w-full resize-y rounded-lg border border-navy-200 bg-paper-50 px-3 py-2.5 text-sm focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
                     />
                     {responseDrafts[q.id]?.trim() && responseDrafts[q.id] !== (myResponse?.answer ?? '') && (
                       <p className="mt-1.5 text-xs text-amber-800" role="status">Cette modification n’est pas encore partagée avec les autres membres.</p>
@@ -605,7 +605,7 @@ export default function FamilyCanvas() {
                   {individualResponses.length > 0 ? (
                     <ul className="mt-2 space-y-2">
                       {individualResponses.map((response) => (
-                        <li key={response.id} className="rounded-lg border border-gold-100 bg-white px-3 py-2.5">
+                        <li key={response.id} className="rounded-lg border border-gold-100 bg-paper-50 px-3 py-2.5">
                           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                             <span className="text-xs font-semibold text-navy-700">{response.respondentUserId === user?.id ? 'Votre réponse' : response.respondentName}</span>
                             <span className="text-[11px] text-navy-500">Modifiée le {new Date(response.updatedAt).toLocaleDateString('fr-FR')}</span>
@@ -681,7 +681,7 @@ export default function FamilyCanvas() {
                 </div>
               )}
 
-              <div className="mt-3 rounded-lg border border-navy-100 bg-navy-50/50 p-3" role="group" aria-label={`Suivi de la discussion : ${q.label}`}>
+              <div className="mt-3 rounded-lg border border-navy-900/10 bg-navy-50/50 p-3" role="group" aria-label={`Suivi de la discussion : ${q.label}`}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-xs text-navy-600">
                     {agreementStatus === 'needs_discussion'
@@ -718,7 +718,7 @@ export default function FamilyCanvas() {
                     aria-pressed={agreementStatus === 'needs_discussion'}
                     disabled={!canReview || agreementSaving}
                     onClick={() => void setAgreementStatus(q.id, agreementStatus === 'needs_discussion' ? 'not_reviewed' : 'needs_discussion')}
-                    className={`min-h-11 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 disabled:cursor-not-allowed disabled:opacity-40 ${agreementStatus === 'needs_discussion' ? 'border-amber-300 bg-amber-100 text-amber-900' : 'border-navy-200 bg-white text-navy-600 hover:bg-navy-100'}`}
+                    className={`min-h-11 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 disabled:cursor-not-allowed disabled:opacity-40 ${agreementStatus === 'needs_discussion' ? 'border-amber-300 bg-amber-100 text-amber-900' : 'border-navy-200 bg-paper-50 text-navy-600 hover:bg-navy-100'}`}
                   >
                     {agreementStatus === 'needs_discussion' ? 'Retirer « à discuter »' : 'À discuter'}
                   </button>
@@ -727,7 +727,7 @@ export default function FamilyCanvas() {
                     aria-pressed={agreementStatus === 'agreed'}
                     disabled={!canReview || agreementSaving}
                     onClick={() => void setAgreementStatus(q.id, agreementStatus === 'agreed' ? 'not_reviewed' : 'agreed')}
-                    className={`min-h-11 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 disabled:cursor-not-allowed disabled:opacity-40 ${agreementStatus === 'agreed' ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-navy-200 bg-white text-navy-600 hover:bg-navy-100'}`}
+                    className={`min-h-11 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 disabled:cursor-not-allowed disabled:opacity-40 ${agreementStatus === 'agreed' ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-navy-200 bg-paper-50 text-navy-600 hover:bg-navy-100'}`}
                   >
                     {agreementStatus === 'agreed' ? 'Retirer le signalement' : 'Signaler un accord'}
                   </button>

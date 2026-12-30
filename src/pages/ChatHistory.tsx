@@ -155,10 +155,10 @@ export default function ChatHistory() {
         aria-labelledby="chat-conversations-heading"
         className={`
         ${showSidebar ? 'flex' : 'hidden lg:flex'}
-        flex-col w-full lg:w-80 border-r border-navy-100 bg-white
+        flex-col w-full lg:w-80 border-r border-navy-900/10 bg-paper-50
       `}
       >
-        <div className="flex items-center justify-between p-4 border-b border-navy-100">
+        <div className="flex items-center justify-between p-4 border-b border-navy-900/10">
           <h2
             id="chat-conversations-heading"
             ref={conversationsHeading}
@@ -234,7 +234,7 @@ export default function ChatHistory() {
         flex-col flex-1 bg-navy-50/30
       `}>
         {/* Chat header */}
-        <div className="flex items-center gap-3 p-4 bg-white border-b border-navy-100">
+        <div className="flex items-center gap-3 p-4 bg-paper-50 border-b border-navy-900/10">
           <button
             type="button"
             onClick={() => setShowSidebar(true)}
@@ -268,7 +268,7 @@ export default function ChatHistory() {
             </p>
           </div>
         </div>
-        <label className="mx-4 mt-2 flex cursor-pointer items-start gap-2 rounded-lg border border-navy-100 bg-white px-3 py-2.5 text-xs text-navy-700">
+        <label className="mx-4 mt-2 flex cursor-pointer items-start gap-2 rounded-lg border border-navy-900/10 bg-paper-50 px-3 py-2.5 text-xs text-navy-700">
           <input
             type="checkbox"
             checked={includeFamilyContext}
@@ -286,7 +286,7 @@ export default function ChatHistory() {
           {conversationLoading ? (
             <div className="flex items-center justify-center gap-2 py-12 text-sm text-navy-500" role="status"><Loader2 size={17} className="animate-spin" /> Chargement de la conversation…</div>
           ) : conversationError ? (
-            <div className="mx-auto mt-8 max-w-md rounded-xl border border-amber-200 bg-white p-5 text-center" role="alert">
+            <div className="mx-auto mt-8 max-w-md rounded-xl border border-amber-200 bg-paper-50 p-5 text-center" role="alert">
               <p className="text-sm text-navy-700">{conversationError}</p>
               <button type="button" onClick={() => activeId && void openConversation(activeId)} className="mt-3 inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-navy-800 underline">Réessayer</button>
             </div>
@@ -310,7 +310,7 @@ export default function ChatHistory() {
                   <button
                     key={q}
                     onClick={() => setMessage(q)}
-                    className="flex min-h-11 items-center text-left text-xs p-3 bg-white rounded-xl border border-navy-100 text-navy-600 hover:border-navy-300 hover:shadow-sm transition-all"
+                    className="flex min-h-11 items-center text-left text-xs p-3 bg-paper-50 rounded-xl border border-navy-900/10 text-navy-600 hover:border-navy-300 hover:shadow-sm transition-all"
                   >
                     {q}
                   </button>
@@ -332,7 +332,7 @@ export default function ChatHistory() {
                 <div className={`rounded-2xl px-4 py-3 ${
                   msg.role === 'user'
                     ? 'bg-navy-800 text-white'
-                    : 'bg-white border border-navy-100 text-navy-800 shadow-sm'
+                    : 'bg-paper-50 border border-navy-900/10 text-navy-800 shadow-sm'
                 }`}>
                   {msg.role === 'user' ? (
                     <p className="text-sm whitespace-pre-wrap leading-relaxed">{msg.content}</p>
@@ -370,7 +370,7 @@ export default function ChatHistory() {
                 <div className="w-7 h-7 rounded-full bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center">
                   <Bot size={14} className="text-white" />
                 </div>
-                <div className="bg-white border border-navy-100 rounded-2xl px-4 py-3 shadow-sm">
+                <div className="bg-paper-50 border border-navy-900/10 rounded-2xl px-4 py-3 shadow-sm">
                   <Loader2 size={18} className="text-navy-500 animate-spin" />
                 </div>
               </div>
@@ -381,7 +381,7 @@ export default function ChatHistory() {
         </div>
 
         {/* Input */}
-        <div className="p-4 bg-white border-t border-navy-100">
+        <div className="p-4 bg-paper-50 border-t border-navy-900/10">
           {sendError && <p className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{sendError} Votre message reste dans le champ pour réessayer.</p>}
           <form onSubmit={handleSend} className="flex gap-2">
             <input

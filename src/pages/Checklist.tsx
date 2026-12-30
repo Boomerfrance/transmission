@@ -195,11 +195,11 @@ export default function Checklist() {
 
   if (checklistLoadError) {
     return (
-      <section className="mx-auto mt-8 max-w-2xl rounded-2xl border border-amber-200 bg-white p-6 shadow-sm sm:p-8" role="alert" aria-busy={loading} aria-labelledby="checklist-load-error-title">
+      <section className="mx-auto mt-8 max-w-2xl rounded-2xl border border-amber-200 bg-paper-50 p-6 shadow-sm sm:p-8" role="alert" aria-busy={loading} aria-labelledby="checklist-load-error-title">
         <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
           <AlertCircle size={22} aria-hidden="true" />
         </div>
-        <h1 id="checklist-load-error-title" className="mb-3 font-serif text-2xl font-bold text-navy-900">Votre checklist n’a pas pu être chargée.</h1>
+        <h1 id="checklist-load-error-title" className="mb-3 font-serif text-2xl font-semibold tracking-[-0.02em] text-navy-950">Votre checklist n’a pas pu être chargée.</h1>
         <p className="mb-6 max-w-xl text-sm leading-relaxed text-navy-600">Nous ne pouvons pas confirmer les étapes déjà suivies. Réessayez avant de modifier la checklist.</p>
         {loading && <p className="mb-4 text-sm text-navy-600" role="status">Nouvelle tentative en cours…</p>}
         <button
@@ -219,8 +219,8 @@ export default function Checklist() {
       {/* Header */}
       <div className="mb-6 flex items-start justify-between gap-3">
         <div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-navy-900 mb-1">
-            Checklist de préparation ✅
+          <h1 className="font-serif text-[2rem] sm:text-[2.5rem] font-medium leading-tight tracking-[-0.03em] text-navy-950 mb-1">
+            Checklist de préparation
           </h1>
           <p className="text-navy-500 text-sm">
             Vérifiez chaque étape avant votre rendez-vous chez le notaire.
@@ -258,14 +258,14 @@ export default function Checklist() {
       )}
 
       {/* Progress card */}
-      <div className={`rounded-2xl border shadow-sm p-6 mb-6 ${allDone ? 'bg-gradient-to-r from-green-50 to-emerald-50 border-green-200' : 'bg-white border-navy-100/60'}`}>
+      <div className={`rounded-2xl border shadow-sm p-6 mb-6 ${allDone ? 'bg-gradient-to-r from-green-50 to-emerald-50 border-green-200' : 'bg-paper-50 border-navy-900/10/60'}`}>
         {allDone ? (
           <div className="flex items-center gap-4">
             <div className="w-14 h-14 rounded-full bg-green-100 flex items-center justify-center">
               <Trophy size={28} className="text-green-600" />
             </div>
             <div>
-              <h2 className="font-bold text-green-800 text-lg">Toutes les étapes sont cochées 🎉</h2>
+              <h2 className="font-bold text-green-800 text-lg">Toutes les étapes sont cochées</h2>
               <p className="text-sm text-green-700">Votre liste de préparation est terminée. Faites confirmer les pièces et démarches requises avec votre notaire.</p>
             </div>
           </div>
@@ -298,7 +298,7 @@ export default function Checklist() {
 
       {/* Add form */}
       {canEditFamily && showAdd && (
-        <div className="mb-6 rounded-xl border border-navy-200 bg-white p-4 shadow-lg sm:p-5">
+        <div className="mb-6 rounded-xl border border-navy-200 bg-paper-50 p-4 shadow-lg sm:p-5">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-semibold text-navy-800 text-sm">Ajouter une étape personnalisée</h3>
             <button onClick={() => { setShowAdd(false); setFormError('') }} aria-label="Fermer le formulaire" disabled={submitting} className="min-h-11 min-w-11 rounded-lg text-navy-500 hover:bg-navy-50 hover:text-navy-600 disabled:opacity-50">
@@ -340,7 +340,7 @@ export default function Checklist() {
               rows={2}
               className="min-h-20 w-full resize-y rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-500/20"
             />
-            <div className="flex justify-end gap-2 border-t border-navy-100 pt-3">
+            <div className="flex justify-end gap-2 border-t border-navy-900/10 pt-3">
               <button type="button" onClick={() => { setShowAdd(false); setFormError('') }} disabled={submitting} className="min-h-11 rounded-lg px-4 py-2 text-sm text-navy-600 hover:bg-navy-50 disabled:opacity-50">
                 Annuler
               </button>
@@ -364,7 +364,7 @@ export default function Checklist() {
           const catCompleted = catItems.filter((i) => i.isCompleted).length
           const collapsed = collapsedCats.has(category)
           return (
-            <div key={category} className={`bg-white rounded-xl border border-navy-100/60 shadow-sm overflow-hidden border-l-4 ${meta.color}`}>
+            <div key={category} className={`bg-paper-50 rounded-xl border border-navy-900/10/60 shadow-sm overflow-hidden border-l-4 ${meta.color}`}>
               {/* Category header */}
               <button
                 onClick={() => toggleCategory(category)}

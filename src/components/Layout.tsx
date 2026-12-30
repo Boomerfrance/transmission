@@ -21,6 +21,7 @@ import {
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useAuth } from '../lib/AuthContext'
 import { notifications as notifApi, type Notification } from '../lib/api'
+import { BrandLockup } from './BrandMark'
 
 const nav = [
   { to: '/tableau-de-bord', label: 'Tableau de bord', icon: LayoutDashboard, group: 'preparation' },
@@ -262,21 +263,16 @@ export default function Layout() {
   }
 
   return (
-    <div className="min-h-screen bg-navy-50/40">
+    <div className="min-h-screen bg-paper-100">
       {/* Mobile header */}
-      <div className="lg:hidden flex items-center justify-between px-4 py-3 bg-white border-b border-navy-100">
-        <Link to="/" className="flex min-h-11 items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-navy-900 flex items-center justify-center">
-            <span className="text-white text-[11px] font-semibold tracking-tight">LF</span>
-          </div>
-          <span className="font-serif text-navy-800">Lègue Facile</span>
-        </Link>
-        <div className="flex items-center gap-2">
+      <div className="sticky top-0 z-30 flex items-center justify-between border-b border-paper-50/10 bg-navy-950 px-4 py-2.5 text-paper-50 lg:hidden">
+        <BrandLockup to="/" tone="cream" size="sm" />
+        <div className="flex items-center gap-1">
           {/* Mobile notification bell */}
-          <button onClick={(event) => openNotifs(event.currentTarget)} aria-label={`Notifications${unreadCount ? `, ${unreadCount} non lue${unreadCount > 1 ? 's' : ''}` : ''}`} aria-expanded={showNotifs} aria-controls="notifications-panel" className="relative inline-flex min-h-11 min-w-11 items-center justify-center p-2 text-navy-600">
-            <Bell size={20} />
+          <button onClick={(event) => openNotifs(event.currentTarget)} aria-label={`Notifications${unreadCount ? `, ${unreadCount} non lue${unreadCount > 1 ? 's' : ''}` : ''}`} aria-expanded={showNotifs} aria-controls="notifications-panel" className="relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-paper-100/80 transition-colors hover:bg-paper-50/10 hover:text-paper-50">
+            <Bell size={20} aria-hidden="true" />
             {unreadCount > 0 && (
-              <span aria-hidden="true" className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+              <span aria-hidden="true" className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold-400 px-1 text-[9px] font-bold text-navy-950">
                 {unreadCount > 9 ? '9+' : unreadCount}
               </span>
             )}
@@ -290,9 +286,9 @@ export default function Layout() {
             aria-label={mobileOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
             aria-expanded={mobileOpen}
             aria-controls="primary-navigation"
-            className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 text-navy-600"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-paper-100/80 transition-colors hover:bg-paper-50/10 hover:text-paper-50"
           >
-            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+            {mobileOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
           </button>
         </div>
       </div>
@@ -309,27 +305,20 @@ export default function Layout() {
           inert={!desktopViewport && !mobileOpen}
           onKeyDown={handleMobileMenuKeyDown}
           className={`
-            fixed inset-y-0 left-0 z-30 w-64 bg-white border-r border-navy-100 transform transition-transform lg:translate-x-0 lg:static lg:z-auto
+            lf-ink fixed inset-y-0 left-0 z-30 w-[17rem] transform border-r border-paper-50/10 text-paper-50 transition-transform lg:static lg:z-auto lg:translate-x-0
             ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}
           `}
         >
-          <div className="flex flex-col h-full">
+          <div className="relative flex h-full flex-col">
+            <div className="pointer-events-none absolute inset-0 lf-ledger-lines opacity-30" aria-hidden="true" />
             {/* Logo */}
-            <div className="hidden lg:flex items-center justify-between px-6 py-5 border-b border-navy-100">
-              <Link to="/" className="flex min-h-11 items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-navy-900 flex items-center justify-center shadow-sm">
-                  <span className="text-white font-serif">LF</span>
-                </div>
-                <div>
-                  <div className="font-serif text-navy-800 text-lg leading-tight">Lègue Facile</div>
-                  <div className="text-[11px] text-navy-500 tracking-wide uppercase">Gouvernance familiale</div>
-                </div>
-              </Link>
+            <div className="relative hidden items-center justify-between border-b border-paper-50/10 px-5 py-5 lg:flex">
+              <BrandLockup to="/" tone="cream" size="md" subtitle="Espace famille" />
               {/* Desktop notification bell */}
-              <button onClick={(event) => openNotifs(event.currentTarget)} aria-label={`Notifications${unreadCount ? `, ${unreadCount} non lue${unreadCount > 1 ? 's' : ''}` : ''}`} aria-expanded={showNotifs} aria-controls="notifications-panel" className="relative inline-flex min-h-11 min-w-11 items-center justify-center p-2 text-navy-500 hover:text-navy-600 transition-colors">
-                <Bell size={18} />
+              <button onClick={(event) => openNotifs(event.currentTarget)} aria-label={`Notifications${unreadCount ? `, ${unreadCount} non lue${unreadCount > 1 ? 's' : ''}` : ''}`} aria-expanded={showNotifs} aria-controls="notifications-panel" className="relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-paper-100/70 transition-colors hover:bg-paper-50/10 hover:text-paper-50">
+                <Bell size={18} aria-hidden="true" />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
+                  <span aria-hidden="true" className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold-400 px-1 text-[9px] font-bold text-navy-950">
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
@@ -337,10 +326,10 @@ export default function Layout() {
             </div>
 
             {/* Nav */}
-            <nav aria-label="Navigation principale" className="flex-1 overflow-y-auto px-3 py-4">
+            <nav aria-label="Navigation principale" className="relative flex-1 overflow-y-auto px-3 py-5">
               {navGroups.map(({ id, label, items }) => (
-                <section key={id} className="mb-5 last:mb-0" aria-labelledby={`navigation-${id}`}>
-                  <h2 id={`navigation-${id}`} className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-navy-500">{label}</h2>
+                <section key={id} className="mb-6 last:mb-0" aria-labelledby={`navigation-${id}`}>
+                  <h2 id={`navigation-${id}`} className="mb-2 px-3 text-[9px] font-bold uppercase tracking-[0.18em] text-gold-300/70">{label}</h2>
                   <div className="space-y-1">
                     {items.map(({ to, label: itemLabel, icon: Icon }) => {
                       const active = pathname === to
@@ -351,14 +340,14 @@ export default function Layout() {
                           onClick={() => setMobileOpen(false)}
                           aria-current={active ? 'page' : undefined}
                           className={`
-                            flex min-h-11 items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors
+                            flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition-colors
                             ${active
-                              ? 'bg-navy-800 text-white shadow-sm'
-                              : 'text-navy-600 hover:bg-navy-50 hover:text-navy-800'
+                              ? 'bg-paper-50 text-navy-950 shadow-sm'
+                              : 'text-paper-100/72 hover:bg-paper-50/8 hover:text-paper-50'
                             }
                           `}
                         >
-                          <Icon size={18} />
+                          <Icon size={17} strokeWidth={active ? 2 : 1.7} aria-hidden="true" className={active ? 'text-gold-700' : 'text-paper-200/55'} />
                           {itemLabel}
                         </Link>
                       )
@@ -369,18 +358,18 @@ export default function Layout() {
             </nav>
 
             {/* Bottom */}
-            <div className="px-3 py-4 border-t border-navy-100">
-              <div className="flex items-center gap-3 px-3 py-2">
-                <div className="w-8 h-8 rounded-full bg-navy-100 flex items-center justify-center">
-                  <span className="text-sm font-medium text-navy-600">{initials}</span>
+            <div className="relative border-t border-paper-50/10 px-3 py-4">
+              <div className="flex items-center gap-3 rounded-lg px-2 py-2">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold-300/35 bg-paper-50/8">
+                  <span className="font-serif text-sm font-semibold text-gold-200">{initials}</span>
                 </div>
-                <div className="flex-1 min-w-0">
-                  <div className="text-sm font-medium text-navy-800 truncate">{user?.name || 'Utilisateur'}</div>
-                  <div className="text-xs text-navy-500">
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-sm font-medium text-paper-50">{user?.name || 'Utilisateur'}</div>
+                  <div className="text-[11px] text-paper-200/55">
                     {user?.role === 'admin' ? 'Administrateur' : familyRole === 'owner' ? 'Propriétaire' : familyRole === 'editor' ? 'Éditeur' : familyRole === 'member' ? 'Membre' : 'Compte personnel'}
                   </div>
                 </div>
-                <button type="button" onClick={handleLogout} aria-label="Se déconnecter" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-navy-500 transition-colors hover:bg-navy-100 hover:text-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700">
+                <button type="button" onClick={handleLogout} aria-label="Se déconnecter" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-paper-200/60 transition-colors hover:bg-paper-50/10 hover:text-paper-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300">
                   <LogOut size={16} aria-hidden="true" />
                 </button>
               </div>
@@ -390,8 +379,10 @@ export default function Layout() {
 
         {/* Overlay */}
         {mobileOpen && (
-          <div
-            className="fixed inset-0 bg-black/20 z-20 lg:hidden"
+          <button
+            type="button"
+            aria-label="Fermer le menu de navigation"
+            className="fixed inset-0 z-20 bg-navy-950/55 backdrop-blur-sm lg:hidden"
             onClick={() => setMobileOpen(false)}
           />
         )}
@@ -471,10 +462,10 @@ export default function Layout() {
         )}
 
         {/* Main */}
-        <main ref={mainRef} inert={!desktopViewport && mobileOpen} className="flex-1 min-h-screen lg:min-h-0">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 lg:py-8">
+        <main ref={mainRef} inert={!desktopViewport && mobileOpen} className="min-h-screen flex-1 bg-paper-100 lg:min-h-0">
+          <div className="mx-auto max-w-6xl px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:py-9">
             {familyRole === 'member' && (
-              <p className="mb-5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm leading-relaxed text-blue-900" role="status">
+              <p className="mb-5 rounded-xl border border-navy-200 bg-navy-50 px-4 py-3 text-sm leading-relaxed text-navy-800" role="status">
                 Accès membre : vous pouvez consulter les informations partagées et ajouter votre point de vue personnel au Canvas. Les réponses communes et les autres données de la famille restent non modifiables; seuls le propriétaire et les éditeurs peuvent inviter des proches.
               </p>
             )}
@@ -484,7 +475,7 @@ export default function Layout() {
       </div>
 
       {!mobileOpen && (
-        <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-navy-200/80 bg-white/95 px-1 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(15,23,42,0.06)] backdrop-blur lg:hidden" aria-label="Raccourcis de navigation">
+        <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-navy-900/10 bg-paper-50/95 px-1 pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_30px_-18px_rgba(10,28,22,0.25)] backdrop-blur lg:hidden" aria-label="Raccourcis de navigation">
           {mobileNav.map(({ to, label, icon: Icon }) => {
             const active = pathname === to
             return (
@@ -493,10 +484,10 @@ export default function Layout() {
                 to={to}
                 onClick={() => setMobileOpen(false)}
                 aria-current={active ? 'page' : undefined}
-                className={`relative flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-navy-500 ${active ? 'text-navy-900' : 'text-navy-500 hover:text-navy-700'}`}
+                className={`relative flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[10px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-navy-500 ${active ? 'text-navy-950' : 'text-navy-500 hover:text-navy-800'}`}
               >
                 {active && <span className="absolute inset-x-5 top-0 h-0.5 rounded-full bg-gold-500" aria-hidden="true" />}
-                <Icon size={19} strokeWidth={active ? 2.4 : 1.8} aria-hidden="true" />
+                <Icon size={19} strokeWidth={active ? 2.4 : 1.8} aria-hidden="true" className={active ? 'text-gold-700' : ''} />
                 <span>{label}</span>
               </Link>
             )
