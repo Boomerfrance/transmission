@@ -23,7 +23,7 @@ import { admin as adminApi, chat as chatApi, type LlmConfig, type AdminUser } fr
 import { useAuth } from '../lib/AuthContext'
 
 const MODEL_OPTIONS = [
-  { value: 'nvidia/nemotron-3-ultra-550b-a55b:free', label: 'Nemotron Ultra 550B', provider: 'NVIDIA (gratuit)', desc: 'Puissant et gratuit via OpenRouter' },
+  { value: 'nvidia/nemotron-3.5-super-vl:free', label: 'Nemotron', provider: 'NVIDIA (gratuit)', desc: 'Puissant et gratuit via OpenRouter' },
   { value: 'openai/gpt-4o', label: 'GPT-4o', provider: 'OpenAI', desc: 'Rapide et précis, bon rapport qualité/prix' },
   { value: 'google/gemma-4-31b-it:free', label: 'Gemma 4', provider: 'Openrouter', desc: 'Économique, adapté aux tâches simples' },
   { value: 'anthropic/claude-sonnet-4', label: 'Claude Sonnet 4', provider: 'Anthropic', desc: "Excellent pour l'analyse et le raisonnement" },
