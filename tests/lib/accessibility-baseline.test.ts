@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
@@ -15,7 +15,41 @@ describe('global accessibility baseline', () => {
   it('reduces animations and transitions when reduced motion is requested', () => {
     expect(stylesheet).toMatch(/@media \(prefers-reduced-motion: reduce\)/)
     expect(stylesheet).toMatch(/animation-duration:\s*0\.01ms !important/)
+    expect(stylesheet).toMatch(/animation-delay:\s*0ms !important/)
     expect(stylesheet).toMatch(/transition-duration:\s*0\.01ms !important/)
+  })
+
+  it('keeps public page headings scannable and the landing selector exposed', () => {
+    const landing = readSource('src/pages/Landing.tsx')
+    expect(landing).toContain('aria-pressed={active}')
+    expect(landing).toContain('aria-live="polite"')
+    expect(landing).toContain('id="principles-heading"')
+    expect(landing).toContain('Pourquoi préparer avec Lègue Facile')
+
+    const legal = readSource('src/pages/Legal.tsx')
+    expect(legal.match(/<h1/g)).toHaveLength(1)
+    expect(legal).toContain('aria-pressed={active}')
+
+    const header = readSource('src/components/PublicHeader.tsx')
+    expect(header).toContain('Aller au contenu')
+    expect(header).toContain('aria-controls="public-mobile-menu"')
+    expect(header).toContain('menuButtonRef.current?.focus()')
+  })
+
+  it('uses a brass focus ring on ink surfaces and keeps nested paper cards dark-ringed', () => {
+    expect(stylesheet).toContain(':where(.lf-ink, .lf-focus-light)')
+    expect(stylesheet).toContain('.lf-focus-dark :where(a, button')
+    expect(stylesheet).not.toMatch(/outline:\s*none/)
+  })
+
+  it('avoids invalid double-opacity utilities across source files', () => {
+    const walk = (dir: string): string[] =>
+      readdirSync(resolve(process.cwd(), dir), { withFileTypes: true }).flatMap((entry) =>
+        entry.isDirectory() ? walk(`${dir}/${entry.name}`) : entry.name.endsWith('.tsx') ? [`${dir}/${entry.name}`] : [],
+      )
+    for (const file of walk('src')) {
+      expect(readSource(file), file).not.toMatch(/\b(?:border|bg|text|from|via|to|ring|divide|outline)-[a-z]+-[0-9]+\/[0-9]+\/[0-9]+/)
+    }
   })
 })
 

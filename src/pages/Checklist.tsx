@@ -19,10 +19,10 @@ import ConfirmDeleteAction from '../components/ConfirmDeleteAction'
 
 const CATEGORY_META: Record<string, { label: string; emoji: string; color: string }> = {
   documents: { label: 'Documents à rassembler', emoji: '📄', color: 'border-l-amber-400' },
-  patrimoine: { label: 'Inventaire du patrimoine', emoji: '🏠', color: 'border-l-blue-400' },
-  famille: { label: 'Dialogue familial', emoji: '👨‍👩‍👧‍👦', color: 'border-l-purple-400' },
+  patrimoine: { label: 'Inventaire du patrimoine', emoji: '🏠', color: 'border-l-gold-400' },
+  famille: { label: 'Dialogue familial', emoji: '👨‍👩‍👧‍👦', color: 'border-l-seal-500' },
   juridique: { label: 'Aspects juridiques', emoji: '⚖️', color: 'border-l-navy-400' },
-  fiscal: { label: 'Fiscalité', emoji: '📊', color: 'border-l-green-400' },
+  fiscal: { label: 'Fiscalité', emoji: '📊', color: 'border-l-emerald-500' },
 }
 
 const CATEGORY_ORDER = ['documents', 'patrimoine', 'famille', 'juridique', 'fiscal']
@@ -258,15 +258,15 @@ export default function Checklist() {
       )}
 
       {/* Progress card */}
-      <div className={`rounded-2xl border shadow-sm p-6 mb-6 ${allDone ? 'bg-gradient-to-r from-green-50 to-emerald-50 border-green-200' : 'bg-paper-50 border-navy-900/10/60'}`}>
+      <div className={`mb-6 rounded-xl border p-6 shadow-sm ${allDone ? 'border-gold-300/60 bg-gold-50' : 'border-navy-900/10 bg-paper-50'}`}>
         {allDone ? (
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-full bg-green-100 flex items-center justify-center">
-              <Trophy size={28} className="text-green-600" />
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-gold-300/60 bg-paper-50">
+              <Trophy size={26} className="text-gold-700" aria-hidden="true" />
             </div>
             <div>
-              <h2 className="font-bold text-green-800 text-lg">Toutes les étapes sont cochées</h2>
-              <p className="text-sm text-green-700">Votre liste de préparation est terminée. Faites confirmer les pièces et démarches requises avec votre notaire.</p>
+              <h2 className="font-serif text-xl font-semibold text-navy-950">Toutes les étapes sont cochées</h2>
+              <p className="mt-1 text-sm text-navy-600">Votre liste de préparation est terminée. Faites confirmer les pièces et démarches requises avec votre notaire.</p>
             </div>
           </div>
         ) : (
@@ -287,7 +287,7 @@ export default function Checklist() {
               aria-valuenow={completed}
             >
               <div
-                className="bg-gradient-to-r from-navy-600 to-navy-500 h-3 rounded-full transition-all duration-500"
+                className="h-3 rounded-full bg-gold-500 transition-all duration-500"
                 style={{ width: `${progress}%` }}
               />
             </div>
@@ -315,7 +315,7 @@ export default function Checklist() {
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               placeholder="Titre de l'étape..."
-              className="min-h-11 w-full rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-500/20"
+              className="min-h-11 w-full rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-navy-500/20"
               required
             />
             <div className="flex flex-col gap-3 sm:flex-row">
@@ -324,7 +324,7 @@ export default function Checklist() {
                 id="checklist-new-category"
                 value={newCategory}
                 onChange={(e) => setNewCategory(e.target.value)}
-                className="min-h-11 flex-1 rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-500/20"
+                className="min-h-11 flex-1 rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-navy-500/20"
               >
                 {CATEGORY_ORDER.map((c) => (
                   <option key={c} value={c}>{CATEGORY_META[c]?.emoji} {CATEGORY_META[c]?.label || c}</option>
@@ -338,7 +338,7 @@ export default function Checklist() {
               onChange={(e) => setNewDesc(e.target.value)}
               placeholder="Description (optionnel)..."
               rows={2}
-              className="min-h-20 w-full resize-y rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-500/20"
+              className="min-h-20 w-full resize-y rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-navy-500/20"
             />
             <div className="flex justify-end gap-2 border-t border-navy-900/10 pt-3">
               <button type="button" onClick={() => { setShowAdd(false); setFormError('') }} disabled={submitting} className="min-h-11 rounded-lg px-4 py-2 text-sm text-navy-600 hover:bg-navy-50 disabled:opacity-50">
@@ -364,7 +364,7 @@ export default function Checklist() {
           const catCompleted = catItems.filter((i) => i.isCompleted).length
           const collapsed = collapsedCats.has(category)
           return (
-            <div key={category} className={`bg-paper-50 rounded-xl border border-navy-900/10/60 shadow-sm overflow-hidden border-l-4 ${meta.color}`}>
+            <div key={category} className={`bg-paper-50 rounded-xl border border-navy-900/10 shadow-sm overflow-hidden border-l-4 ${meta.color}`}>
               {/* Category header */}
               <button
                 onClick={() => toggleCategory(category)}

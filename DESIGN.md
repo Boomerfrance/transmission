@@ -37,7 +37,7 @@ Semantic system colors (red/amber/emerald) remain for validation and status mess
 - `.lf-mark` / `.lf-mark--cream` — framed `LF` monogram (see `src/components/BrandMark.tsx`).
 - `.lf-seal` — small bordered pill used for dossier stamps/labels.
 - `.lf-btn` with `-primary` (brass on ink), `-ink` (ink on paper), `-outline-light`, `-outline-ink`. All buttons are at least 44px tall.
-- `.lf-input` — parchment field with ink border and 4px focus ring; global `:focus-visible` outline remains 2px solid `navy-700` for accessibility.
+- `.lf-input` — parchment field with ink border and 4px focus ring; global `:focus-visible` outline remains 2px solid `navy-700` on paper. On ink surfaces it switches to `gold-300`; `.lf-focus-dark` resets nested parchment cards (hero sheet, auth card) back to ink.
 
 Radii are intentionally restrained (6–16px, `.lf` sheets up to ~14px) with soft, low-opacity ink shadows rather than heavy drop shadows.
 
@@ -49,12 +49,12 @@ Radii are intentionally restrained (6–16px, `.lf` sheets up to ~14px) with sof
 - `src/pages/Landing.tsx` — editorial hero built around an illustrative "Dossier de transmission" artifact with interactive four-step preparation sheet, commitment band, tools index, four-step journey, notary dossier summary, trust/data panel, final CTA.
 - `src/components/AuthLayout.tsx` — ink frame with brass-bordered parchment card for Auth0 redirects.
 - `src/components/Layout.tsx` — authenticated shell: ink sidebar with ledger texture, active item as paper pill, mobile top bar + bottom shortcuts.
-- Public secondary pages (`Blog`, `BlogArticle`, `Legal`, `Simulator`) share the ink/paper header and footer language.
+- Public secondary pages (`Blog`, `BlogArticle`, `Legal`, `Simulator`) share the ink/paper header and footer language; `Simulator` uses a compact ink header with the shared `PublicFooter`, skip link and main landmark.
 
 ## Motion
 
 - Entrance: `.lf-reveal`, `.lf-reveal-sheet`, `.lf-step-enter` (subtle rise / sheet settle).
-- Reduced motion: global media query sets animation/transition duration to `0.01ms`.
+- Reduced motion: global media query sets animation/transition duration to `0.01ms` and `animation-delay` to `0ms`, so delayed `.lf-reveal` content never stays hidden.
 - No animation is required to understand or operate any content.
 
 ## Accessibility Floor
@@ -67,4 +67,4 @@ Radii are intentionally restrained (6–16px, `.lf` sheets up to ~14px) with sof
 
 ## Evidence & Gaps
 
-Visual verification has been done with desktop (1440px) and mobile (390px) screenshots of the public pages; no horizontal overflow was found. Authenticated screens were updated through shared tokens/shell and compile/lint/tests pass, but role-based task sessions with real family users and screen-reader users remain pending (see `docs/PRODUCT-PLAN.md`). Estimates and legal text are unchanged in meaning.
+Visual verification has been done with desktop (1440px) and mobile (390px) screenshots of the public pages; no horizontal overflow was found. Authenticated screens were updated through shared tokens/shell plus editorial paper/ink cards (patrimony, checklist, documents, invitations, canvas, chat); compile/lint/tests pass, but role-based task sessions with real family users and screen-reader users remain pending (see `docs/PRODUCT-PLAN.md`). Estimates and legal text are unchanged in meaning.

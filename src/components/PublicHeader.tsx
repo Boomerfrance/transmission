@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { BrandLockup } from './BrandMark'
@@ -19,6 +19,7 @@ export default function PublicHeader({
   primaryAction = { to: '/inscription', label: 'Créer mon espace', mobileLabel: 'Commencer' },
 }: PublicHeaderProps) {
   const [open, setOpen] = useState(false)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
   const { pathname } = useLocation()
   const dark = tone === 'dark'
 
@@ -29,7 +30,10 @@ export default function PublicHeader({
   useEffect(() => {
     if (!open) return
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
+      if (event.key === 'Escape') {
+        setOpen(false)
+        menuButtonRef.current?.focus()
+      }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
@@ -57,7 +61,7 @@ export default function PublicHeader({
     <header
       className={`sticky top-0 z-50 border-b backdrop-blur-xl ${
         dark
-          ? 'border-paper-50/10 bg-navy-950/92 text-paper-50'
+          ? 'lf-focus-light border-paper-50/10 bg-navy-950/92 text-paper-50'
           : 'border-navy-900/10 bg-paper-50/90 text-navy-900'
       }`}
     >
@@ -114,6 +118,7 @@ export default function PublicHeader({
             {primaryAction.mobileLabel ?? primaryAction.label}
           </Link>
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={() => setOpen((value) => !value)}
             aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}

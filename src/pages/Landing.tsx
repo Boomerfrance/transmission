@@ -161,7 +161,7 @@ export default function Landing() {
               </div>
 
               <div
-                className="lf-reveal mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-paper-100/60"
+                className="lf-reveal mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-paper-100/70"
                 style={{ '--lf-delay': '280ms' } as React.CSSProperties}
               >
                 <span className="inline-flex items-center gap-2">
@@ -192,7 +192,7 @@ export default function Landing() {
                 aria-hidden="true"
               />
               <div
-                className="lf-reveal-sheet relative overflow-hidden rounded-[0.9rem] border border-gold-300/35 bg-paper-50 p-5 text-navy-900 shadow-[0_40px_90px_-32px_rgba(0,0,0,0.65)] sm:p-8"
+                className="lf-focus-dark lf-reveal-sheet relative overflow-hidden rounded-[0.9rem] border border-gold-300/35 bg-paper-50 p-5 text-navy-900 shadow-[0_40px_90px_-32px_rgba(0,0,0,0.65)] sm:p-8"
                 style={{ '--lf-delay': '150ms' } as React.CSSProperties}
               >
                 <div className="pointer-events-none absolute inset-0 lf-paper-lines opacity-50" aria-hidden="true" />
@@ -214,7 +214,7 @@ export default function Landing() {
                     <p className="font-serif text-[1.65rem] font-semibold leading-none tracking-[-0.025em] text-navy-950 sm:text-[2rem]">
                       Dossier de transmission
                     </p>
-                    <span className="lf-seal border-navy-500/25 bg-paper-100 px-2.5 py-1 text-[9px] text-navy-600">
+                    <span className="lf-seal border-navy-500/25 bg-paper-100 px-2.5 py-1 text-[10px] text-navy-600">
                       Aperçu illustratif
                     </span>
                   </div>
@@ -276,7 +276,7 @@ export default function Landing() {
                 </p>
               </div>
 
-              <p className="mt-4 text-right text-[10px] font-semibold uppercase tracking-[0.18em] text-paper-200/45">
+              <p className="mt-4 text-right text-[10px] font-semibold uppercase tracking-[0.18em] text-paper-200/60">
                 Lègue Facile · préparer avant de décider
               </p>
             </div>
@@ -284,28 +284,29 @@ export default function Landing() {
         </section>
 
         {/* Commitments band */}
-        <section className="border-b border-navy-900/10 bg-paper-50" aria-label="Principes de préparation">
+        <section className="border-b border-navy-900/10 bg-paper-50" aria-labelledby="principles-heading">
+          <h2 id="principles-heading" className="sr-only">Pourquoi préparer avec Lègue Facile</h2>
           <div className="mx-auto grid max-w-6xl divide-y divide-navy-900/10 px-4 sm:px-6 md:grid-cols-3 md:divide-x md:divide-y-0 lg:px-8">
             <div className="py-8 md:pr-8 lg:py-10">
-              <p className="font-serif text-[1.35rem] font-semibold leading-tight tracking-[-0.02em] text-navy-950">
+              <h3 className="font-serif text-[1.35rem] font-semibold leading-tight tracking-[-0.02em] text-navy-950">
                 Commencer sans compte
-              </p>
+              </h3>
               <p className="mt-2 max-w-xs text-sm leading-6 text-navy-600">
                 Le simulateur donne un premier repère avant toute inscription, avec ses limites visibles.
               </p>
             </div>
             <div className="py-8 md:px-8 lg:py-10">
-              <p className="font-serif text-[1.35rem] font-semibold leading-tight tracking-[-0.02em] text-navy-950">
+              <h3 className="font-serif text-[1.35rem] font-semibold leading-tight tracking-[-0.02em] text-navy-950">
                 Préparer à plusieurs
-              </p>
+              </h3>
               <p className="mt-2 max-w-xs text-sm leading-6 text-navy-600">
                 Les informations partagées et les points de vue personnels restent distincts dans l’espace familial.
               </p>
             </div>
             <div className="py-8 md:pl-8 lg:py-10">
-              <p className="font-serif text-[1.35rem] font-semibold leading-tight tracking-[-0.02em] text-navy-950">
+              <h3 className="font-serif text-[1.35rem] font-semibold leading-tight tracking-[-0.02em] text-navy-950">
                 Arriver avec un dossier
-              </p>
+              </h3>
               <p className="mt-2 max-w-xs text-sm leading-6 text-navy-600">
                 Les hypothèses et les questions ouvertes sont conservées pour l’échange avec le notaire.
               </p>
@@ -359,17 +360,17 @@ export default function Landing() {
                   <span className="flex h-11 w-11 items-center justify-center rounded-full border border-navy-900/15 text-navy-700 transition-colors group-hover:border-gold-500/60 group-hover:bg-gold-50 group-hover:text-gold-700">
                     <Icon size={19} strokeWidth={1.7} aria-hidden="true" />
                   </span>
-                  <span className="min-w-0">
-                    <span className="flex flex-wrap items-center gap-3">
-                      <span className="font-serif text-[1.65rem] font-semibold leading-tight tracking-[-0.025em] text-navy-950">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <h3 className="font-serif text-[1.65rem] font-semibold leading-tight tracking-[-0.025em] text-navy-950">
                         {title}
-                      </span>
+                      </h3>
                       <span className="rounded-full border border-navy-900/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-navy-500">
                         {meta}
                       </span>
-                    </span>
-                    <span className="mt-2 block max-w-xl text-sm leading-6 text-navy-600">{description}</span>
-                  </span>
+                    </div>
+                    <p className="mt-2 max-w-xl text-sm leading-6 text-navy-600">{description}</p>
+                  </div>
                   <span className="hidden items-center self-center text-navy-700 sm:flex">
                     <span className="mr-3 text-xs font-semibold uppercase tracking-[0.12em] text-navy-500 opacity-0 transition-opacity group-hover:opacity-100">
                       Ouvrir
@@ -573,14 +574,14 @@ export default function Landing() {
             <div className="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-stretch">
               <Link to="/simulateur" className="lf-btn lf-btn-primary min-h-12 px-5">
                 <Calculator size={17} aria-hidden="true" />
-                Lancer le simulateur gratuit
+                Lancer le simulateur
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
               <Link to="/inscription" className="lf-btn lf-btn-outline-light min-h-12 px-5">
                 Créer mon espace
                 <ArrowUpRight size={16} aria-hidden="true" />
               </Link>
-              <p className="mt-1 text-xs leading-5 text-paper-200/45">
+              <p className="mt-1 text-xs leading-5 text-paper-200/60">
                 Estimations indicatives. Ne remplace pas l’avis d’un notaire ou d’un professionnel compétent.
               </p>
             </div>

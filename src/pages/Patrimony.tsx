@@ -31,11 +31,11 @@ interface Asset {
 }
 
 const categoryConfig: Record<AssetCategory, { icon: React.ElementType; label: string; color: string; bg: string; isDebt?: boolean }> = {
-  immobilier: { icon: Home, label: 'Immobilier', color: 'text-blue-600', bg: 'bg-blue-50' },
+  immobilier: { icon: Home, label: 'Immobilier', color: 'text-gold-700', bg: 'bg-gold-50' },
   financier: { icon: PiggyBank, label: 'Financier', color: 'text-emerald-600', bg: 'bg-emerald-50' },
   professionnel: { icon: Briefcase, label: 'Professionnel', color: 'text-amber-600', bg: 'bg-amber-50' },
-  autre: { icon: TrendingUp, label: 'Autre', color: 'text-purple-600', bg: 'bg-purple-50' },
-  dette: { icon: CreditCard, label: 'Dettes & Passif', color: 'text-red-600', bg: 'bg-red-50', isDebt: true },
+  autre: { icon: TrendingUp, label: 'Autre', color: 'text-navy-600', bg: 'bg-navy-50' },
+  dette: { icon: CreditCard, label: 'Dettes & Passif', color: 'text-seal-600', bg: 'bg-seal-50', isDebt: true },
 }
 
 const actifCategories: AssetCategory[] = ['immobilier', 'financier', 'professionnel', 'autre']
@@ -295,30 +295,31 @@ export default function Patrimony() {
       )}
 
       {/* Net patrimoine banner */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
-        <div className="bg-gradient-to-br from-emerald-600 to-emerald-500 rounded-xl p-5 text-white">
-          <div className="flex items-center gap-2 mb-2 text-emerald-100">
-            <ArrowUp size={16} />
-            <span className="text-xs font-medium uppercase tracking-wide">Total actif</span>
+      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="rounded-xl border border-navy-900/10 bg-paper-50 p-5 shadow-sm">
+          <div className="mb-2 flex items-center gap-2 text-navy-500">
+            <ArrowUp size={16} className="text-gold-700" aria-hidden="true" />
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em]">Total actif</span>
           </div>
-          <div className="text-2xl font-bold">{fmt(totalActif)}</div>
-          <div className="text-xs text-emerald-100 mt-1">{actifAssets.length} bien{actifAssets.length > 1 ? 's' : ''}</div>
+          <div className="font-serif text-[1.75rem] font-medium leading-none tabular-nums text-navy-950">{fmt(totalActif)}</div>
+          <div className="mt-1.5 text-xs text-navy-500">{actifAssets.length} bien{actifAssets.length > 1 ? 's' : ''}</div>
         </div>
-        <div className="bg-gradient-to-br from-red-500 to-red-400 rounded-xl p-5 text-white">
-          <div className="flex items-center gap-2 mb-2 text-red-100">
-            <ArrowDown size={16} />
-            <span className="text-xs font-medium uppercase tracking-wide">Total passif</span>
+        <div className="rounded-xl border border-navy-900/10 bg-paper-50 p-5 shadow-sm">
+          <div className="mb-2 flex items-center gap-2 text-navy-500">
+            <ArrowDown size={16} className="text-seal-600" aria-hidden="true" />
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em]">Total passif</span>
           </div>
-          <div className="text-2xl font-bold">−{fmt(totalPassif)}</div>
-          <div className="text-xs text-red-100 mt-1">{debtAssets.length} dette{debtAssets.length > 1 ? 's' : ''}</div>
+          <div className="font-serif text-[1.75rem] font-medium leading-none tabular-nums text-navy-950">−{fmt(totalPassif)}</div>
+          <div className="mt-1.5 text-xs text-navy-500">{debtAssets.length} dette{debtAssets.length > 1 ? 's' : ''}</div>
         </div>
-        <div className={`bg-gradient-to-br ${totalNet >= 0 ? 'from-navy-800 to-navy-700' : 'from-red-800 to-red-700'} rounded-xl p-5 text-white`}>
-          <div className="flex items-center gap-2 mb-2 text-navy-200">
-            <Scale size={16} />
-            <span className="text-xs font-medium uppercase tracking-wide">Patrimoine net</span>
+        <div className="lf-ink relative overflow-hidden rounded-xl border border-gold-300/25 p-5 text-paper-50 shadow-sm">
+          <div className="pointer-events-none absolute inset-0 lf-ledger-lines opacity-45" aria-hidden="true" />
+          <div className="relative mb-2 flex items-center gap-2 text-paper-100/70">
+            <Scale size={16} className="text-gold-300" aria-hidden="true" />
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em]">Patrimoine net</span>
           </div>
-          <div className="text-2xl font-bold">{fmt(totalNet)}</div>
-          <div className="text-xs text-navy-500 mt-1">Actif − Passif</div>
+          <div className={`relative font-serif text-[1.75rem] font-medium leading-none tabular-nums ${totalNet < 0 ? 'text-seal-200' : 'text-paper-50'}`}>{fmt(totalNet)}</div>
+          <div className="relative mt-1.5 text-xs text-paper-100/65">Actif − Passif</div>
         </div>
       </div>
 
@@ -343,7 +344,7 @@ export default function Patrimony() {
       </div>
 
       {/* Actif list */}
-      <div className="bg-paper-50 rounded-2xl border border-navy-900/10/60 overflow-hidden mb-6">
+      <div className="bg-paper-50 rounded-2xl border border-navy-900/10 overflow-hidden mb-6">
         <div className="px-6 py-4 border-b border-navy-900/10 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ArrowUp size={16} className="text-emerald-500" />
@@ -527,7 +528,7 @@ export default function Patrimony() {
                   value={form.label}
                   onChange={(e) => { setFormError(''); setForm((f) => ({ ...f, label: e.target.value })) }}
                   placeholder={form.category === 'dette' ? 'Ex : Emprunt immobilier Résidence principale' : 'Ex : Appartement Paris 15e'}
-                  className="min-h-11 w-full rounded-lg border border-navy-200 px-4 py-2.5 text-sm focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
+                  className="min-h-11 w-full rounded-lg border border-navy-200 px-4 py-2.5 text-sm focus:border-navy-400 focus:ring-2 focus:ring-navy-500/20"
                 />
               </div>
 
@@ -544,7 +545,7 @@ export default function Patrimony() {
                   value={form.value}
                   onChange={(e) => { setFormError(''); setForm((f) => ({ ...f, value: e.target.value })) }}
                   placeholder={form.category === 'dette' ? '150 000' : '500 000'}
-                  className="min-h-11 w-full rounded-lg border border-navy-200 px-4 py-2.5 text-sm focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
+                  className="min-h-11 w-full rounded-lg border border-navy-200 px-4 py-2.5 text-sm focus:border-navy-400 focus:ring-2 focus:ring-navy-500/20"
                 />
                 <p id="patrimony-amount-help" className="mt-1 text-xs text-navy-500">Montant en euros. Les espaces et la virgule décimale sont acceptés.</p>
               </div>
@@ -557,7 +558,7 @@ export default function Patrimony() {
                   onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
                   placeholder={form.category === 'dette' ? 'Banque, taux, échéance…' : 'Détails supplémentaires...'}
                   rows={2}
-                  className="min-h-20 w-full resize-y rounded-lg border border-navy-200 px-4 py-2.5 text-sm focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
+                  className="min-h-20 w-full resize-y rounded-lg border border-navy-200 px-4 py-2.5 text-sm focus:border-navy-400 focus:ring-2 focus:ring-navy-500/20"
                 />
               </div>
 

@@ -1,5 +1,6 @@
 import { useState, useMemo, useRef, useEffect, useId } from 'react'
 import { BrandLockup } from '../components/BrandMark'
+import PublicFooter from '../components/PublicFooter'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -611,7 +612,13 @@ export default function Simulator() {
   return (
     <div className="lf-paper min-h-screen">
       {/* ── Nav ── */}
-      <nav className="sticky top-0 z-50 border-b border-paper-50/10 bg-navy-950/95 text-paper-50 backdrop-blur-xl">
+      <nav className="lf-focus-light sticky top-0 z-50 border-b border-paper-50/10 bg-navy-950/95 text-paper-50 backdrop-blur-xl">
+        <a
+          href="#contenu"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[60] focus:rounded-md focus:bg-paper-50 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-navy-950"
+        >
+          Aller au contenu
+        </a>
         <div className="max-w-3xl mx-auto px-5 sm:px-8">
           <div className="flex items-center justify-between h-[68px]">
             <BrandLockup to="/" tone="cream" size="sm" subtitle="Simulateur indicatif" />
@@ -626,7 +633,7 @@ export default function Simulator() {
         </div>
       </nav>
 
-      <div className="max-w-3xl mx-auto px-5 sm:px-8 pt-14 pb-24">
+      <main id="contenu" className="max-w-3xl mx-auto px-5 sm:px-8 pt-14 pb-24">
         {/* ── Hero ── */}
         <div className="mb-10 text-center">
           <p className="mb-4 text-[10px] font-bold uppercase tracking-[0.2em] text-gold-700">Estimation sans compte</p>
@@ -699,7 +706,7 @@ export default function Simulator() {
                 }}
                 onBlur={handlePatrimoineBlur}
                 placeholder="Ex. 500 000"
-                className="w-full h-16 pl-6 pr-14 bg-navy-50/60 rounded-2xl text-[1.5rem] font-medium text-navy-900 placeholder:text-navy-500 border border-navy-200/60 focus:border-navy-400/80 focus:bg-paper-50 focus:shadow-[0_0_0_4px_rgba(24,27,37,0.04)] outline-none transition-all duration-300"
+                className="w-full h-16 pl-6 pr-14 bg-navy-50/60 rounded-2xl text-[1.5rem] font-medium text-navy-900 placeholder:text-navy-500 border border-navy-200/60 focus:border-navy-400/80 focus:bg-paper-50 focus:shadow-[0_0_0_4px_rgba(24,27,37,0.04)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 transition-all duration-300"
               />
                 <span className="absolute right-6 top-1/2 -translate-y-1/2 text-navy-600 text-base font-medium">€</span>
             </div>
@@ -733,7 +740,7 @@ export default function Simulator() {
             </h2>
 
             {user && mode === 'succession' && (
-              <section className="mb-5 rounded-xl border border-blue-100 bg-blue-50/50 p-4" aria-labelledby="family-simulator-import-title">
+              <section className="mb-5 rounded-xl border border-gold-200/70 bg-gold-50/50 p-4" aria-labelledby="family-simulator-import-title">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="max-w-xl">
                     <h3 id="family-simulator-import-title" className="text-sm font-semibold text-navy-800">Préremplir depuis l’arbre familial</h3>
@@ -743,7 +750,7 @@ export default function Simulator() {
                     type="button"
                     onClick={() => void inspectFamilyForScenario()}
                     disabled={familySuggestionLoading}
-                    className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-blue-200 bg-paper-50 px-3 py-2 text-xs font-medium text-navy-700 transition-colors hover:bg-blue-50 disabled:opacity-60"
+                    className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-gold-300/60 bg-paper-50 px-3 py-2 text-xs font-medium text-navy-700 transition-colors hover:bg-gold-50 disabled:opacity-60"
                   >
                     {familySuggestionLoading ? <Loader2 size={14} className="animate-spin" /> : <Users size={14} />}
                     {familySuggestionLoading ? 'Lecture de l’arbre…' : familySuggestion ? 'Actualiser les personnes' : 'Repérer les personnes'}
@@ -756,7 +763,7 @@ export default function Simulator() {
                   </div>
                 )}
                 {familySuggestion && (
-                  <div className="mt-3 rounded-lg border border-blue-100 bg-paper-50 p-3">
+                  <div className="mt-3 rounded-lg border border-gold-200/70 bg-paper-50 p-3">
                     <p className="text-xs font-medium text-navy-700">Vérifiez les membres détectés</p>
                     <p className="mt-1 text-xs leading-relaxed text-navy-600">Les liens affichés dans l’arbre sont relatifs à {familySuggestion.referencePersonName}.</p>
                     <ul className="mt-2 space-y-1 text-xs leading-relaxed text-navy-600">
@@ -796,7 +803,7 @@ export default function Simulator() {
                     id="simulator-donation-type"
                     value={donationType}
                     onChange={e => { setDonationType(e.target.value as HeirType); setComputed(false) }}
-                    className="w-full h-12 px-4 bg-navy-50/60 rounded-xl text-[14px] text-navy-700 border border-navy-200/60 focus:border-navy-400/80 focus:bg-paper-50 outline-none transition-all duration-200 appearance-none cursor-pointer"
+                    className="w-full h-12 px-4 bg-navy-50/60 rounded-xl text-[14px] text-navy-700 border border-navy-200/60 focus:border-navy-400/80 focus:bg-paper-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 transition-all duration-200 appearance-none cursor-pointer"
                   >
                     <option value="enfant">Enfant(s)</option>
                     <option value="petit_enfant">Petit-enfant(s)</option>
@@ -881,7 +888,7 @@ export default function Simulator() {
                   </label>
                 )}
                 {(donationType === 'enfant' || donationType === 'petit_enfant' || donationType === 'arriere_petit_enfant' || donationType === 'neveu_niece') && (
-                  <div className="rounded-xl border border-blue-200/70 bg-blue-50/60 p-4">
+                  <div className="rounded-xl border border-gold-200/70 bg-gold-50/60 p-4">
                     <label className="flex items-start gap-3 text-[13px] text-navy-700">
                       <input
                         type="checkbox"
@@ -1256,9 +1263,9 @@ export default function Simulator() {
                 </span>
               </summary>
               <div className="mt-4 space-y-4">
-                <label className="block rounded-xl border border-blue-200/70 bg-blue-50/60 p-4 text-[12px] text-navy-700">
+                <label className="block rounded-xl border border-gold-200/70 bg-gold-50/60 p-4 text-[12px] text-navy-700">
                   Date de référence du décès pour le rappel fiscal
-                  <input type="date" max={localDateInputValue()} value={dateReferenceSuccession} onChange={event => { setDateReferenceSuccession(event.target.value); setComputed(false) }} className="mt-1.5 min-h-11 w-full rounded-lg border border-blue-200 bg-paper-50 px-3 py-2 text-sm" />
+                  <input type="date" max={localDateInputValue()} value={dateReferenceSuccession} onChange={event => { setDateReferenceSuccession(event.target.value); setComputed(false) }} className="mt-1.5 min-h-11 w-full rounded-lg border border-gold-200 bg-paper-50 px-3 py-2 text-sm" />
                   <span className="mt-1.5 block text-[11px] leading-relaxed text-navy-500">Les donations ordinaires faites dans les 15 ans précédant cette date sont rappelées. Pour une succession hypothétique, modifiez la date selon votre scénario.</span>
                 </label>
             {nbEnfants > 0 && (
@@ -1315,7 +1322,7 @@ export default function Simulator() {
                     aria-label={`Type de bénéficiaire du groupe ${heirIndex + 1}`}
                     value={heir.type}
                     onChange={(e) => { updateOtherHeir(heir.id, 'type', e.target.value as HeirType); setComputed(false) }}
-                    className="h-11 flex-1 cursor-pointer appearance-none rounded-xl border border-navy-200/60 bg-navy-50/60 px-3 text-[13px] text-navy-700 outline-none transition-all duration-200 focus:border-navy-400/80 focus:bg-paper-50"
+                    className="h-11 flex-1 cursor-pointer appearance-none rounded-xl border border-navy-200/60 bg-navy-50/60 px-3 text-[13px] text-navy-700 transition-all duration-200 focus:border-navy-400/80 focus:bg-paper-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700"
                   >
                     {OTHER_HEIR_OPTIONS.map((o) => (
                       <option key={o.value} value={o.value}>{o.label}</option>
@@ -1405,7 +1412,7 @@ export default function Simulator() {
           </section>
 
           {/* ── CTA ── */}
-          <div className="sticky bottom-0 z-30 -mx-5 border-t border-navy-900/10/80 bg-paper-50/95 px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(15,23,42,0.06)] backdrop-blur sm:-mx-8 sm:px-8 md:static md:mx-0 md:border-0 md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none">
+          <div className="sticky bottom-0 z-30 -mx-5 border-t border-navy-900/10 bg-paper-50/95 px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(15,23,42,0.06)] backdrop-blur sm:-mx-8 sm:px-8 md:static md:mx-0 md:border-0 md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none">
             <button
               type="submit"
               disabled={montant <= 0 || !hasAnyHeirs}
@@ -1525,7 +1532,7 @@ export default function Simulator() {
                         </div>
                   </div>
                   {(r.donFamilial || 0) > 0 && (
-                    <div className="col-span-2 sm:col-span-4 rounded-lg bg-blue-50 px-3 py-2 text-[12px] text-blue-800">
+                    <div className="col-span-2 sm:col-span-4 rounded-lg bg-gold-50 px-3 py-2 text-[12px] text-gold-800">
                       Dont exonération du don familial : {fmtEUR(r.donFamilial || 0)} par donataire (article 790 G CGI)
                     </div>
                   )}
@@ -1657,7 +1664,7 @@ export default function Simulator() {
                             ? `Jusqu’à ${fmtNum(seuil)} €`
                             : `${fmtNum(precedingThreshold)} à ${fmtNum(seuil)} €`
                         return (
-                          <div key={range} className="flex justify-between gap-4 py-2 border-b border-navy-900/10/60 last:border-0">
+                          <div key={range} className="flex justify-between gap-4 py-2 border-b border-navy-900/10 last:border-0">
                             <span className="text-navy-500">{range}</span>
                             <span className="font-medium text-navy-800 tabular-nums">{fmtNum(taux * 100)} %</span>
                           </div>
@@ -1680,7 +1687,7 @@ export default function Simulator() {
                       [`${fmtNum(902_838)} à ${fmtNum(1_805_677)} €`, '40 %'],
                       [`Au-delà de ${fmtNum(1_805_677)} €`, '45 %'],
                     ].map(([range, rate]) => (
-                      <div key={range} className="flex justify-between py-2 border-b border-navy-900/10/60 last:border-0">
+                      <div key={range} className="flex justify-between py-2 border-b border-navy-900/10 last:border-0">
                         <span className="text-navy-500">{range}</span>
                         <span className="font-medium text-navy-800 tabular-nums">{rate}</span>
                       </div>
@@ -1698,7 +1705,7 @@ export default function Simulator() {
                       [`Neveux / Nièces`, '55 %'],
                       [`Autres personnes`, '60 %'],
                     ].map(([label, rate]) => (
-                      <div key={label} className="flex justify-between py-2 border-b border-navy-900/10/60 last:border-0">
+                      <div key={label} className="flex justify-between py-2 border-b border-navy-900/10 last:border-0">
                         <span className="text-navy-500">{label}</span>
                         <span className="font-medium text-navy-800 tabular-nums">{rate}</span>
                       </div>
@@ -1757,7 +1764,8 @@ export default function Simulator() {
 
           </div>
         )}
-      </div>
+      </main>
+      <PublicFooter />
     </div>
   )
 }

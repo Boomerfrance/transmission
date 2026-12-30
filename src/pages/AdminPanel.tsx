@@ -183,7 +183,7 @@ function LlmConfigTab() {
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       {/* Main config */}
       <div className="lg:col-span-2 space-y-6">
-        <div className="bg-paper-50 rounded-2xl border border-navy-900/10/60 shadow-sm overflow-hidden">
+        <div className="bg-paper-50 rounded-2xl border border-navy-900/10 shadow-sm overflow-hidden">
           <div className="px-6 py-4 border-b border-navy-900/10 bg-navy-50/30">
             <div className="flex items-center gap-2">
               <Sparkles size={18} className="text-navy-600" />
@@ -281,7 +281,7 @@ function LlmConfigTab() {
                 value={config.systemPrompt}
                 onChange={(e) => setConfig((c) => ({ ...c, systemPrompt: e.target.value }))}
                 rows={10}
-                className="min-h-11 w-full resize-y rounded-xl border border-navy-200 px-4 py-3 font-mono text-sm leading-relaxed focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
+                className="min-h-11 w-full resize-y rounded-xl border border-navy-200 px-4 py-3 font-mono text-sm leading-relaxed focus:border-navy-400 focus:ring-2 focus:ring-navy-500/20"
               />
             </div>
           </div>
@@ -317,7 +317,7 @@ function LlmConfigTab() {
       {/* Right column */}
       <div className="space-y-6">
         {/* Summary */}
-        <div className="bg-paper-50 rounded-2xl border border-navy-900/10/60 shadow-sm p-5">
+        <div className="bg-paper-50 rounded-2xl border border-navy-900/10 shadow-sm p-5">
           <h3 className="font-semibold text-navy-800 text-sm mb-3 flex items-center gap-2">
             <Settings size={15} />
             Configuration active
@@ -343,7 +343,7 @@ function LlmConfigTab() {
         </div>
 
         {/* Test zone */}
-        <div className="bg-paper-50 rounded-2xl border border-navy-900/10/60 shadow-sm overflow-hidden">
+        <div className="bg-paper-50 rounded-2xl border border-navy-900/10 shadow-sm overflow-hidden">
           <div className="px-5 py-3 border-b border-navy-900/10 flex items-center gap-2">
             <TestTube size={15} className="text-navy-500" />
             <h3 className="font-semibold text-navy-800 text-sm">Tester l'assistant</h3>
@@ -357,7 +357,7 @@ function LlmConfigTab() {
                 onChange={(e) => setTestMessage(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleTest()}
                 placeholder="Posez une question..."
-                className="min-h-11 flex-1 rounded-lg border border-navy-200 px-3 py-2 text-sm focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
+                className="min-h-11 flex-1 rounded-lg border border-navy-200 px-3 py-2 text-sm focus:border-navy-400 focus:ring-2 focus:ring-navy-500/20"
               />
               <button
                 type="button"
@@ -482,7 +482,7 @@ function UsersTab() {
       {actionError && <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{actionError}</p>}
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-paper-50 rounded-2xl border border-navy-900/10/60 shadow-sm p-5">
+        <div className="bg-paper-50 rounded-2xl border border-navy-900/10 shadow-sm p-5">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-navy-100 flex items-center justify-center">
               <Users size={20} className="text-navy-600" />
@@ -493,7 +493,7 @@ function UsersTab() {
             </div>
           </div>
         </div>
-        <div className="bg-paper-50 rounded-2xl border border-navy-900/10/60 shadow-sm p-5">
+        <div className="bg-paper-50 rounded-2xl border border-navy-900/10 shadow-sm p-5">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center">
               <Shield size={20} className="text-amber-600" />
@@ -504,7 +504,7 @@ function UsersTab() {
             </div>
           </div>
         </div>
-        <div className="bg-paper-50 rounded-2xl border border-navy-900/10/60 shadow-sm p-5">
+        <div className="bg-paper-50 rounded-2xl border border-navy-900/10 shadow-sm p-5">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center">
               <Ban size={20} className="text-red-500" />
@@ -518,7 +518,7 @@ function UsersTab() {
       </div>
 
       {/* Users table */}
-      <div className="bg-paper-50 rounded-2xl border border-navy-900/10/60 shadow-sm overflow-hidden">
+      <div className="bg-paper-50 rounded-2xl border border-navy-900/10 shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-navy-900/10 bg-navy-50/30 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <UserCog size={18} className="text-navy-600" />

@@ -9,8 +9,8 @@ const RELATIONSHIPS = FAMILY_RELATIONSHIPS
 
 const REL_COLORS: Record<string, string> = {
   conjoint: 'bg-rose-100 text-rose-700 border-rose-200',
-  fils: 'bg-blue-100 text-blue-700 border-blue-200',
-  fille: 'bg-purple-100 text-purple-700 border-purple-200',
+  fils: 'bg-gold-50 text-gold-800 border-gold-200',
+  fille: 'bg-navy-50 text-navy-700 border-navy-200',
   pere: 'bg-amber-100 text-amber-700 border-amber-200',
   mere: 'bg-amber-100 text-amber-700 border-amber-200',
   frere: 'bg-teal-100 text-teal-700 border-teal-200',
@@ -74,7 +74,7 @@ function TreeNodeCard({ node, members, onEdit, onDelete, onAddChild, canEdit, de
         <div className="flex-1 bg-paper-50 rounded-xl border border-navy-900/10 p-4 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-navy-700 to-navy-500 flex items-center justify-center shadow-sm">
+              <div className="w-10 h-10 rounded-full bg-navy-800 flex items-center justify-center shadow-sm">
                 <span className="text-white font-semibold text-sm">
                   {node.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)}
                 </span>
@@ -529,7 +529,7 @@ export default function FamilyTree() {
                 onChange={(event) => setReferencePersonDraft(event.target.value)}
                 maxLength={255}
                 autoFocus
-                className="mt-2 min-h-11 w-full rounded-lg border border-navy-200 px-3 py-2 text-sm text-navy-800 focus:border-navy-500 focus:outline-none focus:ring-2 focus:ring-navy-500/20 sm:max-w-md"
+                className="mt-2 min-h-11 w-full rounded-lg border border-navy-200 px-3 py-2 text-sm text-navy-800 focus:border-navy-500 focus:ring-2 focus:ring-navy-500/20 sm:max-w-md"
               />
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
@@ -642,7 +642,7 @@ export default function FamilyTree() {
                   value={form.name}
                   onChange={e => setForm({ ...form, name: e.target.value })}
                   required
-                  className="min-h-11 w-full rounded-xl border border-navy-200 px-4 py-2.5 text-navy-800 outline-none focus:border-navy-400 focus:ring-2 focus:ring-navy-300"
+                  className="min-h-11 w-full rounded-xl border border-navy-200 px-4 py-2.5 text-navy-800 focus:border-navy-400 focus:ring-2 focus:ring-navy-300"
                   placeholder="Prénom Nom"
                 />
               </div>
@@ -653,7 +653,7 @@ export default function FamilyTree() {
                   value={form.relationship}
                   onChange={e => setForm({ ...form, relationship: e.target.value })}
                   required
-                  className="min-h-11 w-full rounded-xl border border-navy-200 px-4 py-2.5 text-navy-800 outline-none focus:border-navy-400 focus:ring-2 focus:ring-navy-300"
+                  className="min-h-11 w-full rounded-xl border border-navy-200 px-4 py-2.5 text-navy-800 focus:border-navy-400 focus:ring-2 focus:ring-navy-300"
                 >
                   <option value="" disabled>Choisir un lien de parenté</option>
                   {RELATIONSHIPS.map(r => (
@@ -671,7 +671,7 @@ export default function FamilyTree() {
                   onChange={e => setForm({ ...form, birthYear: e.target.value })}
                   min="1900"
                   max={new Date().getFullYear()}
-                  className="min-h-11 w-full rounded-xl border border-navy-200 px-4 py-2.5 text-navy-800 outline-none focus:border-navy-400 focus:ring-2 focus:ring-navy-300"
+                  className="min-h-11 w-full rounded-xl border border-navy-200 px-4 py-2.5 text-navy-800 focus:border-navy-400 focus:ring-2 focus:ring-navy-300"
                   placeholder="1965"
                 />
               </div>
@@ -681,7 +681,7 @@ export default function FamilyTree() {
                   id="family-member-parent"
                   value={form.parentId}
                   onChange={e => setForm({ ...form, parentId: e.target.value })}
-                  className="min-h-11 w-full rounded-xl border border-navy-200 px-4 py-2.5 text-navy-800 outline-none focus:border-navy-400 focus:ring-2 focus:ring-navy-300"
+                  className="min-h-11 w-full rounded-xl border border-navy-200 px-4 py-2.5 text-navy-800 focus:border-navy-400 focus:ring-2 focus:ring-navy-300"
                 >
                   <option value="">— Racine de l'arbre —</option>
                   {members.filter(m => m.id !== editing?.id).map(m => (
@@ -696,7 +696,7 @@ export default function FamilyTree() {
                   value={form.notes}
                   onChange={e => setForm({ ...form, notes: e.target.value })}
                   rows={2}
-                  className="min-h-20 w-full resize-y rounded-xl border border-navy-200 px-4 py-2.5 text-navy-800 outline-none focus:border-navy-400 focus:ring-2 focus:ring-navy-300"
+                  className="min-h-20 w-full resize-y rounded-xl border border-navy-200 px-4 py-2.5 text-navy-800 focus:border-navy-400 focus:ring-2 focus:ring-navy-300"
                   placeholder="Informations complémentaires..."
                 />
               </div>

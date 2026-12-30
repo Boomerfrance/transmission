@@ -265,14 +265,14 @@ export default function Layout() {
   return (
     <div className="min-h-screen bg-paper-100">
       {/* Mobile header */}
-      <div className="sticky top-0 z-30 flex items-center justify-between border-b border-paper-50/10 bg-navy-950 px-4 py-2.5 text-paper-50 lg:hidden">
+      <div className="lf-focus-light sticky top-0 z-30 flex items-center justify-between border-b border-paper-50/10 bg-navy-950 px-4 py-2.5 text-paper-50 lg:hidden">
         <BrandLockup to="/" tone="cream" size="sm" />
         <div className="flex items-center gap-1">
           {/* Mobile notification bell */}
           <button onClick={(event) => openNotifs(event.currentTarget)} aria-label={`Notifications${unreadCount ? `, ${unreadCount} non lue${unreadCount > 1 ? 's' : ''}` : ''}`} aria-expanded={showNotifs} aria-controls="notifications-panel" className="relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-paper-100/80 transition-colors hover:bg-paper-50/10 hover:text-paper-50">
             <Bell size={20} aria-hidden="true" />
             {unreadCount > 0 && (
-              <span aria-hidden="true" className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold-400 px-1 text-[9px] font-bold text-navy-950">
+              <span aria-hidden="true" className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold-400 px-1 text-[10px] font-bold text-navy-950">
                 {unreadCount > 9 ? '9+' : unreadCount}
               </span>
             )}
@@ -318,7 +318,7 @@ export default function Layout() {
               <button onClick={(event) => openNotifs(event.currentTarget)} aria-label={`Notifications${unreadCount ? `, ${unreadCount} non lue${unreadCount > 1 ? 's' : ''}` : ''}`} aria-expanded={showNotifs} aria-controls="notifications-panel" className="relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-paper-100/70 transition-colors hover:bg-paper-50/10 hover:text-paper-50">
                 <Bell size={18} aria-hidden="true" />
                 {unreadCount > 0 && (
-                  <span aria-hidden="true" className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold-400 px-1 text-[9px] font-bold text-navy-950">
+                  <span aria-hidden="true" className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold-400 px-1 text-[10px] font-bold text-navy-950">
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
@@ -342,12 +342,12 @@ export default function Layout() {
                           className={`
                             flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition-colors
                             ${active
-                              ? 'bg-paper-50 text-navy-950 shadow-sm'
+                              ? 'lf-focus-dark bg-paper-50 text-navy-950 shadow-sm'
                               : 'text-paper-100/72 hover:bg-paper-50/8 hover:text-paper-50'
                             }
                           `}
                         >
-                          <Icon size={17} strokeWidth={active ? 2 : 1.7} aria-hidden="true" className={active ? 'text-gold-700' : 'text-paper-200/55'} />
+                          <Icon size={17} strokeWidth={active ? 2 : 1.7} aria-hidden="true" className={active ? 'text-gold-700' : 'text-paper-200/65'} />
                           {itemLabel}
                         </Link>
                       )
@@ -365,7 +365,7 @@ export default function Layout() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm font-medium text-paper-50">{user?.name || 'Utilisateur'}</div>
-                  <div className="text-[11px] text-paper-200/55">
+                  <div className="text-[11px] text-paper-200/65">
                     {user?.role === 'admin' ? 'Administrateur' : familyRole === 'owner' ? 'Propriétaire' : familyRole === 'editor' ? 'Éditeur' : familyRole === 'member' ? 'Membre' : 'Compte personnel'}
                   </div>
                 </div>
@@ -394,8 +394,8 @@ export default function Layout() {
               setShowNotifs(false)
               notificationTriggerRef.current?.focus()
             }} />
-            <section ref={notificationPanelRef} id="notifications-panel" role="dialog" aria-modal="true" aria-label="Notifications" tabIndex={-1} className="fixed top-14 right-4 lg:left-52 lg:top-14 lg:right-auto z-50 w-80 max-h-96 bg-white rounded-2xl border border-navy-100 shadow-xl overflow-hidden">
-              <div className="flex items-center justify-between p-4 border-b border-navy-100">
+            <section ref={notificationPanelRef} id="notifications-panel" role="dialog" aria-modal="true" aria-label="Notifications" tabIndex={-1} className="fixed top-14 right-4 lg:left-52 lg:top-14 lg:right-auto z-50 w-80 max-h-96 overflow-hidden rounded-xl border border-navy-900/10 bg-paper-50 shadow-lg">
+              <div className="flex items-center justify-between border-b border-navy-900/10 p-4">
                 <h3 className="font-semibold text-navy-800 text-sm flex items-center gap-2">
                   <Bell size={16} className="text-gold-500" />
                   Notifications
@@ -425,7 +425,7 @@ export default function Layout() {
                   </div>
                 ) : (
                   notifs.map(notif => (
-                    <div key={notif.id} className={`flex items-stretch border-b border-navy-50 ${!notif.isRead ? 'bg-blue-50/30' : ''}`}>
+                    <div key={notif.id} className={`flex items-stretch border-b border-navy-900/8 ${!notif.isRead ? 'bg-gold-50/50' : ''}`}>
                       <button
                         onClick={() => void handleNotifClick(notif)}
                         disabled={markingAllRead || markingReadId !== null || deletingNotificationId !== null}
@@ -433,7 +433,7 @@ export default function Layout() {
                         className="min-h-11 min-w-0 flex-1 p-3 text-left transition-colors hover:bg-navy-50/50 disabled:cursor-wait disabled:opacity-60"
                       >
                         <div className="flex items-start gap-2.5">
-                          {!notif.isRead && <div className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-blue-500" aria-hidden="true" />}
+                          {!notif.isRead && <div className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-gold-500" aria-hidden="true" />}
                           <div className={!notif.isRead ? '' : 'pl-4'}>
                             <p className="text-sm font-medium text-navy-800">{notif.title}</p>
                             <p className="mt-0.5 text-xs text-navy-500">{notif.message}</p>

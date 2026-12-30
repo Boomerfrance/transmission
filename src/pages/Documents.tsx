@@ -30,7 +30,7 @@ const CATEGORIES = [
 
 const STATUS_OPTIONS = [
   { value: 'a_fournir', label: 'À fournir', icon: AlertCircle, color: 'text-amber-600', bg: 'bg-amber-50 border-amber-200' },
-  { value: 'en_cours', label: 'En cours', icon: Clock, color: 'text-blue-600', bg: 'bg-blue-50 border-blue-200' },
+  { value: 'en_cours', label: 'En cours', icon: Clock, color: 'text-navy-600', bg: 'bg-navy-50 border-navy-200' },
   { value: 'obtenu', label: 'Obtenu', icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-50 border-green-200' },
   { value: 'non_concerne', label: 'Non concerné', icon: MinusCircle, color: 'text-slate-600', bg: 'bg-slate-50 border-slate-200' },
 ]
@@ -355,7 +355,7 @@ export default function Documents() {
       {formSuccess && <p className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800" role="status">{formSuccess}</p>}
 
       {/* Progress bar */}
-      <div className="bg-paper-50 rounded-2xl border border-navy-900/10/60 shadow-sm p-5 mb-6">
+      <div className="bg-paper-50 rounded-2xl border border-navy-900/10 shadow-sm p-5 mb-6">
         <div className="flex items-center justify-between mb-3">
           <span className="text-sm font-medium text-navy-700">Pièces obtenues ou déclarées non concernées</span>
           <span className="text-lg font-bold text-navy-800">{progress}%</span>
@@ -369,7 +369,7 @@ export default function Documents() {
           aria-valuenow={progress}
         >
           <div
-            className="bg-gradient-to-r from-green-500 to-emerald-400 h-2.5 rounded-full transition-all duration-500"
+            className="h-2.5 rounded-full bg-gold-500 transition-all duration-500"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -378,9 +378,9 @@ export default function Documents() {
             <div className="text-lg font-bold text-green-700">{stats.obtenu}</div>
             <div className="text-xs text-green-600">Obtenus</div>
           </div>
-          <div className="bg-blue-50 rounded-lg p-2">
-            <div className="text-lg font-bold text-blue-700">{stats.enCours}</div>
-            <div className="text-xs text-blue-600">En cours</div>
+          <div className="rounded-lg bg-navy-50 p-2">
+            <div className="text-lg font-bold text-navy-800">{stats.enCours}</div>
+            <div className="text-xs text-navy-600">En cours</div>
           </div>
           <div className="bg-amber-50 rounded-lg p-2">
             <div className="text-lg font-bold text-amber-700">{stats.aFournir}</div>
@@ -464,7 +464,7 @@ export default function Documents() {
                 value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
                 placeholder="Ex: Titre de propriété — résidence principale"
-                className="min-h-11 w-full rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
+                className="min-h-11 w-full rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:border-navy-400 focus:ring-2 focus:ring-navy-500/20"
                 required
               />
             </div>
@@ -475,7 +475,7 @@ export default function Documents() {
                   id="document-category"
                   value={form.category}
                   onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
-                  className="min-h-11 w-full rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
+                  className="min-h-11 w-full rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:border-navy-400 focus:ring-2 focus:ring-navy-500/20"
                 >
                   {CATEGORIES.map((c) => (
                     <option key={c.value} value={c.value}>{c.emoji} {c.label}</option>
@@ -491,7 +491,7 @@ export default function Documents() {
                     setForm((f) => ({ ...f, status: e.target.value }))
                     setStatusPrefilledByFile(false)
                   }}
-                  className="min-h-11 w-full rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
+                  className="min-h-11 w-full rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:border-navy-400 focus:ring-2 focus:ring-navy-500/20"
                 >
                   {STATUS_OPTIONS.map((s) => (
                     <option key={s.value} value={s.value}>{s.label}</option>
@@ -507,7 +507,7 @@ export default function Documents() {
                 onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
                 placeholder="Où trouver ce document, remarques..."
                 rows={2}
-                className="min-h-11 w-full resize-y rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
+                className="min-h-11 w-full resize-y rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:border-navy-400 focus:ring-2 focus:ring-navy-500/20"
               />
             </div>
 
@@ -573,7 +573,7 @@ export default function Documents() {
 
       {/* Document list */}
       {filtered.length === 0 && docs.length === 0 && pageError ? null : filtered.length === 0 && docs.length === 0 ? (
-        <div className="text-center py-16 bg-paper-50 rounded-2xl border border-navy-900/10/60">
+        <div className="text-center py-16 bg-paper-50 rounded-2xl border border-navy-900/10">
           <FolderOpen size={48} className="mx-auto text-navy-500 mb-4" />
           <h3 className="font-semibold text-navy-700 mb-1">Aucun document</h3>
           <p className="text-sm text-navy-500 mb-4">
@@ -608,7 +608,7 @@ export default function Documents() {
             return (
               <div
                 key={doc.id}
-                className="rounded-xl border border-navy-900/10/60 bg-paper-50 p-4 shadow-sm transition-colors hover:border-navy-200"
+                className="rounded-xl border border-navy-900/10 bg-paper-50 p-4 shadow-sm transition-colors hover:border-navy-200"
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="flex items-start gap-3 flex-1 min-w-0">

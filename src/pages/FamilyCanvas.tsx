@@ -450,7 +450,7 @@ export default function FamilyCanvas() {
           </div>
         </div>
         {canSharePersonalPerspective && (
-          <section aria-label="Votre point de vue personnel" className="mb-3 rounded-xl border border-gold-200 bg-gradient-to-br from-gold-50 to-white p-3 sm:p-4">
+          <section aria-label="Votre point de vue personnel" className="mb-3 rounded-xl border border-gold-200/70 bg-gold-50/70 p-3 sm:p-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <p className="text-xs font-semibold uppercase tracking-wide text-navy-700">Votre point de vue · facultatif</p>
@@ -480,7 +480,7 @@ export default function FamilyCanvas() {
         )}
         <div className="w-full bg-navy-100 rounded-full h-2">
           <div
-            className="bg-gradient-to-r from-navy-600 to-navy-500 h-2 rounded-full transition-all duration-500"
+            className="h-2 rounded-full bg-navy-800 transition-all duration-500"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -516,7 +516,7 @@ export default function FamilyCanvas() {
       </div>
 
       {/* Section content */}
-      <div className="mb-6 rounded-2xl border border-navy-900/10/60 bg-paper-50 p-4 shadow-sm sm:p-8">
+      <div className="mb-6 rounded-2xl border border-navy-900/10 bg-paper-50 p-4 shadow-sm sm:p-8">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-10 h-10 rounded-xl bg-navy-100 text-navy-600 flex items-center justify-center">
             <SectionIcon size={20} />
@@ -572,7 +572,7 @@ export default function FamilyCanvas() {
                       }}
                       placeholder="Ajoutez votre réponse sans remplacer celle d’un autre membre…"
                       rows={3}
-                      className="min-h-11 w-full resize-y rounded-lg border border-navy-200 bg-paper-50 px-3 py-2.5 text-sm focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
+                      className="min-h-11 w-full resize-y rounded-lg border border-navy-200 bg-paper-50 px-3 py-2.5 text-sm focus:border-navy-400 focus:ring-2 focus:ring-navy-500/20"
                     />
                     {responseDrafts[q.id]?.trim() && responseDrafts[q.id] !== (myResponse?.answer ?? '') && (
                       <p className="mt-1.5 text-xs text-amber-800" role="status">Cette modification n’est pas encore partagée avec les autres membres.</p>
@@ -627,7 +627,7 @@ export default function FamilyCanvas() {
                   onChange={(e) => updateAnswer(q.id, e.target.value)}
                   placeholder={q.placeholder}
                   rows={3}
-                  className="min-h-11 w-full resize-none rounded-lg border border-navy-200 px-4 py-2.5 text-sm transition-colors focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
+                  className="min-h-11 w-full resize-none rounded-lg border border-navy-200 px-4 py-2.5 text-sm transition-colors focus:border-navy-400 focus:ring-2 focus:ring-navy-500/20"
                 />
               )}
               {q.type === 'text' && (
@@ -639,7 +639,7 @@ export default function FamilyCanvas() {
                   readOnly={!canEditFamily}
                   onChange={(e) => updateAnswer(q.id, e.target.value)}
                   placeholder={q.placeholder}
-                  className="min-h-11 w-full rounded-lg border border-navy-200 px-4 py-2.5 text-sm transition-colors focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
+                  className="min-h-11 w-full rounded-lg border border-navy-200 px-4 py-2.5 text-sm transition-colors focus:border-navy-400 focus:ring-2 focus:ring-navy-500/20"
                 />
               )}
               {q.type === 'select' && q.options && (

@@ -244,8 +244,8 @@ export default function ChatHistory() {
           >
             <ArrowLeft size={20} aria-hidden="true" />
           </button>
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center">
-            <Bot size={18} className="text-white" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-navy-900">
+            <Bot size={18} className="text-gold-200" aria-hidden="true" />
           </div>
           <div>
             <h3
@@ -292,8 +292,8 @@ export default function ChatHistory() {
             </div>
           ) : (!activeConv || activeConv.messages.length === 0) && (
             <div className="text-center py-12">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center mx-auto mb-4 shadow-lg">
-                <Bot size={32} className="text-white" />
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-xl border border-gold-300/40 bg-navy-900 shadow-md">
+                <Bot size={30} className="text-gold-200" aria-hidden="true" />
               </div>
               <h3 className="text-lg font-semibold text-navy-800 mb-2">Assistant Lègue Facile</h3>
               <p className="text-sm text-navy-500 max-w-md mx-auto">
@@ -325,9 +325,9 @@ export default function ChatHistory() {
                 <div className={`w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 ${
                   msg.role === 'user'
                     ? 'bg-navy-800'
-                    : 'bg-gradient-to-br from-gold-400 to-gold-600'
+                    : 'bg-navy-900'
                 }`}>
-                  {msg.role === 'user' ? <User size={14} className="text-white" /> : <Bot size={14} className="text-white" />}
+                  {msg.role === 'user' ? <User size={14} className="text-white" /> : <Bot size={14} className="text-gold-200" />}
                 </div>
                 <div className={`rounded-2xl px-4 py-3 ${
                   msg.role === 'user'
@@ -367,8 +367,8 @@ export default function ChatHistory() {
           {sending && (
             <div className="flex justify-start">
               <div className="flex items-start gap-2.5">
-                <div className="w-7 h-7 rounded-full bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center">
-                  <Bot size={14} className="text-white" />
+                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-navy-900">
+                  <Bot size={14} className="text-gold-200" />
                 </div>
                 <div className="bg-paper-50 border border-navy-900/10 rounded-2xl px-4 py-3 shadow-sm">
                   <Loader2 size={18} className="text-navy-500 animate-spin" />
@@ -391,7 +391,7 @@ export default function ChatHistory() {
               placeholder="Posez votre question..."
               disabled={sending || conversationLoading || Boolean(conversationError)}
               aria-label="Votre message"
-              className="flex-1 px-4 py-3 border border-navy-200 rounded-xl focus:ring-2 focus:ring-navy-300 focus:border-navy-400 outline-none text-sm text-navy-800 disabled:opacity-50"
+              className="flex-1 px-4 py-3 border border-navy-200 rounded-xl focus:ring-2 focus:ring-navy-300 focus:border-navy-400 text-sm text-navy-800 disabled:opacity-50"
             />
             <button
               type="submit"

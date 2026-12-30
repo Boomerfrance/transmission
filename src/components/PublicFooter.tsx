@@ -14,7 +14,7 @@ export default function PublicFooter() {
               Un espace pour rassembler les informations de votre famille, comprendre les montants en jeu et préparer
               un dossier à relire avec votre notaire.
             </p>
-            <p className="mt-4 text-xs leading-5 text-paper-200/45">
+            <p className="mt-4 text-sm leading-6 text-paper-200/65">
               Lègue Facile fournit des estimations et des informations générales. La plateforme ne constitue pas un
               conseil juridique, fiscal ou financier personnalisé.
             </p>
@@ -65,7 +65,7 @@ export default function PublicFooter() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-2 pt-6 text-xs text-paper-200/45 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 pt-6 text-xs text-paper-200/60 sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 Lègue Facile. Plateforme d’aide à la préparation.</p>
           <p className="font-medium tracking-wide text-paper-200/60">Les montants sont indicatifs et à vérifier avec un professionnel.</p>
         </div>

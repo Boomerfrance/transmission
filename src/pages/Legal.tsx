@@ -79,7 +79,7 @@ export default function Legal() {
 }
 
 function Heading({ children }: { children: React.ReactNode }) {
-  return <h2 className="font-serif text-[1.35rem] font-semibold leading-tight text-navy-950 mt-9 mb-3 first:mt-0">{children}</h2>
+  return <h3 className="font-serif text-[1.35rem] font-semibold leading-tight text-navy-950 mt-9 mb-3 first:mt-0">{children}</h3>
 }
 
 function P({ children }: { children: React.ReactNode }) {
@@ -89,7 +89,7 @@ function P({ children }: { children: React.ReactNode }) {
 function MentionsLegales() {
   return (
     <>
-      <h1 className="font-serif text-[1.9rem] font-semibold leading-tight tracking-[-0.025em] text-navy-950 mb-5">Mentions légales</h1>
+      <h2 className="font-serif text-[1.9rem] font-semibold leading-tight tracking-[-0.025em] text-navy-950 mb-5">Mentions légales</h2>
 
       <Heading>Éditeur du site</Heading>
       <P>
@@ -128,7 +128,7 @@ function MentionsLegales() {
 function CGU() {
   return (
     <>
-      <h1 className="font-serif text-[1.9rem] font-semibold leading-tight tracking-[-0.025em] text-navy-950 mb-5">Conditions Générales d'Utilisation</h1>
+      <h2 className="font-serif text-[1.9rem] font-semibold leading-tight tracking-[-0.025em] text-navy-950 mb-5">Conditions Générales d'Utilisation</h2>
       <P><em>Dernière mise à jour : juillet 2026</em></P>
 
       <Heading>1. Objet</Heading>
@@ -193,7 +193,7 @@ function CGU() {
 function RGPD() {
   return (
     <>
-      <h1 className="font-serif text-[1.9rem] font-semibold leading-tight tracking-[-0.025em] text-navy-950 mb-5">Politique de confidentialité</h1>
+      <h2 className="font-serif text-[1.9rem] font-semibold leading-tight tracking-[-0.025em] text-navy-950 mb-5">Politique de confidentialité</h2>
       <P><em>Informations sur les traitements visibles dans l’application — mises à jour le 24 décembre 2026.</em></P>
 
       <Heading>1. Responsable du traitement</Heading>

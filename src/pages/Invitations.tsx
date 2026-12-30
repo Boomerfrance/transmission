@@ -224,16 +224,16 @@ export default function Invitations() {
       )}
 
       {acceptedFamilyName && (
-        <section className="overflow-hidden rounded-2xl border border-gold-200 bg-gradient-to-br from-gold-50 via-white to-navy-50 p-5 sm:p-6" aria-labelledby="invitation-next-step-heading">
+        <section className="lf-ink relative overflow-hidden rounded-xl border border-gold-300/25 p-5 text-paper-50 sm:p-6" aria-labelledby="invitation-next-step-heading">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold-100 text-gold-700" aria-hidden="true"><Sparkles size={18} /></span>
+            <div className="relative flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-gold-300/40 bg-paper-50/10 text-gold-300" aria-hidden="true"><Sparkles size={18} /></span>
               <div>
-                <h2 id="invitation-next-step-heading" className="font-serif text-lg font-semibold text-navy-900">Bienvenue dans « {acceptedFamilyName} »</h2>
-                <p className="mt-1 max-w-xl text-sm leading-relaxed text-navy-600">Découvrez les réponses partagées et, si vous le souhaitez, ajoutez votre point de vue personnel dans le Canvas familial.</p>
+                <h2 id="invitation-next-step-heading" className="font-serif text-xl font-semibold text-paper-50">Bienvenue dans « {acceptedFamilyName} »</h2>
+                <p className="mt-1 max-w-xl text-sm leading-relaxed text-paper-100/72">Découvrez les réponses partagées et, si vous le souhaitez, ajoutez votre point de vue personnel dans le Canvas familial.</p>
               </div>
             </div>
-            <Link to="/canvas-familial" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-navy-800 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-600">
+            <Link to="/canvas-familial" className="lf-btn lf-btn-primary relative min-h-11 shrink-0 px-4">
               Ouvrir le Canvas <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
@@ -310,7 +310,7 @@ export default function Invitations() {
               onChange={e => setEmail(e.target.value)}
               required
               placeholder="proche@exemple.fr"
-              className="min-h-11 w-full rounded-xl border border-navy-200 px-4 py-2.5 text-sm text-navy-800 outline-none focus:border-navy-400 focus:ring-2 focus:ring-navy-300"
+              className="min-h-11 w-full rounded-xl border border-navy-200 px-4 py-2.5 text-sm text-navy-800 focus:border-navy-400 focus:ring-2 focus:ring-navy-300"
             />
           </div>
           <div>

@@ -332,7 +332,7 @@ export default function Dashboard() {
     unavailableMilestones,
   })
 
-  const firstName = user?.name?.split(' ')[0] || 'Bonjour'
+  const firstName = user?.name?.trim().split(/\s+/)[0] || ''
 
   if (loadError) {
     return (
@@ -364,7 +364,7 @@ export default function Dashboard() {
       <div className="mb-8 border-b border-navy-900/10 pb-6">
         <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-gold-700">Tableau de bord</p>
         <h1 className="mb-2 font-serif text-[2rem] font-medium leading-tight tracking-[-0.03em] text-navy-950 sm:text-[2.5rem]">
-          Bonjour, {firstName}
+          {firstName ? `Bonjour, ${firstName}` : 'Bonjour'}
         </h1>
         <p className="text-[15px] leading-7 text-navy-600">
           Voici l’avancement de la préparation de votre transmission patrimoniale.
@@ -425,7 +425,7 @@ export default function Dashboard() {
               <div className="mb-3 flex items-end justify-between gap-3">
                 <div>
                   <p className="text-xs text-paper-100/60">Étapes de préparation suivies</p>
-                  <p className="mt-1 font-serif text-[1.9rem] font-medium leading-none tabular-nums text-paper-50">{journey.completedCount}<span className="text-base font-normal text-paper-100/55"> / {journey.totalCount}</span></p>
+                  <p className="mt-1 font-serif text-[1.9rem] font-medium leading-none tabular-nums text-paper-50">{journey.completedCount}<span className="text-base font-normal text-paper-100/65"> / {journey.totalCount}</span></p>
                 </div>
                 <span className="text-sm font-semibold tabular-nums text-gold-300">{journey.progress}%</span>
               </div>
@@ -439,7 +439,7 @@ export default function Dashboard() {
               >
                 <div className="h-full rounded-full bg-gold-400 transition-[width] duration-500" style={{ width: `${journey.progress}%` }} />
               </div>
-              <p className="mt-3 text-[11px] leading-relaxed text-paper-100/55">
+              <p className="mt-3 text-[11px] leading-relaxed text-paper-100/65">
                 Ce score décrit les étapes suivies dans l’application. Il ne garantit pas que les informations familiales ou patrimoniales soient exhaustives, ni que les droits soient validés.
               </p>
               <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-1" aria-label="Étapes de préparation">
@@ -453,7 +453,7 @@ export default function Dashboard() {
                       <CheckCircle2 size={14} className={`mt-0.5 shrink-0 ${milestone.complete ? 'text-emerald-300' : 'text-white/30'}`} aria-hidden="true" />
                       <span className="min-w-0">
                         <span className={`block group-hover:text-paper-50 ${milestone.complete ? 'text-emerald-200' : 'text-paper-100/85'}`}>{milestone.title}</span>
-                        <span className="mt-0.5 block text-[11px] leading-snug text-paper-100/50">{milestone.progressLabel}</span>
+                        <span className="mt-0.5 block text-[11px] leading-snug text-paper-100/65">{milestone.progressLabel}</span>
                       </span>
                     </Link>
                   </li>

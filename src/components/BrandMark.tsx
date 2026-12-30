@@ -50,7 +50,7 @@ export function BrandLockup({
           Lègue Facile
         </span>
         {subtitle && (
-          <span className={`mt-1.5 text-[9px] font-semibold uppercase tracking-[0.18em] ${subColor}`}>
+          <span className={`mt-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] ${subColor}`}>
             {subtitle}
           </span>
         )}

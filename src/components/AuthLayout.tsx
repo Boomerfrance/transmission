@@ -14,7 +14,7 @@ export default function AuthLayout() {
         <BrandLockup tone="cream" size="md" subtitle="Préparer avant de décider" />
       </div>
 
-      <div className="relative w-full max-w-md rounded-2xl border border-gold-300/25 bg-paper-50 p-7 text-navy-900 shadow-[0_40px_90px_-32px_rgba(0,0,0,0.65)] sm:p-9">
+      <div className="lf-focus-dark relative w-full max-w-md rounded-2xl border border-gold-300/25 bg-paper-50 p-7 text-navy-900 shadow-[0_40px_90px_-32px_rgba(0,0,0,0.65)] sm:p-9">
         <div className="pointer-events-none absolute inset-0 rounded-2xl lf-paper-lines opacity-40" aria-hidden="true" />
         <div className="relative">
           <Outlet />

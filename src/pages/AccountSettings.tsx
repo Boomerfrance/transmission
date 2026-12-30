@@ -164,7 +164,7 @@ export default function AccountSettings() {
               onChange={(event) => setConfirmationEmail(event.target.value)}
               autoComplete="email"
               required
-              className="mt-1.5 min-h-11 w-full rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-red-700"
+              className="mt-1.5 min-h-11 w-full rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-red-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-red-700"
             />
           </label>
           {authProvider === 'password' && (
@@ -176,7 +176,7 @@ export default function AccountSettings() {
                 onChange={(event) => setPassword(event.target.value)}
                 autoComplete="current-password"
                 required
-                className="mt-1.5 min-h-11 w-full rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-red-700"
+                className="mt-1.5 min-h-11 w-full rounded-lg border border-navy-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-red-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-red-700"
               />
             </label>
           )}
