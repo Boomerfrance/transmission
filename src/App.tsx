@@ -1,8 +1,9 @@
-import { Suspense, lazy } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import Layout from './components/Layout'
 import AuthLayout from './components/AuthLayout'
 import ProtectedRoute from './components/ProtectedRoute'
+import { initAnalytics } from './lib/analytics'
 
 const Landing = lazy(() => import('./pages/Landing'))
 const Login = lazy(() => import('./pages/Login'))
@@ -24,14 +25,28 @@ const ForgotPassword = lazy(() => import('./pages/ForgotPassword'))
 const ResetPassword = lazy(() => import('./pages/ResetPassword'))
 const Legal = lazy(() => import('./pages/Legal'))
 const AccountSettings = lazy(() => import('./pages/AccountSettings'))
+const SuccessionEnfant = lazy(() => import('./pages/scenarios/SuccessionEnfant'))
+const DonationPetitEnfant = lazy(() => import('./pages/scenarios/DonationPetitEnfant'))
+const DonFamilial790G = lazy(() => import('./pages/scenarios/DonFamilial790G'))
+const AssuranceVie = lazy(() => import('./pages/scenarios/AssuranceVie'))
+const FrereSoeur = lazy(() => import('./pages/scenarios/FrereSoeur'))
 
 export default function App() {
+  useEffect(() => {
+    initAnalytics()
+  }, [])
+
   return (
     <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-sm text-navy-500" role="status">Chargement…</div>}>
     <Routes>
       {/* Public */}
       <Route path="/" element={<Landing />} />
       <Route path="/simulateur" element={<Simulator />} />
+      <Route path="/scenarios/succession-enfant" element={<SuccessionEnfant />} />
+      <Route path="/scenarios/donation-petit-enfant" element={<DonationPetitEnfant />} />
+      <Route path="/scenarios/don-familial-790g" element={<DonFamilial790G />} />
+      <Route path="/scenarios/assurance-vie" element={<AssuranceVie />} />
+      <Route path="/scenarios/frere-soeur" element={<FrereSoeur />} />
       <Route path="/blog" element={<Blog />} />
       <Route path="/blog/:slug" element={<BlogArticle />} />
       <Route path="/mentions-legales" element={<Legal />} />

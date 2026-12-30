@@ -5,6 +5,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   ArrowLeft,
   ArrowRight,
+  Mail,
   Plus,
   Trash2,
   ChevronDown,
@@ -37,6 +38,8 @@ import {
   HEIR_LABELS,
   TAX_RULES_VERIFIED_AT,
 } from '../lib/tax-engine'
+import { analytics } from '../lib/analytics'
+import EmailCaptureModal from '../components/EmailCaptureModal'
 
 /* ───────────── TYPES ───────────── */
 
@@ -207,6 +210,13 @@ export default function Simulator() {
   const [familySuggestionMessage, setFamilySuggestionMessage] = useState('')
   const [showBaremes, setShowBaremes] = useState(false)
   const [computed, setComputed] = useState(false)
+  const [emailModalOpen, setEmailModalOpen] = useState(false)
+
+  // Track when a user starts the simulator
+  useEffect(() => {
+    analytics.simulatorStart({ mode })
+  }, [mode])
+
   // Donation-specific
   const [donationType, setDonationType] = useState<HeirType>('enfant')
   const [donationCount, setDonationCount] = useState(1)
@@ -557,6 +567,12 @@ export default function Simulator() {
     e.preventDefault()
     if (montant > 0 && hasAnyHeirs) markEstimateReviewed(user?.id)
     setComputed(true)
+    analytics.simulatorComplete({
+      mode,
+      montant,
+      droits_total: totalDroits,
+      net_transmis: netTransmis,
+    })
     setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100)
   }
 
@@ -1462,6 +1478,16 @@ export default function Simulator() {
               </div>
             </div>
 
+            {computed && !hasUnsupportedResult && (
+              <button
+                onClick={() => setEmailModalOpen(true)}
+                className="mt-8 lf-btn lf-btn-outline-ink min-h-11 px-5"
+              >
+                <Mail size={18} className="mr-2" />
+                Recevoir cette estimation par email
+              </button>
+            )}
+
             {/* Distribution bar */}
             <div className="bg-paper-50 rounded-2xl border border-navy-200/40 shadow-[0_1px_2px_rgba(0,0,0,0.03),0_4px_16px_rgba(0,0,0,0.04)] p-6 sm:p-8 mb-3">
               <div className="text-[11px] font-medium text-navy-500 uppercase tracking-[0.1em] mb-4">
@@ -1764,6 +1790,17 @@ export default function Simulator() {
 
           </div>
         )}
+
+        {/* Email capture modal — shown after a result is computed */}
+        <EmailCaptureModal
+          isOpen={emailModalOpen && computed}
+          onClose={() => setEmailModalOpen(false)}
+          montant={montant}
+          droitsTotal={totalDroits}
+          netTransmis={netTransmis}
+          mode={mode}
+        />
+
       </main>
       <PublicFooter />
     </div>
