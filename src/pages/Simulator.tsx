@@ -19,7 +19,9 @@ import { markEstimateReviewed } from '../lib/estimate-review'
 import {
   computeSuccession,
   computeDonation,
+  ABATTEMENTS_SUCCESSION,
   ABATTEMENTS_DONATION,
+  BAREME_CONJOINT_DONATION,
   getUsufruitRate,
   type SuccessionInput,
   type SuccessionResult,
@@ -1509,7 +1511,7 @@ export default function Simulator() {
                   <div>
                     <div className="text-[11px] text-navy-600 mb-1">Abattement</div>
                         <div className="text-[13px] font-medium tabular-nums">
-                          {r.type === 'conjoint' ? (
+                          {mode === 'succession' && r.type === 'conjoint' ? (
                             <span className="text-emerald-600">Exonéré</span>
                           ) : r.exonereFrereSoeur ? (
                             <span className="text-emerald-600">Exonéré sous conditions</span>
@@ -1605,13 +1607,26 @@ export default function Simulator() {
                     Abattements
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                    {([
-                      ['Conjoint / PACS', 'Exonéré'],
-                      ['Enfant', fmtNum(100_000) + ' €'],
-                      ['Frère / Sœur', fmtNum(15_932) + ' €'],
-                      ['Neveu / Nièce', fmtNum(7_967) + ' €'],
-                      ['Autre', fmtNum(1_594) + ' €'],
-                    ] as [string, string][]).map(([label, val]) => (
+                    {(mode === 'succession'
+                      ? [
+                          ['Conjoint / PACS', 'Exonéré'],
+                          ['Enfant', fmtNum(ABATTEMENTS_SUCCESSION.enfant) + ' €'],
+                          ['Petit-enfant', fmtNum(ABATTEMENTS_SUCCESSION.petit_enfant) + ' €'],
+                          ['Arrière-petit-enfant', fmtNum(ABATTEMENTS_SUCCESSION.arriere_petit_enfant) + ' €'],
+                          ['Frère / Sœur', fmtNum(ABATTEMENTS_SUCCESSION.frere_soeur) + ' €'],
+                          ['Neveu / Nièce', fmtNum(ABATTEMENTS_SUCCESSION.neveu_niece) + ' €'],
+                          ['Autre', fmtNum(ABATTEMENTS_SUCCESSION.autre) + ' €'],
+                        ]
+                      : [
+                          ['Conjoint / PACS', fmtNum(ABATTEMENTS_DONATION.conjoint) + ' €'],
+                          ['Enfant', fmtNum(ABATTEMENTS_DONATION.enfant) + ' €'],
+                          ['Petit-enfant', fmtNum(ABATTEMENTS_DONATION.petit_enfant) + ' €'],
+                          ['Arrière-petit-enfant', fmtNum(ABATTEMENTS_DONATION.arriere_petit_enfant) + ' €'],
+                          ['Frère / Sœur', fmtNum(ABATTEMENTS_DONATION.frere_soeur) + ' €'],
+                          ['Neveu / Nièce', fmtNum(ABATTEMENTS_DONATION.neveu_niece) + ' €'],
+                          ['Autre', fmtNum(ABATTEMENTS_DONATION.autre) + ' €'],
+                        ])
+                      .map(([label, val]) => (
                       <div key={label} className="bg-navy-50/80 rounded-xl p-3.5">
                         <div className="text-[12px] text-navy-500 mb-0.5">{label}</div>
                         <div className={`text-[14px] font-semibold ${val === 'Exonéré' ? 'text-emerald-600' : 'text-navy-800'}`}>
@@ -1621,9 +1636,35 @@ export default function Simulator() {
                     ))}
                   </div>
                 </div>
+                {mode === 'donation' && (
+                  <div>
+                    <div className="text-[11px] font-medium text-navy-500 uppercase tracking-[0.1em] mb-4">
+                      Entre époux et partenaires PACS
+                    </div>
+                    <p className="mb-3 text-xs leading-relaxed text-navy-600">
+                      Après l’abattement de {fmtNum(ABATTEMENTS_DONATION.conjoint)} €, la part taxable suit ce barème spécifique.
+                    </p>
+                    <div className="space-y-0 text-[13px]">
+                      {BAREME_CONJOINT_DONATION.map(({ seuil, taux }, index) => {
+                        const precedingThreshold = index === 0 ? 0 : BAREME_CONJOINT_DONATION[index - 1].seuil
+                        const range = seuil === Infinity
+                          ? `Au-delà de ${fmtNum(precedingThreshold)} €`
+                          : index === 0
+                            ? `Jusqu’à ${fmtNum(seuil)} €`
+                            : `${fmtNum(precedingThreshold)} à ${fmtNum(seuil)} €`
+                        return (
+                          <div key={range} className="flex justify-between gap-4 py-2 border-b border-navy-100/60 last:border-0">
+                            <span className="text-navy-500">{range}</span>
+                            <span className="font-medium text-navy-800 tabular-nums">{fmtNum(taux * 100)} %</span>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )}
                 <div>
                   <div className="text-[11px] font-medium text-navy-500 uppercase tracking-[0.1em] mb-4">
-                    Ligne directe (enfants)
+                    {mode === 'succession' ? 'Ligne directe (enfants)' : 'Ligne directe (descendants)'}
                   </div>
                   <div className="space-y-0 text-[13px]">
                     {[
@@ -1644,7 +1685,7 @@ export default function Simulator() {
                 </div>
                 <div>
                   <div className="text-[11px] font-medium text-navy-500 uppercase tracking-[0.1em] mb-4">
-                    Autres héritiers
+                    {mode === 'succession' ? 'Autres héritiers' : 'Autres donataires'}
                   </div>
                   <div className="space-y-0 text-[13px]">
                     {[

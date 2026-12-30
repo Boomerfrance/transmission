@@ -70,6 +70,63 @@ describe('French transmission tax scenarios', () => {
     expect(result.droits).toBe(5_132)
   })
 
+  it('uses the spouse/PACS donation allowance and separate article 777 tariff', () => {
+    const belowAllowance = computeDonation({ montant: 80_724, type: 'conjoint', count: 1 })
+    expect(belowAllowance.abattement).toBe(80_724)
+    expect(belowAllowance.assietteTaxable).toBe(0)
+    expect(belowAllowance.droitsTotal).toBe(0)
+
+    const aboveAllowance = computeDonation({ montant: 80_724 + 15_932, type: 'conjoint', count: 1 })
+    expect(aboveAllowance.abattement).toBe(80_724)
+    expect(aboveAllowance.assietteTaxable).toBe(15_932)
+    // 8 072 × 5 % + (15 932 − 8 072) × 10 % = 1 189,60 € → 1 190 €.
+    expect(aboveAllowance.droitsTotal).toBe(1_190)
+  })
+
+  it('keeps the direct-line donation tariff for children, distinct from the spouse tariff', () => {
+    const child = computeDonation({ montant: 100_000 + 15_932, type: 'enfant', count: 1 })
+    expect(child.abattement).toBe(100_000)
+    expect(child.assietteTaxable).toBe(15_932)
+    // 8 072 × 5 % + 4 037 × 10 % + 3 823 × 15 % = 1 380,75 € → 1 381 €.
+    expect(child.droitsTotal).toBe(1_381)
+  })
+
+  it('recalls prior spouse donations using the spouse donation tariff', () => {
+    const result = computeDonation({
+      montant: 15_932,
+      type: 'conjoint',
+      count: 1,
+      dateDon: '2026-12-30',
+      donationsAnterieures: [
+        { regime: 'ordinaire', date: '2020-01-01', montant: 80_724, droitsPayes: 0 },
+      ],
+    })
+    expect(result.assietteTaxable).toBe(15_932)
+    expect(result.droitsTotal).toBe(1_190)
+  })
+
+  it('keeps the surviving spouse exempt in succession while spouse donations are taxable', () => {
+    const succession = computeSuccession({
+      montant: 500_000,
+      hasConjoint: true,
+      nbEnfants: 1,
+      allChildrenCommon: true,
+      conjointOption: 'pleine_propriete',
+      conjointAge: 65,
+      otherHeirs: [],
+    })
+    const conjoint = succession.heirs.find((heir) => heir.type === 'conjoint')
+    expect(conjoint?.partBrute).toBeGreaterThan(0)
+    expect(conjoint?.abattement).toBe(conjoint?.partBrute)
+    expect(conjoint?.assietteTaxable).toBe(0)
+    expect(conjoint?.droitsTotal).toBe(0)
+
+    const donation = computeDonation({ montant: 500_000, type: 'conjoint', count: 1 })
+    expect(donation.abattement).toBe(80_724)
+    expect(donation.assietteTaxable).toBe(419_276)
+    expect(donation.droitsTotal).toBe(81_062)
+  })
+
   it('applies the direct-line allowance and progressive scale per child', () => {
     const result = computeSuccession({
       montant: 200_000,

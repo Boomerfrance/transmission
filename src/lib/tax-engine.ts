@@ -1,12 +1,12 @@
 /**
  * French Inheritance & Donation Tax Engine
  * Shared library for simulator, API, and PDF export
- * Barèmes applicables au 24 décembre 2026. Verify against official sources
+ * Barèmes applicables au 30 décembre 2026. Verify against official sources
  * before relying on estimates; prior-gift recall, family shares, and legal
  * allocation exceptions are simplified and depend on declared data.
  */
 
-export const TAX_RULES_VERIFIED_AT = '24 décembre 2026'
+export const TAX_RULES_VERIFIED_AT = '30 décembre 2026'
 
 export type HeirType =
   | 'conjoint'
@@ -85,6 +85,18 @@ export const BAREME_LIGNE_DIRECTE = [
   { seuil: 8_072, taux: 0.05 },
   { seuil: 12_109, taux: 0.10 },
   { seuil: 15_932, taux: 0.15 },
+  { seuil: 552_324, taux: 0.20 },
+  { seuil: 902_838, taux: 0.30 },
+  { seuil: 1_805_677, taux: 0.40 },
+  { seuil: Infinity, taux: 0.45 },
+] as const
+
+// CGI article 777, table II: gifts between spouses and PACS partners use
+// different lower brackets from gifts in the direct line.
+export const BAREME_CONJOINT_DONATION = [
+  { seuil: 8_072, taux: 0.05 },
+  { seuil: 15_932, taux: 0.10 },
+  { seuil: 31_865, taux: 0.15 },
   { seuil: 552_324, taux: 0.20 },
   { seuil: 902_838, taux: 0.30 },
   { seuil: 1_805_677, taux: 0.40 },
@@ -632,7 +644,9 @@ export function computeDonation(input: DonationInput): DonationResult {
   const assietteTaxable = donationsRappelees.length > 0 ? Math.max(0, assietteCumulee - assietteAnterieure) : taxableCurrentGift
 
   let droitsCumules: number
-  if (type === 'conjoint' || type === 'enfant' || type === 'petit_enfant' || type === 'arriere_petit_enfant') {
+  if (type === 'conjoint') {
+    droitsCumules = applyBareme(assietteCumulee, BAREME_CONJOINT_DONATION)
+  } else if (type === 'enfant' || type === 'petit_enfant' || type === 'arriere_petit_enfant') {
     droitsCumules = applyBareme(assietteCumulee, BAREME_LIGNE_DIRECTE)
   } else if (type === 'frere_soeur') {
     droitsCumules = applyBareme(assietteCumulee, BAREME_FRERE_SOEUR)

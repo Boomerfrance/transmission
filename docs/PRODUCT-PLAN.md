@@ -53,6 +53,8 @@ Chat History now distinguishes unavailable history and conversations from empty 
 
 **Simulator trust pass:** replaced unreviewed tax and estate-planning recommendations after results with scenario-specific questions users can take to a notary. The calculator still presents its indicative result and limitations.
 
+**Tax schedule correction:** the donation simulator now applies the separate article 777 tariff for gifts between spouses and PACS partners, and displays its 80,724 € allowance and bracket schedule instead of the succession exemption and child tariff. Other descendant allowances are now shown distinctly in the expanded schedule. Verified against the [current article 777](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000030061736/2026-11-12), [article 790 E](https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000026292592/2026-02-22), and the [official donation allowance guidance](https://www.impots.gouv.fr/particulier/calcul-et-paiement-des-droits). Regression tests cover the spouse/PACS donation tariff, the direct-line descendant tariff, prior spouse gift recall, and the continuing succession exemption for a surviving spouse.
+
 ### Phase 2 — Reach a useful first result quickly
 
 - Shape the public simulator as the primary first-use path and keep it available without registration.
