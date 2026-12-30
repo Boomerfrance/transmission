@@ -64,7 +64,7 @@ function TreeNodeCard({ node, members, onEdit, onDelete, onAddChild, canEdit, de
             onClick={() => setExpanded(!expanded)}
             aria-label={`${expanded ? 'Réduire' : 'Développer'} la branche de ${node.name}`}
             aria-expanded={expanded}
-            className="mt-1.5 min-h-10 min-w-10 text-navy-500 hover:text-navy-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy-500"
+            className="mt-1.5 min-h-11 min-w-11 text-navy-500 hover:text-navy-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy-500"
           >
             {expanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
           </button>
@@ -96,14 +96,14 @@ function TreeNodeCard({ node, members, onEdit, onDelete, onAddChild, canEdit, de
                 onClick={() => onAddChild(node.id)}
                 title="Ajouter un enfant"
                 aria-label={`Ajouter un enfant à ${node.name}`}
-                className="min-h-10 min-w-10 rounded-lg p-2 text-navy-500 transition-colors hover:bg-green-50 hover:text-green-600"
+                className="min-h-11 min-w-11 rounded-lg p-2 text-navy-500 transition-colors hover:bg-green-50 hover:text-green-600"
               >
                 <UserPlus size={16} />
               </button>
               <button
                 onClick={() => onEdit(node)}
                 aria-label={`Modifier ${node.name}`}
-                className="min-h-10 min-w-10 rounded-lg p-2 text-navy-500 transition-colors hover:bg-navy-50 hover:text-navy-600"
+                className="min-h-11 min-w-11 rounded-lg p-2 text-navy-500 transition-colors hover:bg-navy-50 hover:text-navy-600"
               >
                 <Edit3 size={16} />
               </button>
@@ -169,7 +169,7 @@ function FamilyGraphBranch({ node, canEdit, onEdit, onDelete, onAddChild }: {
       ) : card}
       {canEdit && (
         <div className="mt-1 flex gap-1">
-          <button type="button" onClick={() => onAddChild(node.id)} aria-label={`Rattacher un membre à ${node.name}`} className="min-h-10 min-w-10 rounded-lg p-2 text-navy-500 hover:bg-green-50 hover:text-green-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy-500">
+          <button type="button" onClick={() => onAddChild(node.id)} aria-label={`Rattacher un membre à ${node.name}`} className="min-h-11 min-w-11 rounded-lg p-2 text-navy-500 hover:bg-green-50 hover:text-green-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy-500">
             <UserPlus size={16} />
           </button>
           <ConfirmDeleteAction
@@ -457,7 +457,7 @@ export default function FamilyTree() {
             type="button"
             onClick={() => setViewMode('graph')}
             aria-pressed={viewMode === 'graph'}
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all ${viewMode === 'graph' ? 'bg-white text-navy-800 shadow-sm' : 'text-navy-500 hover:text-navy-700'}`}
+            className={`flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all ${viewMode === 'graph' ? 'bg-white text-navy-800 shadow-sm' : 'text-navy-500 hover:text-navy-700'}`}
           >
             <GitBranch size={14} /> Graphique
           </button>
@@ -465,7 +465,7 @@ export default function FamilyTree() {
             type="button"
             onClick={() => setViewMode('list')}
             aria-pressed={viewMode === 'list'}
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all ${viewMode === 'list' ? 'bg-white text-navy-800 shadow-sm' : 'text-navy-500 hover:text-navy-700'}`}
+            className={`flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all ${viewMode === 'list' ? 'bg-white text-navy-800 shadow-sm' : 'text-navy-500 hover:text-navy-700'}`}
           >
             <List size={14} /> Liste
           </button>
@@ -628,7 +628,7 @@ export default function FamilyTree() {
               <h2 id="family-member-form-title" className="text-lg font-semibold text-navy-800">
                 {editing ? 'Modifier le membre' : 'Ajouter un membre'}
               </h2>
-              <button onClick={() => setShowForm(false)} aria-label="Fermer le formulaire" className="min-h-11 min-w-11 rounded-lg text-navy-500 hover:bg-navy-50 hover:text-navy-600">
+              <button onClick={() => setShowForm(false)} aria-label="Fermer le formulaire" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-navy-500 hover:bg-navy-50 hover:text-navy-600">
                 <X size={20} />
               </button>
             </div>

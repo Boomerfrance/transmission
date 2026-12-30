@@ -1012,7 +1012,7 @@ export default function ExportDossier() {
       {/* Action card */}
       {preview && <div className="mb-6 rounded-2xl border border-blue-100 bg-blue-50/60 p-5">
         <label htmlFor="dossier-date-reference" className="block text-sm font-medium text-navy-800">Date de référence du décès</label>
-        <input id="dossier-date-reference" type="date" max={localDateInputValue()} value={dateReference} onChange={event => setDateReference(event.target.value)} className="mt-2 rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm" />
+        <input id="dossier-date-reference" type="date" max={localDateInputValue()} value={dateReference} onChange={event => setDateReference(event.target.value)} className="mt-2 min-h-11 rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm" />
         <p className="mt-2 text-xs text-navy-500">Cette date détermine quelles donations sont dans la période de rappel fiscal de 15 ans.</p>
       </div>}
       {preview && (
@@ -1028,22 +1028,22 @@ export default function ExportDossier() {
             <li className="rounded-xl border border-navy-100 bg-navy-50/50 p-4">
               <p className="text-xs font-medium uppercase tracking-wide text-navy-500">Famille</p>
               <p className="mt-1 font-semibold text-navy-900">{preview.familyMembers.length} personne{preview.familyMembers.length === 1 ? '' : 's'} déclarée{preview.familyMembers.length === 1 ? '' : 's'}</p>
-              <Link to="/arbre-familial" className="mt-2 inline-flex min-h-10 items-center text-sm font-medium text-navy-700 underline underline-offset-2 hover:text-navy-950">Vérifier l’arbre familial</Link>
+              <Link to="/arbre-familial" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-navy-700 underline underline-offset-2 hover:text-navy-950">Vérifier l’arbre familial</Link>
             </li>
             <li className="rounded-xl border border-navy-100 bg-navy-50/50 p-4">
               <p className="text-xs font-medium uppercase tracking-wide text-navy-500">Patrimoine</p>
               <p className="mt-1 font-semibold text-navy-900">{preview.patrimoine.assets.length} élément{preview.patrimoine.assets.length === 1 ? '' : 's'} · {fmtEUR(preview.patrimoine.total)} net déclaré</p>
-              <Link to="/patrimoine" className="mt-2 inline-flex min-h-10 items-center text-sm font-medium text-navy-700 underline underline-offset-2 hover:text-navy-950">Vérifier l’inventaire</Link>
+              <Link to="/patrimoine" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-navy-700 underline underline-offset-2 hover:text-navy-950">Vérifier l’inventaire</Link>
             </li>
             <li className="rounded-xl border border-navy-100 bg-navy-50/50 p-4">
               <p className="text-xs font-medium uppercase tracking-wide text-navy-500">Documents</p>
               <p className="mt-1 font-semibold text-navy-900">{preview.documents.total > 0 ? `${preview.documents.obtained} obtenu${preview.documents.obtained === 1 ? '' : 's'} · ${documentsNotApplicable} non concerné${documentsNotApplicable === 1 ? '' : 's'} sur ${preview.documents.total}` : 'Aucune pièce suivie'}</p>
-              <Link to="/documents" className="mt-2 inline-flex min-h-10 items-center text-sm font-medium text-navy-700 underline underline-offset-2 hover:text-navy-950">Voir les pièces à rassembler</Link>
+              <Link to="/documents" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-navy-700 underline underline-offset-2 hover:text-navy-950">Voir les pièces à rassembler</Link>
             </li>
             <li className="rounded-xl border border-navy-100 bg-navy-50/50 p-4">
               <p className="text-xs font-medium uppercase tracking-wide text-navy-500">Checklist</p>
               <p className="mt-1 font-semibold text-navy-900">{preview.checklist.total > 0 ? `${preview.checklist.completed} sur ${preview.checklist.total} étape${preview.checklist.total === 1 ? '' : 's'} cochée${preview.checklist.completed === 1 ? '' : 's'}` : 'Aucune étape suivie'}</p>
-              <Link to="/checklist" className="mt-2 inline-flex min-h-10 items-center text-sm font-medium text-navy-700 underline underline-offset-2 hover:text-navy-950">Revoir la checklist</Link>
+              <Link to="/checklist" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-navy-700 underline underline-offset-2 hover:text-navy-950">Revoir la checklist</Link>
             </li>
           </ul>
           <p className="mt-3 text-xs leading-relaxed text-navy-500">Vous pouvez télécharger le dossier même si des éléments restent à réunir. Le PDF les signale comme points à vérifier avec votre notaire.</p>
@@ -1085,7 +1085,7 @@ export default function ExportDossier() {
             </div>
           )}
           <p className="mt-3 text-xs leading-relaxed text-navy-500">Ces statuts sont déclaratifs et ne vérifient pas l’avis de chaque proche.</p>
-          <Link to="/canvas-familial" className="mt-2 inline-flex min-h-10 items-center text-sm font-medium text-navy-700 underline underline-offset-2 hover:text-navy-950">Revoir les réponses du Canvas familial</Link>
+          <Link to="/canvas-familial" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-navy-700 underline underline-offset-2 hover:text-navy-950">Revoir les réponses du Canvas familial</Link>
         </section>
       )}
       {preview && (
@@ -1113,7 +1113,7 @@ export default function ExportDossier() {
             <div className="block text-sm font-medium text-navy-800 mb-2">Enfants remplissant les conditions de l’abattement handicap</div>
             <div className="space-y-2">
               {dossierChildren.map((child, childIndex) => (
-                <label key={`${child.name}-${childIndex}`} className="flex items-center gap-2 text-sm text-navy-700">
+                <label key={`${child.name}-${childIndex}`} className="flex min-h-11 items-center gap-2 text-sm text-navy-700">
                   <input
                     type="checkbox"
                     checked={childDisability[childIndex] ?? false}
@@ -1161,7 +1161,7 @@ export default function ExportDossier() {
               const included = includedOtherHeirs[member.id] ?? false
               return (
                 <section key={member.id} className="rounded-xl border border-navy-100 p-3">
-                  <label className="flex items-start gap-2 text-sm text-navy-700">
+                  <label className="flex min-h-11 items-start gap-2 py-1.5 text-sm text-navy-700">
                     <input
                       type="checkbox"
                       checked={included}
@@ -1179,7 +1179,7 @@ export default function ExportDossier() {
                             <select
                               value={otherHeirExemption[member.id] ?? 'incertain'}
                               onChange={event => setOtherHeirExemption(current => ({ ...current, [member.id]: event.target.value as 'oui' | 'non' | 'incertain' }))}
-                              className="mt-1.5 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm"
+                              className="mt-1.5 min-h-11 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm"
                             >
                               <option value="incertain">À vérifier avant calcul</option>
                               <option value="oui">Oui, les trois conditions sont remplies</option>
@@ -1191,7 +1191,7 @@ export default function ExportDossier() {
                           </p>
                         </div>
                       )}
-                      <label className="flex items-start gap-2 text-xs text-navy-700">
+                      <label className="flex min-h-11 items-start gap-2 py-1.5 text-xs text-navy-700">
                         <input
                           type="checkbox"
                           checked={otherHeirDisability[member.id] ?? false}
@@ -1291,7 +1291,7 @@ export default function ExportDossier() {
             <span className="rounded-full bg-navy-50 px-3 py-1 text-xs font-medium text-navy-600">{savedScenarios.length} / 20</span>
           </div>
 
-          {scenarioListError && <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert"><span>{scenarioListError}</span><button type="button" onClick={() => void loadSavedScenarios()} className="min-h-10 rounded-md px-3 font-medium underline">Réessayer</button></div>}
+          {scenarioListError && <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert"><span>{scenarioListError}</span><button type="button" onClick={() => void loadSavedScenarios()} className="min-h-11 rounded-md px-3 font-medium underline">Réessayer</button></div>}
           {scenarioError && <p className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{scenarioError}</p>}
           {scenarioActionMessage && <p className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900" role="status">{scenarioActionMessage}</p>}
           {scenarioRestoredMessage && <p className="mt-3 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-900" role="status">{scenarioRestoredMessage}</p>}
@@ -1352,8 +1352,8 @@ export default function ExportDossier() {
                       <div id={`scenario-delete-confirmation-${scenario.id}`} className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3" role="group" aria-label={`Confirmation pour ${scenario.name}`}>
                         <p className="text-sm leading-relaxed text-red-900" role="status">Supprimer « {scenario.name} » de l’espace familial ? Les autres membres ne le verront plus.</p>
                         <div className="mt-3 flex flex-wrap gap-2">
-                          <button type="button" onClick={() => setConfirmingScenarioDeleteId(null)} className="min-h-10 rounded-lg border border-navy-200 bg-white px-3 text-xs font-medium text-navy-700 hover:bg-navy-50">Annuler</button>
-                          <button type="button" onClick={() => void deleteScenario(scenario)} disabled={deletingScenarioId !== null} className="min-h-10 rounded-lg bg-red-700 px-3 text-xs font-semibold text-white hover:bg-red-800 disabled:cursor-wait disabled:opacity-60">{deletingScenarioId === scenario.id ? 'Suppression…' : 'Confirmer la suppression'}</button>
+                          <button type="button" onClick={() => setConfirmingScenarioDeleteId(null)} className="min-h-11 rounded-lg border border-navy-200 bg-white px-3 text-xs font-medium text-navy-700 hover:bg-navy-50">Annuler</button>
+                          <button type="button" onClick={() => void deleteScenario(scenario)} disabled={deletingScenarioId !== null} className="min-h-11 rounded-lg bg-red-700 px-3 text-xs font-semibold text-white hover:bg-red-800 disabled:cursor-wait disabled:opacity-60">{deletingScenarioId === scenario.id ? 'Suppression…' : 'Confirmer la suppression'}</button>
                         </div>
                       </div>
                     )}
@@ -1372,11 +1372,11 @@ export default function ExportDossier() {
                       type="button"
                       onClick={() => restoreScenarioSettings(scenario)}
                       disabled={!sameFamilyComposition}
-                      className="mt-3 min-h-10 rounded-lg border border-navy-200 px-3 py-2 text-xs font-medium text-navy-700 hover:bg-navy-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="mt-3 min-h-11 rounded-lg border border-navy-200 px-3 py-2 text-xs font-medium text-navy-700 hover:bg-navy-50 disabled:cursor-not-allowed disabled:opacity-50"
                     >Reprendre la date et les réglages</button>
                     {!sameFamilyComposition && <p className="mt-2 text-[11px] leading-relaxed text-amber-800">Comparaison et reprise indisponibles : la composition familiale, la personne de référence ou les liens déclarés ont changé.</p>}
                     <details className="mt-3">
-                      <summary className="min-h-10 cursor-pointer py-2 text-xs font-medium text-navy-700">Voir bénéficiaires et hypothèses conservées</summary>
+                      <summary className="min-h-11 cursor-pointer py-2 text-xs font-medium text-navy-700">Voir bénéficiaires et hypothèses conservées</summary>
                       <div className="space-y-3 border-t border-navy-100 pt-3 text-xs">
                         <div>
                           <p className="font-medium text-navy-700">Bénéficiaires inclus</p>
@@ -1424,7 +1424,7 @@ export default function ExportDossier() {
                 <button
                   onClick={loadPreview}
                   disabled={loading}
-                  className="flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-navy-800 text-white rounded-lg hover:bg-navy-700 disabled:opacity-50 transition-colors"
+                  className="flex min-h-11 items-center gap-2 px-5 py-2.5 text-sm font-medium bg-navy-800 text-white rounded-lg hover:bg-navy-700 disabled:opacity-50 transition-colors"
                 >
                   {loading ? <Loader2 size={16} className="animate-spin" /> : <Eye size={16} />}
                   {loading ? 'Chargement...' : 'Aperçu du dossier'}
@@ -1434,7 +1434,7 @@ export default function ExportDossier() {
                   <button
                     onClick={() => void generatePDF()}
                     disabled={generatingPdf || scenariosLoading || hasIncompleteHistory || hasInvalidDateReference || hasHistoryAfterReference}
-                    className="flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-navy-800 text-white rounded-lg hover:bg-navy-700 transition-colors"
+                    className="flex min-h-11 items-center gap-2 px-5 py-2.5 text-sm font-medium bg-navy-800 text-white rounded-lg hover:bg-navy-700 transition-colors"
                   >
                     {generatingPdf || scenariosLoading ? <Loader2 size={16} className="animate-spin" /> : <FileDown size={16} />}
                     {generatingPdf ? 'Préparation du PDF…' : scenariosLoading ? 'Chargement des scénarios…' : 'Télécharger le PDF'}
@@ -1442,7 +1442,7 @@ export default function ExportDossier() {
                   <button
                     onClick={loadPreview}
                     disabled={loading}
-                    className="flex items-center gap-2 px-4 py-2.5 text-sm text-navy-600 border border-navy-200 rounded-lg hover:bg-navy-50 disabled:opacity-50"
+                    className="flex min-h-11 items-center gap-2 px-4 py-2.5 text-sm text-navy-600 border border-navy-200 rounded-lg hover:bg-navy-50 disabled:opacity-50"
                   >
                     {loading ? <Loader2 size={14} className="animate-spin" /> : null}
                     Actualiser
@@ -1594,7 +1594,7 @@ function PriorDonationHistoryEditor({
         <button
           type="button"
           onClick={() => onChange(entries => [...entries, emptyPriorDonation()])}
-          className="rounded-lg border border-navy-200 px-2.5 py-1.5 text-xs font-medium text-navy-700 hover:bg-navy-50"
+          className="inline-flex min-h-11 items-center rounded-lg border border-navy-200 px-2.5 py-1.5 text-xs font-medium text-navy-700 hover:bg-navy-50"
         >Ajouter un don</button>
       </div>
       {history.length === 0 ? <p className="text-xs text-navy-500">Aucun don antérieur saisi.</p> : (
@@ -1605,22 +1605,22 @@ function PriorDonationHistoryEditor({
                 <select
                   value={donation.regime}
                   onChange={event => onChange(entries => entries.map((entry, index) => index === donationIndex ? { ...entry, regime: event.target.value as PriorDonation['regime'] } : entry))}
-                  className="mt-1 w-full rounded-md border border-navy-200 bg-white px-2 py-1.5 text-xs"
+                  className="mt-1 min-h-11 w-full rounded-md border border-navy-200 bg-white px-2 py-1.5 text-xs"
                 >
                   {PRIOR_DONATION_REGIMES.map(regime => <option key={regime} value={regime}>{regime === 'ordinaire' ? 'Ordinaire' : regime === '790G' ? '790 G' : regime === '790Abis' ? '790 A bis' : 'Inconnu'}</option>)}
                 </select>
               </label>
               <label className="text-[11px] text-navy-500">Date
-                <input type="date" value={donation.date} max={localDateInputValue()} onChange={event => onChange(entries => entries.map((entry, index) => index === donationIndex ? { ...entry, date: event.target.value } : entry))} className="mt-1 w-full rounded-md border border-navy-200 bg-white px-2 py-1.5 text-xs" />
+                <input type="date" value={donation.date} max={localDateInputValue()} onChange={event => onChange(entries => entries.map((entry, index) => index === donationIndex ? { ...entry, date: event.target.value } : entry))} className="mt-1 min-h-11 w-full rounded-md border border-navy-200 bg-white px-2 py-1.5 text-xs" />
                 {donation.regime === '790Abis' && donation.date && (donation.date < '2025-02-15' || donation.date > '2026-12-31') && <span role="status" className="mt-1 block text-[11px] leading-relaxed text-amber-700">Cette date est hors de la période du 15 février 2025 au 31 décembre 2026 : vérifiez le régime déclaré.</span>}
               </label>
               <label className="text-[11px] text-navy-500">Montant (€)
-                <input type="number" min="1" step="1" value={donation.montant || ''} onChange={event => onChange(entries => entries.map((entry, index) => index === donationIndex ? { ...entry, montant: Number(event.target.value) || 0 } : entry))} className="mt-1 w-full rounded-md border border-navy-200 bg-white px-2 py-1.5 text-xs" />
+                <input type="number" min="1" step="1" value={donation.montant || ''} onChange={event => onChange(entries => entries.map((entry, index) => index === donationIndex ? { ...entry, montant: Number(event.target.value) || 0 } : entry))} className="mt-1 min-h-11 w-full rounded-md border border-navy-200 bg-white px-2 py-1.5 text-xs" />
               </label>
               <label className="text-[11px] text-navy-500">Droits déjà payés (€)
-                <input type="number" min="0" step="1" value={donation.droitsPayes ?? ''} onChange={event => onChange(entries => entries.map((entry, index) => index === donationIndex ? { ...entry, droitsPayes: event.target.value === '' ? null : Number(event.target.value) } : entry))} className="mt-1 w-full rounded-md border border-navy-200 bg-white px-2 py-1.5 text-xs" />
+                <input type="number" min="0" step="1" value={donation.droitsPayes ?? ''} onChange={event => onChange(entries => entries.map((entry, index) => index === donationIndex ? { ...entry, droitsPayes: event.target.value === '' ? null : Number(event.target.value) } : entry))} className="mt-1 min-h-11 w-full rounded-md border border-navy-200 bg-white px-2 py-1.5 text-xs" />
               </label>
-              <button type="button" onClick={() => onChange(entries => entries.filter((_, index) => index !== donationIndex))} className="justify-self-start text-xs text-red-600 hover:text-red-800">Supprimer ce don</button>
+              <button type="button" onClick={() => onChange(entries => entries.filter((_, index) => index !== donationIndex))} className="inline-flex min-h-11 items-center justify-self-start text-xs text-red-600 hover:text-red-800">Supprimer ce don</button>
             </div>
           ))}
         </div>

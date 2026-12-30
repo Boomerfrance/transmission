@@ -369,7 +369,7 @@ export default function Checklist() {
               <button
                 onClick={() => toggleCategory(category)}
                 aria-expanded={!collapsed}
-                className="w-full flex items-center justify-between px-5 py-3.5 hover:bg-navy-50/30 transition-colors"
+                className="flex min-h-11 w-full items-center justify-between px-5 py-3.5 transition-colors hover:bg-navy-50/30"
               >
                 <div className="flex items-center gap-2.5">
                   {collapsed ? <ChevronRight size={16} className="text-navy-500" /> : <ChevronDown size={16} className="text-navy-500" />}
@@ -434,7 +434,7 @@ export default function Checklist() {
                               })()}
                               <button
                                 onClick={() => navigate(`/documents?category=${DOCUMENT_TASKS[item.sortOrder].category}`)}
-                                className="inline-flex min-h-10 items-center gap-1 rounded-md px-2 text-xs font-medium text-navy-700 hover:bg-navy-100"
+                                className="inline-flex min-h-11 items-center gap-1 rounded-md px-2 text-xs font-medium text-navy-700 hover:bg-navy-100"
                               >
                                 <FilePlus2 size={14} />
                                 Gérer les pièces

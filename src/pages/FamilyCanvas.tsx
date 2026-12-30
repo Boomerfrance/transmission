@@ -373,7 +373,7 @@ export default function FamilyCanvas() {
           </p>
           {canvasParticipants.length > 0 && (
             <details className="group mt-3 max-w-2xl rounded-xl border border-navy-100 bg-navy-50/60 px-3 py-2.5">
-              <summary className="flex min-h-9 cursor-pointer list-none flex-wrap items-center justify-between gap-2 rounded text-xs font-semibold text-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700">
+              <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-2 rounded text-xs font-semibold text-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700">
                 <span>Participation au Canvas · {contributingParticipantCount} sur {canvasParticipants.length} membres ont partagé un point de vue personnel</span>
                 <ChevronRight className="transition-transform group-open:rotate-90" size={14} aria-hidden="true" />
               </summary>
@@ -572,7 +572,7 @@ export default function FamilyCanvas() {
                       }}
                       placeholder="Ajoutez votre réponse sans remplacer celle d’un autre membre…"
                       rows={3}
-                      className="w-full resize-y rounded-lg border border-navy-200 bg-white px-3 py-2.5 text-sm focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
+                      className="min-h-11 w-full resize-y rounded-lg border border-navy-200 bg-white px-3 py-2.5 text-sm focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
                     />
                     {responseDrafts[q.id]?.trim() && responseDrafts[q.id] !== (myResponse?.answer ?? '') && (
                       <p className="mt-1.5 text-xs text-amber-800" role="status">Cette modification n’est pas encore partagée avec les autres membres.</p>
@@ -627,7 +627,7 @@ export default function FamilyCanvas() {
                   onChange={(e) => updateAnswer(q.id, e.target.value)}
                   placeholder={q.placeholder}
                   rows={3}
-                  className="w-full px-4 py-2.5 border border-navy-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-navy-500/20 focus:border-navy-400 transition-colors resize-none"
+                  className="min-h-11 w-full resize-none rounded-lg border border-navy-200 px-4 py-2.5 text-sm transition-colors focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
                 />
               )}
               {q.type === 'text' && (
@@ -639,7 +639,7 @@ export default function FamilyCanvas() {
                   readOnly={!canEditFamily}
                   onChange={(e) => updateAnswer(q.id, e.target.value)}
                   placeholder={q.placeholder}
-                  className="w-full px-4 py-2.5 border border-navy-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-navy-500/20 focus:border-navy-400 transition-colors"
+                  className="min-h-11 w-full rounded-lg border border-navy-200 px-4 py-2.5 text-sm transition-colors focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
                 />
               )}
               {q.type === 'select' && q.options && (
@@ -650,7 +650,7 @@ export default function FamilyCanvas() {
                       type="button"
                       disabled={!canEditFamily}
                       onClick={() => updateAnswer(q.id, opt)}
-                      className={`text-left px-3 py-2.5 rounded-lg border text-sm transition-all ${
+                      className={`min-h-11 text-left px-3 py-2.5 rounded-lg border text-sm transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 ${
                         answers[q.id] === opt
                           ? 'border-navy-600 bg-navy-800 text-white'
                           : 'border-navy-200 text-navy-600 hover:border-navy-300 hover:bg-navy-50'
@@ -718,7 +718,7 @@ export default function FamilyCanvas() {
                     aria-pressed={agreementStatus === 'needs_discussion'}
                     disabled={!canReview || agreementSaving}
                     onClick={() => void setAgreementStatus(q.id, agreementStatus === 'needs_discussion' ? 'not_reviewed' : 'needs_discussion')}
-                    className={`min-h-9 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${agreementStatus === 'needs_discussion' ? 'border-amber-300 bg-amber-100 text-amber-900' : 'border-navy-200 bg-white text-navy-600 hover:bg-navy-100'}`}
+                    className={`min-h-11 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 disabled:cursor-not-allowed disabled:opacity-40 ${agreementStatus === 'needs_discussion' ? 'border-amber-300 bg-amber-100 text-amber-900' : 'border-navy-200 bg-white text-navy-600 hover:bg-navy-100'}`}
                   >
                     {agreementStatus === 'needs_discussion' ? 'Retirer « à discuter »' : 'À discuter'}
                   </button>
@@ -727,7 +727,7 @@ export default function FamilyCanvas() {
                     aria-pressed={agreementStatus === 'agreed'}
                     disabled={!canReview || agreementSaving}
                     onClick={() => void setAgreementStatus(q.id, agreementStatus === 'agreed' ? 'not_reviewed' : 'agreed')}
-                    className={`min-h-9 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${agreementStatus === 'agreed' ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-navy-200 bg-white text-navy-600 hover:bg-navy-100'}`}
+                    className={`min-h-11 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 disabled:cursor-not-allowed disabled:opacity-40 ${agreementStatus === 'agreed' ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-navy-200 bg-white text-navy-600 hover:bg-navy-100'}`}
                   >
                     {agreementStatus === 'agreed' ? 'Retirer le signalement' : 'Signaler un accord'}
                   </button>
@@ -747,7 +747,7 @@ export default function FamilyCanvas() {
         <button
           onClick={() => setCurrentSection(Math.max(0, currentSection - 1))}
           disabled={currentSection === 0}
-          className="flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-navy-600 border border-navy-200 rounded-lg hover:bg-navy-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex min-h-11 items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-navy-600 border border-navy-200 rounded-lg hover:bg-navy-50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <ChevronLeft size={15} />
           Précédent
@@ -760,7 +760,7 @@ export default function FamilyCanvas() {
               handleSaveAll()
             }
           }}
-          className={`flex items-center gap-1.5 px-5 py-2.5 text-sm font-medium rounded-lg transition-colors ${
+          className={`flex min-h-11 items-center gap-1.5 px-5 py-2.5 text-sm font-medium rounded-lg transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 ${
             currentSection === sections.length - 1
               ? 'bg-green-600 text-white hover:bg-green-500'
               : 'bg-navy-800 text-white hover:bg-navy-700'

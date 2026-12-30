@@ -19,17 +19,17 @@ export default function Landing() {
       <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-navy-100/60">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
-            <Link to="/" className="flex items-center gap-2.5">
+            <Link to="/" className="flex min-h-11 items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-navy-900 flex items-center justify-center">
                 <span className="text-white text-[11px] font-semibold tracking-tight">LF</span>
               </div>
               <span className="text-[16px] font-medium text-navy-800 tracking-[-0.01em]">Lègue Facile</span>
             </Link>
             <div className="hidden md:flex items-center gap-8">
-              <a href="#fonctionnalites" className="text-sm text-navy-600 hover:text-navy-800 transition-colors">Fonctionnalités</a>
-              <a href="#comment-ca-marche" className="text-sm text-navy-600 hover:text-navy-800 transition-colors">Comment ça marche</a>
-              <Link to="/simulateur" className="text-sm text-navy-600 hover:text-navy-800 transition-colors">Simulateur</Link>
-              <Link to="/blog" className="text-sm text-navy-600 hover:text-navy-800 transition-colors">Blog & FAQ</Link>
+              <a href="#fonctionnalites" className="inline-flex min-h-11 items-center text-sm text-navy-600 transition-colors hover:text-navy-800">Fonctionnalités</a>
+              <a href="#comment-ca-marche" className="inline-flex min-h-11 items-center text-sm text-navy-600 transition-colors hover:text-navy-800">Comment ça marche</a>
+              <Link to="/simulateur" className="inline-flex min-h-11 items-center text-sm text-navy-600 transition-colors hover:text-navy-800">Simulateur</Link>
+              <Link to="/blog" className="inline-flex min-h-11 items-center text-sm text-navy-600 transition-colors hover:text-navy-800">Blog & FAQ</Link>
             </div>
             <div className="flex items-center gap-3">
               <button
@@ -83,7 +83,7 @@ export default function Landing() {
             </div>
             <Link
               to="/mentions-legales?tab=rgpd"
-              className="mt-4 inline-flex min-h-10 items-center gap-1.5 rounded-md text-xs font-medium text-navy-600 underline decoration-navy-300 underline-offset-2 transition-colors hover:text-navy-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 sm:text-sm"
+              className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-md text-xs font-medium text-navy-600 underline decoration-navy-300 underline-offset-2 transition-colors hover:text-navy-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 sm:text-sm"
             >
               <Shield size={14} aria-hidden="true" /> Comprendre le partage et la confidentialité des données
             </Link>
@@ -292,9 +292,9 @@ export default function Landing() {
               <span className="text-[14px] font-medium text-navy-700">Lègue Facile</span>
             </div>
             <div className="flex items-center gap-4">
-              <Link to="/mentions-legales?tab=mentions" className="text-sm text-navy-500 hover:text-navy-600 transition-colors">Mentions légales</Link>
-              <Link to="/mentions-legales?tab=cgu" className="text-sm text-navy-500 hover:text-navy-600 transition-colors">CGU</Link>
-              <Link to="/mentions-legales?tab=rgpd" className="text-sm text-navy-500 hover:text-navy-600 transition-colors">RGPD</Link>
+              <Link to="/mentions-legales?tab=mentions" className="inline-flex min-h-11 items-center text-sm text-navy-500 transition-colors hover:text-navy-600">Mentions légales</Link>
+              <Link to="/mentions-legales?tab=cgu" className="inline-flex min-h-11 items-center text-sm text-navy-500 transition-colors hover:text-navy-600">CGU</Link>
+              <Link to="/mentions-legales?tab=rgpd" className="inline-flex min-h-11 items-center text-sm text-navy-500 transition-colors hover:text-navy-600">RGPD</Link>
             </div>
             <p className="text-sm text-navy-500">
               © 2026 Lègue Facile. Plateforme d'aide à la préparation — ne constitue pas un conseil juridique ou fiscal.

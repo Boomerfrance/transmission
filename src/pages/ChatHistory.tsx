@@ -173,7 +173,7 @@ export default function ChatHistory() {
             onClick={startNew}
             aria-label="Nouvelle conversation"
             disabled={sending || conversationLoading}
-            className="min-h-10 min-w-10 rounded-lg bg-navy-800 p-2 text-white transition-colors hover:bg-navy-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-navy-800 p-2 text-white transition-colors hover:bg-navy-700 disabled:cursor-not-allowed disabled:opacity-50"
             title="Nouvelle conversation"
           >
             <Plus size={18} />
@@ -189,7 +189,7 @@ export default function ChatHistory() {
             <div className="px-4 py-8 text-center" role="alert" aria-busy={loading}>
               <p className="text-sm text-navy-600">L’historique n’a pas pu être chargé.</p>
               {loading && <p className="mt-2 text-sm text-navy-600" role="status">Nouvelle tentative en cours…</p>}
-              <button type="button" onClick={() => { if (!loading) void loadConversations() }} aria-disabled={loading} className="mt-3 min-h-10 rounded-md px-3 text-sm font-medium text-navy-800 underline aria-disabled:cursor-wait aria-disabled:opacity-60">{loading ? 'Nouvelle tentative…' : 'Réessayer'}</button>
+              <button type="button" onClick={() => { if (!loading) void loadConversations() }} aria-disabled={loading} className="mt-3 inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-navy-800 underline aria-disabled:cursor-wait aria-disabled:opacity-60">{loading ? 'Nouvelle tentative…' : 'Réessayer'}</button>
             </div>
           ) : conversations.length === 0 ? (
             <div className="text-center py-8 px-4">
@@ -288,7 +288,7 @@ export default function ChatHistory() {
           ) : conversationError ? (
             <div className="mx-auto mt-8 max-w-md rounded-xl border border-amber-200 bg-white p-5 text-center" role="alert">
               <p className="text-sm text-navy-700">{conversationError}</p>
-              <button type="button" onClick={() => activeId && void openConversation(activeId)} className="mt-3 min-h-10 rounded-md px-3 text-sm font-medium text-navy-800 underline">Réessayer</button>
+              <button type="button" onClick={() => activeId && void openConversation(activeId)} className="mt-3 inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-navy-800 underline">Réessayer</button>
             </div>
           ) : (!activeConv || activeConv.messages.length === 0) && (
             <div className="text-center py-12">
@@ -310,7 +310,7 @@ export default function ChatHistory() {
                   <button
                     key={q}
                     onClick={() => setMessage(q)}
-                    className="text-left text-xs p-3 bg-white rounded-xl border border-navy-100 text-navy-600 hover:border-navy-300 hover:shadow-sm transition-all"
+                    className="flex min-h-11 items-center text-left text-xs p-3 bg-white rounded-xl border border-navy-100 text-navy-600 hover:border-navy-300 hover:shadow-sm transition-all"
                   >
                     {q}
                   </button>
@@ -397,7 +397,7 @@ export default function ChatHistory() {
               type="submit"
               aria-label="Envoyer le message"
               disabled={!message.trim() || sending || conversationLoading || Boolean(conversationError)}
-              className="p-3 bg-navy-800 text-white rounded-xl hover:bg-navy-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-navy-800 p-3 text-white transition-colors hover:bg-navy-700 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Send size={18} />
             </button>

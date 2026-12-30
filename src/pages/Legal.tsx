@@ -18,7 +18,7 @@ export default function Legal() {
     <div className="min-h-screen bg-gradient-to-b from-navy-50 to-white">
       <div className="max-w-3xl mx-auto px-4 py-12 sm:py-16">
         {/* Back */}
-        <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-navy-500 hover:text-navy-700 mb-8 transition-colors">
+        <Link to="/" className="mb-8 inline-flex min-h-11 items-center gap-1.5 text-sm text-navy-500 transition-colors hover:text-navy-700">
           <ArrowLeft size={15} /> Retour à l'accueil
         </Link>
 
@@ -30,7 +30,7 @@ export default function Legal() {
               <button
                 key={t.id}
                 onClick={() => setSearchParams(t.id === 'mentions' ? {} : { tab: t.id })}
-                className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+                className={`flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 text-xs font-medium transition-all sm:text-sm ${
                   tab === t.id
                     ? 'bg-white text-navy-800 shadow-sm'
                     : 'text-navy-500 hover:text-navy-700'

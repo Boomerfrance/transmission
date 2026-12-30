@@ -99,7 +99,7 @@ function PriorDonationsEditor({ title, history, onChange, dateDon }: {
           aria-expanded={expanded}
           aria-controls={historyId}
           onClick={() => setExpanded(current => !current)}
-          className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border border-navy-200 bg-white px-3 py-2 text-[11px] font-medium text-navy-700 hover:bg-navy-100"
+          className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-navy-200 bg-white px-3 py-2 text-[11px] font-medium text-navy-700 hover:bg-navy-100"
         >
           {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
           {expanded ? 'Masquer' : history.length > 0 ? 'Voir / modifier' : 'Ajouter des dons antérieurs'}
@@ -110,7 +110,7 @@ function PriorDonationsEditor({ title, history, onChange, dateDon }: {
         {history.length === 0 && <p className="rounded-lg bg-white px-3 py-2 text-[11px] text-navy-500">Aucun don antérieur saisi.</p>}
         {history.map((donation, index) => <div key={index} className="grid grid-cols-1 gap-2 rounded-lg border border-navy-100 bg-white p-3 sm:grid-cols-[1.2fr_1fr_1fr_1fr_auto]">
           <label className="text-[11px] text-navy-500">Régime
-            <select value={donation.regime} onChange={event => onChange(history.map((item, i) => i === index ? { ...item, regime: event.target.value as PriorDonation['regime'] } : item))} className="mt-1 w-full rounded-md border border-navy-200 px-2 py-1.5 text-xs">
+            <select value={donation.regime} onChange={event => onChange(history.map((item, i) => i === index ? { ...item, regime: event.target.value as PriorDonation['regime'] } : item))} className="mt-1 min-h-11 w-full rounded-md border border-navy-200 px-2 py-1.5 text-xs">
               <option value="ordinaire">Ordinaire</option>
               <option value="790G">Exonération 790 G</option>
               <option value="790Abis">Exonération 790 A bis</option>
@@ -118,18 +118,18 @@ function PriorDonationsEditor({ title, history, onChange, dateDon }: {
             </select>
           </label>
           <label className="text-[11px] text-navy-500">Date
-            <input type="date" max={dateDon} value={donation.date} onChange={event => onChange(history.map((item, i) => i === index ? { ...item, date: event.target.value } : item))} className="mt-1 w-full rounded-md border border-navy-200 px-2 py-1.5 text-xs" />
+            <input type="date" max={dateDon} value={donation.date} onChange={event => onChange(history.map((item, i) => i === index ? { ...item, date: event.target.value } : item))} className="mt-1 min-h-11 w-full rounded-md border border-navy-200 px-2 py-1.5 text-xs" />
             {donation.regime === '790Abis' && donation.date && (donation.date < '2025-02-15' || donation.date > '2026-12-31') && <span role="status" className="mt-1 block text-[11px] leading-relaxed text-amber-700">Cette date est hors de la période du 15 février 2025 au 31 décembre 2026 : cette ligne ne sera pas retenue comme exonération 790 A bis. Vérifiez le régime déclaré.</span>}
           </label>
           <label className="text-[11px] text-navy-500">Valeur de cette part (€)
-            <input type="number" min="1" step="1" value={donation.montant || ''} onChange={event => onChange(history.map((item, i) => i === index ? { ...item, montant: Number(event.target.value) || 0 } : item))} className="mt-1 w-full rounded-md border border-navy-200 px-2 py-1.5 text-xs" />
+            <input type="number" min="1" step="1" value={donation.montant || ''} onChange={event => onChange(history.map((item, i) => i === index ? { ...item, montant: Number(event.target.value) || 0 } : item))} className="mt-1 min-h-11 w-full rounded-md border border-navy-200 px-2 py-1.5 text-xs" />
           </label>
           <label className="text-[11px] text-navy-500">Droits déjà payés (€)
-            <input type="number" min="0" step="1" value={donation.droitsPayes ?? ''} onChange={event => onChange(history.map((item, i) => i === index ? { ...item, droitsPayes: event.target.value === '' ? null : Number(event.target.value) } : item))} className="mt-1 w-full rounded-md border border-navy-200 px-2 py-1.5 text-xs" />
+            <input type="number" min="0" step="1" value={donation.droitsPayes ?? ''} onChange={event => onChange(history.map((item, i) => i === index ? { ...item, droitsPayes: event.target.value === '' ? null : Number(event.target.value) } : item))} className="mt-1 min-h-11 w-full rounded-md border border-navy-200 px-2 py-1.5 text-xs" />
           </label>
-          <button type="button" aria-label={`Supprimer le don antérieur ${index + 1}`} onClick={() => onChange(history.filter((_, i) => i !== index))} className="self-end rounded-md p-2 text-navy-500 hover:bg-red-50 hover:text-red-600"><Trash2 size={15} /></button>
+          <button type="button" aria-label={`Supprimer le don antérieur ${index + 1}`} onClick={() => onChange(history.filter((_, i) => i !== index))} className="inline-flex min-h-11 min-w-11 items-center justify-center self-end rounded-md p-2 text-navy-500 hover:bg-red-50 hover:text-red-600"><Trash2 size={15} /></button>
         </div>)}
-        <button type="button" onClick={() => onChange([...history, { regime: 'ordinaire', date: '', montant: 0, droitsPayes: null }])} className="flex min-h-10 items-center gap-1.5 rounded-lg border border-navy-200 bg-white px-3 py-2 text-[11px] font-medium text-navy-700 hover:bg-navy-100">
+        <button type="button" onClick={() => onChange([...history, { regime: 'ordinaire', date: '', montant: 0, droitsPayes: null }])} className="flex min-h-11 items-center gap-1.5 rounded-lg border border-navy-200 bg-white px-3 py-2 text-[11px] font-medium text-navy-700 hover:bg-navy-100">
           <Plus size={13} /> Ajouter un don antérieur
         </button>
         <p className="text-[11px] leading-relaxed text-navy-500">Les dons ordinaires de plus de 15 ans sont ignorés; les lignes 790 G et 790 A bis restent hors rappel ordinaire. Les droits payés sont requis pour chaque don ordinaire saisi.</p>
@@ -613,7 +613,7 @@ export default function Simulator() {
       <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur-xl border-b border-navy-200/40">
         <div className="max-w-3xl mx-auto px-5 sm:px-8">
           <div className="flex items-center justify-between h-14">
-            <Link to="/" className="flex items-center gap-2.5">
+            <Link to="/" className="flex min-h-11 items-center gap-2.5">
               <div className="w-7 h-7 rounded-lg bg-navy-900 flex items-center justify-center">
                 <span className="text-white text-[10px] font-semibold tracking-tight">LF</span>
               </div>
@@ -623,7 +623,7 @@ export default function Simulator() {
             </Link>
             <Link
               to="/"
-              className="text-[13px] text-navy-500 hover:text-navy-700 transition-colors duration-200 flex items-center gap-1.5"
+              className="flex min-h-11 items-center gap-1.5 text-[13px] text-navy-500 transition-colors duration-200 hover:text-navy-700"
             >
               <ArrowLeft size={14} />
               Accueil
@@ -664,7 +664,7 @@ export default function Simulator() {
             type="button"
             aria-pressed={mode === 'succession'}
             onClick={() => { setMode('succession'); setComputed(false) }}
-            className={`relative z-10 flex-1 py-2.5 text-[13px] font-medium rounded-[9px] transition-colors duration-200 ${
+            className={`relative z-10 min-h-11 flex-1 py-2.5 text-[13px] font-medium rounded-[9px] transition-colors duration-200 ${
               mode === 'succession' ? 'text-navy-900' : 'text-navy-500'
             }`}
           >
@@ -674,7 +674,7 @@ export default function Simulator() {
             type="button"
             aria-pressed={mode === 'donation'}
             onClick={() => { setMode('donation'); setComputed(false) }}
-            className={`relative z-10 flex-1 py-2.5 text-[13px] font-medium rounded-[9px] transition-colors duration-200 ${
+            className={`relative z-10 min-h-11 flex-1 py-2.5 text-[13px] font-medium rounded-[9px] transition-colors duration-200 ${
               mode === 'donation' ? 'text-navy-900' : 'text-navy-500'
             }`}
           >
@@ -719,7 +719,7 @@ export default function Simulator() {
                   type="button"
                   onClick={() => void loadPatrimoine()}
                   disabled={loadingPatrimoine}
-                  className="flex min-h-10 flex-shrink-0 items-center gap-1.5 rounded-lg bg-navy-50 px-3 py-1.5 text-[12px] text-navy-600 transition-all duration-200 hover:bg-navy-100 hover:text-navy-800 disabled:opacity-50"
+                  className="flex min-h-11 flex-shrink-0 items-center gap-1.5 rounded-lg bg-navy-50 px-3 py-1.5 text-[12px] text-navy-600 transition-all duration-200 hover:bg-navy-100 hover:text-navy-800 disabled:opacity-50"
                 >
                   <Landmark size={12} />
                   {loadingPatrimoine ? 'Chargement…' : patrimoineLoaded ? 'Actualiser mon patrimoine' : 'Utiliser mon patrimoine'}
@@ -748,7 +748,7 @@ export default function Simulator() {
                     type="button"
                     onClick={() => void inspectFamilyForScenario()}
                     disabled={familySuggestionLoading}
-                    className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-medium text-navy-700 transition-colors hover:bg-blue-50 disabled:opacity-60"
+                    className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-medium text-navy-700 transition-colors hover:bg-blue-50 disabled:opacity-60"
                   >
                     {familySuggestionLoading ? <Loader2 size={14} className="animate-spin" /> : <Users size={14} />}
                     {familySuggestionLoading ? 'Lecture de l’arbre…' : familySuggestion ? 'Actualiser les personnes' : 'Repérer les personnes'}
@@ -757,7 +757,7 @@ export default function Simulator() {
                 {familySuggestionError && (
                   <div className="mt-3 rounded-lg border border-amber-200 bg-white px-3 py-2 text-xs text-amber-900" role="alert">
                     <p>{familySuggestionError}</p>
-                    {familyReferenceNeedsReview && <Link to="/arbre-familial" className="mt-2 inline-flex min-h-9 items-center font-semibold underline underline-offset-2">Relire l’arbre familial</Link>}
+                    {familyReferenceNeedsReview && <Link to="/arbre-familial" className="mt-2 inline-flex min-h-11 items-center font-semibold underline underline-offset-2">Relire l’arbre familial</Link>}
                   </div>
                 )}
                 {familySuggestion && (
@@ -782,7 +782,7 @@ export default function Simulator() {
                       type="button"
                       onClick={applyFamilySuggestion}
                       disabled={familySuggestionLoading || familyImportWouldReplaceGiftHistory || !hasImportableFamilyMembers}
-                      className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-lg bg-navy-800 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-navy-700 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg bg-navy-800 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-navy-700 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       Préremplir les champs compatibles
                     </button>
@@ -822,12 +822,12 @@ export default function Simulator() {
                   </div>
                   <div role="group" aria-label="Nombre de donataires" className="flex items-center gap-3">
                     <button type="button" aria-label="Retirer un donataire" onClick={() => { const next = Math.max(1, donationCount - 1); setDonationCount(next); setDonationsAnterieuresParDonataire(items => items.slice(0, next)); setComputed(false) }} disabled={donationCount <= 1}
-                      className="w-9 h-9 rounded-full flex items-center justify-center text-navy-500 border border-navy-200/80 hover:border-navy-300 active:scale-[0.92] transition-all duration-150 disabled:opacity-25 disabled:pointer-events-none">
+                      className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-navy-200/80 text-navy-500 transition-all duration-150 hover:border-navy-300 active:scale-[0.92] disabled:pointer-events-none disabled:opacity-25">
                       <span className="text-lg leading-none">−</span>
                     </button>
                     <span aria-live="polite" className="w-6 text-center text-[17px] font-semibold text-navy-900 tabular-nums select-none">{donationCount}</span>
                     <button type="button" aria-label="Ajouter un donataire" onClick={() => { setDonationCount(donationCount + 1); setDonationsAnterieuresParDonataire(items => [...items, []]); setComputed(false) }}
-                      className="w-9 h-9 rounded-full flex items-center justify-center text-navy-500 border border-navy-200/80 hover:border-navy-300 active:scale-[0.92] transition-all duration-150">
+                      className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-navy-200/80 text-navy-500 transition-all duration-150 hover:border-navy-300 active:scale-[0.92]">
                       <span className="text-lg leading-none">+</span>
                     </button>
                   </div>
@@ -880,7 +880,7 @@ export default function Simulator() {
                       step="1"
                       value={donataireAbattementHandicapDejaUtilise}
                       onChange={(event) => { setDonataireAbattementHandicapDejaUtilise(Math.max(0, Math.min(159_325, Number(event.target.value) || 0))); setComputed(false) }}
-                      className="mt-1.5 w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm tabular-nums"
+                      className="mt-1.5 min-h-11 w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm tabular-nums"
                     />
                     <span className="block mt-1 text-[11px] text-navy-500">Même montant supposé pour chaque donataire; simulez-les séparément si leur historique diffère.</span>
                   </label>
@@ -912,7 +912,7 @@ export default function Simulator() {
                             step="1"
                             value={donFamilialDonateurAge}
                             onChange={(event) => { setDonFamilialDonateurAge(event.target.value === '' ? 120 : Math.max(0, Math.min(120, Number(event.target.value)))); setComputed(false) }}
-                            className="mt-1.5 w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm tabular-nums"
+                            className="mt-1.5 min-h-11 w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm tabular-nums"
                           />
                         </label>
                         <label className="block text-[12px] text-navy-600">
@@ -924,11 +924,11 @@ export default function Simulator() {
                             step="1"
                             value={donFamilialAgePlusJeuneDonataire}
                             onChange={(event) => { setDonFamilialAgePlusJeuneDonataire(event.target.value === '' ? 0 : Math.max(0, Math.min(120, Number(event.target.value)))); setComputed(false) }}
-                            className="mt-1.5 w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm tabular-nums"
+                            className="mt-1.5 min-h-11 w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm tabular-nums"
                           />
                         </label>
                         {donFamilialAgePlusJeuneDonataire < 18 && (
-                          <label className="flex items-start gap-2 text-[12px] text-navy-600">
+                          <label className="flex min-h-11 items-start gap-2 py-1.5 text-[12px] text-navy-600">
                             <input
                               type="checkbox"
                               checked={donFamilialMineursEmancipes}
@@ -939,7 +939,7 @@ export default function Simulator() {
                           </label>
                         )}
                         {donationType === 'neveu_niece' && (
-                          <label className="flex items-start gap-2 text-[12px] text-navy-600">
+                          <label className="flex min-h-11 items-start gap-2 py-1.5 text-[12px] text-navy-600">
                             <input
                               type="checkbox"
                               checked={donFamilialDonateurSansDescendance}
@@ -958,7 +958,7 @@ export default function Simulator() {
                             step="1"
                             value={donFamilialDejaUtilise}
                             onChange={(event) => { setDonFamilialDejaUtilise(Math.max(0, Math.min(31_865, Number(event.target.value) || 0))); setComputed(false) }}
-                            className="mt-1.5 w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm tabular-nums"
+                            className="mt-1.5 min-h-11 w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm tabular-nums"
                           />
                           <span className="block mt-1 text-[11px] text-navy-500">Plafond légal : 31 865 € par couple donateur-donataire sur 15 ans.</span>
                         </label>
@@ -1009,7 +1009,7 @@ export default function Simulator() {
                             max="2026-12-31"
                             value={dateDon}
                             onChange={(event) => { setDateDon(event.target.value); setComputed(false) }}
-                            className="mt-1.5 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm"
+                            className="mt-1.5 min-h-11 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm"
                           />
                         </label>
                         {dateDon && (dateDon < '2025-02-15' || dateDon > '2026-12-31') && (
@@ -1026,7 +1026,7 @@ export default function Simulator() {
                             step="1"
                             value={donA790BisMontantAffecte}
                             onChange={(event) => { setDonA790BisMontantAffecte(Math.max(0, Number(event.target.value) || 0)); setComputed(false) }}
-                            className="mt-1.5 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm tabular-nums"
+                            className="mt-1.5 min-h-11 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm tabular-nums"
                           />
                         </label>
                         <label className="block text-[12px] text-amber-950">
@@ -1038,7 +1038,7 @@ export default function Simulator() {
                             step="1"
                             value={donA790BisDejaUtiliseAvecDonateur}
                             onChange={(event) => { setDonA790BisDejaUtiliseAvecDonateur(Math.max(0, Math.min(100_000, Number(event.target.value) || 0))); setComputed(false) }}
-                            className="mt-1.5 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm tabular-nums"
+                            className="mt-1.5 min-h-11 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm tabular-nums"
                           />
                         </label>
                         <label className="block text-[12px] text-amber-950">
@@ -1050,12 +1050,12 @@ export default function Simulator() {
                             step="1"
                             value={donA790BisDejaUtilisePourDonataire}
                             onChange={(event) => { setDonA790BisDejaUtilisePourDonataire(Math.max(0, Math.min(300_000, Number(event.target.value) || 0))); setComputed(false) }}
-                            className="mt-1.5 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm tabular-nums"
+                            className="mt-1.5 min-h-11 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm tabular-nums"
                           />
                           <span className="block mt-1 text-[11px] text-amber-800">Plafonds : 100 000 € par couple donateur-donataire et 300 000 € par donataire tous donateurs confondus.</span>
                         </label>
                         {donationType === 'neveu_niece' && (
-                          <label className="flex items-start gap-2 text-[12px] text-amber-950">
+                          <label className="flex min-h-11 items-start gap-2 py-1.5 text-[12px] text-amber-950">
                             <input
                               type="checkbox"
                               checked={donFamilialDonateurSansDescendance}
@@ -1101,15 +1101,20 @@ export default function Simulator() {
                 aria-label="Conjoint marié dans le scénario de succession"
                 aria-checked={hasConjoint}
                 onClick={() => { setHasConjoint(!hasConjoint); setComputed(false) }}
-                className={`relative w-[51px] h-[31px] rounded-full transition-colors duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] flex-shrink-0 ${
-                  hasConjoint ? 'bg-emerald-500' : 'bg-navy-200'
-                }`}
+                className="relative inline-flex h-11 w-[51px] shrink-0 items-center rounded-full"
               >
                 <span
-                  className={`absolute top-[2px] left-[2px] w-[27px] h-[27px] rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.12),0_0.5px_1px_rgba(0,0,0,0.06)] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
-                    hasConjoint ? 'translate-x-[20px]' : ''
+                  aria-hidden="true"
+                  className={`absolute inset-x-0 top-1/2 h-[31px] -translate-y-1/2 rounded-full transition-colors duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                    hasConjoint ? 'bg-emerald-500' : 'bg-navy-200'
                   }`}
-                />
+                >
+                  <span
+                    className={`absolute top-[2px] left-[2px] h-[27px] w-[27px] rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.12),0_0.5px_1px_rgba(0,0,0,0.06)] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                      hasConjoint ? 'translate-x-[20px]' : ''
+                    }`}
+                  />
+                </span>
               </button>
             </div>
 
@@ -1126,13 +1131,13 @@ export default function Simulator() {
                     type="button"
                     aria-pressed={allChildrenCommon}
                     onClick={() => { setAllChildrenCommon(true); setComputed(false) }}
-                    className={`rounded-lg border px-3 py-2 text-sm transition-colors ${allChildrenCommon ? 'border-navy-700 bg-navy-50 text-navy-800' : 'border-navy-100 text-navy-500'}`}
+                    className={`min-h-11 rounded-lg border px-3 py-2 text-sm transition-colors ${allChildrenCommon ? 'border-navy-700 bg-navy-50 text-navy-800' : 'border-navy-100 text-navy-500'}`}
                   >Oui, tous</button>
                   <button
                     type="button"
                     aria-pressed={!allChildrenCommon}
                     onClick={() => { setAllChildrenCommon(false); setConjointOption('pleine_propriete'); setComputed(false) }}
-                    className={`rounded-lg border px-3 py-2 text-sm transition-colors ${!allChildrenCommon ? 'border-navy-700 bg-navy-50 text-navy-800' : 'border-navy-100 text-navy-500'}`}
+                    className={`min-h-11 rounded-lg border px-3 py-2 text-sm transition-colors ${!allChildrenCommon ? 'border-navy-700 bg-navy-50 text-navy-800' : 'border-navy-100 text-navy-500'}`}
                   >Non ou incertain</button>
                 </div>
                 {!allChildrenCommon && (
@@ -1153,7 +1158,7 @@ export default function Simulator() {
                     type="button"
                     aria-pressed={conjointOption === 'pleine_propriete'}
                     onClick={() => { setConjointOption('pleine_propriete'); setComputed(false) }}
-                    className={`relative z-10 flex-1 py-2.5 text-[13px] font-medium rounded-[9px] transition-colors duration-200 ${
+                    className={`relative z-10 min-h-11 flex-1 py-2.5 text-[13px] font-medium rounded-[9px] transition-colors duration-200 ${
                       conjointOption === 'pleine_propriete' ? 'text-navy-900' : 'text-navy-500'
                     }`}
                   >
@@ -1164,7 +1169,7 @@ export default function Simulator() {
                     aria-pressed={conjointOption === 'usufruit'}
                     onClick={() => { setConjointOption('usufruit'); setComputed(false) }}
                     disabled={!allChildrenCommon}
-                    className={`relative z-10 flex-1 py-2.5 text-[13px] font-medium rounded-[9px] transition-colors duration-200 disabled:opacity-40 disabled:cursor-not-allowed ${
+                    className={`relative z-10 min-h-11 flex-1 py-2.5 text-[13px] font-medium rounded-[9px] transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-40 ${
                       conjointOption === 'usufruit' ? 'text-navy-900' : 'text-navy-500'
                     }`}
                   >
@@ -1224,7 +1229,7 @@ export default function Simulator() {
                   aria-label="Retirer un enfant"
                   onClick={() => { const nextCount = Math.max(0, nbEnfants - 1); setNbEnfants(nextCount); setNbEnfantsHandicapes(Math.min(nbEnfantsHandicapes, nextCount)); setDonationsAnterieuresEnfants(items => items.slice(0, nextCount)); setComputed(false) }}
                   disabled={nbEnfants === 0}
-                  className="w-9 h-9 rounded-full flex items-center justify-center text-navy-500 border border-navy-200/80 hover:border-navy-300 active:scale-[0.92] transition-all duration-150 disabled:opacity-25 disabled:pointer-events-none"
+                  className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-navy-200/80 text-navy-500 transition-all duration-150 hover:border-navy-300 active:scale-[0.92] disabled:pointer-events-none disabled:opacity-25"
                 >
                   <span className="text-lg leading-none">−</span>
                 </button>
@@ -1235,7 +1240,7 @@ export default function Simulator() {
                   type="button"
                   aria-label="Ajouter un enfant"
                   onClick={() => { setNbEnfants(nbEnfants + 1); setDonationsAnterieuresEnfants(items => [...items, []]); setComputed(false) }}
-                  className="w-9 h-9 rounded-full flex items-center justify-center text-navy-500 border border-navy-200/80 hover:border-navy-300 active:scale-[0.92] transition-all duration-150"
+                  className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-navy-200/80 text-navy-500 transition-all duration-150 hover:border-navy-300 active:scale-[0.92]"
                 >
                   <span className="text-lg leading-none">+</span>
                 </button>
@@ -1258,7 +1263,7 @@ export default function Simulator() {
               <div className="mt-4 space-y-4">
                 <label className="block rounded-xl border border-blue-200/70 bg-blue-50/60 p-4 text-[12px] text-navy-700">
                   Date de référence du décès pour le rappel fiscal
-                  <input type="date" max={localDateInputValue()} value={dateReferenceSuccession} onChange={event => { setDateReferenceSuccession(event.target.value); setComputed(false) }} className="mt-1.5 w-full rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm" />
+                  <input type="date" max={localDateInputValue()} value={dateReferenceSuccession} onChange={event => { setDateReferenceSuccession(event.target.value); setComputed(false) }} className="mt-1.5 min-h-11 w-full rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm" />
                   <span className="mt-1.5 block text-[11px] leading-relaxed text-navy-500">Les donations ordinaires faites dans les 15 ans précédant cette date sont rappelées. Pour une succession hypothétique, modifiez la date selon votre scénario.</span>
                 </label>
             {nbEnfants > 0 && (
@@ -1271,7 +1276,7 @@ export default function Simulator() {
                   step="1"
                   value={nbEnfantsHandicapes}
                   onChange={(event) => { setNbEnfantsHandicapes(Math.max(0, Math.min(nbEnfants, Number(event.target.value) || 0))); setComputed(false) }}
-                  className="mt-1.5 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm tabular-nums"
+                  className="mt-1.5 min-h-11 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm tabular-nums"
                 />
                 <span className="block mt-1.5 text-[11px] leading-relaxed text-amber-900">L’abattement supplémentaire de 159 325 € vise une personne incapable de travailler dans des conditions normales de rentabilité en raison d’une infirmité physique ou mentale, congénitale ou acquise (CGI, art. 779 II). Ce calcul repose sur votre confirmation et ne vérifie pas les justificatifs.</span>
               </label>
@@ -1314,7 +1319,7 @@ export default function Simulator() {
                   <select
                     value={heir.type}
                     onChange={(e) => { updateOtherHeir(heir.id, 'type', e.target.value as HeirType); setComputed(false) }}
-                    className="flex-1 h-10 px-3 bg-navy-50/60 rounded-xl text-[13px] text-navy-700 border border-navy-200/60 focus:border-navy-400/80 focus:bg-white outline-none transition-all duration-200 appearance-none cursor-pointer"
+                    className="h-11 flex-1 cursor-pointer appearance-none rounded-xl border border-navy-200/60 bg-navy-50/60 px-3 text-[13px] text-navy-700 outline-none transition-all duration-200 focus:border-navy-400/80 focus:bg-white"
                   >
                     {OTHER_HEIR_OPTIONS.map((o) => (
                       <option key={o.value} value={o.value}>{o.label}</option>
@@ -1323,8 +1328,9 @@ export default function Simulator() {
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
+                      aria-label={`Retirer une personne du groupe ${OTHER_HEIR_OPTIONS.find(option => option.value === heir.type)?.label ?? 'autre'}`}
                       onClick={() => { resizeOtherHeirGroup(heir.id, Math.max(1, heir.count - 1)); setComputed(false) }}
-                      className="w-7 h-7 rounded-full flex items-center justify-center text-navy-500 border border-navy-200/80 hover:border-navy-300 active:scale-[0.90] transition-all duration-150 disabled:opacity-25"
+                      className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-navy-200/80 text-navy-500 transition-all duration-150 hover:border-navy-300 active:scale-[0.90] disabled:opacity-25"
                       disabled={heir.count <= 1}
                     >
                       <span className="text-sm">−</span>
@@ -1332,16 +1338,18 @@ export default function Simulator() {
                     <span className="w-5 text-center text-[14px] font-medium text-navy-900 tabular-nums">{heir.count}</span>
                     <button
                       type="button"
+                      aria-label={`Ajouter une personne au groupe ${OTHER_HEIR_OPTIONS.find(option => option.value === heir.type)?.label ?? 'autre'}`}
                       onClick={() => { resizeOtherHeirGroup(heir.id, heir.count + 1); setComputed(false) }}
-                      className="w-7 h-7 rounded-full flex items-center justify-center text-navy-500 border border-navy-200/80 hover:border-navy-300 active:scale-[0.90] transition-all duration-150"
+                      className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-navy-200/80 text-navy-500 transition-all duration-150 hover:border-navy-300 active:scale-[0.90]"
                     >
                       <span className="text-sm">+</span>
                     </button>
                   </div>
                   <button
                     type="button"
+                    aria-label={`Supprimer ce groupe d’héritiers (${OTHER_HEIR_OPTIONS.find(option => option.value === heir.type)?.label ?? 'autre'})`}
                     onClick={() => { removeOtherHeir(heir.id); setComputed(false) }}
-                    className="w-7 h-7 rounded-full flex items-center justify-center text-navy-600 hover:text-red-500 hover:bg-red-50 active:scale-[0.90] transition-all duration-150"
+                    className="flex min-h-11 min-w-11 items-center justify-center rounded-full text-navy-600 transition-all duration-150 hover:bg-red-50 hover:text-red-500 active:scale-[0.90]"
                   >
                     <Trash2 size={14} />
                   </button>
@@ -1355,7 +1363,7 @@ export default function Simulator() {
                     step="1"
                     value={heir.nbHandicapes}
                     onChange={(event) => { updateOtherHeir(heir.id, 'nbHandicapes', Math.max(0, Math.min(heir.count, Number(event.target.value) || 0))); setComputed(false) }}
-                    className="mt-1.5 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm tabular-nums"
+                    className="mt-1.5 min-h-11 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm tabular-nums"
                   />
                   <span className="block mt-1 text-[11px] leading-relaxed text-amber-900">1 personne éligible : abattement supplémentaire jusqu’à 159 325 € (CGI, art. 779 II). Conditions légales et justificatifs à vérifier.</span>
                 </label>
@@ -1373,7 +1381,7 @@ export default function Simulator() {
                       <select
                         value={heir.frereSoeurExoneration}
                         onChange={(event) => { updateOtherHeir(heir.id, 'frereSoeurExoneration', event.target.value); setComputed(false) }}
-                        className="mt-1.5 w-full h-10 px-3 rounded-lg bg-white border border-amber-300 text-[13px]"
+                        className="mt-1.5 h-11 w-full rounded-lg border border-amber-300 bg-white px-3 text-[13px]"
                       >
                         <option value="incertain">À vérifier avant calcul</option>
                         <option value="oui">Oui, les trois conditions sont remplies</option>
@@ -1391,7 +1399,7 @@ export default function Simulator() {
               <button
                 type="button"
                 onClick={addOtherHeir}
-                className="mt-4 flex items-center gap-1.5 text-[13px] text-navy-500 hover:text-navy-600 active:scale-[0.97] transition-all duration-150"
+                className="mt-4 flex min-h-11 items-center gap-1.5 text-[13px] text-navy-500 transition-all duration-150 hover:text-navy-600 active:scale-[0.97]"
               >
                 <Plus size={14} />
                 Ajouter un héritier
@@ -1594,7 +1602,7 @@ export default function Simulator() {
             <button
               type="button"
               onClick={() => setShowBaremes(!showBaremes)}
-              className="w-full bg-white rounded-2xl border border-navy-200/40 shadow-[0_1px_2px_rgba(0,0,0,0.02)] px-6 py-4 flex items-center justify-between text-[13px] font-medium text-navy-500 hover:text-navy-700 transition-colors duration-200 mb-3"
+              className="mb-3 flex min-h-11 w-full items-center justify-between rounded-2xl border border-navy-200/40 bg-white px-6 py-4 text-[13px] font-medium text-navy-500 shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-colors duration-200 hover:text-navy-700"
             >
               Barèmes et abattements appliqués
               {showBaremes ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
@@ -1738,7 +1746,7 @@ export default function Simulator() {
             </p>
 
             <details className="mx-auto mt-3 max-w-2xl rounded-xl border border-navy-100 bg-white px-4 py-3 text-sm text-navy-700">
-              <summary className="cursor-pointer font-medium">Consulter les sources fiscales</summary>
+              <summary className="flex min-h-11 cursor-pointer items-center font-medium">Consulter les sources fiscales</summary>
               <p className="mt-2 text-xs leading-relaxed text-navy-500">
                 Références utilisées pour les règles générales et le rappel des donations. Elles ne couvrent pas chaque situation familiale ni chaque exception.
               </p>

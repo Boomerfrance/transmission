@@ -47,22 +47,22 @@ export default function BlogArticle() {
       <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-navy-100/60">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
-            <Link to="/" className="flex items-center gap-2.5">
+            <Link to="/" className="flex min-h-11 items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-navy-900 flex items-center justify-center">
                 <span className="text-white text-[11px] font-semibold tracking-tight">LF</span>
               </div>
               <span className="font-serif text-navy-800 text-lg">Lègue Facile</span>
             </Link>
             <div className="flex items-center gap-3">
-              <Link to="/connexion" className="text-sm font-medium text-navy-600 hover:text-navy-800 transition-colors">Connexion</Link>
-              <Link to="/inscription" className="text-sm font-medium bg-navy-800 text-white px-4 py-2 rounded-lg hover:bg-navy-700 transition-colors shadow-sm">Commencer</Link>
+              <Link to="/connexion" className="inline-flex min-h-11 items-center text-sm font-medium text-navy-600 transition-colors hover:text-navy-800">Connexion</Link>
+              <Link to="/inscription" className="inline-flex min-h-11 items-center rounded-lg bg-navy-800 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-navy-700">Commencer</Link>
             </div>
           </div>
         </div>
       </nav>
 
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <Link to="/blog" className="inline-flex items-center gap-1.5 text-sm text-navy-500 hover:text-navy-700 mb-8 transition-colors">
+        <Link to="/blog" className="mb-8 inline-flex min-h-11 items-center gap-1.5 text-sm text-navy-500 transition-colors hover:text-navy-700">
           <ArrowLeft size={14} />
           Retour au blog
         </Link>
@@ -85,7 +85,7 @@ export default function BlogArticle() {
             <BookOpen size={48} className="mx-auto text-navy-500 mb-4" />
             <h3 className="text-lg font-medium text-navy-700 mb-2">Article introuvable</h3>
             <p className="text-navy-500 mb-6">Cet article n'existe pas ou a été retiré.</p>
-            <Link to="/blog" className="text-sm font-medium text-navy-600 hover:text-navy-800">
+            <Link to="/blog" className="inline-flex min-h-11 items-center text-sm font-medium text-navy-600 hover:text-navy-800">
               ← Retour au blog
             </Link>
           </div>
@@ -161,14 +161,14 @@ export default function BlogArticle() {
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                 <Link
                   to="/simulateur"
-                  className="inline-flex items-center gap-2 bg-navy-800 text-white px-5 py-2.5 rounded-lg font-medium text-sm hover:bg-navy-700 transition-colors"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-navy-800 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-700"
                 >
                   <Calculator size={16} />
                   Lancer le simulateur
                 </Link>
                 <Link
                   to="/inscription"
-                  className="inline-flex items-center gap-2 bg-white text-navy-700 px-5 py-2.5 rounded-lg font-medium text-sm border border-navy-200 hover:border-navy-300 transition-colors"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-navy-200 bg-white px-5 py-2.5 text-sm font-medium text-navy-700 transition-colors hover:border-navy-300"
                 >
                   Créer mon espace famille
                 </Link>

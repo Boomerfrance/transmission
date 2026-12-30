@@ -265,7 +265,7 @@ export default function Layout() {
     <div className="min-h-screen bg-navy-50/40">
       {/* Mobile header */}
       <div className="lg:hidden flex items-center justify-between px-4 py-3 bg-white border-b border-navy-100">
-        <Link to="/" className="flex items-center gap-2">
+        <Link to="/" className="flex min-h-11 items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-navy-900 flex items-center justify-center">
             <span className="text-white text-[11px] font-semibold tracking-tight">LF</span>
           </div>
@@ -273,7 +273,7 @@ export default function Layout() {
         </Link>
         <div className="flex items-center gap-2">
           {/* Mobile notification bell */}
-          <button onClick={(event) => openNotifs(event.currentTarget)} aria-label={`Notifications${unreadCount ? `, ${unreadCount} non lue${unreadCount > 1 ? 's' : ''}` : ''}`} aria-expanded={showNotifs} aria-controls="notifications-panel" className="relative min-h-11 min-w-11 p-2 text-navy-600">
+          <button onClick={(event) => openNotifs(event.currentTarget)} aria-label={`Notifications${unreadCount ? `, ${unreadCount} non lue${unreadCount > 1 ? 's' : ''}` : ''}`} aria-expanded={showNotifs} aria-controls="notifications-panel" className="relative inline-flex min-h-11 min-w-11 items-center justify-center p-2 text-navy-600">
             <Bell size={20} />
             {unreadCount > 0 && (
               <span aria-hidden="true" className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
@@ -290,7 +290,7 @@ export default function Layout() {
             aria-label={mobileOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
             aria-expanded={mobileOpen}
             aria-controls="primary-navigation"
-            className="min-h-11 min-w-11 p-2 text-navy-600"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 text-navy-600"
           >
             {mobileOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -316,7 +316,7 @@ export default function Layout() {
           <div className="flex flex-col h-full">
             {/* Logo */}
             <div className="hidden lg:flex items-center justify-between px-6 py-5 border-b border-navy-100">
-              <Link to="/" className="flex items-center gap-3">
+              <Link to="/" className="flex min-h-11 items-center gap-3">
                 <div className="w-9 h-9 rounded-lg bg-navy-900 flex items-center justify-center shadow-sm">
                   <span className="text-white font-serif">LF</span>
                 </div>
@@ -326,7 +326,7 @@ export default function Layout() {
                 </div>
               </Link>
               {/* Desktop notification bell */}
-              <button onClick={(event) => openNotifs(event.currentTarget)} aria-label={`Notifications${unreadCount ? `, ${unreadCount} non lue${unreadCount > 1 ? 's' : ''}` : ''}`} aria-expanded={showNotifs} aria-controls="notifications-panel" className="relative min-h-11 min-w-11 p-2 text-navy-500 hover:text-navy-600 transition-colors">
+              <button onClick={(event) => openNotifs(event.currentTarget)} aria-label={`Notifications${unreadCount ? `, ${unreadCount} non lue${unreadCount > 1 ? 's' : ''}` : ''}`} aria-expanded={showNotifs} aria-controls="notifications-panel" className="relative inline-flex min-h-11 min-w-11 items-center justify-center p-2 text-navy-500 hover:text-navy-600 transition-colors">
                 <Bell size={18} />
                 {unreadCount > 0 && (
                   <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
@@ -351,7 +351,7 @@ export default function Layout() {
                           onClick={() => setMobileOpen(false)}
                           aria-current={active ? 'page' : undefined}
                           className={`
-                            flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors
+                            flex min-h-11 items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors
                             ${active
                               ? 'bg-navy-800 text-white shadow-sm'
                               : 'text-navy-600 hover:bg-navy-50 hover:text-navy-800'
@@ -439,7 +439,7 @@ export default function Layout() {
                         onClick={() => void handleNotifClick(notif)}
                         disabled={markingAllRead || markingReadId !== null || deletingNotificationId !== null}
                         aria-busy={markingReadId === notif.id}
-                        className="min-w-0 flex-1 p-3 text-left transition-colors hover:bg-navy-50/50 disabled:cursor-wait disabled:opacity-60"
+                        className="min-h-11 min-w-0 flex-1 p-3 text-left transition-colors hover:bg-navy-50/50 disabled:cursor-wait disabled:opacity-60"
                       >
                         <div className="flex items-start gap-2.5">
                           {!notif.isRead && <div className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-blue-500" aria-hidden="true" />}
@@ -458,7 +458,7 @@ export default function Layout() {
                         disabled={markingAllRead || markingReadId !== null || deletingNotificationId !== null}
                         aria-label={`Supprimer la notification : ${notif.title}`}
                         aria-busy={deletingNotificationId === notif.id}
-                        className="m-1 min-h-11 min-w-11 self-center rounded-lg p-2 text-navy-500 transition-colors hover:bg-red-50 hover:text-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy-500 disabled:cursor-wait disabled:opacity-50"
+                        className="m-1 inline-flex min-h-11 min-w-11 items-center justify-center self-center rounded-lg p-2 text-navy-500 transition-colors hover:bg-red-50 hover:text-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy-500 disabled:cursor-wait disabled:opacity-50"
                       >
                         {deletingNotificationId === notif.id ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Trash2 size={16} aria-hidden="true" />}
                       </button>

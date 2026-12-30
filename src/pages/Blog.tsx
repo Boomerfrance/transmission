@@ -53,20 +53,20 @@ export default function Blog() {
       <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-navy-100/60">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
-            <Link to="/" className="flex items-center gap-2.5">
+            <Link to="/" className="flex min-h-11 items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-navy-900 flex items-center justify-center">
                 <span className="text-white text-[11px] font-semibold tracking-tight">LF</span>
               </div>
               <span className="font-serif text-navy-800 text-lg">Lègue Facile</span>
             </Link>
             <div className="hidden md:flex items-center gap-8">
-              <Link to="/" className="text-sm text-navy-600 hover:text-navy-800 transition-colors">Accueil</Link>
-              <Link to="/simulateur" className="text-sm text-navy-600 hover:text-navy-800 transition-colors">Simulateur</Link>
-              <span className="text-sm text-navy-800 font-medium">Blog & FAQ</span>
+              <Link to="/" className="inline-flex min-h-11 items-center text-sm text-navy-600 transition-colors hover:text-navy-800">Accueil</Link>
+              <Link to="/simulateur" className="inline-flex min-h-11 items-center text-sm text-navy-600 transition-colors hover:text-navy-800">Simulateur</Link>
+              <span className="inline-flex min-h-11 items-center text-sm font-medium text-navy-800">Blog & FAQ</span>
             </div>
             <div className="flex items-center gap-3">
-              <Link to="/connexion" className="text-sm font-medium text-navy-600 hover:text-navy-800 transition-colors">Connexion</Link>
-              <Link to="/inscription" className="text-sm font-medium bg-navy-800 text-white px-4 py-2 rounded-lg hover:bg-navy-700 transition-colors shadow-sm">Commencer</Link>
+              <Link to="/connexion" className="inline-flex min-h-11 items-center text-sm font-medium text-navy-600 transition-colors hover:text-navy-800">Connexion</Link>
+              <Link to="/inscription" className="inline-flex min-h-11 items-center rounded-lg bg-navy-800 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-navy-700">Commencer</Link>
             </div>
           </div>
         </div>
@@ -76,7 +76,7 @@ export default function Blog() {
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-navy-50/50 via-transparent to-transparent" />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12">
-          <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-navy-500 hover:text-navy-700 mb-6 transition-colors">
+          <Link to="/" className="mb-6 inline-flex min-h-11 items-center gap-1.5 text-sm text-navy-500 transition-colors hover:text-navy-700">
             <ArrowLeft size={14} />
             Retour à l'accueil
           </Link>
@@ -95,7 +95,7 @@ export default function Blog() {
           <div className="flex flex-wrap gap-2">
             <button
               onClick={() => setActiveCategory(null)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors border ${
+              className={`min-h-11 rounded-lg border px-4 py-2 text-sm font-medium transition-colors ${
                 !activeCategory
                   ? 'bg-navy-800 text-white border-navy-800'
                   : 'bg-white text-navy-600 border-navy-200 hover:border-navy-300'
@@ -109,7 +109,7 @@ export default function Blog() {
                 <button
                   key={cat}
                   onClick={() => setActiveCategory(activeCategory === cat ? null : cat)}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors border ${
+                  className={`min-h-11 rounded-lg border px-4 py-2 text-sm font-medium transition-colors ${
                     activeCategory === cat
                       ? 'bg-navy-800 text-white border-navy-800'
                       : `bg-white text-navy-600 border-navy-200 hover:border-navy-300`

@@ -69,7 +69,7 @@ export default function AdminPanel() {
       <div className="flex gap-1 mb-6 bg-navy-50 rounded-xl p-1 w-fit">
         <button
           onClick={() => setActiveTab('llm')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
+          className={`flex min-h-11 items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
             activeTab === 'llm'
               ? 'bg-white text-navy-800 shadow-sm'
               : 'text-navy-500 hover:text-navy-700'
@@ -80,7 +80,7 @@ export default function AdminPanel() {
         </button>
         <button
           onClick={() => setActiveTab('users')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
+          className={`flex min-h-11 items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
             activeTab === 'users'
               ? 'bg-white text-navy-800 shadow-sm'
               : 'text-navy-500 hover:text-navy-700'
@@ -207,7 +207,7 @@ function LlmConfigTab() {
                     key={model.value}
                     type="button"
                     onClick={() => setConfig((c) => ({ ...c, model: model.value }))}
-                    className={`text-left p-3 rounded-xl border transition-all ${
+                    className={`min-h-11 rounded-xl border p-3 text-left transition-all ${
                       config.model === model.value
                         ? 'border-navy-500 bg-navy-50 ring-1 ring-navy-200'
                         : 'border-navy-100 hover:border-navy-200 hover:bg-navy-50/50'
@@ -268,7 +268,7 @@ function LlmConfigTab() {
                 </div>
                 <button
                   onClick={() => setConfig((c) => ({ ...c, systemPrompt: DEFAULT_SYSTEM_PROMPT }))}
-                  className="flex items-center gap-1 text-xs text-navy-500 hover:text-navy-600 transition-colors"
+                  className="inline-flex min-h-11 items-center gap-1 text-xs text-navy-500 transition-colors hover:text-navy-600"
                 >
                   <RotateCcw size={12} />
                   Réinitialiser
@@ -278,7 +278,7 @@ function LlmConfigTab() {
                 value={config.systemPrompt}
                 onChange={(e) => setConfig((c) => ({ ...c, systemPrompt: e.target.value }))}
                 rows={10}
-                className="w-full px-4 py-3 border border-navy-200 rounded-xl text-sm font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-navy-500/20 focus:border-navy-400 resize-y"
+                className="min-h-11 w-full resize-y rounded-xl border border-navy-200 px-4 py-3 font-mono text-sm leading-relaxed focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
               />
             </div>
           </div>
@@ -302,7 +302,7 @@ function LlmConfigTab() {
             <button
               onClick={handleSave}
               disabled={saving}
-              className="flex items-center gap-1.5 px-5 py-2.5 text-sm font-medium bg-navy-800 text-white rounded-lg hover:bg-navy-700 transition-colors disabled:opacity-50"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-navy-800 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-700 disabled:opacity-50"
             >
               {saving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
               {saving ? 'Sauvegarde...' : 'Sauvegarder'}
@@ -353,12 +353,14 @@ function LlmConfigTab() {
                 onChange={(e) => setTestMessage(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleTest()}
                 placeholder="Posez une question..."
-                className="flex-1 px-3 py-2 border border-navy-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-navy-500/20 focus:border-navy-400"
+                className="min-h-11 flex-1 rounded-lg border border-navy-200 px-3 py-2 text-sm focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-500/20"
               />
               <button
+                type="button"
                 onClick={handleTest}
                 disabled={testing}
-                className="px-3 py-2 bg-navy-800 text-white rounded-lg hover:bg-navy-700 transition-colors disabled:opacity-50"
+                aria-label="Tester l’assistant"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-navy-800 px-3 py-2 text-white transition-colors hover:bg-navy-700 disabled:opacity-50"
               >
                 {testing ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
               </button>
@@ -520,7 +522,7 @@ function UsersTab() {
           </div>
           <button
             onClick={loadUsers}
-            className="text-xs text-navy-500 hover:text-navy-700 flex items-center gap-1 transition-colors"
+            className="inline-flex min-h-11 items-center gap-1 text-xs text-navy-500 transition-colors hover:text-navy-700"
           >
             <RotateCcw size={12} />
             Actualiser
@@ -769,7 +771,7 @@ function UserActionControls({
               type="button"
               onClick={() => setConfirming(null)}
               disabled={busy}
-              className="min-h-10 rounded-lg border border-navy-200 bg-white px-3 text-xs font-semibold text-navy-700 hover:bg-navy-50 disabled:opacity-50"
+              className="min-h-11 rounded-lg border border-navy-200 bg-white px-3 text-xs font-semibold text-navy-700 hover:bg-navy-50 disabled:opacity-50"
             >Annuler</button>
             <button
               type="button"
@@ -778,7 +780,7 @@ function UserActionControls({
                 if (succeeded) setConfirming(null)
               }}
               disabled={busy}
-              className="min-h-10 rounded-lg bg-navy-800 px-3 text-xs font-semibold text-white hover:bg-navy-700 disabled:opacity-50"
+              className="min-h-11 rounded-lg bg-navy-800 px-3 text-xs font-semibold text-white hover:bg-navy-700 disabled:opacity-50"
             >{busy ? 'Enregistrement…' : 'Confirmer'}</button>
           </div>
         </div>
