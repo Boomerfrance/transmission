@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   ABATTEMENTS_DONATION,
   ABATTEMENTS_SUCCESSION,
+  computeAssuranceVie,
+  computeDemembrement,
   computeDonation,
   computeSuccession,
 } from '../../src/lib/tax-engine.js'
@@ -186,5 +188,81 @@ describe('French transmission tax scenarios', () => {
     expect(result.unsupportedReason).toMatch(/Aucun bénéficiaire pris en charge/)
     expect(result.heirs).toEqual([])
     expect(result.totalDroits).toBe(0)
+  })
+
+  // ── Assurance-vie ──
+  it('computes assurance-vie abattement and tax for primes before 70', () => {
+    const result = computeAssuranceVie({
+      primesAvant70Ans: 400_000,
+      primesApres70Ans: 0,
+      nbBeneficiaires: 2,
+      ageSouscripteur: 65,
+    })
+
+    // 2 beneficiaries × 152 500 € = 305 000 € abattement
+    expect(result.abattementTotal).toBe(305_000)
+    // Taxable = 400 000 - 305 000 = 95 000 €
+    expect(result.taxable).toBe(95_000)
+    // 20% PF on 95 000 €
+    expect(result.droits).toBe(Math.round(95_000 * 0.20))
+  })
+
+  it('computes assurance-vie tax for primes after 70 with direct-line scale', () => {
+    const result = computeAssuranceVie({
+      primesAvant70Ans: 0,
+      primesApres70Ans: 50_000,
+      nbBeneficiaires: 1,
+      ageSouscripteur: 75,
+    })
+
+    // Abattement global 30 500 €
+    expect(result.abattementTotal).toBe(30_500)
+    // Taxable = 50 000 - 30 500 = 19 500 €
+    expect(result.taxable).toBe(19_500)
+    // Barème ligne directe applied to 19 500 €:
+    // 8 072×5% + 4 037×10% + 3 823×15% + 3 568×20% = 2 094 €
+    expect(result.droits).toBe(2_094)
+  })
+
+  it('applies 31.25% PF above the 852 500 € threshold for pre-70 primes', () => {
+    const result = computeAssuranceVie({
+      primesAvant70Ans: 1_200_000,
+      primesApres70Ans: 0,
+      nbBeneficiaires: 1,
+      ageSouscripteur: 60,
+    })
+
+    // Abattement 152 500 €, taxable = 1 047 500 €
+    expect(result.abattementTotal).toBe(152_500)
+    expect(result.taxable).toBe(1_047_500)
+    // 852 500×20% + 195 000×31.25%
+    const expected = Math.round(852_500 * 0.20 + 195_000 * 0.3125)
+    expect(result.droits).toBe(expected)
+  })
+
+  // ── Démembrement ──
+  it('computes demembrement split for age 60 (50% usufruit / 50% nue-propriete)', () => {
+    const result = computeDemembrement({
+      valeurTotale: 300_000,
+      ageUsufruitier: 60,
+    })
+
+    expect(result.usufruit.taux).toBe(0.50)
+    expect(result.nuePropriete.taux).toBe(0.50)
+    expect(result.usufruit.valeur).toBe(150_000)
+    expect(result.nuePropriete.valeur).toBe(150_000)
+    expect(result.valeurTotale).toBe(300_000)
+  })
+
+  it('computes demembrement split for age 70 (40% usufruit / 60% nue-propriete)', () => {
+    const result = computeDemembrement({
+      valeurTotale: 500_000,
+      ageUsufruitier: 70,
+    })
+
+    expect(result.usufruit.taux).toBe(0.40)
+    expect(result.nuePropriete.taux).toBe(0.60)
+    expect(result.usufruit.valeur).toBe(200_000)
+    expect(result.nuePropriete.valeur).toBe(300_000)
   })
 })

@@ -732,46 +732,113 @@ export interface AssuranceVieInput {
   primesApres70Ans: number
   nbBeneficiaires: number
   ageSouscripteur: number
+  beneficiaireType?: HeirType // default: 'enfant' for barème après 70 ans
 }
 
 export interface AssuranceVieResult {
   abattementTotal: number
   taxable: number
+  droits: number
   details: string[]
 }
+
+/** Prélèvement forfaitaire sur primes avant 70 ans (art. 990 I CGI).
+ *  20% jusqu'à 852 500 € taxable, puis 31.25% au-delà. */
+const PF_ASSURANCE_VIE_AVANT_70_SEUIL = 852_500
+const PF_ASSURANCE_VIE_AVANT_70_TAUX1 = 0.20
+const PF_ASSURANCE_VIE_AVANT_70_TAUX2 = 0.3125
 
 export function computeAssuranceVie(input: AssuranceVieInput): AssuranceVieResult {
   const { primesAvant70Ans, primesApres70Ans, nbBeneficiaires, ageSouscripteur } = input
   const details: string[] = []
 
-  // Abattement primes versées avant 70 ans : 152 500 € par bénéficiaire (art. 990 I CGI)
+  // ── Primes versées avant 70 ans (art. 990 I CGI) ──
+  // Abattement de 152 500 € par bénéficiaire, puis PF de 20% / 31.25%.
   const abattementAvant70 = Math.min(primesAvant70Ans, 152_500 * nbBeneficiaires)
   const taxableAvant70 = Math.max(0, primesAvant70Ans - abattementAvant70)
+
+  let droitsAvant70 = 0
+  if (taxableAvant70 > 0) {
+    const partAuTaux1 = Math.min(taxableAvant70, PF_ASSURANCE_VIE_AVANT_70_SEUIL)
+    const partAuTaux2 = Math.max(0, taxableAvant70 - PF_ASSURANCE_VIE_AVANT_70_SEUIL)
+    droitsAvant70 = partAuTaux1 * PF_ASSURANCE_VIE_AVANT_70_TAUX1 + partAuTaux2 * PF_ASSURANCE_VIE_AVANT_70_TAUX2
+  }
 
   details.push(`Primes < 70 ans : ${primesAvant70Ans.toLocaleString('fr-FR')} €`)
   details.push(`Abattement (${nbBeneficiaires} bénéficiaires × 152 500 €) : ${abattementAvant70.toLocaleString('fr-FR')} €`)
   details.push(`Taxable avant 70 ans : ${taxableAvant70.toLocaleString('fr-FR')} €`)
+  details.push(`Droits avant 70 ans : ${Math.round(droitsAvant70).toLocaleString('fr-FR')} €`)
 
-  // Primes après 70 ans : abattement global 30 500 € (art. 757 B CGI)
+  // ── Primes versées après 70 ans (art. 757 B CGI) ──
+  // Abattement global de 30 500 €, puis droits de succession selon le barème.
   const abattementApres70 = Math.min(primesApres70Ans, 30_500)
   const taxableApres70 = Math.max(0, primesApres70Ans - abattementApres70)
+
+  // Appliquer le barème de succession de la ligne directe sur le taxable après 70 ans
+  let droitsApres70 = 0
+  if (taxableApres70 > 0) {
+    // Barème ligne directe (abattement enfant déjà consommé, on applique directement le barème)
+    droitsApres70 = applyBareme(taxableApres70, BAREME_LIGNE_DIRECTE)
+  }
 
   details.push(`Primes ≥ 70 ans : ${primesApres70Ans.toLocaleString('fr-FR')} €`)
   details.push(`Abattement global : ${abattementApres70.toLocaleString('fr-FR')} €`)
   details.push(`Taxable après 70 ans : ${taxableApres70.toLocaleString('fr-FR')} €`)
+  details.push(`Droits après 70 ans (barème ligne directe) : ${Math.round(droitsApres70).toLocaleString('fr-FR')} €`)
 
   const abattementTotal = abattementAvant70 + abattementApres70
   const taxable = taxableAvant70 + taxableApres70
+  const droits = Math.round(droitsAvant70 + droitsApres70)
 
   if (ageSouscripteur < 70) {
     details.push('ℹ️ Les primes versées après 70 ans bénéficieront de l\'abattement de 30 500 €')
   }
 
-  return { abattementTotal, taxable, details }
+  return { abattementTotal, taxable, droits, details }
 }
 
 // ──────────────────────────────────────────────────────────────
-// DONATION-PARTAGE
+// DÉMembrement — usufruit / nue-propriété (art. 669 CGI)
+// ──────────────────────────────────────────────────────────────
+
+export interface DemembrementInput {
+  valeurTotale: number // valeur de la pleine propriété
+  ageUsufruitier: number // âge de l'usufruitier (souvent le donateur qui se réserve l'usufruit)
+}
+
+export interface DemembrementResult {
+  valeurTotale: number
+  usufruit: { taux: number; valeur: number }
+  nuePropriete: { taux: number; valeur: number }
+  details: string[]
+}
+
+/** Calcule le split usufruit / nue-propriété selon l'âge de l'usufruitier (art. 669 CGI).
+ *  Le barème légal donne l'usufruit selon l'âge, le reste revient à la nue-propriété.
+ */
+export function computeDemembrement(input: DemembrementInput): DemembrementResult {
+  const { valeurTotale, ageUsufruitier } = input
+  const details: string[] = []
+
+  const tauxUsufruit = getUsufruitRate(ageUsufruitier)
+  const tauxNuePropriete = getNueProprieteRate(ageUsufruitier)
+  const valeurUsufruit = Math.round(valeurTotale * tauxUsufruit)
+  const valeurNuePropriete = Math.round(valeurTotale * tauxNuePropriete)
+
+  details.push(`Valeur totale : ${valeurTotale.toLocaleString('fr-FR')} €`)
+  details.push(`Âge usufruitier : ${ageUsufruitier} ans`)
+  details.push(`Taux usufruit : ${(tauxUsufruit * 100).toFixed(0)} %`)
+  details.push(`Taux nue-propriété : ${(tauxNuePropriete * 100).toFixed(0)} %`)
+  details.push(`Valeur usufruit : ${valeurUsufruit.toLocaleString('fr-FR')} €`)
+  details.push(`Valeur nue-propriété : ${valeurNuePropriete.toLocaleString('fr-FR')} €`)
+
+  return {
+    valeurTotale,
+    usufruit: { taux: tauxUsufruit, valeur: valeurUsufruit },
+    nuePropriete: { taux: tauxNuePropriete, valeur: valeurNuePropriete },
+    details,
+  }
+}
 // ──────────────────────────────────────────────────────────────
 
 export interface DonationPartageInput {

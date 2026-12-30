@@ -30,6 +30,7 @@ const DonationPetitEnfant = lazy(() => import('./pages/scenarios/DonationPetitEn
 const DonFamilial790G = lazy(() => import('./pages/scenarios/DonFamilial790G'))
 const AssuranceVie = lazy(() => import('./pages/scenarios/AssuranceVie'))
 const FrereSoeur = lazy(() => import('./pages/scenarios/FrereSoeur'))
+const Demembrement = lazy(() => import('./pages/scenarios/Demembrement'))
 const Echeancier = lazy(() => import('./pages/Echeancier'))
 
 export default function App() {
@@ -48,6 +49,7 @@ export default function App() {
       <Route path="/scenarios/don-familial-790g" element={<DonFamilial790G />} />
       <Route path="/scenarios/assurance-vie" element={<AssuranceVie />} />
       <Route path="/scenarios/frere-soeur" element={<FrereSoeur />} />
+      <Route path="/scenarios/demembrement" element={<Demembrement />} />
       <Route path="/blog" element={<Blog />} />
       <Route path="/blog/:slug" element={<BlogArticle />} />
       <Route path="/mentions-legales" element={<Legal />} />
