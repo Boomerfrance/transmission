@@ -394,6 +394,10 @@ export default function ExportDossier() {
       if (y + needed > 275) addPage()
     }
 
+    function addBookmark(title: string) {
+      doc.outline.add(null, title, { pageNumber: doc.getCurrentPageInfo().pageNumber })
+    }
+
     // ── Cover page ──
     doc.setFillColor(15, 23, 42) // navy-900
     doc.rect(0, 0, pageWidth, 297, 'F')
@@ -420,6 +424,7 @@ export default function ExportDossier() {
 
     // ── Page 2: Résumé ──
     addPage()
+    addBookmark('Résumé du dossier')
     doc.setTextColor(15, 23, 42)
     doc.setFontSize(22)
     doc.setFont('helvetica', 'bold')
@@ -446,6 +451,7 @@ export default function ExportDossier() {
 
     checkSpace(20)
     y += 4
+    addBookmark('Questions à aborder avec le notaire')
     doc.setFontSize(15)
     doc.setFont('helvetica', 'bold')
     doc.text('Questions à aborder avec le notaire', margin, y)
@@ -465,6 +471,7 @@ export default function ExportDossier() {
     // ── Page 3: Patrimoine ──
     y += 10
     checkSpace(20)
+    addBookmark('Inventaire du patrimoine')
     doc.setFontSize(18)
     doc.setFont('helvetica', 'bold')
     doc.text('Inventaire du patrimoine', margin, y)
@@ -531,6 +538,7 @@ export default function ExportDossier() {
     // ── Situation familiale ──
     if (preview.familyMembers?.length) {
       addPage()
+      addBookmark('Situation familiale déclarée')
       doc.setTextColor(15, 23, 42)
       doc.setFontSize(18)
       doc.setFont('helvetica', 'bold')
@@ -567,6 +575,7 @@ export default function ExportDossier() {
     // ── Simulation fiscale ──
     if (preview.patrimoine.total > 0 && preview.familyMembers && preview.familyMembers.length > 0 && !preview.family.referencePersonNeedsReview) {
       addPage()
+      addBookmark('Simulation fiscale indicative')
       doc.setFontSize(18)
       doc.setFont('helvetica', 'bold')
       doc.text('Simulation fiscale indicative', margin, y)
@@ -772,6 +781,7 @@ export default function ExportDossier() {
 
     if (savedScenarios.length > 0) {
       addPage()
+      addBookmark('Scénarios enregistrés dans l’espace familial')
       doc.setTextColor(15, 23, 42)
       doc.setFontSize(18)
       doc.setFont('helvetica', 'bold')
@@ -835,6 +845,7 @@ export default function ExportDossier() {
 
     // ── Canvas answers ──
     checkSpace(30)
+    addBookmark('Canvas familial')
     doc.setFontSize(18)
     doc.setFont('helvetica', 'bold')
     doc.text('Canvas familial', margin, y)
@@ -936,6 +947,7 @@ export default function ExportDossier() {
 
     // ── Checklist ──
     checkSpace(30)
+    addBookmark('Checklist de préparation')
     doc.setFontSize(18)
     doc.setFont('helvetica', 'bold')
     doc.text('Checklist de préparation', margin, y)
@@ -954,6 +966,7 @@ export default function ExportDossier() {
     // ── Documents status ──
     y += 8
     checkSpace(30)
+    addBookmark('État des documents')
     doc.setFontSize(18)
     doc.setFont('helvetica', 'bold')
     doc.text('État des documents', margin, y)
