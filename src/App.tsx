@@ -30,6 +30,7 @@ const DonationPetitEnfant = lazy(() => import('./pages/scenarios/DonationPetitEn
 const DonFamilial790G = lazy(() => import('./pages/scenarios/DonFamilial790G'))
 const AssuranceVie = lazy(() => import('./pages/scenarios/AssuranceVie'))
 const FrereSoeur = lazy(() => import('./pages/scenarios/FrereSoeur'))
+const Echeancier = lazy(() => import('./pages/Echeancier'))
 
 export default function App() {
   useEffect(() => {
@@ -71,6 +72,7 @@ export default function App() {
           <Route path="/assistant" element={<ChatHistory />} />
           <Route path="/invitations" element={<Invitations />} />
           <Route path="/dossier" element={<ExportDossier />} />
+          <Route path="/echeancier" element={<Echeancier />} />
           <Route path="/admin" element={<AdminPanel />} />
           <Route path="/compte" element={<AccountSettings />} />
         </Route>

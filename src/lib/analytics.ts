@@ -20,6 +20,10 @@ type AnalyticsEvent =
   | { name: 'simulator_complete'; properties?: Record<string, unknown> }
   | { name: 'signup'; properties?: Record<string, unknown> }
   | { name: 'invite_sent'; properties?: Record<string, unknown> }
+  | { name: 'echeancier_created'; properties?: Record<string, unknown> }
+  | { name: 'echeancier_updated'; properties?: Record<string, unknown> }
+  | { name: 'echeancier_declared'; properties?: Record<string, unknown> }
+  | { name: 'echeancier_reminder_completed'; properties?: Record<string, unknown> }
 
 let enabled = false
 const queue: AnalyticsEvent[] = []
@@ -84,4 +88,12 @@ export const analytics = {
     track({ name: 'simulator_complete', properties }),
   signup: (properties?: Record<string, unknown>) => track({ name: 'signup', properties }),
   inviteSent: (properties?: Record<string, unknown>) => track({ name: 'invite_sent', properties }),
+  echeancierCreated: (properties?: Record<string, unknown>) =>
+    track({ name: 'echeancier_created', properties }),
+  echeancierUpdated: (properties?: Record<string, unknown>) =>
+    track({ name: 'echeancier_updated', properties }),
+  echeancierDeclared: (properties?: Record<string, unknown>) =>
+    track({ name: 'echeancier_declared', properties }),
+  echeancierReminderCompleted: (properties?: Record<string, unknown>) =>
+    track({ name: 'echeancier_reminder_completed', properties }),
 }

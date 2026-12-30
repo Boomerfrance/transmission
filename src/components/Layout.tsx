@@ -17,6 +17,7 @@ import {
   TreePine,
   Trash2,
   Loader2,
+  Clock,
 } from 'lucide-react'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useAuth } from '../lib/AuthContext'
@@ -31,6 +32,7 @@ const nav = [
   { to: '/documents', label: 'Documents', icon: FileText, group: 'preparation' },
   { to: '/checklist', label: 'Checklist', icon: CheckSquare, group: 'preparation' },
   { to: '/dossier', label: 'Dossier Notaire', icon: FileDown, group: 'preparation' },
+  { to: '/echeancier', label: 'Échéancier fiscal', icon: Clock, group: 'preparation' },
   { to: '/assistant', label: 'Assistant IA', icon: MessageSquare, group: 'resources' },
   { to: '/invitations', label: 'Invitations', icon: UserPlus, group: 'resources' },
   { to: '/compte', label: 'Compte et données', icon: Settings, group: 'resources' },

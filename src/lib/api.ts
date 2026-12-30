@@ -352,6 +352,51 @@ export const checklist = {
     request<{ success: boolean }>('/checklist', { method: 'DELETE', body: JSON.stringify({ id }) }),
 }
 
+// ── Échéancier fiscal ─────────────────────────────────────────
+
+export interface EcheancierDeclaration {
+  id: string
+  familyId: string
+  dateDece: string
+  dateDeclarationLimite: string
+  status: 'en_cours' | 'declaree' | 'en_retard'
+  declareeAt: string | null
+  declareeBy: string | null
+  createdBy: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface EcheancierReminder {
+  id: string
+  declarationId: string
+  familyMemberId: string | null
+  title: string
+  description: string | null
+  dueAt: string | null
+  isCompleted: boolean
+  completedAt: string | null
+  completedBy: string | null
+  sortOrder: number
+  createdAt: string
+  updatedAt: string
+}
+
+export interface EcheancierData {
+  declaration: EcheancierDeclaration | null
+  reminders: EcheancierReminder[]
+}
+
+export const echeancier = {
+  list: () => request<EcheancierData>('/echeancier'),
+  create: (data: { dateDece: string }) =>
+    request<EcheancierData>('/echeancier', { method: 'POST', body: JSON.stringify(data) }),
+  update: (id: string, data: { status?: 'en_cours' | 'declaree' | 'en_retard'; dateDece?: string; reminders?: EcheancierReminder[] }) =>
+    request<EcheancierData>(`/echeancier?id=${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+  delete: (id: string) =>
+    request<{ success: boolean }>(`/echeancier?id=${id}`, { method: 'DELETE' }),
+}
+
 // ── Blog ──────────────────────────────────────────────
 
 export interface BlogArticle {

@@ -255,3 +255,38 @@ export const successionScenarios = pgTable('succession_scenarios', {
   snapshot: jsonb('snapshot').notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 })
+
+// ── Échéancier fiscal — succession declaration deadline (6 months) ──
+
+export const echeancierDeclarations = pgTable('echeancier_declarations', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  familyId: uuid('family_id')
+    .references(() => families.id, { onDelete: 'cascade' })
+    .notNull()
+    .unique(),
+  dateDece: timestamp('date_dece', { withTimezone: false }).notNull(), // date de décès
+  dateDeclarationLimite: timestamp('date_declaration_limite', { withTimezone: false }).notNull(), // + 6 mois
+  status: varchar('status', { length: 50 }).notNull().default('en_cours'), // en_cours | declaree | en_retard
+  declareeAt: timestamp('declaree_at'),
+  declareeBy: uuid('declaree_by').references(() => users.id, { onDelete: 'set null' }),
+  createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+})
+
+export const echeancierReminders = pgTable('echeancier_reminders', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  declarationId: uuid('declaration_id')
+    .references(() => echeancierDeclarations.id, { onDelete: 'cascade' })
+    .notNull(),
+  familyMemberId: uuid('family_member_id').references(() => familyMembers.id, { onDelete: 'set null' }),
+  title: varchar('title', { length: 500 }).notNull(),
+  description: text('description'),
+  dueAt: timestamp('due_at', { withTimezone: false }), // échéance du rappel
+  isCompleted: boolean('is_completed').notNull().default(false),
+  completedAt: timestamp('completed_at'),
+  completedBy: uuid('completed_by').references(() => users.id, { onDelete: 'set null' }),
+  sortOrder: integer('sort_order').notNull().default(0),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+})
