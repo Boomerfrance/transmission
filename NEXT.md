@@ -24,7 +24,7 @@ French succession law gives us both for free:
 | 3 | **Programmatic SEO pages** off tax engine — one indexable page per scenario (donation petit-enfant, 790 G, assurance-vie, frère/sœur…) with live barème, disclaimers, "calculez votre cas" CTA | Cheapest acquisition; engine already computes the truth | DONE |
 | 4 | **Assurance-vie & démembrement scenarios** in engine | #1 French asset (152 500 € abattement, hors succession). #1 "this doesn't know my situation" objection. Already flagged as unmodeled in PRODUCT.md/simulator. | Large, high value | DONE |
 | 5 | **Email capture on simulator result** ("recevez cette estimation en PDF") | Converts anonymous users → nurture channel; feeds #2 | Small |
-| 6 | **Notary-facing share link** — read-only, unguessable URL of dossier | Phase 4 exists; making it a *link* turns notaries into distribution channel | Medium |
+| 6 | **Notary-facing share link** — read-only, unguessable URL of dossier | Phase 4 exists; making it a *link* turns notaries into distribution channel | Medium | DONE |
 | 7 | **One-shot paid "Dossier complet"** (≈49–79 €) rather than subscription | Succession is episodic; subscription fights product's nature. One-shot per dossier is right shape. Needs pricing claims removed once real. | Medium |
 
 ---

@@ -31,6 +31,7 @@ const DonFamilial790G = lazy(() => import('./pages/scenarios/DonFamilial790G'))
 const AssuranceVie = lazy(() => import('./pages/scenarios/AssuranceVie'))
 const FrereSoeur = lazy(() => import('./pages/scenarios/FrereSoeur'))
 const Demembrement = lazy(() => import('./pages/scenarios/Demembrement'))
+const DossierPartage = lazy(() => import('./pages/DossierPartage'))
 const Echeancier = lazy(() => import('./pages/Echeancier'))
 
 export default function App() {
@@ -53,6 +54,7 @@ export default function App() {
       <Route path="/blog" element={<Blog />} />
       <Route path="/blog/:slug" element={<BlogArticle />} />
       <Route path="/mentions-legales" element={<Legal />} />
+      <Route path="/dossier-partage/:token" element={<DossierPartage />} />
 
       {/* Auth */}
       <Route element={<AuthLayout />}>

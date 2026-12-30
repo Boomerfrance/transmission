@@ -9,8 +9,16 @@ import {
   Eye,
   Save,
   Trash2,
+  Mail,
+  Link as LinkIcon,
 } from 'lucide-react'
-import { exportApi, type DossierExport, type SavedDossierScenario, type SavedDossierScenarioSnapshot } from '../lib/api'
+import {
+  exportApi,
+  dossierShare,
+  type DossierExport,
+  type SavedDossierScenario,
+  type SavedDossierScenarioSnapshot,
+} from '../lib/api'
 import {
   computeSuccession,
   HEIR_LABELS,
@@ -168,6 +176,9 @@ export default function ExportDossier() {
   const [scenarioListError, setScenarioListError] = useState('')
   const [scenarioActionMessage, setScenarioActionMessage] = useState('')
   const [scenarioRestoredMessage, setScenarioRestoredMessage] = useState('')
+  const [shareLink, setShareLink] = useState<{ id: string; token: string; url: string } | null>(null)
+  const [creatingShare, setCreatingShare] = useState(false)
+  const [shareError, setShareError] = useState('')
 
   const dossierChildren = preview?.familyMembers.filter(m => dossierHeirType(m.relationship) === 'enfant') ?? []
   const dossierOtherHeirs = preview?.familyMembers.filter(m => {
@@ -373,6 +384,26 @@ export default function ExportDossier() {
       setPdfError('Le PDF n’a pas pu être généré. Réessayez ou actualisez l’aperçu du dossier.')
     } finally {
       setGeneratingPdf(false)
+    }
+  }
+
+  async function createShareLink() {
+    if (!preview) return
+    setCreatingShare(true)
+    setShareError('')
+    try {
+      const result = await dossierShare.create({
+        title: `Dossier — ${preview.family.name}`,
+      })
+      setShareLink({
+        id: result.id,
+        token: result.token,
+        url: result.url,
+      })
+    } catch {
+      setShareError("Impossible de créer le lien de partage. Réessayez plus tard.")
+    } finally {
+      setCreatingShare(false)
     }
   }
 
@@ -1452,6 +1483,24 @@ export default function ExportDossier() {
                     {generatingPdf || scenariosLoading ? <Loader2 size={16} className="animate-spin" /> : <FileDown size={16} />}
                     {generatingPdf ? 'Préparation du PDF…' : scenariosLoading ? 'Chargement des scénarios…' : 'Télécharger le PDF'}
                   </button>
+                  {shareLink ? (
+                    <button
+                      onClick={() => navigator.clipboard.writeText(shareLink.url)}
+                      className="flex min-h-11 items-center gap-2 px-5 py-2.5 text-sm font-medium bg-gold-400 text-navy-950 rounded-lg hover:bg-gold-300 transition-colors"
+                    >
+                      <LinkIcon size={16} className="mr-1" />
+                      Lien copié
+                    </button>
+                  ) : (
+                    <button
+                      onClick={createShareLink}
+                      disabled={creatingShare}
+                      className="flex min-h-11 items-center gap-2 px-5 py-2.5 text-sm font-medium bg-navy-800 text-white rounded-lg hover:bg-navy-700 disabled:opacity-50 transition-colors"
+                    >
+                      {creatingShare ? <Loader2 size={16} className="animate-spin" /> : <Mail size={16} />}
+                      {creatingShare ? 'Création…' : 'Partager avec notaire'}
+                    </button>
+                  )}
                   <button
                     onClick={loadPreview}
                     disabled={loading}
@@ -1468,6 +1517,38 @@ export default function ExportDossier() {
             {hasIncompleteHistory && <p role="alert" className="mt-3 text-xs text-red-700">Complétez les dates, montants, régime et droits payés des donations ordinaires, ou supprimez les lignes incomplètes. Le régime « inconnu » doit être clarifié avant le calcul.</p>}
             {scenarioListError && <p role="status" className="mt-3 text-xs text-amber-800">Le PDF peut être téléchargé, mais les scénarios enregistrés n’y figureront pas tant que leur liste ne sera pas disponible.</p>}
             {pdfError && <p role="alert" className="mt-3 text-xs text-red-700">{pdfError}</p>}
+
+            {shareLink && (
+              <div className="mt-4 rounded-xl border border-navy-200/40 bg-white p-6 shadow-sm">
+                <h3 className="font-serif text-lg font-semibold text-navy-950 mb-3">Lien de partage notaire</h3>
+                <p className="text-sm text-navy-600 mb-3">
+                  Partagez ce lien en lecture seule avec votre notaire. Il pourra consulter le dossier sans créer de compte.
+                </p>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={shareLink.url}
+                    readOnly
+                    className="flex-1 rounded-lg border border-navy-200/40 bg-white px-4 py-2.5 text-sm text-navy-900 focus:ring-2 focus:ring-gold-400 focus:border-transparent outline-none"
+                  />
+                  <button
+                    onClick={() => navigator.clipboard.writeText(shareLink.url)}
+                    className="lf-btn lf-btn-ink min-h-10 px-4 text-sm"
+                  >
+                    Copier
+                  </button>
+                </div>
+                <button
+                  onClick={() => setShareLink(null)}
+                  className="mt-3 lf-btn lf-btn-outline-ink min-h-9 px-3 text-xs"
+                >
+                Fermer
+                </button>
+              </div>
+            )}
+            {shareError && (
+              <p role="alert" className="mt-3 text-xs text-red-700">{shareError}</p>
+            )}
           </div>
         </div>
       </div>

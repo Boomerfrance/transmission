@@ -483,3 +483,49 @@ export const exportApi = {
   deleteScenario: (id: string) =>
     request<{ success: boolean }>('/export/dossier?scenarios=1', { method: 'DELETE', body: JSON.stringify({ id }) }),
 }
+
+// ── Dossier share links (notary-facing) ───────────────────────
+
+export interface DossierShareLink {
+  id: string
+  familyId: string
+  token: string
+  title: string | null
+  expiresAt: string | null
+  accessCount: number
+  lastAccessedAt: string | null
+  createdBy: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface DossierShareData {
+  share: {
+    id: string
+    title: string | null
+    createdAt: string
+    expiresAt: string | null
+    accessCount: number
+  }
+  data: {
+    family: { id: string; name: string; referencePersonNeedsReview: boolean; createdAt: string; updatedAt: string }
+    members: Array<{ id: string; name: string; relationship: string; birthYear: number | null; notes: string | null; parentId: string | null; createdAt: string }>
+    assets: Array<{ id: string; familyId: string; name: string; category: string; status: string; notes: string | null; fileName: string | null; fileType: string | null; fileSize: number | null; uploadedBy: string | null; createdAt: string; updatedAt: string }>
+    documents: Array<{ id: string; familyId: string; name: string; category: string; status: string; notes: string | null; fileName: string | null; fileType: string | null; fileSize: number | null; uploadedBy: string | null; createdAt: string; updatedAt: string }>
+    checklistItems: Array<{ id: string; familyId: string; title: string; description: string | null; category: string; isCompleted: boolean; isDefault: boolean; sortOrder: number; completedAt: string | null; completedBy: string | null; createdAt: string; updatedAt: string }>
+    successionScenarios: Array<{ id: string; familyId: string; createdBy: string | null; name: string; snapshot: unknown; createdAt: string }>
+    echeancier: { id: string; familyId: string; dateDece: string; dateDeclarationLimite: string; status: string; declareeAt: string | null; declareeBy: string | null; createdBy: string | null; createdAt: string; updatedAt: string } | null
+    echeancierReminders: Array<{ id: string; declarationId: string; familyMemberId: string | null; title: string; description: string | null; dueAt: string | null; isCompleted: boolean; completedAt: string | null; completedBy: string | null; sortOrder: number; createdAt: string; updatedAt: string }>
+    generatedAt: string
+  }
+}
+
+export const dossierShare = {
+  list: () => request<DossierShareLink[]>('/dossier-share'),
+  create: (data: { title?: string; expiresAt?: string }) =>
+    request<{ id: string; token: string; title: string | null; url: string; expiresAt: string | null }>('/dossier-share', { method: 'POST', body: JSON.stringify(data) }),
+  revoke: (id: string) =>
+    request<{ success: boolean }>(`/dossier-share?id=${id}`, { method: 'DELETE' }),
+  fetchPublic: (token: string) =>
+    request<DossierShareData>(`/dossier-share?token=${encodeURIComponent(token)}`),
+}

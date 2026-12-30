@@ -290,3 +290,20 @@ export const echeancierReminders = pgTable('echeancier_reminders', {
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 })
+
+// ── Dossier de préparation — liens de partage notaire (lecture seule) ──
+
+export const dossierShareLinks = pgTable('dossier_share_links', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  familyId: uuid('family_id')
+    .references(() => families.id, { onDelete: 'cascade' })
+    .notNull(),
+  token: varchar('token', { length: 255 }).notNull().unique(), // unguessable public token
+  title: varchar('title', { length: 255 }), // nom affiché du dossier partagé
+  expiresAt: timestamp('expires_at'), // expiration optionnelle
+  accessCount: integer('access_count').notNull().default(0),
+  lastAccessedAt: timestamp('last_accessed_at'),
+  createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+})
