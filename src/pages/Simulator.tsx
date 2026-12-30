@@ -1313,10 +1313,11 @@ export default function Simulator() {
                 </p>
               )}
 
-              {otherHeirs.map((heir) => (
+              {otherHeirs.map((heir, heirIndex) => (
                 <div key={heir.id}>
                 <div className="flex items-center gap-2.5 mt-3">
                   <select
+                    aria-label={`Type de bénéficiaire du groupe ${heirIndex + 1}`}
                     value={heir.type}
                     onChange={(e) => { updateOtherHeir(heir.id, 'type', e.target.value as HeirType); setComputed(false) }}
                     className="h-11 flex-1 cursor-pointer appearance-none rounded-xl border border-navy-200/60 bg-navy-50/60 px-3 text-[13px] text-navy-700 outline-none transition-all duration-200 focus:border-navy-400/80 focus:bg-white"

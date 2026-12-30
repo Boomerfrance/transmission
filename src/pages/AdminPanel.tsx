@@ -198,14 +198,15 @@ function LlmConfigTab() {
             {/* Param 1: Model */}
             <div>
               <div className="flex items-center gap-2 mb-3">
-                <Cpu size={16} className="text-navy-500" />
-                <label className="text-sm font-semibold text-navy-700">1. Modèle LLM</label>
+                <Cpu size={16} className="text-navy-500" aria-hidden="true" />
+                <span id="admin-model-label" className="text-sm font-semibold text-navy-700">1. Modèle LLM</span>
               </div>
-              <div className="grid grid-cols-1 gap-2">
+              <div className="grid grid-cols-1 gap-2" role="group" aria-labelledby="admin-model-label">
                 {MODEL_OPTIONS.map((model) => (
                   <button
                     key={model.value}
                     type="button"
+                    aria-pressed={config.model === model.value}
                     onClick={() => setConfig((c) => ({ ...c, model: model.value }))}
                     className={`min-h-11 rounded-xl border p-3 text-left transition-all ${
                       config.model === model.value
@@ -229,13 +230,14 @@ function LlmConfigTab() {
             {/* Param 2: Temperature */}
             <div>
               <div className="flex items-center gap-2 mb-3">
-                <Thermometer size={16} className="text-navy-500" />
-                <label className="text-sm font-semibold text-navy-700">2. Température</label>
+                <Thermometer size={16} className="text-navy-500" aria-hidden="true" />
+                <label htmlFor="admin-temperature" className="text-sm font-semibold text-navy-700">2. Température</label>
                 <span className="ml-auto text-lg font-bold text-navy-800 tabular-nums">
                   {config.temperature.toFixed(1)}
                 </span>
               </div>
               <input
+                id="admin-temperature"
                 type="range"
                 min="0"
                 max="1"
@@ -263,8 +265,8 @@ function LlmConfigTab() {
             <div>
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                  <MessageSquareText size={16} className="text-navy-500" />
-                  <label className="text-sm font-semibold text-navy-700">3. Instructions système</label>
+                  <MessageSquareText size={16} className="text-navy-500" aria-hidden="true" />
+                  <label htmlFor="admin-system-prompt" className="text-sm font-semibold text-navy-700">3. Instructions système</label>
                 </div>
                 <button
                   onClick={() => setConfig((c) => ({ ...c, systemPrompt: DEFAULT_SYSTEM_PROMPT }))}
@@ -275,6 +277,7 @@ function LlmConfigTab() {
                 </button>
               </div>
               <textarea
+                id="admin-system-prompt"
                 value={config.systemPrompt}
                 onChange={(e) => setConfig((c) => ({ ...c, systemPrompt: e.target.value }))}
                 rows={10}
@@ -287,14 +290,14 @@ function LlmConfigTab() {
           <div className="px-6 py-4 bg-navy-50/30 border-t border-navy-100 flex items-center justify-between">
             <div>
               {saved && (
-                <div className="flex items-center gap-1.5 text-sm text-green-600">
-                  <CheckCircle2 size={15} />
+                <div className="flex items-center gap-1.5 text-sm text-green-600" role="status">
+                  <CheckCircle2 size={15} aria-hidden="true" />
                   Configuration sauvegardée
                 </div>
               )}
               {saveError && (
-                <div className="flex items-center gap-1.5 text-sm text-red-600">
-                  <AlertTriangle size={15} />
+                <div className="flex items-center gap-1.5 text-sm text-red-600" role="alert">
+                  <AlertTriangle size={15} aria-hidden="true" />
                   {saveError}
                 </div>
               )}
@@ -349,6 +352,7 @@ function LlmConfigTab() {
             <div className="flex gap-2">
               <input
                 type="text"
+                aria-label="Question pour tester l’assistant"
                 value={testMessage}
                 onChange={(e) => setTestMessage(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleTest()}
@@ -366,17 +370,17 @@ function LlmConfigTab() {
               </button>
             </div>
             {testing && (
-              <div className="flex items-center gap-2 text-sm text-navy-500">
-                <Loader2 size={16} className="animate-spin" />
+              <div className="flex items-center gap-2 text-sm text-navy-500" role="status">
+                <Loader2 size={16} className="animate-spin" aria-hidden="true" />
                 Génération en cours...
               </div>
             )}
             {testError && (
-              <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700">{testError}</div>
+              <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">{testError}</div>
             )}
             {testResponse && !testing && (
-              <div>
-                <div className="p-3 bg-navy-50 rounded-xl text-sm text-navy-700 leading-relaxed">{testResponse}</div>
+              <div role="status">
+                <div className="rounded-xl bg-navy-50 p-3 text-sm leading-relaxed text-navy-700">{testResponse}</div>
                 {testModel && <p className="text-xs text-navy-500 mt-1.5">Modèle : {testModel}</p>}
               </div>
             )}
@@ -465,8 +469,8 @@ function UsersTab() {
 
   if (error) {
     return (
-      <div className="p-6 bg-red-50 border border-red-200 rounded-2xl text-red-700">
-        <AlertTriangle size={20} className="inline mr-2" />
+      <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-red-700" role="alert">
+        <AlertTriangle size={20} className="mr-2 inline" aria-hidden="true" />
         {error}
       </div>
     )

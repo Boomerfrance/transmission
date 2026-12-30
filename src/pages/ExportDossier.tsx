@@ -1460,8 +1460,8 @@ export default function ExportDossier() {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 p-4 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 mb-6">
-          <AlertTriangle size={16} />
+        <div className="mb-6 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700" role="alert">
+          <AlertTriangle size={16} aria-hidden="true" />
           {error}
         </div>
       )}

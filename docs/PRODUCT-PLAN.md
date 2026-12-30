@@ -145,6 +145,8 @@ The global sign-out action now has an accessible name and 44px target; notificat
 
 Dashboard situation links, invitation actions, and recovery controls now meet the 44px touch-target standard and expose visible keyboard focus.
 
+Patrimony form fields, the admin AI configuration controls, and the simulator's other-beneficiary group selector now have associated accessible labels. The admin model buttons expose their selected state, and admin save/test feedback plus dossier load failures are announced as status or alert messages. These are code-level checks; task-based validation with users using assistive technology remains pending.
+
 ### Phase 6 — Make family collaboration represent each person's view (in progress)
 
 The Canvas keeps one shared answer per question and now stores each contributor's personal response separately. Its discussion and agreement markers remain shared, single-person signals; they do not prove that every relative agrees.

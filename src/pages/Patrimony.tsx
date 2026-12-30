@@ -517,10 +517,11 @@ export default function Patrimony() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-navy-700 mb-1.5">
+                <label htmlFor="patrimony-label" className="block text-sm font-medium text-navy-700 mb-1.5">
                   {form.category === 'dette' ? 'Description de la dette' : 'Description du bien'}
                 </label>
                 <input
+                  id="patrimony-label"
                   type="text"
                   required
                   value={form.label}
@@ -531,10 +532,11 @@ export default function Patrimony() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-navy-700 mb-1.5">
+                <label htmlFor="patrimony-value" className="block text-sm font-medium text-navy-700 mb-1.5">
                   {form.category === 'dette' ? 'Capital restant dû (€)' : 'Valeur estimée (€)'}
                 </label>
                 <input
+                  id="patrimony-value"
                   type="text"
                   inputMode="decimal"
                   autoComplete="off"
@@ -548,8 +550,9 @@ export default function Patrimony() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-navy-700 mb-1.5">Notes (optionnel)</label>
+                <label htmlFor="patrimony-notes" className="block text-sm font-medium text-navy-700 mb-1.5">Notes (optionnel)</label>
                 <textarea
+                  id="patrimony-notes"
                   value={form.notes}
                   onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
                   placeholder={form.category === 'dette' ? 'Banque, taux, échéance…' : 'Détails supplémentaires...'}
