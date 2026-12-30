@@ -42,24 +42,24 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     const sig = req.headers['stripe-signature'] as string | undefined
-    let event: any
+    let event: Stripe.Event
 
     try {
       event = stripe.webhooks.constructEvent(
         req.body,
         sig,
         STRIPE_WEBHOOK_SECRET
-      )
+      ) as Stripe.Event
     } catch (err) {
       console.error('Webhook signature verification failed:', err)
       return res.status(400).json({ error: 'Invalid webhook signature.' })
     }
 
     if (event.type === 'payment_intent.succeeded') {
-      const paymentIntent = event.data.object as any
+      const paymentIntent = event.data.object as Stripe.PaymentIntent
       await markPaymentPaid(paymentIntent.id)
     } else if (event.type === 'payment_intent.payment_failed') {
-      const paymentIntent = event.data.object as any
+      const paymentIntent = event.data.object as Stripe.PaymentIntent
       await markPaymentFailed(paymentIntent.id)
     }
 
