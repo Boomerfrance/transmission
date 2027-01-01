@@ -8,6 +8,7 @@ Application en français pour aider une famille à rassembler ses informations e
 
 - `/` — page d’accueil
 - `/simulateur` — estimations de droits de succession et de donation
+- `/comparateur` — comparateur « Et si… ? » de deux scénarios côte à côte (donation/succession, pleine propriété/démembrement, assurance-vie avant/après 70 ans)
 - `/blog` et `/blog/:slug` — articles publiés
 - `/mentions-legales` — mentions légales
 

@@ -7,6 +7,7 @@ import {
   Check,
   FileDown,
   FileText,
+  GitCompareArrows,
   Landmark,
   ShieldCheck,
   Users,
@@ -48,6 +49,13 @@ const tools = [
     description: 'Une première estimation indicative pour la succession ou la donation, avec les barèmes et les limites affichés.',
     meta: 'Sans compte',
     to: '/simulateur',
+  },
+  {
+    icon: GitCompareArrows,
+    title: 'Comparateur « Et si… ? »',
+    description: 'Mettez deux options côte à côte — donation ou succession, pleine propriété ou démembrement, assurance-vie avant ou après 70 ans — pour voir les conséquences, pas optimiser.',
+    meta: 'Sans compte',
+    to: '/comparateur',
   },
   {
     icon: Landmark,

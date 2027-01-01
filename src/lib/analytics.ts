@@ -26,6 +26,7 @@ type AnalyticsEvent =
   | { name: 'echeancier_reminder_completed'; properties?: Record<string, unknown> }
   | { name: 'frise_gift_saved'; properties?: Record<string, unknown> }
   | { name: 'frise_simulated'; properties?: Record<string, unknown> }
+  | { name: 'comparator_simulated'; properties?: Record<string, unknown> }
 
 let enabled = false
 const queue: AnalyticsEvent[] = []
@@ -102,4 +103,6 @@ export const analytics = {
     track({ name: 'frise_gift_saved', properties }),
   friseSimulated: (properties?: Record<string, unknown>) =>
     track({ name: 'frise_simulated', properties }),
+  comparatorSimulated: (properties?: Record<string, unknown>) =>
+    track({ name: 'comparator_simulated', properties }),
 }

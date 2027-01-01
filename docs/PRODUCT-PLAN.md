@@ -80,6 +80,8 @@ In donation mode, the first estimate path keeps the recipient and gift amount vi
 
 In succession mode, the basic path keeps the estate amount, spouse choice, and child count visible. The reference date, disability allowance, and child prior-gift histories are grouped under “Préciser l’estimation”; resumed scenarios reopen the section when those details contain saved values.
 
+The public comparator (« Et si… ? ») puts two scenarios side by side using the shared tax engine: donation now or succession later, pleine propriété or démembrement, and assurance-vie primes before or after 70. It shows droits, net transmitted and net per beneficiary, plus plain-French trade-offs and limits, without recommending an “optimal” choice.
+
 **Exit checks:** a new visitor can reach a first estimate without creating an account; after signup, the estimate can be resumed or saved without re-entry; unsupported scenarios explain what information is missing.
 
 ### Phase 3 — Turn the workspace into a guided family workbench (in progress)

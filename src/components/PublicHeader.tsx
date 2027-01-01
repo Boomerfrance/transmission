@@ -49,6 +49,7 @@ export default function PublicHeader({
     : [
         { to: '/', label: 'Accueil' },
         { to: '/simulateur', label: 'Simulateur' },
+        { to: '/comparateur', label: 'Comparateur' },
         { to: '/blog', label: 'Blog & FAQ' },
       ]
 

@@ -638,13 +638,21 @@ export default function Simulator() {
         <div className="max-w-3xl mx-auto px-5 sm:px-8">
           <div className="flex items-center justify-between h-[68px]">
             <BrandLockup to="/" tone="cream" size="sm" subtitle="Simulateur indicatif" />
-            <Link
-              to="/"
-              className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-paper-100/70 transition-colors duration-200 hover:text-paper-50"
-            >
-              <ArrowLeft size={14} aria-hidden="true" />
-              Accueil
-            </Link>
+            <div className="flex items-center gap-4">
+              <Link
+                to="/comparateur"
+                className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-paper-100/70 transition-colors duration-200 hover:text-paper-50"
+              >
+                Comparateur
+              </Link>
+              <Link
+                to="/"
+                className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-paper-100/70 transition-colors duration-200 hover:text-paper-50"
+              >
+                <ArrowLeft size={14} aria-hidden="true" />
+                Accueil
+              </Link>
+            </div>
           </div>
         </div>
       </nav>

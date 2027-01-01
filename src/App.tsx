@@ -36,6 +36,7 @@ const DossierPayer = lazy(() => import('./pages/DossierPayer'))
 const PaidRoute = lazy(() => import('./components/PaidRoute'))
 const Echeancier = lazy(() => import('./pages/Echeancier'))
 const FriseTransmission = lazy(() => import('./pages/FriseTransmission'))
+const Comparateur = lazy(() => import('./pages/Comparateur'))
 
 export default function App() {
   useEffect(() => {
@@ -48,6 +49,7 @@ export default function App() {
       {/* Public */}
       <Route path="/" element={<Landing />} />
       <Route path="/simulateur" element={<Simulator />} />
+      <Route path="/comparateur" element={<Comparateur />} />
       <Route path="/scenarios/succession-enfant" element={<SuccessionEnfant />} />
       <Route path="/scenarios/donation-petit-enfant" element={<DonationPetitEnfant />} />
       <Route path="/scenarios/don-familial-790g" element={<DonFamilial790G />} />

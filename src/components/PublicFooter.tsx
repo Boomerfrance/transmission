@@ -30,6 +30,11 @@ export default function PublicFooter() {
                   </Link>
                 </li>
                 <li>
+                  <Link to="/comparateur" className="inline-flex min-h-11 items-center text-paper-100/75 transition-colors hover:text-paper-50">
+                    Comparateur « Et si… ? »
+                  </Link>
+                </li>
+                <li>
                   <Link to="/inscription" className="inline-flex min-h-11 items-center text-paper-100/75 transition-colors hover:text-paper-50">
                     Créer mon espace
                   </Link>

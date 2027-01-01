@@ -79,4 +79,20 @@ describe('form labeling and live status baseline', () => {
     const simulator = readSource('src/pages/Simulator.tsx')
     expect(simulator).toContain('aria-label={`Type de bénéficiaire du groupe ${heirIndex + 1}`}')
   })
+
+  it('exposes the comparator modes with pressed state and labeled inputs', () => {
+    const comparator = readSource('src/pages/Comparateur.tsx')
+    expect(comparator.match(/<h1/g)).toHaveLength(1)
+    expect(comparator).toContain('aria-pressed={active}')
+    for (const id of [
+      'comparator-amount',
+      'comparator-children',
+      'comparator-donor-age',
+      'comparator-property-value',
+      'comparator-capital',
+    ]) {
+      expect(comparator).toContain(`htmlFor="${id}"`)
+      expect(comparator).toContain(`id="${id}"`)
+    }
+  })
 })
