@@ -23,6 +23,7 @@ Application en français pour aider une famille à rassembler ses informations e
 - `/assistant` — conversations avec l’assistant
 - `/invitations` — invitations à collaborer sur une famille
 - `/dossier` — aperçu et export PDF de préparation
+- `/rendez-vous-notaire` — préparation du rendez-vous notaire : points de vigilance, questions à poser, documents à apporter, notes et fiche de rendez-vous exportable en PDF ou imprimable (enregistrement local dans le navigateur)
 - `/echeancier` — suivi de la déclaration de succession et des rappels
 - `/frise-transmission` — frise des abattements de donation sur 15 ans, simulation « Et si je donnais maintenant ? » et export PDF
 - `/compte` — informations sur les données et suppression du compte
@@ -71,7 +72,7 @@ npm run lint
 
 ## Données et confidentialité
 
-Les comptes, familles, membres, biens, réponses partagées et réponses personnelles au Canvas, documents, conversations, notifications, échéancier et dons saisis dans la frise de transmission sont stockés dans PostgreSQL. Les membres invités peuvent ajouter, modifier ou supprimer uniquement leur propre point de vue personnel au Canvas; les réponses communes et les autres données de famille restent non modifiables pour eux. Les réponses personnelles sont visibles par les membres de la famille et restent dans l’espace si leur auteur le quitte; la suppression du compte anonymise l’auteur. Elles sont incluses dans l’export JSON et exclues du contexte envoyé à l’assistant. Le jeton de session est conservé dans `localStorage` sous la clé `transmission_token`. Les fichiers déposés sont encodés en base64 dans la table des documents; l’API limite leur taille à environ 2 Mo. Les conversations de l’assistant sont enregistrées en base.
+Les comptes, familles, membres, biens, réponses partagées et réponses personnelles au Canvas, documents, conversations, notifications, échéancier et dons saisis dans la frise de transmission sont stockés dans PostgreSQL. Les membres invités peuvent ajouter, modifier ou supprimer uniquement leur propre point de vue personnel au Canvas; les réponses communes et les autres données de famille restent non modifiables pour eux. Les réponses personnelles sont visibles par les membres de la famille et restent dans l’espace si leur auteur le quitte; la suppression du compte anonymise l’auteur. Elles sont incluses dans l’export JSON et exclues du contexte envoyé à l’assistant. Le jeton de session est conservé dans `localStorage` sous la clé `transmission_token`. Les fichiers déposés sont encodés en base64 dans la table des documents; l’API limite leur taille à environ 2 Mo. Les conversations de l’assistant sont enregistrées en base. Les informations et notes du rendez-vous notaire restent dans le `localStorage` du navigateur, scoped à l’utilisateur et à la famille; le Dossier Notaire demeure la source de vérité.
 
 Pour répondre à une question, le backend de l’assistant ajoute au contexte des informations de compte et de famille, des membres, des biens et certaines réponses du questionnaire. Quand l’assistant est activé, ce contexte et le message sont transmis au fournisseur configuré via OpenRouter. Ne saisissez pas de données sensibles dont le partage avec ce fournisseur ne serait pas souhaité.
 

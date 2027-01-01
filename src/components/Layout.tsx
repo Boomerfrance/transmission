@@ -19,6 +19,7 @@ import {
   Loader2,
   Clock,
   Milestone,
+  CalendarClock,
 } from 'lucide-react'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useAuth } from '../lib/AuthContext'
@@ -33,6 +34,7 @@ const nav = [
   { to: '/documents', label: 'Documents', icon: FileText, group: 'preparation' },
   { to: '/checklist', label: 'Checklist', icon: CheckSquare, group: 'preparation' },
   { to: '/dossier', label: 'Dossier Notaire', icon: FileDown, group: 'preparation' },
+  { to: '/rendez-vous-notaire', label: 'Rendez-vous notaire', icon: CalendarClock, group: 'preparation' },
   { to: '/echeancier', label: 'Échéancier fiscal', icon: Clock, group: 'preparation' },
   { to: '/frise-transmission', label: 'Frise de transmission', icon: Milestone, group: 'preparation' },
   { to: '/assistant', label: 'Assistant IA', icon: MessageSquare, group: 'resources' },

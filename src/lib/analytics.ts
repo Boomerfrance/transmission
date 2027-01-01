@@ -27,6 +27,8 @@ type AnalyticsEvent =
   | { name: 'frise_gift_saved'; properties?: Record<string, unknown> }
   | { name: 'frise_simulated'; properties?: Record<string, unknown> }
   | { name: 'comparator_simulated'; properties?: Record<string, unknown> }
+  | { name: 'notary_appointment_opened'; properties?: Record<string, unknown> }
+  | { name: 'notary_appointment_exported'; properties?: Record<string, unknown> }
 
 let enabled = false
 const queue: AnalyticsEvent[] = []
@@ -105,4 +107,8 @@ export const analytics = {
     track({ name: 'frise_simulated', properties }),
   comparatorSimulated: (properties?: Record<string, unknown>) =>
     track({ name: 'comparator_simulated', properties }),
+  notaryAppointmentOpened: (properties?: Record<string, unknown>) =>
+    track({ name: 'notary_appointment_opened', properties }),
+  notaryAppointmentExported: (properties?: Record<string, unknown>) =>
+    track({ name: 'notary_appointment_exported', properties }),
 }

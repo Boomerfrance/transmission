@@ -37,6 +37,7 @@ const PaidRoute = lazy(() => import('./components/PaidRoute'))
 const Echeancier = lazy(() => import('./pages/Echeancier'))
 const FriseTransmission = lazy(() => import('./pages/FriseTransmission'))
 const Comparateur = lazy(() => import('./pages/Comparateur'))
+const NotaryAppointment = lazy(() => import('./pages/NotaryAppointment'))
 
 export default function App() {
   useEffect(() => {
@@ -86,6 +87,7 @@ export default function App() {
           <Route path="/dossier-payer" element={<DossierPayer />} />
           <Route path="/echeancier" element={<Echeancier />} />
           <Route path="/frise-transmission" element={<FriseTransmission />} />
+          <Route path="/rendez-vous-notaire" element={<NotaryAppointment />} />
           <Route path="/admin" element={<AdminPanel />} />
           <Route path="/compte" element={<AccountSettings />} />
         </Route>

@@ -10,6 +10,7 @@ import {
   AlertCircle,
   Sparkles,
   FileDown,
+  CalendarClock,
 } from 'lucide-react'
 import { useAuth } from '../lib/AuthContext'
 import { assets as assetsApi, canvas as canvasApi, documents as docsApi, checklist as checklistApi, family as familyApi, activity as activityApi, invitations as invitationsApi, type FamilyActivityEvent, type Invitation } from '../lib/api'
@@ -61,6 +62,12 @@ const tools = [
     title: 'Dossier Notaire',
     desc: 'Relisez et exportez votre dossier de préparation.',
     to: '/dossier',
+  },
+  {
+    icon: CalendarClock,
+    title: 'Préparer le rendez-vous',
+    desc: 'Transformez votre dossier en ordre du jour à emporter chez le notaire.',
+    to: '/rendez-vous-notaire',
   },
 ]
 

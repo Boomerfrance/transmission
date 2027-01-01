@@ -95,4 +95,29 @@ describe('form labeling and live status baseline', () => {
       expect(comparator).toContain(`id="${id}"`)
     }
   })
+
+  it('labels the notary appointment preparation fields and exposes its printable brief', () => {
+    const page = readSource('src/pages/NotaryAppointment.tsx')
+    expect(page.match(/<h1/g)).toHaveLength(1)
+    for (const id of [
+      'appointment-date',
+      'appointment-time',
+      'appointment-notary',
+      'appointment-place',
+      'appointment-participants',
+      'new-question',
+      'appointment-decisions',
+      'appointment-next-steps',
+      'appointment-next-date',
+    ]) {
+      expect(page).toContain(`htmlFor="${id}"`)
+      expect(page).toContain(`id="${id}"`)
+    }
+    expect(page).toContain('role="status" aria-live="polite"')
+    expect(page).toContain('lf-no-print')
+    expect(page).toContain('id="fiche-rendez-vous"')
+    expect(readSource('src/components/Layout.tsx')).toContain("to: '/rendez-vous-notaire'")
+    expect(readSource('src/pages/Dashboard.tsx')).toContain("to: '/rendez-vous-notaire'")
+    expect(readSource('src/pages/ExportDossier.tsx')).toContain('to="/rendez-vous-notaire"')
+  })
 })

@@ -82,6 +82,8 @@ In succession mode, the basic path keeps the estate amount, spouse choice, and c
 
 The public comparator (« Et si… ? ») puts two scenarios side by side using the shared tax engine: donation now or succession later, pleine propriété or démembrement, and assurance-vie primes before or after 70. It shows droits, net transmitted and net per beneficiary, plus plain-French trade-offs and limits, without recommending an “optimal” choice.
 
+The authenticated notary appointment mode (`/rendez-vous-notaire`, « Préparer mon rendez-vous notaire ») turns the existing dossier into a practical meeting brief. It derives readiness checks (family structure, patrimoine, documents, Canvas discussions/differences, checklist) with links back to fix gaps, reuses the dossier question logic as selectable suggestions with reasons, supports custom questions and document-to-bring selection, and records answers, decisions and next steps. The printable / PDF « Fiche de rendez-vous » carries the selected questions, notes, documents, family and patrimony summary, and states that notes stay in this browser and that the document is preparation, not legal advice. It complements the notary-facing dossier export without changing its wording.
+
 **Exit checks:** a new visitor can reach a first estimate without creating an account; after signup, the estimate can be resumed or saved without re-entry; unsupported scenarios explain what information is missing.
 
 ### Phase 3 — Turn the workspace into a guided family workbench (in progress)

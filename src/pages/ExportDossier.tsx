@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
+  CalendarClock,
   FileDown,
   Loader2,
   FileText,
@@ -28,6 +29,7 @@ import {
 } from '../lib/tax-engine'
 import { buildDossierSuccessionInput, dossierHeirType } from '../lib/dossier-succession'
 import { getDifferingCanvasQuestions } from '../lib/canvas-responses'
+import { buildNotaryQuestions } from '../lib/notary-appointment'
 import { useAuth } from '../lib/AuthContext'
 
 const CANVAS_QUESTIONS: Record<string, string> = {
@@ -88,66 +90,6 @@ function formatFrenchDateOnly(value: string): string {
   const parsed = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00.000Z`) : null
   if (!parsed || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) return value || 'date non conservée'
   return parsed.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
-}
-
-function buildNotaryQuestions(preview: DossierExport): string[] {
-  const questions: string[] = []
-  const canvasDiscussions = preview.canvas.filter(answer => answer.agreementStatus === 'needs_discussion')
-  const hasPriorGifts = preview.canvas.some(answer => answer.questionId === 'existing_donations'
-    && answer.answer.trim().length > 0 && answer.answer !== 'Non, aucune')
-  const hasSpecialSituation = preview.canvas.some(answer => answer.questionId === 'special_situations' && answer.answer.trim().length > 0)
-  const prioritizesMainResidence = preview.canvas.some(answer => answer.questionId === 'main_residence' && answer.answer.startsWith('Oui'))
-  const prioritizesOneChild = preview.canvas.some(answer => answer.questionId === 'protection_priority' && answer.answer === 'Un enfant en particulier')
-  const hasRealEstate = preview.patrimoine.assets.some(asset => asset.category === 'immobilier')
-  const hasLifeInsurance = preview.patrimoine.assets.some(asset => asset.category === 'financier' && /assurance[\s-]?vie/i.test(asset.label))
-  const hasBusinessAssets = preview.patrimoine.assets.some(asset => asset.category === 'professionnel')
-  const hasUnclassifiedFamily = preview.familyMembers.some(member => dossierHeirType(member.relationship) === null)
-  const pendingDocuments = preview.documents.items.filter(document => !['obtenu', 'non_concerne'].includes(document.status))
-
-  if (preview.family.referencePersonNeedsReview) {
-    questions.push(`La personne de référence de l’arbre (${preview.family.referencePersonName}) et les liens de parenté enregistrés correspondent-ils toujours à la situation déclarée ?`)
-  }
-  if (canvasDiscussions.length > 0) {
-    questions.push(`Quels choix examiner pour les ${canvasDiscussions.length} point${canvasDiscussions.length === 1 ? '' : 's'} Canvas marqué${canvasDiscussions.length === 1 ? '' : 's'} « à discuter » ?`)
-  }
-  const differingQuestionCount = getDifferingCanvasQuestions(preview.canvas, preview.canvasResponses).length
-  if (differingQuestionCount > 0) {
-    questions.push(`Comment clarifier les points de vue différents déclarés pour ${differingQuestionCount} question${differingQuestionCount === 1 ? '' : 's'} du Canvas ?`)
-  }
-  if (hasPriorGifts) {
-    questions.push('Les donations antérieures et leurs justificatifs ont-ils tous été pris en compte pour chaque bénéficiaire concerné ?')
-  }
-  if (hasSpecialSituation) {
-    questions.push('Quelles conséquences et quelles pièces faut-il examiner pour la situation particulière décrite dans le Canvas ?')
-  }
-  if (prioritizesMainResidence) {
-    questions.push('Quelles options permettent de préparer le maintien du conjoint dans la résidence principale, compte tenu des titres de propriété et du régime matrimonial ?')
-  }
-  if (prioritizesOneChild) {
-    questions.push('Quelles options et quelles limites faut-il examiner pour répondre au souhait de protéger un enfant en particulier, en tenant compte des droits des autres proches ?')
-  }
-  if (hasRealEstate) {
-    questions.push('Les titres de propriété, quotes-parts, dettes et valeurs des biens immobiliers sont-ils à jour ?')
-  }
-  if (hasLifeInsurance) {
-    questions.push('Pour les contrats d’assurance-vie, les clauses bénéficiaires et les dates de versement sont-elles à jour et correctement comprises ?')
-  }
-  if (hasBusinessAssets) {
-    questions.push('Quels régimes, évaluations et justificatifs faut-il examiner pour les actifs professionnels ?')
-  }
-  if (hasUnclassifiedFamily) {
-    questions.push('Les proches enregistrés hors des catégories modélisées par cette estimation ont-ils des droits ou un rôle à signaler au notaire ?')
-  }
-  if (pendingDocuments.length > 0) {
-    const names = pendingDocuments.slice(0, 3).map(document => document.name).join(', ')
-    const more = pendingDocuments.length > 3 ? ` et ${pendingDocuments.length - 3} autre${pendingDocuments.length - 3 === 1 ? '' : 's'}` : ''
-    questions.push(`Quelles pièces manquantes apporter ou demander (${names}${more}) ?`)
-  }
-  if (questions.length === 0) {
-    questions.push('Les valeurs, dates et informations familiales de cette synthèse sont-elles suffisantes pour examiner les options de transmission ?')
-  }
-
-  return questions
 }
 
 export default function ExportDossier() {
@@ -1042,7 +984,7 @@ export default function ExportDossier() {
   return (
     <div>
       {/* Header */}
-      <div className="flex items-start justify-between mb-6">
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="font-serif text-[2rem] sm:text-[2.5rem] font-medium leading-tight tracking-[-0.03em] text-navy-950 mb-1">
             Dossier Notaire
@@ -1051,6 +993,13 @@ export default function ExportDossier() {
             Préparez une synthèse à relire avec votre notaire, avec les informations disponibles et les points qui restent à vérifier.
           </p>
         </div>
+        <Link
+          to="/rendez-vous-notaire"
+          className="lf-btn lf-btn-outline-ink min-h-11 shrink-0 px-4 text-sm lf-no-print"
+        >
+          <CalendarClock size={16} aria-hidden="true" />
+          Préparer mon rendez-vous
+        </Link>
       </div>
 
       {/* Action card */}
