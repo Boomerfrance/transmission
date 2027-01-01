@@ -12,8 +12,11 @@ function response() {
   return {
     statusCode: 0,
     body: undefined as unknown,
+    headers: {} as Record<string, string>,
     status(code: number) { this.statusCode = code; return this },
     json(body: unknown) { this.body = body; return this },
+    setHeader(name: string, value: string) { this.headers[name] = value; return this },
+    end() { return this },
   }
 }
 
@@ -34,5 +37,22 @@ describe('API router', () => {
 
     expect(res.statusCode).toBe(404)
     expect(res.body).toEqual({ error: 'API introuvable.' })
+  })
+
+  it('registers recent authenticated API routes instead of returning 404', () => {
+    const routes = [
+      'echeancier',
+      'dossier-share',
+      'dossier-payment',
+      'dossier-payment/webhook',
+      'frise-transmission',
+    ]
+
+    for (const route of routes) {
+      const res = response()
+      handler({ method: 'GET', query: { __route: route }, url: `/api/${route}` } as never, res as never)
+      expect(res.statusCode, route).toBe(401)
+      expect(res.body, route).toEqual({ error: 'Non authentifié.' })
+    }
   })
 })

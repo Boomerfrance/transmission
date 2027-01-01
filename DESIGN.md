@@ -50,6 +50,7 @@ Radii are intentionally restrained (6–16px, `.lf` sheets up to ~14px) with sof
 - `src/components/AuthLayout.tsx` — ink frame with brass-bordered parchment card for Auth0 redirects.
 - `src/components/Layout.tsx` — authenticated shell: ink sidebar with ledger texture, active item as paper pill, mobile top bar + bottom shortcuts.
 - `src/components/ChatMarkdown.tsx` — renders assistant chat messages as GitHub-flavored markdown (tables, code fences, quotes, rules) through the `.prose-chat` layer: serif message headings, brass list markers and links, ink code panels, paper-headed tables. Headings are remapped (`#`/`##` → `h3`, deeper → `h4`) so a message never pollutes the page outline; chat bubbles use `min-w-0`/`break-words` so wide fences and long tokens scroll or break inside the bubble.
+- `src/pages/FriseTransmission.tsx` — authenticated 15-year donation timeline: paper cards per child with a visual release rail and accessible slice list, ink-surface « Et si je donnais maintenant ? » simulation panel, editor gift form/list, and jsPDF + print export. App chrome and transient controls carry `.lf-no-print` for the print stylesheet.
 - Public secondary pages (`Blog`, `BlogArticle`, `Legal`, `Simulator`) share the ink/paper header and footer language; `Simulator` uses a compact ink header with the shared `PublicFooter`, skip link and main landmark.
 
 ## Motion

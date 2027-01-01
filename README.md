@@ -22,6 +22,8 @@ Application en français pour aider une famille à rassembler ses informations e
 - `/assistant` — conversations avec l’assistant
 - `/invitations` — invitations à collaborer sur une famille
 - `/dossier` — aperçu et export PDF de préparation
+- `/echeancier` — suivi de la déclaration de succession et des rappels
+- `/frise-transmission` — frise des abattements de donation sur 15 ans, simulation « Et si je donnais maintenant ? » et export PDF
 - `/compte` — informations sur les données et suppression du compte
 - `/admin` — fonctions d’administration
 
@@ -59,7 +61,7 @@ Configurer les variables nécessaires dans `.env.local` (ne pas versionner de se
 - `VITE_API_URL` — URL de l’API facultative, `/api` par défaut
 - `VITE_AUTH0_DOMAIN` et `VITE_AUTH0_CLIENT_ID` — configuration Auth0 du frontend
 
-Le fichier `.env.example` liste les variables d’environnement sans contenir de secrets. Les schémas sont définis sous `api/_lib/schema.ts` et `src/lib/db/schema.ts`. Les commandes Drizzle sont `npm run db:generate`, `npm run db:migrate`, `npm run db:push` et `npm run db:studio`. Avant d’utiliser le nouvel ancrage nominatif de l’arbre, appliquer le script additif `drizzle/0001_family_reference_person.sql` à la base cible vérifiée; il conserve le premier titulaire enregistré dans l’historique de transfert lorsque son compte existe encore et signale les familles dont l’historique enregistré rend l’ancien ancrage incertain.
+Le fichier `.env.example` liste les variables d’environnement sans contenir de secrets. Le schéma canonique est défini sous `src/lib/db/schema.ts` et réexporté par `api/_lib/schema.ts` pour les fonctions serverless. Les commandes Drizzle sont `npm run db:generate`, `npm run db:migrate`, `npm run db:push` et `npm run db:studio`. Avant d’utiliser le nouvel ancrage nominatif de l’arbre, appliquer le script additif `drizzle/0001_family_reference_person.sql` à la base cible vérifiée; il conserve le premier titulaire enregistré dans l’historique de transfert lorsque son compte existe encore et signale les familles dont l’historique enregistré rend l’ancien ancrage incertain. Le script additif `drizzle/0002_transmission_tables.sql` crée les tables de l’échéancier, du partage notaire, de l’achat du dossier complet et de la frise de transmission; vérifier la base cible avant de l’appliquer.
 
 ```bash
 npm run build
@@ -68,7 +70,7 @@ npm run lint
 
 ## Données et confidentialité
 
-Les comptes, familles, membres, biens, réponses partagées et réponses personnelles au Canvas, documents, conversations et notifications sont stockés dans PostgreSQL. Les membres invités peuvent ajouter, modifier ou supprimer uniquement leur propre point de vue personnel au Canvas; les réponses communes et les autres données de famille restent non modifiables pour eux. Les réponses personnelles sont visibles par les membres de la famille et restent dans l’espace si leur auteur le quitte; la suppression du compte anonymise l’auteur. Elles sont incluses dans l’export JSON et exclues du contexte envoyé à l’assistant. Le jeton de session est conservé dans `localStorage` sous la clé `transmission_token`. Les fichiers déposés sont encodés en base64 dans la table des documents; l’API limite leur taille à environ 2 Mo. Les conversations de l’assistant sont enregistrées en base.
+Les comptes, familles, membres, biens, réponses partagées et réponses personnelles au Canvas, documents, conversations, notifications, échéancier et dons saisis dans la frise de transmission sont stockés dans PostgreSQL. Les membres invités peuvent ajouter, modifier ou supprimer uniquement leur propre point de vue personnel au Canvas; les réponses communes et les autres données de famille restent non modifiables pour eux. Les réponses personnelles sont visibles par les membres de la famille et restent dans l’espace si leur auteur le quitte; la suppression du compte anonymise l’auteur. Elles sont incluses dans l’export JSON et exclues du contexte envoyé à l’assistant. Le jeton de session est conservé dans `localStorage` sous la clé `transmission_token`. Les fichiers déposés sont encodés en base64 dans la table des documents; l’API limite leur taille à environ 2 Mo. Les conversations de l’assistant sont enregistrées en base.
 
 Pour répondre à une question, le backend de l’assistant ajoute au contexte des informations de compte et de famille, des membres, des biens et certaines réponses du questionnaire. Quand l’assistant est activé, ce contexte et le message sont transmis au fournisseur configuré via OpenRouter. Ne saisissez pas de données sensibles dont le partage avec ce fournisseur ne serait pas souhaité.
 

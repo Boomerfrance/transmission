@@ -35,6 +35,7 @@ const DossierPartage = lazy(() => import('./pages/DossierPartage'))
 const DossierPayer = lazy(() => import('./pages/DossierPayer'))
 const PaidRoute = lazy(() => import('./components/PaidRoute'))
 const Echeancier = lazy(() => import('./pages/Echeancier'))
+const FriseTransmission = lazy(() => import('./pages/FriseTransmission'))
 
 export default function App() {
   useEffect(() => {
@@ -82,6 +83,7 @@ export default function App() {
           </Route>
           <Route path="/dossier-payer" element={<DossierPayer />} />
           <Route path="/echeancier" element={<Echeancier />} />
+          <Route path="/frise-transmission" element={<FriseTransmission />} />
           <Route path="/admin" element={<AdminPanel />} />
           <Route path="/compte" element={<AccountSettings />} />
         </Route>

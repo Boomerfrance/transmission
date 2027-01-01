@@ -18,6 +18,7 @@ import {
   Trash2,
   Loader2,
   Clock,
+  Milestone,
 } from 'lucide-react'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useAuth } from '../lib/AuthContext'
@@ -33,6 +34,7 @@ const nav = [
   { to: '/checklist', label: 'Checklist', icon: CheckSquare, group: 'preparation' },
   { to: '/dossier', label: 'Dossier Notaire', icon: FileDown, group: 'preparation' },
   { to: '/echeancier', label: 'Échéancier fiscal', icon: Clock, group: 'preparation' },
+  { to: '/frise-transmission', label: 'Frise de transmission', icon: Milestone, group: 'preparation' },
   { to: '/assistant', label: 'Assistant IA', icon: MessageSquare, group: 'resources' },
   { to: '/invitations', label: 'Invitations', icon: UserPlus, group: 'resources' },
   { to: '/compte', label: 'Compte et données', icon: Settings, group: 'resources' },
@@ -267,7 +269,7 @@ export default function Layout() {
   return (
     <div className="min-h-screen bg-paper-100">
       {/* Mobile header */}
-      <div className="lf-focus-light sticky top-0 z-30 flex items-center justify-between border-b border-paper-50/10 bg-navy-950 px-4 py-2.5 text-paper-50 lg:hidden">
+      <div className="lf-focus-light lf-no-print sticky top-0 z-30 flex items-center justify-between border-b border-paper-50/10 bg-navy-950 px-4 py-2.5 text-paper-50 lg:hidden">
         <BrandLockup to="/" tone="cream" size="sm" />
         <div className="flex items-center gap-1">
           {/* Mobile notification bell */}
@@ -307,7 +309,7 @@ export default function Layout() {
           inert={!desktopViewport && !mobileOpen}
           onKeyDown={handleMobileMenuKeyDown}
           className={`
-            lf-ink fixed inset-y-0 left-0 z-30 w-[17rem] transform border-r border-paper-50/10 text-paper-50 transition-transform lg:static lg:z-auto lg:translate-x-0
+            lf-ink lf-no-print fixed inset-y-0 left-0 z-30 w-[17rem] transform border-r border-paper-50/10 text-paper-50 transition-transform lg:static lg:z-auto lg:translate-x-0
             ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}
           `}
         >
@@ -477,7 +479,7 @@ export default function Layout() {
       </div>
 
       {!mobileOpen && (
-        <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-navy-900/10 bg-paper-50/95 px-1 pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_30px_-18px_rgba(10,28,22,0.25)] backdrop-blur lg:hidden" aria-label="Raccourcis de navigation">
+        <nav className="lf-no-print fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-navy-900/10 bg-paper-50/95 px-1 pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_30px_-18px_rgba(10,28,22,0.25)] backdrop-blur lg:hidden" aria-label="Raccourcis de navigation">
           {mobileNav.map(({ to, label, icon: Icon }) => {
             const active = pathname === to
             return (

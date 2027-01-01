@@ -564,3 +564,37 @@ export const dossierPayment = {
   createIntent: () =>
     request<DossierPaymentIntent>('/dossier-payment', { method: 'POST' }),
 }
+
+// ── Frise de transmission (dons manuels ordinaires) ───────────
+
+export interface TransmissionGiftRecord {
+  id: string
+  familyId: string
+  beneficiaryName: string
+  giftDate: string
+  montant: number
+  droitsPayes: number
+  createdBy: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface TransmissionGiftInput {
+  beneficiaryName: string
+  giftDate: string
+  montant: number
+  droitsPayes?: number
+}
+
+export const friseTransmission = {
+  list: () => request<{ gifts: TransmissionGiftRecord[] }>('/frise-transmission'),
+  create: (data: TransmissionGiftInput) =>
+    request<{ gift: TransmissionGiftRecord }>('/frise-transmission', { method: 'POST', body: JSON.stringify(data) }),
+  update: (id: string, data: Partial<TransmissionGiftInput>) =>
+    request<{ gift: TransmissionGiftRecord }>(`/frise-transmission?id=${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    }),
+  delete: (id: string) =>
+    request<{ success: boolean }>(`/frise-transmission?id=${encodeURIComponent(id)}`, { method: 'DELETE' }),
+}

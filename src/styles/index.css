@@ -598,3 +598,22 @@
     scroll-behavior: auto !important;
   }
 }
+
+@media print {
+  body {
+    background: #fff !important;
+  }
+
+  .lf-no-print {
+    display: none !important;
+  }
+
+  main {
+    min-height: auto !important;
+  }
+
+  main > div {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+}

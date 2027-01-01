@@ -11,6 +11,7 @@ import {
   decimal,
   boolean,
   timestamp,
+  date,
   jsonb,
   real,
   uniqueIndex,
@@ -324,6 +325,22 @@ export const dossierPurchases = pgTable('dossier_purchases', {
   currency: varchar('currency', { length: 10 }).notNull().default('eur'),
   status: varchar('status', { length: 50 }).notNull().default('pending'),
   paidAt: timestamp('paid_at'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+})
+
+// ── Frise de transmission — dons manuels ordinaires (rappel 15 ans) ──
+
+export const transmissionGifts = pgTable('transmission_gifts', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  familyId: uuid('family_id')
+    .references(() => families.id, { onDelete: 'cascade' })
+    .notNull(),
+  beneficiaryName: varchar('beneficiary_name', { length: 150 }).notNull(),
+  giftDate: date('gift_date').notNull(),
+  montant: integer('montant').notNull(),
+  droitsPayes: integer('droits_payes').notNull().default(0),
+  createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 })
